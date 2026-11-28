@@ -134,6 +134,16 @@ export default function Effects() {
       gsap.delayedCall(CLOSE, () => {
         gsap.set("#main", { opacity: 0 }); // the swap itself happens while nothing is visible
         gsap.set(kids.filter((k) => k !== foot), { clearProps: "opacity,transform" }); // the footer stays hidden until the next page is ready
+        // Kill all pinned ScrollTriggers NOW so they release their scroll-position lock before the new page mounts.
+        // Without this, FlightJourney / FlyAnywhere pins hold the page at their pinned offset.
+        ScrollTrigger.getAll().forEach((t) => t.kill());
+        ScrollTrigger.clearScrollMemory();
+        // Reset scroll before the new page mounts
+        if (lenisRef.current) {
+          lenisRef.current.scrollTo(0, { immediate: true, force: true });
+        }
+        window.scrollTo(0, 0);
+        document.documentElement.scrollTop = 0;
         router.push(dest, { scroll: false }); // we reset the scroll ourselves (Next's own scroll could land on a pinned section)
       });
       slowTimer.current = window.setTimeout(() => {
@@ -184,8 +194,19 @@ export default function Effects() {
   useEffect(() => {
     // Back on a page that was visited before, the browser/React may restore its old scroll position a moment later,
     // and the smooth-scroll engine keeps its own copy too. Force the top several times while the page settles.
+    // ...but never after the visitor has started scrolling: yanking them back to the top felt like the page got stuck.
+    // IMPORTANT: attach the "user moved" listeners only AFTER the page transition animation has fully landed
+    // (the closing animation is 0.5s + router.push latency ≈ ~650ms). If we listen from the start, any
+    // wheel/key event during the outgoing transition sets userMoved=true and the new page never resets to top.
+    let userMoved = false;
+    const moved = () => (userMoved = true);
+    const moveEvents = ["wheel", "touchstart", "keydown", "pointerdown"] as const;
+    // Delay attaching move listeners until after the page transition has fully settled
+    const moveListenerTimer = window.setTimeout(() => {
+      moveEvents.forEach((ev) => window.addEventListener(ev, moved, { passive: true, once: true }));
+    }, 700);
     const toTop = () => {
-      if (location.hash) return;
+      if (location.hash || userMoved) return;
       const l = lenisRef.current;
       if (l) {
         l.resize();
@@ -201,10 +222,17 @@ export default function Effects() {
 
     // The page has arrived. If the loader screen is up, lift it. If the page came quickly there is no loader at all.
     window.clearTimeout(slowTimer.current);
+    // Kill ALL stale ScrollTrigger instances from the previous page — pinned sections (FlightJourney, FlyAnywhere)
+    // hold their scroll position alive across navigations and make the new page appear mid-scroll.
+    ScrollTrigger.getAll().forEach((t) => t.kill());
+    ScrollTrigger.clearScrollMemory();
     // the new page eases in (opacity only, so pinned sections keep working)
     // The page stays invisible until its headline/reveal animations have been prepared (build() below), then eases in, so
     // titles never flash on screen and then replay.
-    gsap.set("#main", { opacity: 0 });
+    // Only hide #main when there is a loader curtain covering the screen (viaClick or first run).
+    // For fast navigation (no curtain), leave #main visible immediately — hiding it was causing sections to appear blank.
+    const first = firstRun.current;
+    firstRun.current = false;
     let faded = false;
     const fadeIn = () => {
       if (faded) return;
@@ -213,12 +241,12 @@ export default function Effects() {
       gsap.to("#main", { opacity: 1, duration: reduce ? 0 : 0.6, ease: "power2.out", clearProps: "opacity", overwrite: true });
       gsap.to("footer", { opacity: 1, y: 0, scale: 1, duration: reduce ? 0 : 0.6, ease: "power2.out", clearProps: "opacity,transform", overwrite: true });
     };
-    const fadeT = setTimeout(fadeIn, 900); // safety net
-    const first = firstRun.current;
-    firstRun.current = false;
+    const fadeT = setTimeout(fadeIn, 400); // safety net
     if (introPlaying) {
+      gsap.set("#main", { opacity: 0 });
       gsap.set(curtain.current, { autoAlpha: 0 });
     } else if (viaClick.current || first) {
+      gsap.set("#main", { opacity: 0 });
       gsap.set(curtain.current, { autoAlpha: 1 });
       if (first && !reduce) playCover(NAV.find((n) => n.href === path)?.label ?? "Netkathir", false);
       const hold = reduce ? 0 : viaClick.current ? 0.2 : 0.9;
@@ -237,7 +265,11 @@ export default function Effects() {
         },
       });
     } else {
+      // Fast navigation — no curtain, no opacity hide. Show immediately and let scroll animations run normally.
       gsap.set(curtain.current, { autoAlpha: 0 });
+      gsap.set("#main", { clearProps: "opacity" });
+      gsap.set("footer", { clearProps: "opacity,transform" });
+      faded = true;
     }
 
     let ctx: gsap.Context | undefined;
@@ -490,6 +522,8 @@ export default function Effects() {
       if (timer) clearTimeout(timer);
       clearTimeout(fadeT);
       tops.forEach((t) => window.clearTimeout(t));
+      window.clearTimeout(moveListenerTimer);
+      moveEvents.forEach((ev) => window.removeEventListener(ev, moved));
       faded = true;
       ro?.disconnect();
       ctx?.revert();

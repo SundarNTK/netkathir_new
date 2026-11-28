@@ -118,6 +118,9 @@ export default function IntroScene({ state, onReady, run }: { state: IntroState;
       dpr={[1, lite ? 1.5 : 2]}
       camera={{ position: [0, 0, 13], fov: 50 }}
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+      onCreated={({ gl }) => {
+        gl.debug.checkShaderErrors = process.env.NODE_ENV !== "production"; // no synchronous compile stalls in production
+      }}
       style={{ position: "absolute", inset: 0 }}
     >
       <ambientLight intensity={0.7} />
