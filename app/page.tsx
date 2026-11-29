@@ -227,7 +227,7 @@ export default function Home() {
       />
 
       {/* ───────────── SERVICE GROUPS ───────────── */}
-      <section className="py-10 md:py-12">
+      <section className="py-10 md:py-12 overflow-hidden">
         <div className="mx-auto max-w-7xl px-6">
           <div className="mb-8 flex flex-wrap items-end justify-between gap-6">
             <div>
