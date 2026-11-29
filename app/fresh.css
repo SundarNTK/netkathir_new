@@ -70,7 +70,6 @@
 }
 .xp-pill {
   display: inline-flex;
-  margin-bottom: 0.5rem;
   padding: 0.35rem 0.85rem;
   border-radius: 999px;
   font-size: 0.72rem;
@@ -78,7 +77,8 @@
   letter-spacing: 0.04em;
 }
 .xp-card {
-  padding: 1.2rem 1.2rem 1.3rem;
+  /* padding-top must be >= border-radius so the pill clears the rounded corner */
+  padding: 1.4rem 1.2rem 1.3rem;
   border-radius: 1.4rem;
   background: linear-gradient(160deg, rgba(5, 38, 19, 0.74), rgba(5, 38, 19, 0.58));
   border: 1px solid rgba(255, 255, 255, 0.16);
