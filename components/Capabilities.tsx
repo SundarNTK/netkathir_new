@@ -34,9 +34,9 @@ export default function Capabilities({ groups }: { groups: Group[] }) {
           </span>
           <span className="xp-go" aria-hidden>↗</span>
           <div className="xp-body">
-            <div className="xp-card">
             <span className="xp-pill">0{i + 1} · {g.items.length} services</span>
-            <h3 className="mt-4 font-display text-[clamp(1.4rem,5.5vw,2.4rem)] font-semibold leading-[1.05]">{g.name}</h3>
+            <div className="xp-card">
+            <h3 className="font-display text-[clamp(1.4rem,5.5vw,2.4rem)] font-semibold leading-[1.05]">{g.name}</h3>
             <p className="xp-blurb mt-3 text-[0.95rem] leading-snug">{g.blurb}</p>
             <ul className="mt-5 flex flex-wrap gap-2">
               {g.items.slice(0, 3).map((it) => (
