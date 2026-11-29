@@ -19,17 +19,15 @@
 .xp {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 1.25rem;
   width: 100%;
   max-width: 100%;
-  overflow: hidden;
 }
 .xp-item {
   position: relative;
   display: block;
   width: 100%;
   max-width: 100%;
-  min-height: 22rem;
   overflow: hidden;
   border-radius: 1.75rem;
   color: #fff;
@@ -38,6 +36,7 @@
   isolation: isolate;
 }
 .xp-img {
+  /* on mobile: static height set by the item's padding — not absolutely positioned */
   position: absolute;
   inset: 0;
   width: 100%;
@@ -51,22 +50,21 @@
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(to top, rgba(3, 30, 15, 0.92) 0%, rgba(5, 44, 22, 0.55) 42%, rgba(5, 44, 22, 0.05) 78%),
-    linear-gradient(to right, rgba(3, 30, 15, 0.7) 0%, rgba(3, 30, 15, 0.25) 55%, transparent 80%);
+    linear-gradient(to top, rgba(3, 30, 15, 0.98) 0%, rgba(5, 44, 22, 0.72) 50%, rgba(5, 44, 22, 0.1) 100%);
   transition: opacity 0.6s;
 }
 .xp-strip,
 .xp-go {
   display: none;
 }
+/* On mobile: body is NOT absolutely positioned — it flows normally inside the item */
 .xp-body {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 0 1rem 1rem;
+  position: relative;
+  padding: 1.25rem 1rem 1.25rem;
   box-sizing: border-box;
   width: 100%;
+  /* push it to the bottom visually by putting the image as a background */
+  margin-top: 10rem;
 }
 .xp-pill {
   display: inline-flex;
@@ -75,19 +73,15 @@
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.04em;
+  margin-bottom: 0.75rem;
 }
 .xp-card {
-  /* padding-top must be >= border-radius so the pill clears the rounded corner */
-  padding: 1.4rem 1.2rem 1.3rem;
-  border-radius: 1.4rem;
-  background: linear-gradient(160deg, rgba(5, 38, 19, 0.74), rgba(5, 38, 19, 0.58));
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  box-shadow: 0 24px 50px -24px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-  -webkit-backdrop-filter: blur(14px) saturate(1.2);
-  backdrop-filter: blur(14px) saturate(1.2);
+  padding: 1.2rem 1.1rem 1.2rem;
+  border-radius: 1.25rem;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.95);
   box-sizing: border-box;
   width: 100%;
-  overflow: hidden;
 }
 @media (min-width: 1024px) {
   .xp {
@@ -114,6 +108,11 @@
     background: linear-gradient(to top, rgba(3, 30, 15, 0.85), rgba(5, 44, 22, 0.4));
   }
   .xp-body {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    margin-top: 0;
     width: min(29rem, 100%);
     padding: 1.5rem;
     opacity: 0;
