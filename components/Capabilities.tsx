@@ -36,8 +36,8 @@ export default function Capabilities({ groups }: { groups: Group[] }) {
           <div className="xp-body">
             <div className="xp-card">
             <span className="xp-pill">0{i + 1} · {g.items.length} services</span>
-            <h3 className="mt-4 font-display text-[clamp(1.7rem,2.6vw,2.4rem)] font-semibold leading-[1.05]">{g.name}</h3>
-            <p className="xp-blurb mt-3 max-w-sm text-[0.95rem] leading-snug">{g.blurb}</p>
+            <h3 className="mt-4 font-display text-[clamp(1.4rem,5.5vw,2.4rem)] font-semibold leading-[1.05]">{g.name}</h3>
+            <p className="xp-blurb mt-3 text-[0.95rem] leading-snug">{g.blurb}</p>
             <ul className="mt-5 flex flex-wrap gap-2">
               {g.items.slice(0, 3).map((it) => (
                 <li key={it} className="xp-chip rounded-full px-3 py-1.5 text-xs font-semibold">

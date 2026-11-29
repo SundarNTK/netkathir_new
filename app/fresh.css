@@ -21,13 +21,14 @@
   flex-direction: column;
   gap: 1rem;
   width: 100%;
+  max-width: 100%;
   overflow: hidden;
 }
 .xp-item {
   position: relative;
   display: block;
   width: 100%;
-  min-height: 25rem;
+  min-height: 22rem;
   overflow: hidden;
   border-radius: 1.75rem;
   color: #fff;
@@ -41,6 +42,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transform: none;
   transition: transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .xp-veil {
@@ -65,7 +67,7 @@
   width: 100%;
 }
 .xp-card {
-  padding: 1.4rem 1.5rem 1.5rem;
+  padding: 1.2rem 1.2rem 1.3rem;
   border-radius: 1.4rem;
   background: linear-gradient(160deg, rgba(5, 38, 19, 0.74), rgba(5, 38, 19, 0.58));
   border: 1px solid rgba(255, 255, 255, 0.16);
@@ -75,6 +77,13 @@
   text-shadow: 0 1px 14px rgba(0, 0, 0, 0.35);
   box-sizing: border-box;
   width: 100%;
+  overflow: hidden;
+}
+.xp-card h3 {
+  font-size: clamp(1.4rem, 5.5vw, 2.4rem);
+}
+.xp-blurb {
+  max-width: 100% !important;
 }
 .xp-pill {
   display: inline-flex;
