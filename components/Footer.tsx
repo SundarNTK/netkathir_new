@@ -1,3 +1,4 @@
+import CookieSettingsButton from "@/components/CookieSettingsButton";
 import Link from "next/link";
 import { NAV, SITE } from "@/lib/data";
 import FooterCta from "./FooterCta";
@@ -70,9 +71,10 @@ export default function Footer() {
 
         <div className="mt-16 pt-6 border-t border-white/10 flex flex-wrap gap-4 justify-between text-xs text-muted">
           <p>Copyright © 2026 Netkathir Technologies. All rights reserved.</p>
-          <p className="flex gap-5">
+          <p className="flex flex-wrap gap-x-5 gap-y-2">
             <Link href="/privacy-policy" className="f-link f-link-sm">Privacy Policy</Link>
             <Link href="/terms-and-conditions" className="f-link f-link-sm">Terms &amp; Conditions</Link>
+              <CookieSettingsButton />
           </p>
         </div>
       </div>

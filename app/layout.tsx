@@ -13,6 +13,8 @@ import PageProgress from "@/components/PageProgress";
 import SiteOnly from "@/components/SiteOnly";
 import ChatWidget from "@/components/ChatWidget";
 import Analytics from "@/components/Analytics";
+import { CONSENT_DEFAULT_SCRIPT } from "@/lib/consent";
+import CookieConsent from "@/components/CookieConsent";
 
 const sans = Geist({ variable: "--font-body", subsets: ["latin"] });
 const mono = Geist_Mono({ variable: "--font-mono", subsets: ["latin"] });
@@ -29,7 +31,7 @@ export const metadata: Metadata = {
   },
 };
 
-const INTRO_SEEN_SCRIPT = `try{if(localStorage.getItem("nk-intro-seen")==="1")document.documentElement.classList.add("nk-intro-seen")}catch(e){}`;
+const INTRO_SEEN_SCRIPT = `try{if(localStorage.getItem("nk-intro-seen")==="1"||sessionStorage.getItem("nk-intro-seen")==="1")document.documentElement.classList.add("nk-intro-seen")}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -37,12 +39,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         {/* runs before first paint: if the intro was already played in this browser, hide its server-rendered overlay so it never flashes */}
         <script dangerouslySetInnerHTML={{ __html: INTRO_SEEN_SCRIPT }} />
+        {/* Google Consent Mode v2: everything denied until the visitor chooses (only needed when GA4 is configured) */}
+        {process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID && <script dangerouslySetInnerHTML={{ __html: CONSENT_DEFAULT_SCRIPT }} />}
       </head>
       <body suppressHydrationWarning>
         {/* SiteOnly reads the path (hides the site chrome on /admin); Suspense keeps dynamic routes like /blogs/[slug] streamable */}
         <Suspense fallback={null}>
           <SiteOnly>
             <Intro />
+            <CookieConsent />
             <Background />
             <Effects />
             <PageProgress />

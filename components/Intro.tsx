@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import type { IntroState } from "./IntroScene";
 import { createFx, type FxFlags } from "@/lib/introFx";
+import { introSeen, rememberIntro } from "@/lib/consent";
 
 const IntroScene = dynamic(() => import("./IntroScene"), { ssr: false });
 
@@ -23,22 +24,9 @@ const NOTE: [string, boolean][] = [
 ];
 const NOTE_WORDS = NOTE.flatMap(([text, hl]) => text.split(" ").filter(Boolean).map((w) => ({ w, hl })));
 
-/** localStorage flag: once the intro has played (or been skipped) it never plays again in this browser. */
-const SEEN_KEY = "nk-intro-seen";
-const hasSeenIntro = () => {
-  try {
-    return window.localStorage.getItem(SEEN_KEY) === "1";
-  } catch {
-    return false;
-  }
-};
-const markIntroSeen = () => {
-  try {
-    window.localStorage.setItem(SEEN_KEY, "1");
-  } catch {
-    /* private mode / storage blocked: the intro simply plays again next time */
-  }
-};
+/** Once the intro has played (or been skipped) it does not replay: remembered across visits only if functional cookies are allowed, otherwise for this browser session (see lib/consent.ts). */
+const hasSeenIntro = introSeen;
+const markIntroSeen = rememberIntro;
 const fxFlags = (): FxFlags => ({ bokeh: false, morph: 0, morphOut: 0 });
 const YEARS = Array.from({ length: 13 }, (_, i) => 2015 + i); // the last page torn is 2026, which reveals 2027
 
@@ -84,7 +72,7 @@ function canRender3D() {
  *  1. a calendar page turns 2015 → 2026,
  *  2. the real logo appears as a physical 3D object, with the "11 · YEARS OF EXCELLENCE" lockup and message,
  *  3. the 3D scene dissolves and the site is revealed.
- * It plays once per browser (see SEEN_KEY). One timeline drives everything, the 3D scene mounts only while it is needed,
+ * It plays once per browser (see lib/consent.ts). One timeline drives everything, the 3D scene mounts only while it is needed,
  * and weak devices get a static logo.
  */
 export default function Intro() {

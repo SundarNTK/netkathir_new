@@ -63,7 +63,18 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
         gsap.set(g.querySelectorAll("[data-sr-t]"), { scale: 0.7, autoAlpha: 0 });
       });
 
-      const tl = gsap.timeline({ scrollTrigger: { trigger: root, start: "top top", end: `+=${n * 1700 + 900}`, pin: true, scrub: 0.8, anticipatePin: 1 } });
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: root,
+          start: "top top",
+          end: () => `+=${n * 1700 + 900}`,
+          pin: true,
+          scrub: true,
+          anticipatePin: 1,
+          fastScrollEnd: true,
+          invalidateOnRefresh: true,
+        },
+      });
       tl.to({}, { duration: 1 }, 0); // fixes total length at 1
 
       // opening: the headline splits apart, the giant outlined words slide, and the tile swings up into the panel
@@ -244,16 +255,16 @@ export function Collage({ tag, lines, text, cta, href, main, floats, sticker }: 
     if (!root) return;
     const mm = gsap.matchMedia();
     mm.add("(prefers-reduced-motion: no-preference)", () => {
-      const st = (trigger: Element) => ({ trigger, start: "top bottom", end: "bottom top", scrub: 0.8 });
-      const enter = (trigger: Element, start = "top 80%", end = "top 25%") => ({ trigger, start, end, scrub: 0.7 });
+      const st = (trigger: Element) => ({ trigger, start: "top bottom", end: "bottom top", scrub: true });
+      const enter = (trigger: Element, start = "top 80%", end = "top 25%") => ({ trigger, start, end, scrub: true });
       const q = (x: string) => root.querySelector<HTMLElement>(x);
       const m = q("[data-c-main]");
       const a = q("[data-c-a]");
       const b = q("[data-c-b]");
       const s = q("[data-c-s]");
 
-      // dome edge: the section rises into place as the page above leaves
-      gsap.fromTo(root, { y: 70 }, { y: 0, ease: "none", scrollTrigger: { trigger: root, start: "top 100%", end: "top 55%", scrub: 0.6 } });
+      // dome edge: small rise only — a big y-offset after a pin release felt like the scroll skipped
+      gsap.fromTo(root, { y: 28 }, { y: 0, ease: "none", scrollTrigger: { trigger: root, start: "top 100%", end: "top 55%", scrub: true } });
 
       // the contour lines draw themselves, then drift
       root.querySelectorAll<SVGPathElement>("[data-c-topo] path").forEach((p, i) => {
@@ -321,7 +332,7 @@ export function Collage({ tag, lines, text, cta, href, main, floats, sticker }: 
           </h2>
           <p data-c-p className="mt-8 max-w-md text-lg leading-relaxed text-[#10241a]/80">{text}</p>
           <Link data-c-cta href={href} className="mt-8 inline-flex items-center gap-2 rounded-md bg-[#d4f63a] px-5 py-3 text-sm font-extrabold uppercase tracking-wide text-[#10241a] shadow-[0_14px_30px_-14px_rgba(132,204,22,0.9)] transition-transform hover:-translate-y-1">
-            {cta} <span aria-hidden>↗</span>
+            {cta} <span aria-hidden>→</span>
           </Link>
         </div>
         <div className="relative mx-auto h-[34rem] w-full max-w-xl sm:h-[42rem]">
@@ -486,8 +497,9 @@ export function ClientReel({ clients, notes }: { clients: { name: string; logo: 
           start: "top top",
           end: () => `+=${dist() + window.innerHeight * 0.5}`,
           pin: true,
-          scrub: 0.6,
+          scrub: true,
           anticipatePin: 1,
+          fastScrollEnd: true,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
             if (bar) bar.style.transform = `scaleX(${self.progress.toFixed(3)})`;

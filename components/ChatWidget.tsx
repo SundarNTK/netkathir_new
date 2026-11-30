@@ -8,7 +8,7 @@ type Msg = { role: "user" | "assistant"; content: string; actions?: Action[] };
 const KEY = "nk-chat";
 const GREETING: Msg = {
   role: "assistant",
-  content: "Hi! I'm the Netkathir assistant. Ask me about our AI, software, cloud or product services — or how to start a project with us.",
+  content: "Hi! I'm AINkt, the Netkathir assistant. Ask me about our AI, software, cloud or product services — or how to start a project with us.",
 };
 const SUGGESTIONS = ["What services do you offer?", "Tell me about Garage Bill", "How do I start a project?", "Where are your offices?"];
 
@@ -129,7 +129,7 @@ export default function ChatWidget() {
       {/* panel */}
       <div
         role="dialog"
-        aria-label="Chat with Netkathir"
+        aria-label="Ask AINkt"
         aria-hidden={!open}
         className={`chat-panel flex w-[min(24rem,calc(100vw-2.5rem))] flex-col overflow-hidden rounded-[1.5rem] border border-white/80 bg-white/95 shadow-[0_40px_90px_-30px_rgba(10,60,30,0.55)] backdrop-blur-xl ${
           open ? "is-open pointer-events-auto" : "pointer-events-none"
@@ -144,7 +144,7 @@ export default function ChatWidget() {
             <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-[#15803d] bg-[#86efac]" />
           </span>
           <div className="relative min-w-0 flex-1">
-            <p className="font-semibold leading-tight">Netkathir Assistant</p>
+            <p className="font-semibold leading-tight">AINkt</p>
             <p className="text-xs text-white/75">Online · replies instantly</p>
           </div>
           <button onClick={reset} title="New chat" className="relative grid h-8 w-8 place-items-center rounded-full hover:bg-white/15">
@@ -253,11 +253,11 @@ export default function ChatWidget() {
       {/* launcher */}
       <button
         onClick={() => setOpen((o) => !o)}
-        aria-label={open ? "Close chat" : "Chat with us"}
+        aria-label={open ? "Close chat" : "Ask AINkt"}
         aria-expanded={open}
         className="chat-launcher nk-launch pointer-events-auto group relative h-[3.75rem] w-[3.75rem]"
       >
-        {!open && <span aria-hidden className="nk-label">Chat with us</span>}
+        {!open && <span aria-hidden className="nk-label">Ask AINkt</span>}
         {!open && <span aria-hidden className="nk-ripple" />}
         {!open && <span aria-hidden className="nk-ripple nk-ripple2" />}
         <span className="nk-orb">

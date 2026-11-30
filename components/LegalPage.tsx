@@ -1,3 +1,4 @@
+import CookieSettingsButton from "@/components/CookieSettingsButton";
 import Link from "next/link";
 import LegalToc from "./LegalToc";
 import LegalCard from "./LegalCard";
@@ -192,6 +193,12 @@ export default function LegalPage({ doc, other }: { doc: LegalDoc; other: LegalD
                           <p className={`font-mono text-[0.68rem] font-bold uppercase tracking-[0.3em] ${last ? "text-[#86efac]" : "text-[#16a34a]"}`}>Section {String(i + 1).padStart(2, "0")}</p>
                           <h2 className={`mt-1.5 font-display text-[clamp(1.45rem,2.8vw,2.1rem)] font-semibold leading-tight ${last ? "text-white" : "text-ink"}`}>{s.title}</h2>
                           <p className={`mt-3.5 text-[1rem] leading-[1.85] sm:text-[1.06rem] ${last ? "text-white/80" : "text-ink/75"}`}>{s.text}</p>
+
+                          {s.title === "Cookies and Analytics" && (
+                            <CookieSettingsButton className="mt-5 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#14532d] to-[#16a34a] px-5 py-3 text-sm font-bold text-white shadow-[0_14px_30px_-14px_rgba(20,83,45,0.9)] transition-all duration-300 hover:-translate-y-0.5">
+                              Manage cookie preferences
+                            </CookieSettingsButton>
+                          )}
 
                           {last && (
                             <div className="mt-6 flex flex-wrap gap-3">

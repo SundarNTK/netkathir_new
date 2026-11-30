@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { SITE } from "@/lib/data";
 import ServiceSelect from "./ServiceSelect";
 
@@ -28,9 +29,63 @@ function Icon({ name }: { name: string }) {
   );
 }
 
+const CONFETTI = Array.from({ length: 18 }, (_, i) => {
+  const a = (i / 18) * Math.PI * 2 + (i % 2) * 0.25;
+  const d = 95 + (i % 3) * 28;
+  return { x: Math.cos(a) * d, y: Math.sin(a) * d - 20, r: (i * 47) % 360, c: ["#22c55e", "#facc15", "#16a34a", "#86efac", "#fde68a", "#14532d"][i % 6], delay: (i % 6) * 0.03 };
+});
+
+/** Animated "message sent" popup: confirms the 24-hour reply promise and closes with OK (or Esc / a click outside). */
+function SuccessPopup({ okRef, onClose }: { okRef: React.RefObject<HTMLButtonElement | null>; onClose: () => void }) {
+  return (
+    <div className="sx-overlay" data-lenis-prevent onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div role="alertdialog" aria-modal="true" aria-labelledby="sx-title" aria-describedby="sx-desc" className="sx-card">
+        <span aria-hidden className="sx-shine" />
+        <div className="sx-burst" aria-hidden>
+          <span className="sx-ring" />
+          <span className="sx-ring" style={{ animationDelay: "0.25s" }} />
+          {CONFETTI.map((c, i) => (
+            <i key={i} style={{ ["--x" as string]: `${c.x}px`, ["--y" as string]: `${c.y}px`, ["--r" as string]: `${c.r}deg`, background: c.c, animationDelay: `${0.25 + c.delay}s` }} />
+          ))}
+          <span className="sx-badge">
+            <svg viewBox="0 0 52 52" fill="none" stroke="currentColor" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" className="h-12 w-12">
+              <circle cx="26" cy="26" r="22" className="sx-circle" />
+              <path d="M15 27l8 8 15-17" className="sx-tick" />
+            </svg>
+          </span>
+        </div>
+        <h3 id="sx-title" className="sx-title">Message sent!</h3>
+        <p id="sx-desc" className="sx-text">
+          Thank you for reaching out to Netkathir. We&apos;ve received your enquiry and our team will reply to you <b>within 24 hours</b>.
+        </p>
+        <button ref={okRef} type="button" onClick={onClose} className="sx-ok">OK</button>
+      </div>
+    </div>
+  );
+}
 export default function ContactForm() {
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [error, setError] = useState("");
+  const [formKey, setFormKey] = useState(0); // bumping it remounts the service dropdown, whose selection lives in its own state
+  const okRef = useRef<HTMLButtonElement>(null);
+
+  const closeSuccess = useCallback(() => setState("idle"), []);
+
+  // success popup: focus the OK button, Esc closes it, and the page behind stops scrolling while it is open
+  useEffect(() => {
+    if (state !== "sent") return;
+    window.dispatchEvent(new CustomEvent("nk:menu", { detail: true }));
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeSuccess();
+    };
+    window.addEventListener("keydown", onKey);
+    const t = window.setTimeout(() => okRef.current?.focus(), 350);
+    return () => {
+      window.clearTimeout(t);
+      window.removeEventListener("keydown", onKey);
+      window.dispatchEvent(new CustomEvent("nk:menu", { detail: false }));
+    };
+  }, [state, closeSuccess]);
 
   // saves the enquiry to the contact_submissions table (app/api/contact/route.ts)
   async function submit(e: React.FormEvent<HTMLFormElement>) {
@@ -57,7 +112,8 @@ export default function ContactForm() {
       });
       const j = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(j.error || "Something went wrong. Please try again.");
-      form.reset();
+      form.reset(); // clears every field
+      setFormKey((k) => k + 1); // ...and the custom service dropdown
       setState("sent");
     } catch (err) {
       setError(err instanceof Error ? err.message : `Something went wrong. Please email ${SITE.email}.`);
@@ -119,7 +175,7 @@ export default function ContactForm() {
           ))}
 
           <div className="ct-field relative z-20 md:col-span-2" style={{ animationDelay: "0.42s" }}>
-            <ServiceSelect name="Service" />
+            <ServiceSelect key={formKey} name="Service" />
           </div>
 
           <div className="ct-field relative flex flex-col md:col-span-2" style={{ animationDelay: "0.5s" }}>
@@ -147,20 +203,15 @@ export default function ContactForm() {
               <path d="M22 2L11 13M22 2l-7 20-4-9-9-4z" />
             </svg>
           </button>
-          {state === "sent" ? (
-            <p className="ct-sent flex items-center gap-2 text-sm font-medium text-ice">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" className="h-5 w-5">
-                <path d="M5 12l5 5L20 7" className="ct-check" />
-              </svg>
-              Thanks! We&apos;ve received your message and will reply within 24h.
-            </p>
-          ) : state === "error" ? (
+          {state === "error" ? (
             <p role="alert" className="text-center text-sm font-medium text-red-600 sm:text-left">{error}</p>
           ) : (
             <p className="text-center text-xs text-muted sm:text-left">🔒 Your details stay private. No spam, ever.</p>
           )}
         </div>
       </form>
+
+      {state === "sent" && typeof document !== "undefined" && createPortal(<SuccessPopup okRef={okRef} onClose={closeSuccess} />, document.body)}
     </div>
   );
 }
