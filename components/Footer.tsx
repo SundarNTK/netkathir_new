@@ -17,7 +17,7 @@ export default function Footer() {
             <ul className="space-y-2">
               {NAV.map((n) => (
                 <li key={n.href}>
-                  <Link href={n.href} className="hover:text-ice transition-colors">
+                  <Link href={n.href} className="f-link">
                     {n.label}
                   </Link>
                 </li>
@@ -28,13 +28,15 @@ export default function Footer() {
             <p className="text-muted mb-4 font-mono text-xs uppercase tracking-widest">Contact</p>
             <ul className="space-y-2">
               <li>
-                <a href={`mailto:${SITE.email}`} className="hover:text-ice">{SITE.email}</a>
+                <a href={`mailto:${SITE.email}`} className="f-link">{SITE.email}</a>
               </li>
               {SITE.phones.map((p) => (
-                <li key={p}>{p}</li>
+                <li key={p}>
+                  <a href={`tel:${p.replace(/[^+\d]/g, "")}`} className="f-link">{p}</a>
+                </li>
               ))}
               <li>
-                <a href={SITE.whatsapp} className="hover:text-ice">WhatsApp</a>
+                <a href={SITE.whatsapp} target="_blank" rel="noreferrer" className="f-link">WhatsApp</a>
               </li>
             </ul>
           </div>
@@ -55,7 +57,9 @@ export default function Footer() {
             <ul className="space-y-2">
               {Object.entries(SITE.social).map(([k, v]) => (
                 <li key={k}>
-                  <a href={v} target="_blank" rel="noreferrer" className="hover:text-ice">{k} ↗</a>
+                  <a href={v} target="_blank" rel="noreferrer" className="f-link">
+                    {k} <span className="f-arr" aria-hidden>↗</span>
+                  </a>
                 </li>
               ))}
             </ul>
@@ -67,8 +71,8 @@ export default function Footer() {
         <div className="mt-16 pt-6 border-t border-white/10 flex flex-wrap gap-4 justify-between text-xs text-muted">
           <p>Copyright © 2026 Netkathir Technologies. All rights reserved.</p>
           <p className="flex gap-5">
-            <a href="https://netkathir.com/privacy-policy" className="hover:text-white">Privacy Policy</a>
-            <a href="https://netkathir.com/terms-and-conditions" className="hover:text-white">Terms &amp; Conditions</a>
+            <Link href="/privacy-policy" className="f-link f-link-sm">Privacy Policy</Link>
+            <Link href="/terms-and-conditions" className="f-link f-link-sm">Terms &amp; Conditions</Link>
           </p>
         </div>
       </div>

@@ -14,13 +14,32 @@ declare global {
   }
 }
 
-const MESSAGES = [
-  "Eleven years of innovation, trust & technology.",
-  "Engineering intelligent software for clients across six countries.",
-  "With gratitude to every client, partner and team member on this journey.",
+/** The whole anniversary note, shown in one go. `true` marks the phrases that get the gold highlight. */
+const NOTE: [string, boolean][] = [
+  ["Eleven years", true],
+  [" of innovation, trust and technology — serving clients across ", false],
+  ["six countries,", true],
+  [" with heartfelt gratitude to every partner and team member on this journey.", false],
 ];
-const FINALE = "Now entering the AI era.".split(" ");
-const fxFlags = (): FxFlags => ({ warpOn: false, warp: 0, bokeh: false, morph: 0, morphOut: 0 });
+const NOTE_WORDS = NOTE.flatMap(([text, hl]) => text.split(" ").filter(Boolean).map((w) => ({ w, hl })));
+
+/** localStorage flag: once the intro has played (or been skipped) it never plays again in this browser. */
+const SEEN_KEY = "nk-intro-seen";
+const hasSeenIntro = () => {
+  try {
+    return window.localStorage.getItem(SEEN_KEY) === "1";
+  } catch {
+    return false;
+  }
+};
+const markIntroSeen = () => {
+  try {
+    window.localStorage.setItem(SEEN_KEY, "1");
+  } catch {
+    /* private mode / storage blocked: the intro simply plays again next time */
+  }
+};
+const fxFlags = (): FxFlags => ({ bokeh: false, morph: 0, morphOut: 0 });
 const YEARS = Array.from({ length: 13 }, (_, i) => 2015 + i); // the last page torn is 2026, which reveals 2027
 
 // a laurel wreath: each side is a curved stem with pairs of pointed leaves, bigger at the bottom, smaller at the tips
@@ -64,8 +83,9 @@ function canRender3D() {
  * Netkathir opening (≈10 s, skippable):
  *  1. a calendar page turns 2015 → 2026,
  *  2. the real logo appears as a physical 3D object, with the "11 · YEARS OF EXCELLENCE" lockup and message,
- *  3. "Now entering the AI era." takes the screen, zooms through, and the site is revealed.
- * One timeline drives everything, the 3D scene mounts only while it is needed, and weak devices get a static logo.
+ *  3. the 3D scene dissolves and the site is revealed.
+ * It plays once per browser (see SEEN_KEY). One timeline drives everything, the 3D scene mounts only while it is needed,
+ * and weak devices get a static logo.
  */
 export default function Intro() {
   const [show, setShow] = useState(true); // rendered on the server so there is no flash of the site
@@ -83,7 +103,6 @@ export default function Intro() {
   const closed = useRef(false);
   const ldBar = useRef<HTMLSpanElement>(null);
   const fxEl = useRef<HTMLCanvasElement>(null);
-  const warpEl = useRef<HTMLCanvasElement>(null);
   const bigEl = useRef<HTMLSpanElement>(null);
 
   const resume = useCallback(() => {
@@ -103,6 +122,7 @@ export default function Intro() {
   const dismiss = useCallback(() => {
     if (closed.current) return;
     closed.current = true;
+    markIntroSeen(); // finished or skipped: don't show it again on refresh
     window.clearTimeout(gate.current.timer);
     tl.current?.kill();
     window.__nkIntro = "done";
@@ -116,9 +136,10 @@ export default function Intro() {
 
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) {
+    const preview = new URLSearchParams(window.location.search).has("introAt"); // dev aid: always plays
+    if (reduce || (!preview && hasSeenIntro())) {
       window.__nkIntro = "done";
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- reduced motion is only knowable on the client
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- reduced motion / the stored "seen" flag are only knowable on the client
       setShow(false);
       window.dispatchEvent(new Event("nk:intro-done"));
       return;
@@ -137,8 +158,8 @@ export default function Intro() {
     const fl = fxFlags();
     let engine: ReturnType<typeof createFx> | null = null;
     let fxTick: ((time: number, dt: number) => void) | null = null;
-    if (fxEl.current && warpEl.current) {
-      engine = createFx(fxEl.current, warpEl.current, fl);
+    if (fxEl.current) {
+      engine = createFx(fxEl.current, fl);
       const e = engine;
       fxTick = (_t: number, dt: number) => e.tick(dt / 1000);
       gsap.ticker.add(fxTick);
@@ -152,10 +173,7 @@ export default function Intro() {
       const sheets = sheetEls.current.filter(Boolean) as HTMLDivElement[];
       cur.textContent = "2015";
       gsap.set(sheets, { opacity: 0 });
-      gsap.set(".i-ch", { yPercent: 120, rotateX: -80, opacity: 0, transformPerspective: 700 });
-      gsap.set(".i-fbg, .i-warp, .i-flash, .i-shock, .i-plate", { opacity: 0 });
-      gsap.set(".i-shock", { scale: 0.2 });
-      gsap.set(".i-glow, .i-night, .i-big, .i-cap, .i-big-halo", { opacity: 0 });
+      gsap.set(".i-night, .i-big, .i-cap, .i-big-halo", { opacity: 0 });
 
       // ---- 1. calendar: the page turns from 2015 to 2026, slowing a little as it lands
       t.fromTo(".i-cal", { opacity: 0, y: 26, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: "power3.out" }, 0)
@@ -271,39 +289,20 @@ export default function Intro() {
         .fromTo(".i-star", { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.7, ease: "back.out(3)", stagger: 0.08 }, L + 1.5)
         .fromTo(".i-rule", { scaleX: 0 }, { scaleX: 1, duration: 0.8, ease: "power3.inOut" }, L + 1.35)
         .fromTo(".i-label", { opacity: 0, y: 10, letterSpacing: "0.7em" }, { opacity: 1, y: 0, letterSpacing: compact ? "0.18em" : "0.44em", duration: 0.9, ease: "power3.out" }, L + 1.5)
-        .fromTo(".i-m0", { opacity: 0, y: 14, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.9, ease: "power3.out" }, L + 2.0)
-        .to(".i-m0", { opacity: 0, y: -10, duration: 0.6, ease: "power2.in" }, L + 4.6)
-        .fromTo(".i-m1", { opacity: 0, y: 14, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 1.0, ease: "power3.out" }, L + 5.4)
-        .to(".i-m1", { opacity: 0, y: -10, duration: 0.6, ease: "power2.in" }, L + 8.0)
-        .fromTo(".i-m2", { opacity: 0, y: 14, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 1.0, ease: "power3.out" }, L + 8.8);
+        // the whole anniversary note arrives at once: a glass card rises in, then its words resolve together with a quick ripple
+        .fromTo(".i-msg", { opacity: 0, y: 18, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.9, ease: "power3.out" }, L + 1.9)
+        .fromTo(".i-msg-bar", { scaleX: 0 }, { scaleX: 1, duration: 1.1, ease: "power3.inOut" }, L + 2.1)
+        .fromTo(".i-w", { opacity: 0, y: 10, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.7, ease: "power3.out", stagger: 0.03 }, L + 2.2)
+        .fromTo(".i-msg-shine", { xPercent: -140 }, { xPercent: 140, duration: 1.3, ease: "power2.inOut" }, L + 3.3);
 
-      // ---- 3. dissolve the logo scene, then the AI-era finale takes the centre
-      const X = L + 12.3;
+      // ---- 3. dissolve the logo scene and reveal the site
+      const X = L + 8.4;
       t.to(".i-content, .i-fallback", { opacity: 0, y: -14, duration: 0.6, ease: "power2.in" }, X)
         .to(state, { burst: 1, duration: 0.7, ease: "power2.in" }, X)
         .to(".i-scene", { opacity: 0, duration: 0.5, ease: "power2.in" }, X + 0.15)
-        .call(() => setSceneOn(false), undefined, X + 0.75) // free the GPU before the finale
-        // warp tunnel opens on a deep emerald sky
-        .call(() => { fl.warpOn = true; }, undefined, X + 0.2)
-        .to(".i-fbg", { opacity: 1, duration: 1.0, ease: "power2.out" }, X + 0.2)
-        .to(".i-warp", { opacity: 1, duration: 0.8, ease: "power2.out" }, X + 0.3)
-        .to(fl, { warp: 1.2, duration: 1.6, ease: "power2.in" }, X + 0.3)
-        .to(".i-glow", { opacity: 1, scale: 1.5, duration: 1.2, ease: "power3.out" }, X + 0.9)
-        // the headline: letters rise and tilt into place
-        .to(".i-ch", { yPercent: 0, rotateX: 0, opacity: 1, duration: 0.9, ease: "back.out(1.6)", stagger: 0.035 }, X + 1.1)
-        .fromTo(".i-shock", { scale: 0.2, opacity: 0.9 }, { scale: 3, opacity: 0, duration: 1.5, ease: "power2.out", stagger: 0.18, immediateRender: false }, X + 1.3)
-        .to(".i-ai", { scale: 1.14, duration: 0.35, yoyo: true, repeat: 1, ease: "sine.inOut" }, X + 2.3)
-        // the logo card rises in with a 3D tilt, a gold light runs round its edge, and a shine sweeps across
-        .fromTo(".i-plate", { y: 70, rotateX: 62, scale: 0.7, opacity: 0, transformPerspective: 900 }, { y: 0, rotateX: 0, scale: 1, opacity: 1, duration: 1.1, ease: "back.out(1.6)" }, X + 2.0)
-        .fromTo(".i-plate-shine", { xPercent: -160 }, { xPercent: 160, duration: 1.1, ease: "power2.inOut" }, X + 3.0)
-        .to(".i-plate", { y: -7, duration: 1.1, yoyo: true, repeat: 1, ease: "sine.inOut" }, X + 3.1)
-        // hyper-jump: stars stretch, the headline rushes at the camera, light floods the screen, the site appears
-        .to(fl, { warp: 4.5, duration: 1.1, ease: "power3.in" }, X + 3.7)
-        .to(".i-finale", { scale: 3.4, opacity: 0, filter: "blur(10px)", duration: 0.95, ease: "power3.in" }, X + 4.05)
-        .to(".i-flash", { opacity: 1, duration: 0.5, ease: "power2.in" }, X + 4.4)
-        .add(() => window.dispatchEvent(new Event("nk:intro-reveal")), X + 4.8)
-        .to(root.current, { opacity: 0, duration: 0.9, ease: "power2.inOut" }, X + 4.85)
-        .call(() => { fl.warpOn = false; }, undefined, X + 5.8);
+        .call(() => setSceneOn(false), undefined, X + 0.75) // free the GPU
+        .add(() => window.dispatchEvent(new Event("nk:intro-reveal")), X + 0.5)
+        .to(root.current, { opacity: 0, duration: 0.9, ease: "power2.inOut" }, X + 0.55);
     }, root);
 
     // dev aid: /?introAt=6.5 freezes the intro at that moment (used to check the layout)
@@ -394,7 +393,7 @@ export default function Intro() {
   if (!show) return null;
 
   return (
-    <div ref={root} className="fixed inset-0 z-[120] overflow-hidden bg-[#f6faf6] text-ink" role="dialog" aria-label="Netkathir Technologies — 2015 to 2026, 11 years of excellence">
+    <div ref={root} data-nk-intro className="fixed inset-0 z-[120] overflow-hidden bg-[#f6faf6] text-ink" role="dialog" aria-label="Netkathir Technologies — 2015 to 2026, 11 years of excellence">
       {/* loader: shown until the page, fonts, images and 3D are ready */}
       <div className="ld absolute inset-0 z-30 flex flex-col items-center justify-center bg-[#f6faf6] px-6">
         <div className="pointer-events-none absolute inset-0 [background:radial-gradient(ellipse_55%_45%_at_50%_42%,rgba(34,150,80,0.18),transparent_70%),radial-gradient(ellipse_60%_40%_at_50%_100%,rgba(217,185,106,0.22),transparent_70%)]" />
@@ -519,8 +518,8 @@ export default function Intro() {
         <img src="/images/brand/netkathir-logo-hd.png" alt="Netkathir Technologies" className="i-fallback absolute left-1/2 top-[28%] w-[min(34rem,78vw)] -translate-x-1/2 -translate-y-1/2 opacity-0 drop-shadow-[0_18px_30px_rgba(20,83,45,0.25)]" />
       )}
 
-      <div className="i-content pointer-events-none absolute inset-x-0 top-[44%] flex flex-col items-center px-6 text-center">
-        <div className="i-eleven relative grid place-items-center opacity-0" style={{ width: "clamp(9.6rem,25vh,13.4rem)", height: "clamp(9.6rem,25vh,13.4rem)" }}>
+      <div className="i-content pointer-events-none absolute inset-x-0 top-[44%] flex flex-col items-center px-6 text-center max-sm:top-[41%] [@media(max-height:700px)]:top-[41%] [@media(max-height:700px)_and_(max-width:639px)]:top-[37%]">
+        <div className="i-eleven relative grid h-[clamp(7.4rem,min(25vh,46vw),13.4rem)] w-[clamp(7.4rem,min(25vh,46vw),13.4rem)] place-items-center opacity-0 [@media(max-height:700px)]:h-[7.4rem] [@media(max-height:700px)]:w-[7.4rem]">
           {/* slow rotating light rays */}
           <span aria-hidden className="absolute -inset-[70%] rounded-full opacity-80 [animation:nk-spin_32s_linear_infinite]" style={{ background: "repeating-conic-gradient(from 0deg, rgba(234,179,8,0.34) 0deg 3.5deg, transparent 3.5deg 15deg)", WebkitMaskImage: "radial-gradient(circle, #000 14%, transparent 62%)", maskImage: "radial-gradient(circle, #000 14%, transparent 62%)" }} />
           <span aria-hidden className="absolute -inset-[18%] rounded-full bg-[radial-gradient(circle,rgba(250,204,21,0.34),rgba(34,150,80,0.14)_55%,transparent_72%)]" />
@@ -589,53 +588,29 @@ export default function Intro() {
           <span className="i-label whitespace-nowrap rounded-full bg-[linear-gradient(100deg,#f3dc8f,#d9b254_50%,#f3dc8f)] px-4 py-1.5 font-display text-[0.62rem] font-bold uppercase text-[#3a2a05] opacity-0 shadow-[0_8px_18px_-8px_rgba(154,111,18,0.7)] sm:text-[0.78rem]">Years of Excellence</span>
           <span className="i-rule h-px w-6 shrink-0 origin-left scale-x-0 bg-gradient-to-r from-[#c9a24d] to-transparent sm:w-16" />
         </div>
-        <div className="relative mt-[clamp(1rem,3.4vh,2rem)] h-[clamp(7rem,19vh,10.5rem)] w-full max-w-3xl">
-          {MESSAGES.map((m, k) => (
-            <p key={k} className={`i-m${k} absolute inset-x-0 top-0 font-display text-[clamp(1.6rem,min(4.8vh,6vw),3rem)] font-semibold leading-tight tracking-[-0.02em] opacity-0 bg-[linear-gradient(100deg,#14532d,#15803d_55%,#b7791f)] bg-clip-text text-transparent`}>
-              {m}
-            </p>
-          ))}
-        </div>
-      </div>
-
-      {/* 3 — finale: deep emerald sky, warp tunnel, rising letters, logo on a plate, light flood */}
-      <div className="i-fbg pointer-events-none absolute inset-0 z-[5] opacity-0" style={{ background: "radial-gradient(ellipse 70% 60% at 50% 46%, #0f6b3a 0%, #064e2b 40%, #03231a 100%)" }} />
-      <canvas ref={warpEl} aria-hidden className="i-warp pointer-events-none absolute inset-0 z-[6] h-full w-full opacity-0" />
-      <div className="i-finale pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-6 text-center" style={{ perspective: "900px" }}>
-        <div className="i-glow absolute h-[min(42rem,90vw)] w-[min(42rem,90vw)] scale-75 rounded-full bg-[radial-gradient(circle,rgba(250,204,21,0.38),rgba(34,197,94,0.22)_45%,transparent_70%)] opacity-0" />
-        {[0, 1, 2].map((n) => (
-          <span key={n} className="i-shock absolute h-[min(30rem,80vw)] w-[min(30rem,80vw)] rounded-full border-2 border-[#fde68a] opacity-0 shadow-[0_0_30px_rgba(250,204,21,0.6)]" />
-        ))}
-        <h2 className="relative -translate-y-[3vh] font-display text-[clamp(2rem,min(6.6vw,14vh),7rem)] font-bold leading-[1.04] tracking-tight [filter:drop-shadow(0_0_22px_rgba(134,239,172,0.5))_drop-shadow(0_6px_18px_rgba(0,0,0,0.3))]">
-          {FINALE.map((w, i) => {
-            const ai = w === "AI";
-            return (
-              <span key={i} className={`mr-[0.24em] inline-block px-[0.04em] pb-[0.2em] align-top last:mr-0 [clip-path:inset(-120%_-60%_-0.35em_-60%)] ${ai ? "i-ai [filter:drop-shadow(0_0_14px_rgba(250,204,21,0.9))_drop-shadow(0_0_34px_rgba(250,204,21,0.5))]" : ""}`}>
-                {w.split("").map((ch, k) => (
-                  <span key={k} className={`i-ch inline-block ${ai ? "text-[#fde68a]" : "text-white"}`}>{ch}</span>
-                ))}
+        {/* the anniversary note: one short paragraph on a glass card, gold on the key phrases */}
+        <div className="i-msg relative mt-[clamp(0.9rem,3vh,1.9rem)] w-full max-w-[min(38rem,100%)] overflow-hidden rounded-[1.4rem] border border-white bg-white/75 px-5 pb-4 pt-5 opacity-0 shadow-[0_24px_60px_-30px_rgba(20,83,45,0.55),0_0_0_1px_rgba(201,162,77,0.22)] sm:px-8 sm:pb-5 sm:pt-6 [@media(max-height:700px)]:px-4 [@media(max-height:700px)]:pb-3 [@media(max-height:700px)]:pt-4">
+          <span aria-hidden className="i-msg-bar absolute inset-x-8 top-0 h-[3px] origin-center rounded-b bg-gradient-to-r from-transparent via-[#d4a944] to-transparent" />
+          <span aria-hidden className="i-msg-shine pointer-events-none absolute inset-y-0 left-0 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/80 to-transparent" />
+          <p className="relative text-balance font-display text-[clamp(0.98rem,min(2.5vh,3.9vw),1.4rem)] font-medium leading-[1.55] tracking-[-0.01em] text-[#14532d] [@media(max-height:700px)]:text-[0.86rem] [@media(max-height:700px)]:leading-[1.45]">
+            {NOTE_WORDS.map(({ w, hl }, k) => (
+              <span
+                key={k}
+                className={`i-w mr-[0.27em] inline-block opacity-0 last:mr-0 ${hl ? "font-semibold bg-[linear-gradient(100deg,#9a6f12,#d4a944_55%,#8a6414)] bg-clip-text text-transparent" : ""}`}
+              >
+                {w}
               </span>
-            );
-          })}
-        </h2>
-        {/* the logo card: white glass plate, a gold light circling its edge, shine sweep */}
-        <div className="i-plate relative mt-10 overflow-hidden rounded-[2rem] p-[3px] shadow-[0_34px_80px_-24px_rgba(0,0,0,0.65),0_0_70px_rgba(250,204,21,0.4)]">
-          <span aria-hidden className="absolute -inset-[80%] [animation:nk-spin_5s_linear_infinite]" style={{ background: "conic-gradient(from 0deg, transparent 0deg, #fde68a 40deg, #facc15 70deg, #22c55e 110deg, transparent 150deg, transparent 360deg)" }} />
-          <div className="relative overflow-hidden rounded-[calc(2rem-3px)] bg-[linear-gradient(160deg,#ffffff,#f1fbf4)] px-10 py-7">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/images/brand/netkathir-logo-hd.png" alt="Netkathir Technologies" className="relative w-[min(16rem,56vw)]" />
-            <span aria-hidden className="i-plate-shine pointer-events-none absolute inset-y-0 left-0 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/90 to-transparent" />
-          </div>
+            ))}
+          </p>
         </div>
       </div>
 
-      {/* celebration canvas (fireworks + gold glitter, drawn behind the calendar card) and the light flood used by the transition */}
+      {/* celebration canvas (fireworks + gold glitter, drawn behind the calendar card) */}
       <canvas ref={fxEl} aria-hidden className="i-fx pointer-events-none absolute inset-0 z-[30] h-full w-full" />
-      <div className="i-flash pointer-events-none absolute inset-0 z-[55] opacity-0" style={{ background: "radial-gradient(circle at 50% 46%, #ffffff 0%, #fff7d6 35%, #f6faf6 100%)" }} />
 
       <button
         onClick={dismiss}
-        className="group absolute bottom-6 right-6 z-40 flex items-center gap-2 rounded-full bg-[#14532d] px-5 py-2.5 text-[0.75rem] font-bold uppercase tracking-[0.24em] text-white shadow-[0_10px_28px_-8px_rgba(20,83,45,0.7)] transition-all duration-300 hover:bg-[#166534] hover:shadow-[0_14px_34px_-8px_rgba(20,83,45,0.85)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16a34a] sm:bottom-8 sm:right-8"
+        className="group absolute bottom-6 right-6 z-40 flex items-center gap-2 rounded-full bg-[#14532d] px-5 py-2.5 text-[0.75rem] font-bold uppercase tracking-[0.24em] text-white shadow-[0_10px_28px_-8px_rgba(20,83,45,0.7)] transition-all duration-300 hover:bg-[#166534] hover:shadow-[0_14px_34px_-8px_rgba(20,83,45,0.85)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16a34a] max-sm:bottom-auto max-sm:right-4 max-sm:top-4 sm:bottom-8 sm:right-8 [@media(max-height:700px)]:bottom-auto [@media(max-height:700px)]:top-4"
         aria-label="Skip the introduction"
       >
         Skip

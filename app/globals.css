@@ -34,6 +34,10 @@ html {
   background: var(--bg);
   scroll-padding-top: 5.5rem;
 }
+/* the opening has already played in this browser: never paint its overlay (class is set by an inline script before first paint) */
+html.nk-intro-seen [data-nk-intro] {
+  display: none !important;
+}
 html.lenis,
 html.lenis body {
   height: auto;

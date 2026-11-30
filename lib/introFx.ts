@@ -1,12 +1,9 @@
 /* Canvas effects for the opening.
    - 2027 reveal: the calendar's year breaks into thousands of points of gold light that swirl across the screen and
      rebuild a monumental "2027" (sampled from the real DOM text, so it lines up exactly), over drifting gold bokeh.
-   - Finale: a warp-speed star tunnel.
    Plain 2D canvas, one shared ticker, nothing runs unless a flag is on. */
 
 export type FxFlags = {
-  warpOn: boolean;
-  warp: number;
   kill?: boolean;
   bokeh?: boolean;
   morph?: number; // 0 → 1: particles travel from the calendar year to the big year
@@ -19,9 +16,6 @@ type P = {
   delay: number; size: number; ph: number; hue: number; dx: number; dy: number;
 };
 type Bokeh = { x: number; y: number; r: number; vy: number; vx: number; a: number; gold: boolean; ph: number };
-type Star = { a: number; z: number; sp: number; col: string };
-
-const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
 
 function glowSprite(r: number, g: number, b: number) {
   const c = document.createElement("canvas");
@@ -102,9 +96,8 @@ function sampleText(el: HTMLElement, gap: number) {
   return pts;
 }
 
-export function createFx(fxCv: HTMLCanvasElement, wpCv: HTMLCanvasElement, f: FxFlags) {
+export function createFx(fxCv: HTMLCanvasElement, f: FxFlags) {
   const fx = fxCv.getContext("2d")!;
-  const wp = wpCv.getContext("2d")!;
   let W = 0;
   let H = 0;
   let dpr = 1;
@@ -112,12 +105,11 @@ export function createFx(fxCv: HTMLCanvasElement, wpCv: HTMLCanvasElement, f: Fx
     dpr = Math.min(window.devicePixelRatio || 1, 1.25); // soft glows don't need retina resolution; keeps every frame cheap
     W = window.innerWidth;
     H = window.innerHeight;
-    for (const c of [fxCv, wpCv]) {
+    for (const c of [fxCv]) {
       c.width = Math.round(W * dpr);
       c.height = Math.round(H * dpr);
     }
     fx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    wp.setTransform(dpr, 0, 0, dpr, 0, 0);
   };
   resize();
 
@@ -129,10 +121,8 @@ export function createFx(fxCv: HTMLCanvasElement, wpCv: HTMLCanvasElement, f: Fx
 
   let parts: P[] = [];
   const bokeh: Bokeh[] = [];
-  const stars: Star[] = Array.from({ length: 280 }, () => ({ a: Math.random() * Math.PI * 2, z: Math.random(), sp: 0.5 + Math.random() * 0.9, col: pick(["#fde68a", "#86efac", "#ffffff", "#facc15", "#4ade80"]) }));
   let t = 0;
   let dirty = false;
-  let wpDirty = false;
 
   const spawnBokeh = () => {
     bokeh.length = 0;
@@ -272,55 +262,16 @@ export function createFx(fxCv: HTMLCanvasElement, wpCv: HTMLCanvasElement, f: Fx
     fx.globalCompositeOperation = "source-over";
   };
 
-  const tickWarp = (dt: number) => {
-    if (!f.warpOn) {
-      if (wpDirty) {
-        wp.clearRect(0, 0, W, H);
-        wpDirty = false;
-      }
-      return;
-    }
-    wpDirty = true;
-    wp.clearRect(0, 0, W, H);
-    const cx = W / 2;
-    const cy = H * 0.46;
-    const R = Math.hypot(W, H) * 0.62;
-    const speed = 0.12 + f.warp * 0.85;
-    wp.lineCap = "round";
-    for (const s of stars) {
-      const z0 = s.z;
-      s.z -= dt * speed * s.sp;
-      if (s.z <= 0.02) {
-        s.z = 1;
-        s.a = Math.random() * Math.PI * 2;
-        continue;
-      }
-      const r1 = Math.pow(1 - s.z, 2.3) * R + 4;
-      const r0 = Math.pow(1 - Math.min(1, s.z + (z0 - s.z) * (1 + f.warp * 3)), 2.3) * R + 4;
-      const cs = Math.cos(s.a);
-      const sn = Math.sin(s.a);
-      wp.strokeStyle = s.col;
-      wp.globalAlpha = Math.min(1, (1 - s.z) * 1.5);
-      wp.lineWidth = 0.8 + (1 - s.z) * (1.2 + f.warp * 1.6);
-      wp.beginPath();
-      wp.moveTo(cx + cs * r0, cy + sn * r0);
-      wp.lineTo(cx + cs * r1, cy + sn * r1);
-      wp.stroke();
-    }
-    wp.globalAlpha = 1;
-  };
 
   return {
     tick: (dtSec: number) => {
       const dt = Math.min(dtSec, 0.05);
       tickFx(dt);
-      tickWarp(dt);
     },
     formText,
     resize,
     clear: () => {
       fx.clearRect(0, 0, W, H);
-      wp.clearRect(0, 0, W, H);
     },
   };
 }

@@ -92,7 +92,7 @@ export function FlightJourney({ kicker, title, stops }: { kicker: string; title:
         const q = p.getPointAtLength(v * len);
         plane.setAttribute("transform", `translate(${q.x.toFixed(2)} ${q.y.toFixed(2)}) rotate(${((Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI).toFixed(2)})`);
         tr.style.strokeDashoffset = String(len * (1 - v));
-        const reached = FRACS.filter((f) => v >= f - 0.02).length;
+        const reached = FRACS.filter((f) => v >= f - 0.02).length; // a stage card appears only once the plane flies up to it
         FRACS.forEach((f, i) => {
           const now = i < reached ? 1 : 0; // a stage stays fully visible once the plane has reached it
           if (now === on[i]) return;
@@ -108,10 +108,11 @@ export function FlightJourney({ kicker, title, stops }: { kicker: string; title:
       const tl = gsap.timeline({ scrollTrigger: {
           trigger: root,
           start: "top top",
-          end: "+=4200",
+          end: () => `+=${Math.max(5000, Math.round(window.innerHeight * 6))}`, // plenty of scroll per stage, so a quick scroll still shows every card
           pin: true,
-          scrub: 0.7,
+          scrub: true, // lock plane to scroll — lagged scrub was overshooting into the next section
           anticipatePin: 1,
+          fastScrollEnd: true,
           invalidateOnRefresh: true,
         },
       });
@@ -256,7 +257,20 @@ export function FlyAnywhere({ lead, items, mark, caption }: { lead: string; item
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       const st = { p: 0 };
       paint(0);
-      const tl = gsap.timeline({ scrollTrigger: { trigger: root, start: "top top", end: `+=${n * 170}`, pin: true, scrub: 0.6, anticipatePin: 1 } });
+      // Enough distance per item that a wheel flick can't whip through the whole list (the wheel governor in Effects also caps the speed here).
+      // scrub:true + fastScrollEnd keep the list locked to the wheel (no lag catch-up jump on exit).
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: root,
+          start: "top top",
+          end: () => `+=${Math.max(n * 440, Math.round(n * window.innerHeight * 0.5))}`,
+          pin: true,
+          scrub: true,
+          anticipatePin: 1,
+          fastScrollEnd: true,
+          invalidateOnRefresh: true,
+        },
+      });
       tl.to(st, { p: 1, ease: "none", duration: 1, onUpdate: () => paint(st.p) }, 0);
       if (word) tl.fromTo(word, { xPercent: 12 }, { xPercent: -22, ease: "none", duration: 1 }, 0);
       if (line) tl.fromTo(line, { scaleX: 0.25 }, { scaleX: 1, ease: "none", duration: 0.25 }, 0);

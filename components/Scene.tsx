@@ -16,7 +16,7 @@ type Stage = { x: number; y: number; s: number; pal: [string, string, string] };
 const MOBILE_3D = new Set(["/", "/about", "/contact"]);
 
 /** sub-pages use their section's 3D stage (an article at /blogs/<slug> looks like /blogs) */
-const sectionOf = (p: string) => (p.startsWith("/blogs/") ? "/blogs" : p);
+const sectionOf = (p: string) => (p.startsWith("/blogs/") || p === "/privacy-policy" || p === "/terms-and-conditions" ? "/blogs" : p); // legal pages are plain reading pages: they borrow the calm blog stage (no 3D object)
 
 const STAGES: Record<string, Stage> = {
   "/": { x: 3.2, y: -0.05, s: 0.95, pal: ["#14532d", "#16a34a", "#eab308"] },

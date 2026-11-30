@@ -29,9 +29,15 @@ export const metadata: Metadata = {
   },
 };
 
+const INTRO_SEEN_SCRIPT = `try{if(localStorage.getItem("nk-intro-seen")==="1")document.documentElement.classList.add("nk-intro-seen")}catch(e){}`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning className={`${sans.variable} ${mono.variable}`}>
+      <head>
+        {/* runs before first paint: if the intro was already played in this browser, hide its server-rendered overlay so it never flashes */}
+        <script dangerouslySetInnerHTML={{ __html: INTRO_SEEN_SCRIPT }} />
+      </head>
       <body suppressHydrationWarning>
         {/* SiteOnly reads the path (hides the site chrome on /admin); Suspense keeps dynamic routes like /blogs/[slug] streamable */}
         <Suspense fallback={null}>

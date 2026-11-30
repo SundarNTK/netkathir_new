@@ -35,7 +35,30 @@ export default function Effects() {
 
   // Smooth scroll (held while the anniversary intro plays)
   useEffect(() => {
-    const lenis = new Lenis({ lerp: 0.14, wheelMultiplier: 1.05 });
+    // Slightly softer wheel + lower lerp so pinned ScrollTriggers (FlyAnywhere, FlightJourney, …)
+    // don't get overshot when Lenis is still coasting after the pin releases.
+    // Wheel governor for pinned sections: a hard trackpad flick (or a spun wheel) used to carry the page straight through
+    // a pinned section, so its cards / list items never had time to show. While the scroll is heading into or through a pin,
+    // wheel input is paused whenever the page is already more than MAX_LEAD px behind where the visitor asked it to be.
+    // Gentle scrolling never reaches that limit, and everywhere else on the page nothing is throttled.
+    const MAX_LEAD = 320;
+    const lenis: Lenis = new Lenis({
+      lerp: 0.1,
+      wheelMultiplier: 0.85,
+      touchMultiplier: 0.9,
+      virtualScroll: ({ deltaY, event }) => {
+        if (!event.type.includes("wheel") || event.ctrlKey || !deltaY) return true;
+        const cur = lenis.animatedScroll;
+        const next = lenis.targetScroll + deltaY;
+        if (Math.abs(lenis.targetScroll - cur) <= MAX_LEAD) return true; // caught up (judged before this tick, so a single big tick is never refused)
+        const lo = Math.min(cur, next);
+        const hi = Math.max(cur, next);
+        const near = ScrollTrigger.getAll().some((t) => t.pin && lo <= t.end && hi >= t.start - window.innerHeight * 0.5);
+        if (!near) return true;
+        if (event.cancelable) event.preventDefault();
+        return false; // drop this tick; the next ones are accepted as soon as the page has caught up
+      },
+    });
     lenisRef.current = lenis;
     if (window.__nkIntro === "playing") lenis.stop();
     const resume = () => lenis.start();
@@ -46,6 +69,9 @@ export default function Effects() {
     const smooth = () => gsap.ticker.lagSmoothing(0);
     if (window.__nkIntro === "playing") window.addEventListener("nk:intro-done", smooth, { once: true });
     else smooth();
+    // Keep Lenis's measured page height in sync whenever ScrollTrigger remasures pins/spacers.
+    const onRefresh = () => lenis.resize();
+    ScrollTrigger.addEventListener("refresh", onRefresh);
     const onMenu = (e: Event) => {
       const open = (e as CustomEvent<boolean>).detail;
       if (open) lenis.stop();
@@ -56,6 +82,7 @@ export default function Effects() {
       window.removeEventListener("nk:menu", onMenu);
       window.removeEventListener("nk:intro-done", resume);
       window.removeEventListener("nk:intro-done", smooth);
+      ScrollTrigger.removeEventListener("refresh", onRefresh);
       gsap.ticker.remove(tick);
       lenis.destroy();
     };
@@ -70,6 +97,7 @@ export default function Effects() {
   // Page-transition choreography shared by link clicks and any other navigation
   const viaClick = useRef(false); // true while the loader screen is covering the page
   const slowTimer = useRef(0);
+  const navTok = useRef(0);
   const firstRun = useRef(true);
   const playCover = useCallback((label: string, withStrips: boolean) => {
     const nm = document.querySelector<HTMLElement>(".pt-name");
@@ -145,6 +173,12 @@ export default function Effects() {
         window.scrollTo(0, 0);
         document.documentElement.scrollTop = 0;
         router.push(dest, { scroll: false }); // we reset the scroll ourselves (Next's own scroll could land on a pinned section)
+        // The pinned sections of this page were released above. If the next page is very slow (or never arrives), this page would
+        // stay on screen without its scroll animations, so fall back to a normal page load.
+        const tok = ++navTok.current;
+        window.setTimeout(() => {
+          if (navTok.current === tok) window.location.assign(dest); // still the same navigation, and no page has arrived since
+        }, 8000);
       });
       slowTimer.current = window.setTimeout(() => {
         viaClick.current = true;
@@ -222,9 +256,15 @@ export default function Effects() {
 
     // The page has arrived. If the loader screen is up, lift it. If the page came quickly there is no loader at all.
     window.clearTimeout(slowTimer.current);
-    // Kill ALL stale ScrollTrigger instances from the previous page — pinned sections (FlightJourney, FlyAnywhere)
-    // hold their scroll position alive across navigations and make the new page appear mid-scroll.
-    ScrollTrigger.getAll().forEach((t) => t.kill());
+    navTok.current++; // a page has arrived: cancels the "next page never came" fallback
+    // Remove ScrollTriggers left over from the previous page — pinned sections (FlightJourney, FlyAnywhere) hold their
+    // scroll position alive across navigations and make the new page appear mid-scroll. Only the ones whose element is gone:
+    // on a reload / back-forward the new page's own sections can mount (and create their triggers) BEFORE this effect runs,
+    // and killing those left the pins dead, so the scroll just ran through the sections without playing them.
+    ScrollTrigger.getAll().forEach((t) => {
+      const el = t.trigger;
+      if (el && !el.isConnected) t.kill();
+    });
     ScrollTrigger.clearScrollMemory();
     // the new page eases in (opacity only, so pinned sections keep working)
     // The page stays invisible until its headline/reveal animations have been prepared (build() below), then eases in, so
@@ -276,6 +316,10 @@ export default function Effects() {
     let refresh: ReturnType<typeof setTimeout> | undefined;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let ro: ResizeObserver | undefined;
+    let cancelled = false;
+    const onLoadRefresh = () => {
+      if (!cancelled) window.setTimeout(() => !cancelled && ScrollTrigger.refresh(), 120);
+    };
 
     const build = () => {
       if (reduce) {
@@ -466,10 +510,11 @@ export default function Effects() {
         // cards drift at different speeds (data-rise="1" / "-1") and their pictures slide inside the frame (data-pimg)
         gsap.utils.toArray<HTMLElement>("[data-rise]").forEach((el) => {
           const d = Number(el.dataset.rise) || 1;
-          gsap.fromTo(el, { y: d * 46 }, { y: d * -46, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: 0.8 } });
+          // Smaller drift + scrub:true keeps the Explore cards locked to scroll (no laggy "skip")
+          gsap.fromTo(el, { y: d * 28 }, { y: d * -28, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true } });
         });
         gsap.utils.toArray<HTMLElement>("[data-pimg]").forEach((el) => {
-          gsap.fromTo(el, { yPercent: -7, scale: 1.08 }, { yPercent: 7, scale: 1, ease: "none", scrollTrigger: { trigger: el.parentElement, start: "top bottom", end: "bottom top", scrub: 0.6 } });
+          gsap.fromTo(el, { yPercent: -5, scale: 1.06 }, { yPercent: 5, scale: 1, ease: "none", scrollTrigger: { trigger: el.parentElement, start: "top bottom", end: "bottom top", scrub: true } });
         });
 
         // content cards sweep in from alternating sides as their row scrolls up, and sink a little as they leave
@@ -497,6 +542,11 @@ export default function Effects() {
       });
       fadeIn();
       refresh = setTimeout(() => ScrollTrigger.refresh(), 150);
+      // pins are measured from the page above them: measure again once every image and font has landed
+      if (document.readyState !== "complete") window.addEventListener("load", onLoadRefresh, { once: true });
+      document.fonts?.ready.then(() => {
+        if (!cancelled) window.setTimeout(() => !cancelled && ScrollTrigger.refresh(), 120);
+      });
       // images, fonts and the 3D canvas keep changing the page height after the first measure; pinned sections must be re-measured
       // or they unpin late and the next section slides over them. Re-measure (debounced) whenever the page height settles on a new value.
       let lastH = document.documentElement.scrollHeight;
@@ -514,10 +564,23 @@ export default function Effects() {
     // First load: build page animations when the intro starts dissolving, so the hero animates in as it fades.
     const onReveal = () => build();
     if (introPlaying) window.addEventListener("nk:intro-reveal", onReveal, { once: true });
-    else timer = setTimeout(build, 120);
-
+    else {
+      // A hard load (refresh / direct link): wait until React has hydrated the page, otherwise the headline splitting below
+      // rewrites server HTML that React has not claimed yet (hydration mismatch). Client-side navigations are always ready.
+      // React tags every DOM node it has claimed with a "__reactFiber$…" key, so that is a direct "hydrated yet?" check.
+      const claimed = (el: Element) => Object.keys(el).some((k) => k.startsWith("__reactFiber$"));
+      const pageReady = () => Array.from(document.querySelectorAll("main [data-split], main [data-highlight], main [data-reveal], main [data-stagger], main [data-count], main [data-batch], main [data-tilt]")).every(claimed);
+      const waitStart = performance.now();
+      const poll = () => {
+        if (pageReady() || performance.now() - waitStart > 4000) timer = setTimeout(build, 60); // never wait forever
+        else timer = setTimeout(poll, 40);
+      };
+      timer = setTimeout(poll, 100);
+    }
     return () => {
       window.removeEventListener("nk:intro-reveal", onReveal);
+      window.removeEventListener("load", onLoadRefresh);
+      cancelled = true;
       if (refresh) clearTimeout(refresh);
       if (timer) clearTimeout(timer);
       clearTimeout(fadeT);
