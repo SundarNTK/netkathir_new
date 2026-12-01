@@ -20,7 +20,7 @@ export default function Founder() {
           width={1000}
           height={1499}
           sizes="(min-width: 1024px) 20rem, 90vw"
-          className="absolute left-1/2 top-[-46%] z-10 h-[188%] w-[188%] max-w-none -translate-x-1/2 object-cover object-[center_16%] drop-shadow-[0_18px_28px_rgba(30,20,100,0.28)]"
+          className="absolute left-1/2 top-[-22%] z-10 h-[150%] w-[150%] max-w-none -translate-x-1/2 object-cover object-[center_8%] drop-shadow-[0_18px_28px_rgba(30,20,100,0.28)]"
         />
         <div className="absolute inset-x-2.5 bottom-2.5 z-30 overflow-hidden rounded-xl border border-[#f3d98a] bg-gradient-to-br from-[#fff3c4] via-[#f5cf6b] to-[#c9922b] px-3 py-2 shadow-[0_14px_28px_-14px_rgba(160,110,20,0.75),inset_0_1px_0_rgba(255,255,255,0.7)] sm:inset-x-3 sm:bottom-3 sm:px-3.5">
           <span className="pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/60 to-transparent [animation:tag-shine_4.5s_ease-in-out_infinite]" />
