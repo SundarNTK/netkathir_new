@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { readCache, writeCache } from "./cache";
 import { useRouter } from "next/navigation";
+import { ADMIN_PANEL } from "@/lib/adminPath";
 import RichEditor from "./RichEditor";
 import { Confirm, DateTimePicker, Icon, IconButton, PageHead, SearchBox, Segmented, Select, Stat, StatusPill, Toast, btnGhost, btnPrimary, field } from "./ui";
 
@@ -85,7 +86,7 @@ export default function BlogsAdmin() {
     setError("");
     try {
       const res = await fetch("/api/admin/blogs", { cache: "no-store" });
-      if (res.status === 401) return router.replace("/admin/login");
+      if (res.status === 401) return router.replace(`${ADMIN_PANEL}/login`);
       const j = await res.json();
       if (!res.ok) throw new Error(j.error || "Could not load posts");
       setPosts(j);
@@ -143,7 +144,7 @@ export default function BlogsAdmin() {
     setOpening(p.id);
     try {
       const res = await fetch(`/api/admin/blogs/${p.id}`, { cache: "no-store" });
-      if (res.status === 401) return router.replace("/admin/login");
+      if (res.status === 401) return router.replace(`${ADMIN_PANEL}/login`);
       const full: Post = await res.json();
       if (!res.ok) throw new Error((full as unknown as { error?: string }).error || "Could not open the post");
       setDraft({

@@ -43,7 +43,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID && <script dangerouslySetInnerHTML={{ __html: CONSENT_DEFAULT_SCRIPT }} />}
       </head>
       <body suppressHydrationWarning>
-        {/* SiteOnly reads the path (hides the site chrome on /admin); Suspense keeps dynamic routes like /blogs/[slug] streamable */}
+        {/* SiteOnly reads the path (hides the site chrome on the staff panel); Suspense keeps dynamic routes like /blogs/[slug] streamable */}
         <Suspense fallback={null}>
           <SiteOnly>
             <Intro />

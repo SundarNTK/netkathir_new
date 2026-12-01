@@ -4,6 +4,7 @@ import Script from "next/script";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { readConsent } from "@/lib/consent";
+import { ADMIN_PANEL } from "@/lib/adminPath";
 
 const GA_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
 
@@ -15,7 +16,7 @@ declare global {
 }
 
 /**
- * Google Analytics 4. Loads only when NEXT_PUBLIC_GA_MEASUREMENT_ID is set, never on /admin, and only after the visitor has accepted
+ * Google Analytics 4. Loads only when NEXT_PUBLIC_GA_MEASUREMENT_ID is set, never on the staff panel, and only after the visitor has accepted
  * analytics cookies: no Google script is requested and no event is sent before that.
  */
 export default function Analytics() {
@@ -33,7 +34,7 @@ export default function Analytics() {
 
   // client-side navigations don't reload the page, so send each new page view ourselves
   useEffect(() => {
-    if (!GA_ID || !allowed || path.startsWith("/admin")) return;
+    if (!GA_ID || !allowed || path.startsWith(ADMIN_PANEL)) return;
     if (!counted.current) {
       counted.current = true; // the config call below already counts the page that was open when consent was given
       return;
@@ -46,7 +47,7 @@ export default function Analytics() {
     if (!allowed) counted.current = false;
   }, [allowed]);
 
-  if (!GA_ID || !allowed || path.startsWith("/admin")) return null;
+  if (!GA_ID || !allowed || path.startsWith(ADMIN_PANEL)) return null;
   return (
     <>
       <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} strategy="afterInteractive" />

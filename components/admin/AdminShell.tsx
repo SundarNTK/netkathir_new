@@ -4,10 +4,11 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { Icon, type IconName } from "./ui";
+import { ADMIN_PANEL } from "@/lib/adminPath";
 
 const MENU: { href: string; label: string; hint: string; icon: IconName }[] = [
-  { href: "/admin/blogs", label: "Blogs", hint: "Write & publish", icon: "doc" },
-  { href: "/admin/contacts", label: "Enquiries", hint: "Contact submissions", icon: "inbox" },
+  { href: `${ADMIN_PANEL}/blogs`, label: "Blogs", hint: "Write & publish", icon: "doc" },
+  { href: `${ADMIN_PANEL}/contacts`, label: "Enquiries", hint: "Contact submissions", icon: "inbox" },
 ];
 
 export default function AdminShell({ children }: { children: React.ReactNode }) {
@@ -15,12 +16,12 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
   const router = useRouter();
   const [busy, setBusy] = useState(false);
 
-  if (path === "/admin/login") return <div className="adm-bg min-h-screen">{children}</div>;
+  if (path === `${ADMIN_PANEL}/login`) return <div className="adm-bg min-h-screen">{children}</div>;
 
   async function logout() {
     setBusy(true);
     await fetch("/api/admin/logout", { method: "POST" }).catch(() => {});
-    router.replace("/admin/login");
+    router.replace(`${ADMIN_PANEL}/login`);
     router.refresh();
   }
 
@@ -28,7 +29,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
     <div className="adm-bg min-h-screen text-[#10231a] lg:grid lg:grid-cols-[17.5rem_1fr]">
       <aside className="sticky top-0 z-30 lg:h-screen lg:p-3">
         <div className="flex items-center gap-3 border-b border-[#14532d]/10 bg-white/90 px-4 py-3 backdrop-blur lg:h-full lg:flex-col lg:items-stretch lg:gap-0 lg:rounded-[1.75rem] lg:border lg:px-4 lg:py-5 lg:shadow-[0_30px_60px_-44px_rgba(20,83,45,0.7)]">
-          <Link href="/admin/blogs" className="flex items-center gap-3 lg:mb-7 lg:px-2">
+          <Link href={`${ADMIN_PANEL}/blogs`} className="flex items-center gap-3 lg:mb-7 lg:px-2">
             <span className="grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br from-[#f0fdf4] to-[#dcfce7] ring-1 ring-[#14532d]/10">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/images/brand/netkathir-emblem.png" alt="" className="h-7 w-7 object-contain" />

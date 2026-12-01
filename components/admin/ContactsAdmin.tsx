@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { readCache, writeCache } from "./cache";
 import { exportContactsCsv, exportContactsXlsx } from "./exportContacts";
 import { useRouter } from "next/navigation";
+import { ADMIN_PANEL } from "@/lib/adminPath";
 import { Icon, IconButton, PageHead, SearchBox, Select, Stat, btnGhost, btnPrimary } from "./ui";
 
 type Row = {
@@ -49,7 +50,7 @@ export default function ContactsAdmin() {
     setSpin(true);
     try {
       const res = await fetch("/api/admin/contacts", { cache: "no-store" });
-      if (res.status === 401) return router.replace("/admin/login");
+      if (res.status === 401) return router.replace(`${ADMIN_PANEL}/login`);
       const j = await res.json();
       if (!res.ok) throw new Error(j.error || "Could not load submissions");
       setRows(j);

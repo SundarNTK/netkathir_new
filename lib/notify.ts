@@ -2,6 +2,7 @@
 // and an email to the team (Resend). Both are optional: each one is skipped when its env key is missing,
 // and a failure is logged without affecting the visitor (the submission is already saved in Supabase).
 import { SITE } from "@/lib/data";
+import { ADMIN_PANEL } from "@/lib/adminPath";
 
 export type ContactNotice = {
   full_name: string;
@@ -53,7 +54,7 @@ export async function notifyTeams(c: ContactNotice) {
     actions: [
       { type: "Action.OpenUrl", title: "Reply by email", url: `mailto:${c.email}?subject=${encodeURIComponent("Re: your enquiry to Netkathir Technologies")}` },
       ...(c.phone ? [{ type: "Action.OpenUrl", title: "Call", url: `tel:${c.phone.replace(/[^\d+]/g, "")}` }] : []),
-      { type: "Action.OpenUrl", title: "Open admin", url: `${SITE_URL}/admin/contacts` },
+      { type: "Action.OpenUrl", title: "Open admin", url: `${SITE_URL}${ADMIN_PANEL}/contacts` },
     ],
   };
   const res = await fetch(url, {
@@ -96,7 +97,7 @@ export async function emailTeam(c: ContactNotice) {
       <div style="margin:14px 12px 0;padding:14px 16px;background:#f0fdf4;border-left:4px solid #22c55e;border-radius:8px;color:#10231a;font-size:14px;line-height:1.6;white-space:pre-wrap">${esc(c.message)}</div>
       <div style="margin:20px 12px 0">
         <a href="mailto:${esc(c.email)}" style="display:inline-block;background:#15803d;color:#fff;text-decoration:none;font-weight:bold;padding:10px 18px;border-radius:10px;font-size:14px">Reply to ${esc(c.full_name)}</a>
-        <a href="${SITE_URL}/admin/contacts" style="display:inline-block;margin-left:8px;color:#15803d;font-weight:bold;font-size:14px;padding:10px 6px">Open admin →</a>
+        <a href="${SITE_URL}${ADMIN_PANEL}/contacts" style="display:inline-block;margin-left:8px;color:#15803d;font-weight:bold;font-size:14px;padding:10px 6px">Open admin →</a>
       </div>
     </div>
   </div></body></html>`;

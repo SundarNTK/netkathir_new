@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Icon, btnPrimary, field } from "./ui";
+import { ADMIN_PANEL } from "@/lib/adminPath";
 
 export default function LoginForm() {
   const [error, setError] = useState("");
@@ -23,7 +24,7 @@ export default function LoginForm() {
       if (!res.ok) throw new Error(j.error || "Sign in failed");
       const next = new URLSearchParams(window.location.search).get("next");
       // only follow admin-internal paths
-      window.location.assign(next && next.startsWith("/admin/") ? next : "/admin/blogs");
+      window.location.assign(next && next.startsWith(`${ADMIN_PANEL}/`) ? next : `${ADMIN_PANEL}/blogs`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Sign in failed");
       setBusy(false);
