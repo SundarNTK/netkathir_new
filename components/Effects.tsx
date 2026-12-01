@@ -41,22 +41,31 @@ export default function Effects() {
     // a pinned section, so its cards / list items never had time to show. While the scroll is heading into or through a pin,
     // wheel input is paused whenever the page is already more than MAX_LEAD px behind where the visitor asked it to be.
     // Gentle scrolling never reaches that limit, and everywhere else on the page nothing is throttled.
-    const MAX_LEAD = 320;
+    ScrollTrigger.config({ ignoreMobileResize: true });
+    // Keep a pinned scene from being flicked past, but never by throwing wheel ticks away.
+    // Dropped ticks are what made Firefox (big line-sized deltas) and the pinned pages in Chrome stutter.
+    const MAX_LEAD = 560;
     const lenis: Lenis = new Lenis({
       lerp: 0.1,
-      wheelMultiplier: 0.85,
-      touchMultiplier: 0.9,
-      virtualScroll: ({ deltaY, event }) => {
+      wheelMultiplier: 0.9,
+      touchMultiplier: 1,
+      syncTouch: true,
+      syncTouchLerp: 0.08,
+      virtualScroll: (data) => {
+        const { deltaY, event } = data;
         if (!event.type.includes("wheel") || event.ctrlKey || !deltaY) return true;
         const cur = lenis.animatedScroll;
-        const next = lenis.targetScroll + deltaY;
-        if (Math.abs(lenis.targetScroll - cur) <= MAX_LEAD) return true; // caught up (judged before this tick, so a single big tick is never refused)
-        const lo = Math.min(cur, next);
-        const hi = Math.max(cur, next);
-        const near = ScrollTrigger.getAll().some((t) => t.pin && lo <= t.end && hi >= t.start - window.innerHeight * 0.5);
+        const lead = lenis.targetScroll - cur;
+        const dir = Math.sign(deltaY);
+        if (lead !== 0 && Math.sign(lead) !== dir) return true;
+        const ahead = Math.abs(lead);
+        if (ahead < MAX_LEAD) return true;
+        const lo = Math.min(cur, lenis.targetScroll);
+        const hi = Math.max(cur, lenis.targetScroll);
+        const near = ScrollTrigger.getAll().some((t) => t.pin && lo <= t.end && hi >= t.start - window.innerHeight);
         if (!near) return true;
-        if (event.cancelable) event.preventDefault();
-        return false; // drop this tick; the next ones are accepted as soon as the page has caught up
+        data.deltaY = dir * Math.min(Math.abs(deltaY), Math.max(16, MAX_LEAD - ahead));
+        return true;
       },
     });
     lenisRef.current = lenis;
@@ -71,7 +80,10 @@ export default function Effects() {
     if (window.__nkIntro === "playing") window.addEventListener("nk:intro-done", smooth, { once: true });
     else smooth();
     // Keep Lenis's measured page height in sync whenever ScrollTrigger remasures pins/spacers.
-    const onRefresh = () => lenis.resize();
+    const onRefresh = () => {
+      if (lenis.isScrolling) return; // resize() snaps the smoothed position; doing it mid-gesture is a hitch
+      lenis.resize();
+    };
     ScrollTrigger.addEventListener("refresh", onRefresh);
     const onMenu = (e: Event) => {
       const open = (e as CustomEvent<boolean>).detail;
@@ -487,7 +499,7 @@ export default function Effects() {
         stack.forEach((el, i) => {
           const next = stack[i + 1];
           if (!next) return;
-          gsap.to(el, { scale: 0.97, transformOrigin: "50% 0%", ease: "none", scrollTrigger: { trigger: next, start: "top 88%", end: "top 24%", scrub: 0.5 } });
+          gsap.to(el, { scale: 0.97, force3D: true, transformOrigin: "50% 0%", ease: "none", scrollTrigger: { trigger: next, start: "top 88%", end: "top 24%", scrub: true } });
         });
 
         // every content section lifts and fades in as it scrolls into view (scrubbed, so it also plays back in reverse)
@@ -495,7 +507,7 @@ export default function Effects() {
           const secs = gsap.utils.toArray<HTMLElement>("main section").filter((s) => !s.parentElement?.closest("section"));
           secs.forEach((sec, i) => {
             if (i === 0 || sec.hasAttribute("data-panel") || sec.hasAttribute("data-nolift") || sec.querySelector("[data-stack], [data-panel], .sticky")) return;
-            gsap.fromTo(sec, { y: 80, opacity: 0 }, { y: 0, opacity: 1, ease: "none", scrollTrigger: { trigger: sec, start: "top 96%", end: "top 62%", scrub: 0.6 } });
+            gsap.fromTo(sec, { y: 80, opacity: 0, force3D: true }, { y: 0, opacity: 1, force3D: true, ease: "none", scrollTrigger: { trigger: sec, start: "top 96%", end: "top 62%", scrub: true } });
           });
         }
 
@@ -505,9 +517,9 @@ export default function Effects() {
           gsap.fromTo(
             el,
             { clipPath: "inset(14% 12% 14% 12% round 3rem)" },
-            { clipPath: "inset(0% 0% 0% 0% round 1.75rem)", ease: "none", scrollTrigger: { trigger: el, start: "top 95%", end: "top 30%", scrub: 0.6 } }
+            { clipPath: "inset(0% 0% 0% 0% round 1.75rem)", ease: "none", scrollTrigger: { trigger: el, start: "top 95%", end: "top 30%", scrub: true } }
           );
-          if (img) gsap.fromTo(img, { scale: 1.35 }, { scale: 1, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: 0.6 } });
+          if (img) gsap.fromTo(img, { scale: 1.35, force3D: true }, { scale: 1, force3D: true, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true } });
         });
 
         // a section that grows into a full-width panel as it arrives
@@ -515,7 +527,7 @@ export default function Effects() {
           gsap.fromTo(
             el,
             { scale: 0.9, borderRadius: "4rem" },
-            { scale: 1, borderRadius: "2rem", ease: "none", scrollTrigger: { trigger: el, start: "top 100%", end: "top 35%", scrub: 0.6 } }
+            { scale: 1, borderRadius: "2rem", force3D: true, ease: "none", scrollTrigger: { trigger: el, start: "top 100%", end: "top 35%", scrub: true } }
           );
         });
 
@@ -539,7 +551,7 @@ export default function Effects() {
         if (pathRef.current !== "/") {
           gsap.utils.toArray<HTMLElement>("main [data-tilt]").forEach((el, i) => {
             if (el.closest("[data-stagger]")) return;
-            gsap.fromTo(el, { rotate: i % 2 ? 1.4 : -1.4 }, { rotate: 0, ease: "none", scrollTrigger: { trigger: el, start: "top 100%", end: "top 55%", scrub: 0.5 } });
+            gsap.fromTo(el, { rotate: i % 2 ? 1.4 : -1.4, force3D: true }, { rotate: 0, force3D: true, ease: "none", scrollTrigger: { trigger: el, start: "top 100%", end: "top 55%", scrub: true } });
           });
         }
 
@@ -569,12 +581,19 @@ export default function Effects() {
       // or they unpin late and the next section slides over them. Re-measure (debounced) whenever the page height settles on a new value.
       let lastH = document.documentElement.scrollHeight;
       let t = 0;
+      const refreshWhenStill = () => {
+        if (lenisRef.current?.isScrolling) {
+          t = window.setTimeout(refreshWhenStill, 180);
+          return;
+        }
+        ScrollTrigger.refresh();
+      };
       ro = new ResizeObserver(() => {
         const h = document.documentElement.scrollHeight;
-        if (Math.abs(h - lastH) < 3) return;
+        if (Math.abs(h - lastH) < 24) return;
         lastH = h;
         window.clearTimeout(t);
-        t = window.setTimeout(() => ScrollTrigger.refresh(), 350);
+        t = window.setTimeout(refreshWhenStill, 350);
       });
       ro.observe(document.body);
     };
