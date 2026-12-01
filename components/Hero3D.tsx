@@ -6,6 +6,7 @@ import { Edges, RoundedBox } from "@react-three/drei";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import * as THREE from "three";
 import { LiveCtx, useLive } from "@/lib/live";
+import { PRESENCE } from "@/lib/data";
 import { WORLD_DOTS } from "@/lib/worldDots";
 export type RobotPalette = {
   uTime: { value: number };
@@ -365,14 +366,7 @@ export function Chip({ palette }: { palette: RobotPalette }) {
 
 /* --------------------------------- globe --------------------------------- */
 
-const CITIES: { n: string; lat: number; lon: number }[] = [
-  { n: "India", lat: 11.9, lon: 79.8 },
-  { n: "Dubai", lat: 25.2, lon: 55.3 },
-  { n: "USA", lat: 39, lon: -98 },
-  { n: "Singapore", lat: 1.35, lon: 103.8 },
-  { n: "Malaysia", lat: 4.4, lon: 101.9 },
-  { n: "Australia", lat: -26, lon: 134 },
-];
+const CITIES = PRESENCE.map((p) => ({ n: p.name.replace(" (HQ)", ""), lat: p.lat, lon: p.lon }));
 const R = 1.95;
 const ll = (lat: number, lon: number, r = R) => {
   const la = (lat * Math.PI) / 180, lo = (lon * Math.PI) / 180;
@@ -449,7 +443,7 @@ export function Globe({ palette }: { palette: RobotPalette }) {
     const t = palette.uTime.value;
     glow.color.copy(palette.uA.value).lerp(new THREE.Color("#eab308"), 0.4);
     if (dotMat.current) dotMat.current.color.copy(palette.uA.value);
-    // the globe turns to face each of the six countries in turn and highlights it
+    // the globe turns to face each country in turn and highlights it
     const active = Math.floor(t / 3.4) % CITIES.length;
     const target = -(CITIES[active].lon * Math.PI) / 180 + mouse.current.x * 0.25;
     let diff = target - rot.current.y;
@@ -1072,7 +1066,7 @@ function drawEnvelopeFace(c: CanvasRenderingContext2D, emblem: HTMLImageElement 
   c.fillText("Netkathir Technologies", 120, 432);
   c.fillStyle = "#3f6b52";
   c.font = "500 32px Arial";
-  c.fillText("Puducherry  ·  Dubai", 120, 482);
+  c.fillText("Puducherry  ·  UAE", 120, 482);
   c.strokeStyle = "rgba(15,61,34,0.18)";
   c.lineWidth = 3;
   [520, 560].forEach((y) => {

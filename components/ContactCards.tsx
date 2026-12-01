@@ -5,7 +5,7 @@ import { SITE } from "@/lib/data";
    - dubai.jpg: "Dubai skyline unsplash" */
 const OFFICE_META = [
   { city: "Puducherry", tz: "IST · UTC+5:30", image: "/images/contact/puducherry.jpg", pos: "center 35%" },
-  { city: "Dubai", tz: "GST · UTC+4", image: "/images/contact/dubai.jpg", pos: "center 45%" },
+  { city: "UAE", tz: "GST · UTC+4", image: "/images/contact/dubai.jpg", pos: "center 45%" },
 ];
 
 const I = {

@@ -3,16 +3,17 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { SITE } from "@/lib/data";
+import { contactHref } from "@/lib/contactLink";
 
 type Cta = { line: string; label: string; href: string };
 
 const CTAS: Record<string, Cta> = {
-  "/": { line: "Let's build your next intelligent solution", label: "Get Started Now", href: "/contact#contact-form" },
-  "/services": { line: "Tell us what you want to automate", label: "Talk to our engineers", href: "/contact#contact-form" },
-  "/products": { line: "See Garage Bill and HRMS in action", label: "Request a demo", href: "/contact#contact-form" },
-  "/projects": { line: "Your project could be next", label: "Start a project", href: "/contact#contact-form" },
-  "/blogs": { line: "Have a topic you want us to cover?", label: "Suggest a topic", href: "/contact#contact-form" },
-  "/about": { line: "Work with the team behind Netkathir", label: "Get in touch", href: "/contact#contact-form" },
+  "/": { line: "Let's build your next intelligent solution", label: "Get Started Now", href: contactHref({ message: "I'd like to start a project with Netkathir." }) },
+  "/services": { line: "Tell us what you want to automate", label: "Talk to our engineers", href: contactHref({ message: "I'd like to talk about your services and which one fits what I need." }) },
+  "/products": { line: "See Garage Bill and HRMS in action", label: "Request a demo", href: contactHref({ service: "SaaS Product Development", message: "I'd like a demo of your products, Garage Bill and HRMS." }) },
+  "/projects": { line: "Your project could be next", label: "Start a project", href: contactHref({ message: "I'd like to start a project with Netkathir." }) },
+  "/blogs": { line: "Have a topic you want us to cover?", label: "Suggest a topic", href: contactHref({ message: "I have a topic I'd like the Netkathir blog to cover." }) },
+  "/about": { line: "Work with the team behind Netkathir", label: "Get in touch", href: contactHref({ message: "I'd like to get in touch with the Netkathir team." }) },
   "/contact": { line: "We would love to hear from you", label: SITE.email, href: `mailto:${SITE.email}` },
 };
 

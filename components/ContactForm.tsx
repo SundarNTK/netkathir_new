@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { SITE } from "@/lib/data";
+import { useSearchParams } from "next/navigation";
+import { SERVICE_GROUPS, SITE } from "@/lib/data";
 import ServiceSelect from "./ServiceSelect";
 
 const field =
@@ -63,11 +64,27 @@ function SuccessPopup({ okRef, onClose }: { okRef: React.RefObject<HTMLButtonEle
     </div>
   );
 }
+const KNOWN_SERVICES = new Set([...SERVICE_GROUPS.flatMap((g) => g.items), "Other"]);
+
 export default function ContactForm() {
+  const params = useSearchParams();
+  const fromLink = params.get("service") ?? "";
+  const presetService = KNOWN_SERVICES.has(fromLink) ? fromLink : "";
+  const presetMessage = params.get("message") ?? "";
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [error, setError] = useState("");
+  const [message, setMessage] = useState(presetMessage);
+  const [cleared, setCleared] = useState(false);
   const [formKey, setFormKey] = useState(0); // bumping it remounts the service dropdown, whose selection lives in its own state
   const okRef = useRef<HTMLButtonElement>(null);
+
+  // arriving from another page: the service and message are already filled, so bring the form into view
+  useEffect(() => {
+    setMessage(presetMessage);
+    if (!presetService && !presetMessage) return;
+    const el = document.getElementById("contact-form");
+    el?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [presetService, presetMessage]);
 
   const closeSuccess = useCallback(() => setState("idle"), []);
 
@@ -113,6 +130,8 @@ export default function ContactForm() {
       const j = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(j.error || "Something went wrong. Please try again.");
       form.reset(); // clears every field
+      setMessage("");
+      setCleared(true); // don't put the link's prefill back after a successful send
       setFormKey((k) => k + 1); // ...and the custom service dropdown
       setState("sent");
     } catch (err) {
@@ -175,7 +194,7 @@ export default function ContactForm() {
           ))}
 
           <div className="ct-field relative z-20 md:col-span-2" style={{ animationDelay: "0.42s" }}>
-            <ServiceSelect key={formKey} name="Service" />
+            <ServiceSelect key={formKey} name="Service" initial={cleared ? "" : presetService} />
           </div>
 
           <div className="ct-field relative flex flex-col md:col-span-2" style={{ animationDelay: "0.5s" }}>
@@ -185,6 +204,8 @@ export default function ContactForm() {
               required
               rows={5}
               placeholder="Message"
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
               className={field + " h-full min-h-[140px] resize-none !pt-7"}
             />
             <Icon name="Message" />

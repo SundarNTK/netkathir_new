@@ -1,6 +1,6 @@
 import Live from "./Live";
 import { WORLD_DOTS } from "@/lib/worldDots";
-import { COUNTRIES } from "@/lib/data";
+import { PRESENCE } from "@/lib/data";
 
 type Kind = "years" | "countries" | "people";
 
@@ -10,14 +10,7 @@ const LAT_BOT = -56;
 const H = ((LAT_TOP - LAT_BOT) / 360) * W;
 const px = (lon: number) => ((lon + 180) / 360) * W;
 const py = (lat: number) => ((LAT_TOP - lat) / (LAT_TOP - LAT_BOT)) * H;
-const PINS: [number, number, boolean][] = [
-  [79.8, 11.9, true], // India (HQ)
-  [55.3, 25.2, false], // Dubai
-  [-98, 39, false], // USA
-  [103.8, 1.35, false], // Singapore
-  [101.9, 4.4, false], // Malaysia
-  [134, -26, false], // Australia
-];
+const PINS = PRESENCE.map((p) => [p.lon, p.lat, !!p.hq] as const);
 const arc = (a: readonly [number, number, boolean], b: readonly [number, number, boolean]) => {
   const x1 = px(a[0]), y1 = py(a[1]), x2 = px(b[0]), y2 = py(b[1]);
   return `M${x1},${y1} Q${(x1 + x2) / 2},${(y1 + y2) / 2 - Math.min(150, Math.hypot(x2 - x1, y2 - y1) * 0.34)} ${x2},${y2}`;
@@ -87,7 +80,7 @@ const TINT: Record<Kind, string> = {
 
 const CHIPS: Record<Kind, string[]> = {
   years: ["Founded 2015", "Incorporated 2019", "ISO 27001"],
-  countries: COUNTRIES.map((c) => c.replace(" (HQ)", "")),
+  countries: PRESENCE.map((p) => p.name.replace(" (HQ)", "")),
   people: ["AI & ML", "Cloud & DevOps", "Full-stack", "Mobile", "QA"],
 };
 
@@ -110,11 +103,13 @@ export default function StatCards({ items }: { items: [string, string, string, K
                 <span className="h-1.5 w-1.5 rounded-full bg-[#eab308]" />
                 {label}
               </p>
-              <ul className="mt-4 flex flex-wrap gap-1.5">
-                {CHIPS[kind].map((c) => (
-                  <li key={c} className="rounded-full border border-[#14532d]/10 bg-[#f1f8f3] px-2.5 py-1 text-[0.7rem] font-semibold text-[#14532d]">{c}</li>
-                ))}
-              </ul>
+              {CHIPS[kind].length > 0 && (
+                <ul className="mt-4 flex flex-wrap gap-1.5">
+                  {CHIPS[kind].map((c) => (
+                    <li key={c} className="rounded-full border border-[#14532d]/10 bg-[#f1f8f3] px-2.5 py-1 text-[0.7rem] font-semibold text-[#14532d]">{c}</li>
+                  ))}
+                </ul>
+              )}
             </div>
           </article>
         ))}

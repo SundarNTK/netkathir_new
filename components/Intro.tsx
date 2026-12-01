@@ -19,7 +19,7 @@ declare global {
 const NOTE: [string, boolean][] = [
   ["Eleven years", true],
   [" of innovation, trust and technology — serving clients across ", false],
-  ["six countries,", true],
+  ["eight countries,", true],
   [" with heartfelt gratitude to every partner and team member on this journey.", false],
 ];
 const NOTE_WORDS = NOTE.flatMap(([text, hl]) => text.split(" ").filter(Boolean).map((w) => ({ w, hl })));

@@ -6,6 +6,7 @@ import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three-stdlib";
 import { useLive } from "@/lib/live";
+import { PRESENCE } from "@/lib/data";
 import { WORLD_DOTS } from "@/lib/worldDots";
 import type { RobotPalette } from "./Hero3D";
 
@@ -203,41 +204,37 @@ function drawPage(c: CanvasRenderingContext2D, kind: number, t: number) {
       c.textAlign = "left";
     });
   } else {
-    // global presence: dotted world map with pulsing offices, then the country chips
-    c.fillStyle = "rgba(22,163,74,0.6)";
+    // global presence: a compact map, and the eight country names listed large enough to read on the tilted card
+    const mapX = 16, mapY = 78, mapW = 228, mapH = 232;
+    c.fillStyle = "rgba(22,163,74,0.55)";
     for (let i = 0; i < WORLD_DOTS.length; i++) {
       const [lon, lat] = WORLD_DOTS[i];
       if (lat > 76 || lat < -56) continue;
-      c.fillRect(24 + ((lon + 180) / 360) * 464, 68 + ((76 - lat) / 132) * 164, 2.6, 2.6);
+      c.fillRect(mapX + ((lon + 180) / 360) * mapW, mapY + ((76 - lat) / 132) * mapH, 2.4, 2.4);
     }
-    const cities: [string, number, number][] = [["India (HQ)", 78, 21], ["Dubai", 55, 25], ["USA", -98, 38], ["Singapore", 104, 1.3], ["Malaysia", 102, 4.5], ["Australia", 134, -25]];
-    const act = Math.floor(t * 0.7) % 6;
+    const cities: [string, number, number][] = PRESENCE.map((p) => [p.name, p.lon, p.lat] as [string, number, number]);
+    const act = Math.floor(t * 0.7) % cities.length;
     cities.forEach(([, lon, lat], i) => {
-      const x = 24 + ((lon + 180) / 360) * 464 + 1.3;
-      const y = 68 + ((76 - lat) / 132) * 164 + 1.3;
+      const x = mapX + ((lon + 180) / 360) * mapW;
+      const y = mapY + ((76 - lat) / 132) * mapH;
       const on = act === i;
-      c.fillStyle = on ? "#f59e0b" : "#06b6d4";
+      c.fillStyle = on ? "#f59e0b" : "#15803d";
       c.beginPath();
-      c.arc(x, y, on ? 7 : 5, 0, 7);
+      c.arc(x, y, on ? 6 : 4, 0, 7);
       c.fill();
-      c.strokeStyle = on ? "rgba(245,158,11,0.75)" : "rgba(6,182,212,0.55)";
-      c.lineWidth = 2.5;
-      c.beginPath();
-      c.arc(x, y, 8 + ((t * 10 + i * 4) % 15), 0, 7);
-      c.stroke();
     });
     cities.forEach(([name], i) => {
-      const x = 24 + (i % 3) * 158;
-      const y = 244 + Math.floor(i / 3) * 44;
+      const x = 258;
+      const y = 74 + i * 32;
       const on = act === i;
-      row(x, y, 150, 38, 19, on ? "rgba(245,158,11,0.24)" : "rgba(255,255,255,0.85)");
-      c.fillStyle = on ? "#f59e0b" : "#16a34a";
+      row(x, y, 238, 28, 14, on ? "#14532d" : "rgba(255,255,255,0.94)");
+      c.fillStyle = on ? "#fde68a" : "#16a34a";
       c.beginPath();
-      c.arc(x + 20, y + 19, 6.5, 0, 7);
+      c.arc(x + 16, y + 14, 5, 0, 7);
       c.fill();
-      c.fillStyle = "#12402a";
-      c.font = "700 19px Arial";
-      c.fillText(name, x + 35, y + 26);
+      c.fillStyle = on ? "#ffffff" : "#0f3d22";
+      c.font = "800 16px Arial";
+      c.fillText(name.replace(" (HQ)", ""), x + 28, y + 19);
     });
   }
 }

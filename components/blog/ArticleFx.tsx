@@ -189,14 +189,14 @@ export function Toc({ items }: { items: { id: string; text: string; level: numbe
 }
 
 /** "Need help?" card: drifting aurora, ringing chat icon, cursor spotlight, shimmering button */
-export function Cta() {
+export function Cta({ href = "/contact#contact-form" }: { href?: string }) {
   const move = (e: PointerEvent<HTMLElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
     e.currentTarget.style.setProperty("--mx", e.clientX - r.left + "px");
     e.currentTarget.style.setProperty("--my", e.clientY - r.top + "px");
   };
   return (
-    <Link href="/contact" onPointerMove={move} className="ar-cta2 group relative block overflow-hidden rounded-[1.75rem] p-6 text-white">
+    <Link href={href} onPointerMove={move} className="ar-cta2 group relative block overflow-hidden rounded-[1.75rem] p-6 text-white">
       <span aria-hidden className="ar-cta2-aurora" />
       <span aria-hidden className="ar-cta2-aurora ar-cta2-aurora-b" />
       <span aria-hidden className="ar-cta2-grid" />

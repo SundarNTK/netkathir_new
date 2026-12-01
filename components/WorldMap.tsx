@@ -1,3 +1,7 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { PRESENCE } from "@/lib/data";
 import { WORLD_DOTS } from "@/lib/worldDots";
 
 const W = 1000;
@@ -8,77 +12,106 @@ const H = ((LAT_TOP - LAT_BOT) / 360) * W; // equirectangular
 const px = (lon: number) => ((lon + 180) / 360) * W;
 const py = (lat: number) => ((LAT_TOP - lat) / (LAT_TOP - LAT_BOT)) * H;
 
-type Pin = { name: string; lon: number; lat: number; hq?: boolean; label: "t" | "b" | "l" | "r" };
-
-const PINS: Pin[] = [
-  { name: "India (HQ)", lon: 79.8, lat: 11.9, hq: true, label: "b" },
-  { name: "Dubai", lon: 55.3, lat: 25.2, label: "t" },
-  { name: "USA", lon: -98, lat: 39, label: "t" },
-  { name: "Singapore", lon: 103.8, lat: 1.35, label: "r" },
-  { name: "Malaysia", lon: 101.9, lat: 4.4, label: "t" },
-  { name: "Australia", lon: 134, lat: -26, label: "b" },
+/** Label offset from its pin, in rem. The Gulf and SE Asia pins sit close together, so their names step apart. */
+const OFFSET: [string, string][] = [
+  ["0rem", "1.55rem"], // India, below
+  ["0rem", "-1.7rem"], // USA, above
+  ["-0.4rem", "-1.7rem"], // UK, above
+  ["-2.5rem", "-1.35rem"], // UAE, up-left of Oman
+  ["2.3rem", "1.25rem"], // Oman, down-right of UAE
+  ["-1.7rem", "-1.55rem"], // Malaysia, up-left of Singapore
+  ["2.7rem", "0.35rem"], // Singapore, to the right
+  ["0rem", "1.55rem"], // Australia, below
 ];
 
-const hq = PINS[0];
+const hq = PRESENCE[0];
 
-function arc(a: Pin, b: Pin) {
-  const x1 = px(a.lon), y1 = py(a.lat), x2 = px(b.lon), y2 = py(b.lat);
+function arc(lon: number, lat: number) {
+  const x1 = px(hq.lon), y1 = py(hq.lat), x2 = px(lon), y2 = py(lat);
   const mx = (x1 + x2) / 2;
   const my = (y1 + y2) / 2 - Math.min(160, Math.hypot(x2 - x1, y2 - y1) * 0.32);
   return `M${x1},${y1} Q${mx},${my} ${x2},${y2}`;
 }
 
-const labelPos: Record<Pin["label"], string> = {
-  t: "-translate-x-1/2 -translate-y-[170%]",
-  b: "-translate-x-1/2 translate-y-[90%]",
-  l: "-translate-x-[110%] -translate-y-1/2",
-  r: "translate-x-[28%] -translate-y-1/2",
-};
-
-/** Real dotted world map (Natural Earth land mask) with animated routes from the India HQ. */
+/**
+ * Dotted world map with a route from the India HQ to every country.
+ * One country is lit at a time (it cycles on its own); clicking a pin holds it there, and clicking it again lets the cycle resume.
+ * The names live on the pins, so nothing underneath repeats them.
+ */
 export default function WorldMap() {
+  const [locked, setLocked] = useState<number | null>(null);
+  const [hover, setHover] = useState<number | null>(null);
+  const [tick, setTick] = useState(0);
+  const [motion, setMotion] = useState(true);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setMotion(!mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+
+  useEffect(() => {
+    if (!motion || locked !== null || hover !== null) return;
+    const id = window.setInterval(() => setTick((t) => t + 1), 2400);
+    return () => window.clearInterval(id);
+  }, [motion, locked, hover]);
+
+  const active = hover ?? locked ?? (motion ? tick % PRESENCE.length : 0);
+
   return (
     <div className="relative w-full" style={{ aspectRatio: `${W} / ${H}` }}>
-      <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 h-full w-full" role="img" aria-label="Netkathir global presence map">
+      <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 h-full w-full" role="img" aria-label="Netkathir works in eight countries">
         <defs>
           <linearGradient id="arcg" x1="0" x2="1">
             <stop offset="0" stopColor="#166534" />
             <stop offset="0.5" stopColor="#eab308" />
             <stop offset="1" stopColor="#22c55e" />
           </linearGradient>
-          <radialGradient id="pin">
-            <stop offset="0" stopColor="#fff" />
-            <stop offset="1" stopColor="#16a34a" />
-          </radialGradient>
         </defs>
         {WORLD_DOTS.map(([lon, lat], i) => (
           <circle key={i} cx={px(lon)} cy={py(lat)} r="2.1" fill="#166534" opacity={0.28 + ((i * 7) % 10) * 0.025} />
         ))}
-        {PINS.slice(1).map((p) => (
-          <g key={p.name}>
-            <path d={arc(hq, p)} fill="none" stroke="url(#arcg)" strokeWidth="1.6" strokeLinecap="round" opacity="0.35" />
-            <path d={arc(hq, p)} fill="none" stroke="url(#arcg)" strokeWidth="2.4" strokeLinecap="round" className="map-arc" pathLength={100} />
-          </g>
-        ))}
-        {PINS.map((p) => (
-          <g key={p.name} transform={`translate(${px(p.lon)} ${py(p.lat)})`}>
-            <circle r={p.hq ? 22 : 14} fill="#16a34a" opacity="0.18" className="map-ping" />
-            <circle r={p.hq ? 9 : 6.5} fill="url(#pin)" stroke="#fff" strokeWidth="2.5" />
-          </g>
-        ))}
+        {PRESENCE.slice(1).map((p, i) => {
+          const on = active === 0 || active === i + 1;
+          return (
+            <path
+              key={p.name}
+              d={arc(p.lon, p.lat)}
+              fill="none"
+              stroke="url(#arcg)"
+              strokeWidth={on ? 2.8 : 1.5}
+              strokeLinecap="round"
+              className={on ? "map-arc is-on" : "map-arc"}
+              pathLength={100}
+            />
+          );
+        })}
       </svg>
 
-      {PINS.map((p) => (
-        <span
-          key={p.name}
-          className={`absolute hidden whitespace-nowrap rounded-full sm:block border border-white bg-white/85 px-3 py-1.5 text-[0.7rem] font-semibold shadow-[0_12px_30px_-12px_rgba(22,101,52,0.6)] backdrop-blur-xl sm:text-sm ${labelPos[p.label]} ${
-            p.hq ? "bg-gradient-to-r from-[#166534] to-[#eab308] !border-transparent text-white" : "text-ink"
-          }`}
-          style={{ left: `${(px(p.lon) / W) * 100}%`, top: `${(py(p.lat) / H) * 100}%` }}
-        >
-          {p.name}
-        </span>
-      ))}
+      {PRESENCE.map((p, i) => {
+        const on = i === active;
+        const [ox, oy] = OFFSET[i];
+        return (
+          <button
+            key={p.name}
+            type="button"
+            aria-pressed={locked === i}
+            aria-label={p.name}
+            onMouseEnter={() => setHover(i)}
+            onMouseLeave={() => setHover(null)}
+            onFocus={() => setHover(i)}
+            onBlur={() => setHover(null)}
+            onClick={() => setLocked((cur) => (cur === i ? null : i))}
+            className={`map-hit ${on ? "is-on" : ""} ${p.hq ? "is-hq" : ""}`}
+            style={{ left: `${(px(p.lon) / W) * 100}%`, top: `${(py(p.lat) / H) * 100}%`, ["--ox" as string]: ox, ["--oy" as string]: oy }}
+          >
+            <span className="map-dot" />
+            <span className="map-name">{p.name}</span>
+          </button>
+        );
+      })}
     </div>
   );
 }

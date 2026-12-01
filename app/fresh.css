@@ -781,22 +781,22 @@
 .vr-row:hover .vr-desc {
   transform: translateX(1.1rem);
 }
-.vr-arrow {
+.vr-mark {
   display: grid;
   place-items: center;
   width: 3.2rem;
   height: 3.2rem;
   border-radius: 50%;
-  border: 1px solid rgba(20, 83, 45, 0.25);
-  color: #14532d;
-  font-size: 1.3rem;
-  transition: background 0.4s, color 0.4s, transform 0.5s, border-color 0.4s;
+  border: 1px solid rgba(20, 83, 45, 0.18);
+  background: #f0fdf4;
+  color: #15803d;
+  transition: background 0.4s, color 0.4s, transform 0.45s, border-color 0.4s;
 }
-.vr-row:hover .vr-arrow {
+.vr-row:hover .vr-mark {
   background: #14532d;
-  color: #fff;
+  color: #fde68a;
   border-color: #14532d;
-  transform: rotate(-45deg);
+  transform: scale(1.08);
 }
 .vr-photo {
   display: none;
@@ -912,15 +912,29 @@
   display: grid;
   place-items: center;
   border-radius: 9999px;
-  color: #fff;
+  color: #15803d;
   background:
-    radial-gradient(120% 120% at 30% 18%, rgba(255, 255, 255, 0.4), transparent 46%),
-    linear-gradient(150deg, #16a34a 0%, #15803d 55%, #166534 100%);
+    radial-gradient(120% 120% at 30% 18%, #ffffff, #effaf2 70%);
   box-shadow:
-    inset 0 0 0 1.5px rgba(255, 255, 255, 0.35),
+    inset 0 0 0 2px #22c55e,
     0 18px 36px -14px rgba(21, 128, 61, 0.95),
     0 4px 10px -4px rgba(21, 128, 61, 0.6);
 }
+/* NKT Nova mascot: shown whole (transparent background); in the launcher it sits on the page like a sticker */
+.nk-nova { display: block; object-fit: contain; user-select: none; }
+/* inside the chat: the whole NKT Nova icon (square, transparent background) on white */
+.nk-face {
+  display: block;
+  background-color: #fff;
+  /* pre-scaled, pre-cropped copies (public/nova-*.webp) so the browser never has to shrink the 1254px original: that is what made it blurry */
+  background-image: url("/nova-256.webp");
+  background-image: image-set(url("/nova-128.webp") 1x, url("/nova-256.webp") 2x, url("/nova-512.webp") 3x);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 88%;
+}
+.nk-orb--bare { background: transparent; box-shadow: none; }
+.nk-nova-launch { width: 4.6rem; height: 4.6rem; max-width: none; filter: drop-shadow(0 10px 14px rgba(10, 60, 30, 0.35)); }
 .nk-ico {
   animation: nk-wiggle 5s ease-in-out infinite;
   transform-origin: 50% 70%;
@@ -975,29 +989,70 @@
   right: calc(100% + 0.75rem);
   top: 50%;
   display: none;
-  padding: 0.55rem 0.95rem;
+  overflow: hidden;
+  padding: 0.58rem 1.05rem;
   border-radius: 9999px;
-  background: #fff;
-  color: #14532d;
+  color: #f7fee7;
   font-size: 0.85rem;
-  font-weight: 700;
+  font-weight: 750;
+  letter-spacing: 0.01em;
   white-space: nowrap;
-  box-shadow: 0 16px 36px -16px rgba(10, 60, 30, 0.55);
-  opacity: 0;
-  transform: translate(10px, -50%) scale(0.9);
+  text-shadow: 0 1px 0 rgba(5, 46, 22, 0.35);
+  background: linear-gradient(105deg, #052e16 0%, #166534 32%, #4ade80 50%, #15803d 68%, #14532d 100%);
+  background-size: 240% 100%;
+  background-position: 0% 50%;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 0 0 1.5px rgba(255, 255, 255, 0.72),
+    0 14px 28px -8px rgba(21, 128, 61, 0.95),
+    0 0 20px rgba(34, 197, 94, 0.45);
+  transform: translate(0, -50%);
   transform-origin: right center;
-  transition: opacity 0.25s, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
   pointer-events: none;
+}
+.nk-label-text { position: relative; z-index: 1; display: inline-flex; }
+.nk-label-ch {
+  display: inline-block;
+  opacity: 0;
+  animation: nk-ch 0.5s cubic-bezier(0.2, 1.15, 0.3, 1) forwards;
+}
+.nk-label-shine {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 34%, rgba(255, 255, 255, 0.55) 50%, transparent 66%);
+  transform: translateX(-130%);
+  animation: nk-label-shine 4.8s ease-in-out 1.8s infinite;
+  pointer-events: none;
+}
+@keyframes nk-ch {
+  from { opacity: 0; transform: translateY(0.55em) scale(0.85); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes nk-label-shine {
+  0%, 62% { transform: translateX(-130%); }
+  82%, 100% { transform: translateX(130%); }
 }
 @media (min-width: 640px) {
   .nk-label {
     display: block;
+    animation: nk-label-in 0.7s cubic-bezier(0.2, 1.25, 0.32, 1) 0.35s both, nk-label-bg 3.4s ease-in-out 0.9s infinite alternate;
   }
+}
+@keyframes nk-label-in {
+  from { opacity: 0; transform: translate(16px, -50%) scale(0.82); }
+  to { opacity: 1; transform: translate(0, -50%) scale(1); }
+}
+@keyframes nk-label-bg {
+  from { background-position: 0% 50%; }
+  to { background-position: 100% 50%; }
 }
 .nk-launch:hover .nk-label,
 .nk-launch:focus-visible .nk-label {
-  opacity: 1;
-  transform: translate(0, -50%) scale(1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 0 0 1.5px #fff,
+    0 16px 32px -8px rgba(21, 128, 61, 1),
+    0 0 26px rgba(74, 222, 128, 0.7);
 }
 /* the custom cursor stays out of the chat so it never overlaps the launcher */
 body:has(.nk-chat :is(button, [role="dialog"]):hover) .cursor-dot,
@@ -1006,7 +1061,8 @@ body:has(.nk-chat :is(button, [role="dialog"]):hover) .cursor-ring {
   visibility: hidden;
 }
 @media (prefers-reduced-motion: reduce) {
-  .nk-ico, .nk-eye, .nk-ripple, .nk-online { animation: none; }
+  .nk-ico, .nk-eye, .nk-ripple, .nk-online, .nk-label, .nk-label-ch, .nk-label-shine { animation: none; }
+  .nk-label-ch { opacity: 1; transform: none; }
 }
 
 /* ============ Value row pictures ============ */

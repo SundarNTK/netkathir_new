@@ -105,7 +105,7 @@ const TOPICS: Topic[] = [
   {
     id: "bot",
     keys: [["bot", 3], ["robot", 2], ["human", 3], ["real person", 3], ["who are you", 3], ["your name", 3]],
-    reply: `I'm the ${SITE.name} website assistant. I answer from our company information instantly. For anything specific, a real person from our team will gladly help.`,
+    reply: `I'm NKT Nova, the ${SITE.name} AI website assistant. I answer from our company information instantly. For anything specific, a real person from our team will gladly help.`,
     actions: [WHATSAPP, CALL, ENQUIRY],
   },
   {
@@ -147,13 +147,13 @@ const TOPICS: Topic[] = [
   },
   {
     id: "offices",
-    keys: [["office", 4], ["offices", 4], ["address", 4], ["location", 4], ["located", 4], ["where", 2], ["based", 2], ["puducherry", 4], ["dubai", 4], ["uae", 3], ["visit", 2], ["headquarters", 4], ["hq", 3], ["india", 2]],
+    keys: [["office", 4], ["offices", 4], ["address", 4], ["location", 4], ["located", 4], ["where", 2], ["based", 2], ["puducherry", 4], ["dubai", 4], ["uae", 3], ["visit", 2], ["headquarters", 4], ["hq", 3], ["india", 2], ["oman", 3], ["uk", 3]],
     reply: `Our offices:\n${list(SITE.offices.map((o) => `${o.country}: ${o.address}`))}`,
     actions: [{ label: "Contact & directions", href: "/contact" }, CALL],
   },
   {
     id: "countries",
-    keys: [["countries", 4], ["country", 3], ["global", 2], ["international", 3], ["abroad", 2], ["usa", 3], ["singapore", 3], ["malaysia", 3], ["australia", 3], ["outside india", 3], ["overseas", 3]],
+    keys: [["countries", 4], ["country", 3], ["global", 2], ["international", 3], ["abroad", 2], ["usa", 3], ["singapore", 3], ["malaysia", 3], ["australia", 3], ["outside india", 3], ["overseas", 3], ["oman", 3], ["uk", 3], ["uae", 3]],
     reply: `We work with clients across ${COUNTRIES.length} countries: ${COUNTRIES.join(", ")}. Our team collaborates remotely across time zones.`,
     actions: [{ label: "About us", href: "/about" }, ENQUIRY],
   },

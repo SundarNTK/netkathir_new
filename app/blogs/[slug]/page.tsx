@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { coverUrl, formatDate } from "@/lib/supabase";
 import { cachedPost, cachedPosts } from "@/lib/blogData";
 import { BodyReveal, Cta, ReadingProgress, Share, Toc } from "@/components/blog/ArticleFx";
+import { contactHref, serviceFromText } from "@/lib/contactLink";
 
 export const metadata = { title: "Blog — Netkathir Technologies" };
 
@@ -140,7 +141,7 @@ async function Post({ params }: { params: Promise<{ slug: string }> }) {
           <BodyReveal target="article-body" />
         </article>
         <aside className="flex flex-col gap-5">
-          <Cta />
+          <Cta href={contactHref({ service: serviceFromText(`${post.title} ${post.excerpt} ${(post.tags ?? []).join(" ")}`), message: `I'd like to talk to your engineers about a project related to “${post.title}”.` })} />
           {/* the contents list + share stay in view while reading; sized so they always fit the window */}
           <div className="space-y-5 lg:sticky lg:top-28">
             <Toc items={toc} />

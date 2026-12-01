@@ -182,7 +182,19 @@ export const TESTIMONIALS = [
   },
 ];
 
-export const COUNTRIES = ["India (HQ)", "USA", "Dubai", "Singapore", "Malaysia", "Australia"];
+/** Where Netkathir works. The map, the globe and the stats all read this one list, so a country is never named twice from two different sources. */
+export const PRESENCE: { name: string; lon: number; lat: number; hq?: boolean }[] = [
+  { name: "India (HQ)", lon: 79.8, lat: 11.9, hq: true },
+  { name: "USA", lon: -98, lat: 39 },
+  { name: "UK", lon: -1.5, lat: 52.8 },
+  { name: "UAE", lon: 54.4, lat: 24.6 },
+  { name: "Oman", lon: 57.6, lat: 21.2 },
+  { name: "Malaysia", lon: 101.7, lat: 4.2 },
+  { name: "Singapore", lon: 103.8, lat: 1.3 },
+  { name: "Australia", lon: 134, lat: -25 },
+];
+
+export const COUNTRIES = PRESENCE.map((p) => p.name);
 
 export const VALUES = [
   ["Innovation", "We explore what's next and ship what works."],

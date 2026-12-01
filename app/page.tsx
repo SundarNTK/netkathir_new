@@ -3,12 +3,13 @@ import Capabilities from "@/components/Capabilities";
 import { FlightJourney, FlyAnywhere } from "@/components/Flight";
 import { Collage } from "@/components/Showcase";
 import { CLIENTS, IMAGES, SERVICE_GROUPS, TESTIMONIALS } from "@/lib/data";
+import { contactHref } from "@/lib/contactLink";
 
 const SHOWCASE = [
   { href: "/services", label: "Services", image: IMAGES.heroes.services, desc: "AI agents, ERP, cloud and automation built around your workflow." },
   { href: "/products", label: "Products", image: IMAGES.heroes.products, desc: "Garage Bill and HRMS — our own software, live with real teams." },
   { href: "/projects", label: "Projects", image: IMAGES.heroes.projects, desc: "Selected client work across retail, health, education and more." },
-  { href: "/about", label: "About", image: IMAGES.heroes.about, desc: "Eleven years, 50+ people and a team across six countries." },
+  { href: "/about", label: "About", image: IMAGES.heroes.about, desc: "Eleven years, 50+ people and a team across eight countries." },
 ];
 
 const JOURNEY = [
@@ -71,7 +72,7 @@ export default function Home() {
             </Link>
           </div>
           <ul data-reveal data-delay="1.5" className="mt-[clamp(0.9rem,3.2vh,2.6rem)] flex flex-wrap gap-x-8 gap-y-3 text-sm font-medium text-ink/70">
-            {["ISO 27001 Certified", "Clients in 6 countries", "50+ engineers"].map((t) => (
+            {["ISO 27001 Certified", "Clients in 8 countries", "50+ engineers"].map((t) => (
               <li key={t} className="flex items-center gap-2">
                 <svg viewBox="0 0 20 20" className="h-4 w-4 text-glow" fill="currentColor" aria-hidden>
                   <path d="M10 1.8l2.3 1.5 2.7-.2 1.1 2.5 2.3 1.5-.6 2.6.6 2.6-2.3 1.5-1.1 2.5-2.7-.2L10 18.2l-2.3-1.5-2.7.2-1.1-2.5L1.6 12.9l.6-2.6-.6-2.6 2.3-1.5L5 3.7l2.7.2L10 1.8zm-1 11.2l4.6-4.6-1.1-1.1L9 10.8 7.5 9.3 6.4 10.4 9 13z" />
@@ -104,7 +105,7 @@ export default function Home() {
 
       {/* ───────────── CLIENT LOGOS ───────────── */}
       <section className="py-10 md:py-12 overflow-hidden">
-        <p className="mb-8 text-center font-mono text-xs uppercase tracking-[0.3em] text-ink/40">Trusted by teams across 6 countries</p>
+        <p className="mb-8 text-center font-mono text-xs uppercase tracking-[0.3em] text-ink/40">Trusted by teams across 8 countries</p>
         <div className="marquee-track items-center">
           {logos.map((c, i) => (
             <div
@@ -294,7 +295,7 @@ export default function Home() {
             {[
               ["Custom Solutions", "Designed around how you actually work."],
               ["Future-Ready Tech", "Modern stacks that last."],
-              ["Proven Track Record", "Delivered for clients across 6 countries."],
+              ["Proven Track Record", "Delivered for clients across 8 countries."],
               ["End-to-End Services", "From strategy to launch to support."],
             ].map(([t, d]) => (
               <div key={t} className="border-t border-violet/50 pt-6">
@@ -303,7 +304,7 @@ export default function Home() {
               </div>
             ))}
           </div>
-          <Link href="/contact#contact-form" data-magnetic className="btn btn-solid mt-8">
+          <Link href={contactHref({ message: "I'd like to start a project with Netkathir." })} data-magnetic className="btn btn-solid mt-8">
             Get Started Now →
           </Link>
         </div>

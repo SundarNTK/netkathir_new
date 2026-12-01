@@ -13,10 +13,10 @@ const GROUP_ICONS: Record<string, React.ReactNode> = {
   Other: <path d="M12 8v4M12 16h.01M12 3a9 9 0 100 18 9 9 0 000-18z" />,
 };
 
-export default function ServiceSelect({ name = "Service" }: { name?: string }) {
+export default function ServiceSelect({ name = "Service", initial = "" }: { name?: string; initial?: string }) {
   const id = useId();
   const [open, setOpen] = useState(false);
-  const [value, setValue] = useState("");
+  const [value, setValue] = useState(initial);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const [invalid, setInvalid] = useState(false);
@@ -36,6 +36,14 @@ export default function ServiceSelect({ name = "Service" }: { name?: string }) {
     const q = query.trim().toLowerCase();
     return q ? options.filter((o) => o.value.toLowerCase().includes(q) || o.group.toLowerCase().includes(q)) : options;
   }, [options, query]);
+
+  // a link from another page can arrive with a service already chosen
+  useEffect(() => {
+    if (initial) {
+      setValue(initial);
+      setInvalid(false);
+    }
+  }, [initial]);
 
   // close on outside click
   useEffect(() => {

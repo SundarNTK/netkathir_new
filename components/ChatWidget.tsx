@@ -8,7 +8,7 @@ type Msg = { role: "user" | "assistant"; content: string; actions?: Action[] };
 const KEY = "nk-chat";
 const GREETING: Msg = {
   role: "assistant",
-  content: "Hi! I'm AINkt, the Netkathir assistant. Ask me about our AI, software, cloud or product services — or how to start a project with us.",
+  content: "Hi! I'm NKT Nova, Netkathir's AI assistant. Ask me about our AI, software, cloud or product services — or how to start a project with us.",
 };
 const SUGGESTIONS = ["What services do you offer?", "Tell me about Garage Bill", "How do I start a project?", "Where are your offices?"];
 
@@ -21,6 +21,14 @@ function linkify(text: string) {
     if (/^\/(contact|services|products|projects|blogs|about)$/.test(p)) return <a key={i} href={p} className="font-semibold underline">{p}</a>;
     return p;
   });
+}
+
+/** The NKT Nova mascot, shown whole on its transparent background. */
+function Nova({ className = "" }: { className?: string }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src="/nova-256.webp" srcSet="/nova-256.webp 1x, /nova-512.webp 2x" alt="" aria-hidden draggable={false} decoding="async" className={`nk-nova ${className}`} />
+  );
 }
 
 export default function ChatWidget() {
@@ -37,7 +45,11 @@ export default function ChatWidget() {
   useEffect(() => {
     try {
       const saved = JSON.parse(sessionStorage.getItem(KEY) || "null");
-      if (Array.isArray(saved) && saved.length) setMsgs(saved);
+      if (Array.isArray(saved) && saved.length) {
+        // a conversation saved before the rename still opens with the old greeting: show the current one
+        if (saved[0]?.role === "assistant" && /^Hi! I.m /.test(saved[0].content)) saved[0] = GREETING;
+        setMsgs(saved);
+      }
     } catch {}
     if (sessionStorage.getItem(KEY + "-teased")) return;
     const t = setTimeout(() => {
@@ -129,7 +141,7 @@ export default function ChatWidget() {
       {/* panel */}
       <div
         role="dialog"
-        aria-label="Ask AINkt"
+        aria-label="Chat with NKT Nova"
         aria-hidden={!open}
         className={`chat-panel flex w-[min(24rem,calc(100vw-2.5rem))] flex-col overflow-hidden rounded-[1.5rem] border border-white/80 bg-white/95 shadow-[0_40px_90px_-30px_rgba(10,60,30,0.55)] backdrop-blur-xl ${
           open ? "is-open pointer-events-auto" : "pointer-events-none"
@@ -138,13 +150,12 @@ export default function ChatWidget() {
       >
         <div className="relative flex items-center gap-3 overflow-hidden bg-gradient-to-br from-[#0f3d22] via-[#15803d] to-[#22c55e] px-4 py-3.5 text-white">
           <span aria-hidden className="chat-sheen" />
-          <span className="relative grid h-10 w-10 place-items-center rounded-full bg-white shadow-[0_8px_18px_-8px_rgba(0,0,0,0.5)] ring-2 ring-white/70">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/images/brand/netkathir-emblem.png" alt="" className="h-8 w-8 object-contain" />
+          <span className="relative h-14 w-14 shrink-0 rounded-full shadow-[0_8px_18px_-8px_rgba(0,0,0,0.5)] ring-2 ring-white/80">
+            <span aria-hidden className="nk-face block h-full w-full rounded-full" />
             <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-[#15803d] bg-[#86efac]" />
           </span>
           <div className="relative min-w-0 flex-1">
-            <p className="font-semibold leading-tight">AINkt</p>
+            <p className="font-semibold leading-tight">NKT Nova</p>
             <p className="text-xs text-white/75">Online · replies instantly</p>
           </div>
           <button onClick={reset} title="New chat" className="relative grid h-8 w-8 place-items-center rounded-full hover:bg-white/15">
@@ -158,9 +169,10 @@ export default function ChatWidget() {
         <div ref={list} className="flex-1 space-y-3 overflow-y-auto overscroll-contain bg-[linear-gradient(180deg,#f6faf7,#ffffff)] px-4 py-4" data-lenis-prevent>
           {msgs.map((m, i) => (
             <div key={i} className="chat-msg">
-              <div className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
+              <div className={`flex items-end gap-2 ${m.role === "user" ? "justify-end" : "justify-start"}`}>
+              {m.role !== "user" && <span aria-hidden className="nk-face mb-0.5 h-10 w-10 shrink-0 rounded-full ring-1 ring-[#14532d]/15" />}
               <div
-                className={`max-w-[85%] whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2.5 text-[0.9rem] leading-relaxed ${
+                className={`min-w-0 ${m.role === "user" ? "max-w-[85%]" : "max-w-[calc(100%-3rem)]"} whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2.5 text-[0.9rem] leading-relaxed ${
                   m.role === "user"
                     ? "rounded-br-md bg-gradient-to-br from-[#15803d] to-[#16a34a] text-white shadow-[0_8px_20px_-12px_rgba(21,128,61,0.9)]"
                     : "rounded-bl-md border border-[#14532d]/8 bg-white text-[#10231a] shadow-sm"
@@ -176,7 +188,7 @@ export default function ChatWidget() {
               </div>
             </div>
               {m.actions && m.actions.length > 0 && (
-                <div className="chat-actions mt-2 flex flex-wrap gap-1.5 pl-1">
+                <div className="chat-actions mt-2 flex flex-wrap gap-1.5 pl-12">
                   {m.actions.map((a, k) => {
                     const ext = /^(https?:|tel:|mailto:)/.test(a.href);
                     return (
@@ -199,7 +211,7 @@ export default function ChatWidget() {
             </div>
           ))}
           {onlyGreeting && (
-            <div className="flex flex-wrap gap-2 pt-1">
+            <div className="flex flex-wrap gap-2 pl-12 pt-1">
               {SUGGESTIONS.map((s) => (
                 <button key={s} onClick={() => send(s)} className="rounded-full border border-[#15803d]/25 bg-white px-3 py-1.5 text-xs font-semibold text-[#15803d] transition hover:-translate-y-0.5 hover:bg-[#15803d] hover:text-white">
                   {s}
@@ -240,37 +252,39 @@ export default function ChatWidget() {
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z" /></svg>
           </button>
         </form>
-        <p className="bg-white pb-2 text-center text-[0.65rem] text-[#6b8577]">Automated answers · for quotes, use the <a href="/contact" className="underline">contact form</a></p>
+        <p className="bg-white pb-2 text-center text-[0.65rem] text-[#6b8577]">NKT Nova is an AI assistant · for quotes, use the <a href="/contact" className="underline">contact form</a></p>
       </div>
 
       {/* teaser bubble */}
       {teaser && !open && (
-        <button onClick={() => setOpen(true)} className="chat-teaser pointer-events-auto hidden max-w-[15rem] sm:block rounded-2xl rounded-br-md border border-white bg-white px-4 py-3 text-left text-sm text-[#10231a] shadow-[0_20px_50px_-20px_rgba(10,60,30,0.5)]">
-          👋 Hi! Questions about AI, software or our products? <span className="font-semibold text-[#15803d]">Ask me.</span>
+        <button onClick={() => setOpen(true)} className="chat-teaser pointer-events-auto hidden max-w-[16rem] sm:block rounded-2xl rounded-br-md border border-white bg-white px-4 py-3 text-left text-sm text-[#10231a] shadow-[0_20px_50px_-20px_rgba(10,60,30,0.5)]">
+          <span className="chat-teaser-line">Hi, I&apos;m NKT Nova!</span>
+          <span className="chat-teaser-line chat-teaser-line2">Questions about AI, software or our products?</span>
+          <span className="chat-teaser-ask">Ask me <span aria-hidden>→</span></span>
         </button>
       )}
 
       {/* launcher */}
       <button
         onClick={() => setOpen((o) => !o)}
-        aria-label={open ? "Close chat" : "Ask AINkt"}
+        aria-label={open ? "Close chat" : "Ask NKT Nova"}
         aria-expanded={open}
         className="chat-launcher nk-launch pointer-events-auto group relative h-[3.75rem] w-[3.75rem]"
       >
-        {!open && <span aria-hidden className="nk-label">Ask AINkt</span>}
+        {!open && (
+          <span aria-hidden className="nk-label">
+            <span className="nk-label-shine" />
+            <span className="nk-label-text">
+              {"Ask NKT Nova".split("").map((ch, i) => (
+                <span key={i} className="nk-label-ch" style={{ animationDelay: `${0.85 + i * 0.045}s` }}>{ch === " " ? "\u00A0" : ch}</span>
+              ))}
+            </span>
+          </span>
+        )}
         {!open && <span aria-hidden className="nk-ripple" />}
         {!open && <span aria-hidden className="nk-ripple nk-ripple2" />}
-        <span className="nk-orb">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className={`nk-ico absolute h-7 w-7 transition-all duration-300 ${open ? "rotate-90 scale-50 opacity-0" : "opacity-100"}`}>
-            <path d="M12 5.2V3" />
-            <circle cx="12" cy="2.4" r="1" fill="currentColor" stroke="none" />
-            <rect x="4" y="5.2" width="16" height="12.3" rx="4.2" />
-            <path d="M2 10.5v3.2M22 10.5v3.2" />
-            <circle className="nk-eye" cx="9" cy="11" r="1.35" fill="currentColor" stroke="none" />
-            <circle className="nk-eye" cx="15" cy="11" r="1.35" fill="currentColor" stroke="none" />
-            <path d="M9.6 14.2c1.4.9 3.4.9 4.8 0" strokeWidth="1.7" />
-            <path d="M8.2 17.5L7 21.2l4.4-3.7" />
-          </svg>
+        <span className={`nk-orb ${open ? "" : "nk-orb--bare"}`}>
+          <Nova className={`nk-ico nk-nova-launch absolute transition-all duration-300 ${open ? "rotate-90 scale-50 opacity-0" : "opacity-100"}`} />
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" className={`absolute h-6 w-6 transition-all duration-300 ${open ? "opacity-100" : "-rotate-90 scale-50 opacity-0"}`}>
             <path d="M6 6l12 12M18 6L6 18" />
           </svg>

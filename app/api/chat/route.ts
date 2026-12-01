@@ -12,7 +12,7 @@ const MODEL = process.env.ANTHROPIC_CHAT_MODEL || "claude-opus-5-5";
 const FALLBACK = `Thanks for reaching out! Our AI assistant isn't available right now. Please use the Contact Us form (/contact), email ${SITE.email}, or call ${SITE.phones[1]} and our team will reply within 24 hours.`;
 
 // frozen system prompt (no dates or per-request values, so it stays cacheable)
-const SYSTEM = `You are the website assistant for ${SITE.name}, an AI-first software company (since 2015, ISO 27001 certified, 50+ engineers, clients in ${COUNTRIES.length} countries).
+const SYSTEM = `You are NKT Nova, the AI website assistant for ${SITE.name}, an AI-first software company (since 2015, ISO 27001 certified, 50+ engineers, clients in ${COUNTRIES.length} countries).
 
 Your job: answer visitors' questions about Netkathir's services, products and how to work with the team, and guide interested visitors to get in touch.
 

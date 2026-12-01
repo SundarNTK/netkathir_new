@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Live from "./Live";
+import { contactHref } from "@/lib/contactLink";
 
 /** A soft, light call-to-action: copy on the left, three floating product photos and a turning "Book a demo" stamp on the right. */
 export default function Demo({ photos }: { photos: [string, string, string] }) {
@@ -19,7 +20,7 @@ export default function Demo({ photos }: { photos: [string, string, string] }) {
           </h2>
           <p className="mt-5 max-w-lg text-[1.05rem] leading-relaxed text-muted">A guided walk-through with the team that built it. Real screens, your questions, no slide deck.</p>
           <div className="mt-9 flex flex-wrap items-center gap-4">
-            <Link href="/contact" className="btn btn-solid">Book a demo →</Link>
+            <Link href={contactHref({ service: "SaaS Product Development", message: "I'd like to book a demo of Garage Bill." })} className="btn btn-solid">Book a demo →</Link>
             <Link href="/projects" className="btn">See our work</Link>
           </div>
         </div>
@@ -29,7 +30,7 @@ export default function Demo({ photos }: { photos: [string, string, string] }) {
           <img src={photos[1]} alt="" className="demo-ph p2" loading="lazy" decoding="async" />
           <img src={photos[2]} alt="" className="demo-ph p3" loading="lazy" decoding="async" />
           {/* eslint-enable @next/next/no-img-element */}
-          <Link href="/contact" className="demo-stamp" aria-label="Book a demo">
+          <Link href={contactHref({ service: "SaaS Product Development", message: "I'd like to book a demo of Garage Bill." })} className="demo-stamp" aria-label="Book a demo">
             <span className="demo-stamp-ring" aria-hidden>
               {chars.map((c, i) => (
                 <b key={i} style={{ transform: `rotate(${i * (360 / chars.length)}deg)` }}>{c}</b>

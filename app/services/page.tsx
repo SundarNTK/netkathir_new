@@ -5,6 +5,7 @@ import { FlightStrip } from "@/components/Flight";
 import { ServiceReveal } from "@/components/Showcase";
 import Ticker from "@/components/Ticker";
 import { IMAGES, SERVICE_GROUPS } from "@/lib/data";
+import { contactHref } from "@/lib/contactLink";
 
 export const metadata = { title: "Services — Netkathir Technologies" };
 
@@ -47,7 +48,7 @@ export default function Services() {
 
       <section className="py-10 text-center">
         <h2 data-split className="font-display text-[clamp(1.8rem,4vw,3rem)] leading-none">Not sure which service you need?</h2>
-        <Link href="/contact" className="btn btn-solid mt-6">Talk to us →</Link>
+        <Link href={contactHref({ message: "I'm not sure which service I need and would like some guidance." })} className="btn btn-solid mt-6">Talk to us →</Link>
       </section>
     </div>
   );

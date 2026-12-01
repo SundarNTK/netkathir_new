@@ -4,6 +4,7 @@ import { FlightStrip } from "@/components/Flight";
 import Ticker from "@/components/Ticker";
 import Demo from "@/components/Demo";
 import { IMAGES, PRODUCTS } from "@/lib/data";
+import { contactHref } from "@/lib/contactLink";
 
 export const metadata = { title: "Products — Netkathir Technologies" };
 
@@ -47,7 +48,7 @@ export default function Products() {
                     ))}
                   </div>
                 )}
-                <Link href="/contact" className="btn btn-solid mt-8">{p.live ? "Request a demo →" : "Notify me →"}</Link>
+                <Link href={contactHref({ service: p.live ? "SaaS Product Development" : "Other", message: p.live ? `I'd like to request a demo of ${p.name}.` : `Please notify me when ${p.name} is available.` })} className="btn btn-solid mt-8">{p.live ? "Request a demo →" : "Notify me →"}</Link>
               </div>
             </div>
           </section>

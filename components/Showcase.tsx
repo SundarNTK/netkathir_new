@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
+import { AREA_SERVICE, contactHref } from "@/lib/contactLink";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -213,7 +214,7 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
                     <span key={t} data-sr-t className="rounded-full border px-3 py-1 text-xs font-semibold" style={{ borderColor: `${a.ink}33`, background: "rgba(255,255,255,.55)", color: a.ink === "#ecfdf5" ? "#052e16" : a.ink }}>{t}</span>
                   ))}
                 </div>
-                <Link data-sr-a href="/contact#contact-form" className="btn btn-solid relative mt-7 w-fit">Discuss this →</Link>
+                <Link data-sr-a href={contactHref({ service: AREA_SERVICE[a.name], message: `I'd like to discuss your ${a.name} services.` })} className="btn btn-solid relative mt-7 w-fit">Discuss this →</Link>
               </div>
             ))}
           </div>
@@ -236,6 +237,7 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
                   <li key={s} className="flex gap-2"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: a.accent }} />{s.replace(/ \(.*\)/, "")}</li>
                 ))}
               </ul>
+              <Link href={contactHref({ service: AREA_SERVICE[a.name], message: `I'd like to discuss your ${a.name} services.` })} className="btn btn-solid mt-5">Discuss this →</Link>
             </div>
           </div>
         ))}
@@ -400,7 +402,7 @@ export function LetterWall({ rows, title, sub, stamp }: { rows: string[]; title:
           <p className="font-mono text-[0.7rem] uppercase tracking-[0.3em] text-[#15803d]">{stamp}</p>
           <h3 className="mt-3 font-display text-2xl leading-[1.05] sm:text-3xl">{title}</h3>
           <p className="mt-3 text-sm text-[#3f5a4a]">{sub}</p>
-          <Link href="/contact" className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#06190e] px-5 py-2.5 text-sm font-bold text-[#fde68a]">Start a project <span aria-hidden>→</span></Link>
+          <Link href={contactHref({ message: `I'd like to start a project. ${title}` })} className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#06190e] px-5 py-2.5 text-sm font-bold text-[#fde68a]">Start a project <span aria-hidden>→</span></Link>
         </div>
       </div>
     </section>
