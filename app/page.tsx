@@ -91,13 +91,19 @@ export default function Home() {
       </section>
 
       {/* ───────────── WORD BAND ───────────── */}
-      <section className="py-6 overflow-hidden border-y border-ink/10 bg-white/40 backdrop-blur-sm" aria-hidden>
-        <div className="marquee-track items-center">
-          {[...AI_WORDS, ...AI_WORDS, ...AI_WORDS, ...AI_WORDS].map((w, i) => (
-            <span key={i} className="flex items-center font-display text-[clamp(2.5rem,6vw,5rem)] leading-none whitespace-nowrap">
-              <span className={i % 2 ? "text-outline" : "text-ink/90"}>{w}</span>
-              <span className="mx-8 text-violet">✦</span>
-            </span>
+      {/* no backdrop blur here: it sat over the live 3D canvas and was re-blurred on every frame of the scroll */}
+      <section className="marquee-mask py-6 overflow-hidden border-y border-ink/10 bg-white/75" aria-hidden>
+        {/* two identical halves (each wider than any screen); ~90px/s reads as a calm glide instead of a judder */}
+        <div className="marquee-track items-center" style={{ animationDuration: "57s" }}>
+          {[0, 1].map((half) => (
+            <div key={half} className="flex shrink-0 items-center">
+              {AI_WORDS.map((w, i) => (
+                <span key={i} className="flex items-center font-display text-[clamp(2.5rem,6vw,5rem)] leading-none whitespace-nowrap">
+                  <span className={i % 2 ? "text-outline" : "text-ink/90"}>{w}</span>
+                  <span className="mx-8 text-violet">✦</span>
+                </span>
+              ))}
+            </div>
           ))}
         </div>
       </section>
@@ -105,20 +111,28 @@ export default function Home() {
       {/* ───────────── CLIENT LOGOS ───────────── */}
       <section className="py-10 md:py-12 overflow-hidden">
         <p className="mb-8 text-center font-mono text-xs uppercase tracking-[0.3em] text-ink/40">Trusted by teams across 8 countries</p>
-        <div className="marquee-track items-center">
-          {logos.map((c, i) => (
-            <div
-              key={`${c.name}-${i}`}
-              className="mx-3 flex h-28 min-w-[11rem] shrink-0 items-center justify-center rounded-2xl bg-white px-6 shadow-[0_16px_40px_-18px_rgba(22,101,52,0.5)] border border-ink/5"
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={c.logo}
-                alt={c.name}
-                className="h-[4.5rem] w-auto max-w-[15rem] object-contain"
-              />
-            </div>
-          ))}
+        {/* py gives the hover lift and the card shadows room inside the fading mask */}
+        <div className="marquee-mask py-4">
+          <div className="marquee-track items-center" style={{ animationDuration: "52s" }}>
+            {[0, 1].map((half) => (
+              <div key={half} className="flex shrink-0 items-center" aria-hidden={half === 1 || undefined}>
+                {logos.map((c, i) => (
+                  <div
+                    key={`${c.name}-${i}`}
+                    className="group mx-3 flex h-28 min-w-[11rem] shrink-0 items-center justify-center rounded-2xl border border-ink/5 bg-white px-6 shadow-[0_16px_40px_-18px_rgba(22,101,52,0.5)] transition-[translate,box-shadow] duration-500 hover:-translate-y-1.5 hover:shadow-[0_24px_48px_-18px_rgba(22,101,52,0.6)]"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={c.logo}
+                      alt={half === 1 ? "" : c.name}
+                      decoding="async"
+                      className="h-[4.5rem] w-auto max-w-[15rem] object-contain transition-transform duration-500 group-hover:scale-105"
+                    />
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 

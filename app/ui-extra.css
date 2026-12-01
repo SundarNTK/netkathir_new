@@ -1309,3 +1309,12 @@ body:has(.nf404) nextjs-portal { display: none !important; }
   .gbs-rise, .gbs-phone, .gbs-card, .gbs-card-post, .gbs-dot, .gbs-card-bar { transition: none; }
   .gbs-fan.is-in .gbs-pin { animation: none; opacity: 1; }
 }
+
+/* LetterWall card (Projects): a gentle float, an occasional light sweep, the rule draws in on hover */
+@keyframes lw-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -8px; } }
+@keyframes lw-shine { 0%, 62% { transform: translateX(-140%) skewX(-18deg); } 100% { transform: translateX(420%) skewX(-18deg); } }
+.lw-card { animation: lw-float 6s ease-in-out infinite; }
+.lw-shine { background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75), transparent); animation: lw-shine 6s ease-in-out 1.5s infinite; }
+.lw-rule { transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+.lw-card:hover .lw-rule { transform: scaleX(1.8); }
+@media (prefers-reduced-motion: reduce) { .lw-card, .lw-shine { animation: none; } }

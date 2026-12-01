@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { AREA_SERVICE, contactHref } from "@/lib/contactLink";
+import { TECH_ICONS } from "@/lib/techIcons";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -13,6 +14,35 @@ gsap.registerPlugin(ScrollTrigger);
    then each service area opens in turn with its offering details.
    ────────────────────────────────────────────────────────────── */
 export type Area = { name: string; blurb: string; items: string[]; tags: string[]; image: string; bg: string; ink: string; accent: string; focus?: string };
+
+/** one icon per discipline, in SERVICE_GROUPS order: AI, Enterprise, Cloud, Digital transformation */
+const AREA_ICONS = [
+  "M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4L12 3zm6 11l.9 2.1L21 17l-2.1.9L18 20l-.9-2.1L15 17l2.1-.9L18 14zM6 15l.7 1.6L8.3 17l-1.6.7L6 19.3l-.7-1.6L3.7 17l1.6-.4L6 15z",
+  "M4 21V7l8-4 8 4v14M9 21v-5h6v5M8 10h.01M12 10h.01M16 10h.01M8 13h.01M12 13h.01M16 13h.01",
+  "M7 18a5 5 0 0 1-.5-9.98A6.5 6.5 0 0 1 19 9.5a4.25 4.25 0 0 1-.25 8.5H7zm5-9v6m-2.5-2.5L12 15l2.5-2.5",
+  "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zm3.5-12.5-2 5-5 2 2-5 5-2z",
+];
+
+/** a technology / capability chip: brand mark (or a matching glyph) in its colour, on a white pill */
+export function TechChip({ name, ...rest }: { name: string } & React.HTMLAttributes<HTMLSpanElement>) {
+  const ic = TECH_ICONS[name];
+  return (
+    <span {...rest} className={`group/tc inline-flex items-center gap-1.5 rounded-full bg-white py-1 pl-1 pr-3 text-xs font-semibold text-[#0a2417] shadow-[0_6px_16px_-10px_rgba(10,36,23,0.55)] ring-1 ring-[#0a2417]/[0.07] transition-[translate] duration-300 hover:-translate-y-0.5 ${rest.className ?? ""}`}>
+      <span className="grid h-6 w-6 place-items-center rounded-full transition-transform duration-500 group-hover/tc:rotate-[-10deg] group-hover/tc:scale-110" style={{ background: ic ? `${ic.color}14` : "#f1f5f2" }}>
+        {ic ? (
+          <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" aria-hidden {...(ic.stroke ? { fill: "none", stroke: ic.color, strokeWidth: 2, strokeLinecap: "round" as const, strokeLinejoin: "round" as const } : { fill: ic.color })}>
+            <path d={ic.path} />
+          </svg>
+        ) : (
+          <span className="h-1.5 w-1.5 rounded-full bg-[#16a34a]" />
+        )}
+      </span>
+      {name}
+    </span>
+  );
+}
+
+const hexA = (hex: string, a: number) => `${hex}${Math.round(a * 255).toString(16).padStart(2, "0")}`;
 
 export function ServiceReveal({ areas }: { areas: Area[] }) {
   const sec = useRef<HTMLElement>(null);
@@ -195,10 +225,18 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
             {/* step tabs with progress lines */}
             <ol className="absolute left-0 top-0 z-30 flex w-[60%] gap-3 px-8 pt-7 lg:px-12">
               {areas.map((a, i) => (
-                <li key={a.name} data-sr-i data-on="0" className="group min-w-0 flex-1 opacity-45 transition-opacity duration-500 hover:opacity-90 data-[on='1']:opacity-100">
+                <li key={a.name} data-sr-i data-on="0" className="group min-w-0 flex-1 opacity-50 transition-opacity duration-500 hover:opacity-90 data-[on='1']:opacity-100" style={{ ["--acc" as string]: a.accent }}>
                   <button type="button" onClick={() => goTo.current(i)} aria-label={`Go to ${a.name}`} className="block w-full cursor-pointer pointer-events-auto text-left">
-                    <span className="block truncate font-mono text-[0.62rem] font-bold uppercase tracking-widest">0{i + 1} · {a.name.split(" ")[0]}</span>
-                    <span className="relative mt-2 block h-[3px] overflow-hidden rounded bg-current/20 transition-all group-hover:h-[5px]">
+                    <span className="flex min-w-0 items-center gap-2">
+                      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-current/10 transition-all duration-500 group-data-[on='1']:scale-110 group-data-[on='1']:bg-[var(--acc)] group-data-[on='1']:text-white group-data-[on='1']:shadow-[0_8px_16px_-8px_var(--acc)]">
+                        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={AREA_ICONS[i]} /></svg>
+                      </span>
+                      <span className="min-w-0 leading-tight">
+                        <span className="block font-mono text-[0.58rem] font-bold uppercase tracking-widest opacity-60">0{i + 1}</span>
+                        <span className="block truncate text-[0.78rem] font-semibold">{a.name}</span>
+                      </span>
+                    </span>
+                    <span className="relative mt-2.5 block h-[3px] overflow-hidden rounded bg-current/20 transition-all group-hover:h-[5px]">
                       <span data-sr-fill className="absolute inset-0 origin-left rounded bg-current" />
                     </span>
                   </button>
@@ -208,25 +246,41 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
 
             {/* content */}
             <div className="absolute bottom-0 left-0 top-16 w-[60%]">
-              {areas.map((a) => (
-                <div key={a.name} data-sr-g className="absolute inset-0 flex flex-col justify-center px-8 pt-10 lg:px-12" style={{ color: a.ink }}>
-                  <p data-sr-a className="relative font-mono text-xs uppercase tracking-[0.3em]" style={{ color: a.accent }}>{a.items.length} services</p>
-                  <h3 data-sr-a className="relative mt-3 font-display text-[clamp(2rem,3.9vw,3.6rem)] leading-[0.98]">{a.name}</h3>
-                  <p data-sr-a className="relative mt-3 max-w-md text-[0.95rem] opacity-75">{a.blurb}</p>
-                  <ul className="relative mt-6 grid max-w-xl grid-cols-1 gap-x-8 gap-y-1.5 xl:grid-cols-2">
+              {areas.map((a, gi) => (
+                <div key={a.name} data-sr-g className="absolute inset-0 flex flex-col justify-center px-8 pt-8 lg:px-12" style={{ color: a.ink }}>
+                  {/* oversized ghost number behind the content */}
+                  <span data-sr-a aria-hidden className="pointer-events-none absolute right-6 top-6 select-none font-display text-[clamp(8rem,15vw,13rem)] font-bold leading-none text-transparent lg:right-10" style={{ WebkitTextStroke: `2px ${hexA(a.accent, 0.22)}` }}>0{gi + 1}</span>
+
+                  <div data-sr-a className="relative flex items-center gap-3">
+                    <span className="grid h-11 w-11 place-items-center rounded-2xl text-white shadow-[0_12px_24px_-12px_var(--acc)]" style={{ background: a.accent, ["--acc" as string]: a.accent }}>
+                      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={AREA_ICONS[gi]} /></svg>
+                    </span>
+                    <span className="rounded-full px-3 py-1 font-mono text-[0.66rem] font-bold uppercase tracking-[0.25em]" style={{ background: hexA(a.accent, 0.14), color: a.ink === "#ecfdf5" ? a.accent : a.accent }}>{a.items.length} services</span>
+                  </div>
+                  <h3 data-sr-a className="relative mt-4 font-display text-[clamp(2rem,3.9vw,3.6rem)] leading-[0.98]">{a.name}</h3>
+                  <span data-sr-a aria-hidden className="relative mt-4 block h-[3px] w-16 rounded-full" style={{ background: `linear-gradient(90deg, ${a.accent}, transparent)` }} />
+                  <p data-sr-a className="relative mt-4 max-w-md text-[0.95rem] opacity-80">{a.blurb}</p>
+
+                  {/* the services: tidy rows with a check disc in the area's accent */}
+                  <ul className="relative mt-5 grid max-w-2xl grid-cols-1 gap-2 xl:grid-cols-2">
                     {a.items.map((s) => (
-                      <li key={s} data-sr-x className="flex items-start gap-2 text-[0.88rem] leading-snug">
-                        <span className="mt-[0.4rem] h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: a.accent }} />
+                      <li key={s} data-sr-x className="flex items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-[0.84rem] font-medium leading-snug" style={{ background: hexA(a.ink, 0.05), boxShadow: `inset 0 0 0 1px ${hexA(a.ink, 0.08)}` }}>
+                        <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full text-white" style={{ background: a.accent }}>
+                          <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 13l4 4L19 7" /></svg>
+                        </span>
                         {s.replace(/ \(.*\)/, "")}
                       </li>
                     ))}
                   </ul>
-                  <div className="relative mt-6 flex flex-wrap gap-2">
+
+                  {/* tools and technologies, each with its mark */}
+                  <p data-sr-a className="relative mt-5 font-mono text-[0.6rem] font-bold uppercase tracking-[0.3em] opacity-55">Tools &amp; technologies</p>
+                  <div className="relative mt-2 flex flex-wrap gap-2">
                     {a.tags.map((t) => (
-                      <span key={t} data-sr-t className="rounded-full border px-3 py-1 text-xs font-semibold" style={{ borderColor: `${a.ink}33`, background: "rgba(255,255,255,.55)", color: a.ink === "#ecfdf5" ? "#052e16" : a.ink }}>{t}</span>
+                      <TechChip key={t} name={t} data-sr-t="" />
                     ))}
                   </div>
-                  <Link data-sr-a href={contactHref({ service: AREA_SERVICE[a.name], message: `I'd like to discuss your ${a.name} services.` })} className="btn btn-solid relative mt-7 w-fit">Discuss this →</Link>
+                  <Link data-sr-a href={contactHref({ service: AREA_SERVICE[a.name], message: `I'd like to discuss your ${a.name} services.` })} className="btn btn-solid relative mt-6 w-fit">Discuss this →</Link>
                 </div>
               ))}
             </div>
@@ -241,17 +295,27 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={a.image} alt="" className="h-40 w-full object-cover object-center" />
               <div className="p-5">
-                <p className="font-mono text-xs" style={{ color: a.accent }}>0{i + 1} · {a.items.length} services</p>
+                <p className="flex items-center gap-2 font-mono text-xs font-bold" style={{ color: a.accent }}>
+                  <span className="grid h-7 w-7 place-items-center rounded-lg text-white" style={{ background: a.accent }}>
+                    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={AREA_ICONS[i]} /></svg>
+                  </span>
+                  0{i + 1} · {a.items.length} services
+                </p>
                 <h3 className="mt-1 font-display text-2xl">{a.name}</h3>
                 <p className="mt-2 text-sm opacity-75">{a.blurb}</p>
-                <ul className="mt-3 space-y-1 text-sm">
+                <ul className="mt-4 space-y-1.5 text-sm">
                   {a.items.map((s) => (
-                    <li key={s} className="flex gap-2"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: a.accent }} />{s.replace(/ \(.*\)/, "")}</li>
+                    <li key={s} className="flex items-center gap-2.5 rounded-xl px-2.5 py-1.5 font-medium" style={{ background: hexA(a.ink, 0.05) }}>
+                      <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full text-white" style={{ background: a.accent }}>
+                        <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 13l4 4L19 7" /></svg>
+                      </span>
+                      {s.replace(/ \(.*\)/, "")}
+                    </li>
                   ))}
                 </ul>
-                <div className="mt-3 flex flex-wrap gap-2">
+                <div className="mt-4 flex flex-wrap gap-2">
                   {a.tags.map((t) => (
-                    <span key={t} className="rounded-full border px-3 py-1 text-xs font-semibold" style={{ borderColor: `${a.ink}33`, background: "rgba(255,255,255,.55)", color: a.ink === "#ecfdf5" ? "#052e16" : a.ink }}>{t}</span>
+                    <TechChip key={t} name={t} />
                   ))}
                 </div>
                 <Link href={contactHref({ service: AREA_SERVICE[a.name], message: `I'd like to discuss your ${a.name} services.` })} className="btn btn-solid mt-5">Discuss this →</Link>
@@ -564,7 +628,7 @@ function Ribbon({ word, reverse, duration, color }: { word: string; reverse: boo
   );
 }
 
-export function LetterWall({ rows, title, sub, stamp }: { rows: string[]; title: string; sub: string; stamp: string }) {
+export function LetterWall({ rows, title, sub, stamp }: { rows: string[]; title: string; sub: string; stamp?: string }) {
   return (
     <section data-nolift className="relative my-8 overflow-hidden bg-[#06190e] px-4 py-10 sm:py-12">
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(22,101,52,0.45),transparent_62%)]" />
@@ -578,11 +642,21 @@ export function LetterWall({ rows, title, sub, stamp }: { rows: string[]; title:
         ))}
       </div>
       <div className="relative z-10 mx-auto w-full max-w-md">
-        <div data-reveal className="rounded-sm bg-[#efefea] p-6 text-[#06190e] shadow-[0_40px_90px_-30px_rgba(0,0,0,0.9)] sm:p-8">
-          <p className="font-mono text-[0.7rem] uppercase tracking-[0.3em] text-[#15803d]">{stamp}</p>
-          <h3 className="mt-3 font-display text-2xl leading-[1.05] sm:text-3xl">{title}</h3>
-          <p className="mt-3 text-sm text-[#3f5a4a]">{sub}</p>
-          <Link href={contactHref({ message: `I'd like to start a project. ${title}` })} className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#06190e] px-5 py-2.5 text-sm font-bold text-[#fde68a]">Start a project <span aria-hidden>→</span></Link>
+        <div data-reveal>
+          {/* the card floats gently; a green-gold ring travels round it and a light sweeps across now and then */}
+          <div className="lw-card group relative overflow-hidden rounded-[1.4rem] bg-[linear-gradient(150deg,#fbfaf4_0%,#f1f0e8_60%,#fdf6dc_100%)] p-6 text-[#06190e] shadow-[0_40px_90px_-30px_rgba(0,0,0,0.9)] sm:p-8">
+            <span aria-hidden className="founder-ring pointer-events-none absolute inset-0 z-10 rounded-[inherit]" />
+            <span aria-hidden className="lw-shine pointer-events-none absolute inset-y-0 left-0 w-1/3" />
+            <span aria-hidden className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-[radial-gradient(circle,rgba(234,179,8,0.25),transparent_70%)] transition-transform duration-700 group-hover:scale-150" />
+            {stamp && <p className="relative font-mono text-[0.7rem] uppercase tracking-[0.3em] text-[#15803d]">{stamp}</p>}
+            <h3 className={`relative font-display text-2xl leading-[1.05] sm:text-3xl ${stamp ? "mt-3" : ""}`}>{title}</h3>
+            <span aria-hidden className="lw-rule relative mt-4 block h-[3px] w-20 origin-left rounded-full bg-gradient-to-r from-[#16a34a] to-[#eab308]" />
+            <p className="relative mt-4 text-sm text-[#3f5a4a]">{sub}</p>
+            <Link href={contactHref({ message: `I'd like to start a project. ${title}` })} className="group/b relative mt-6 inline-flex items-center gap-3 rounded-full bg-[#06190e] py-2 pl-5 pr-2 text-sm font-bold text-[#fde68a] shadow-[0_14px_28px_-14px_rgba(6,25,14,0.9)] transition-transform duration-500 hover:-translate-y-0.5">
+              Start a project
+              <span aria-hidden className="grid h-8 w-8 place-items-center rounded-full bg-[#fde68a] text-[#06190e] transition-transform duration-500 group-hover/b:translate-x-1 group-hover/b:-rotate-45">→</span>
+            </Link>
+          </div>
         </div>
       </div>
     </section>

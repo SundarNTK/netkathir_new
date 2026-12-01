@@ -51,7 +51,7 @@ export default function Projects() {
         </div>
       </section>
 
-      <LetterWall rows={["PLAN", "DESIGN", "BUILD", "CONNECT", "AUTOMATE", "INTEGRATE", "DELIVER", "SUPPORT", "SCALE", "SECURE", "MAINTAIN"]} stamp="Netkathir" title="50+ projects. One team" sub="From hospitals to marine to e-commerce — software that keeps running." />
+      <LetterWall rows={["PLAN", "DESIGN", "BUILD", "CONNECT", "AUTOMATE", "INTEGRATE", "DELIVER", "SUPPORT", "SCALE", "SECURE", "MAINTAIN"]} title="50+ projects. One team" sub="From hospitals to marine to e-commerce — software that keeps running." />
       <ClientReel clients={CLIENTS} notes={CASES} />
     </div>
   );

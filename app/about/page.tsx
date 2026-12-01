@@ -57,25 +57,32 @@ export default function About() {
 
       <section className="py-10 md:py-12">
         <div className="mx-auto max-w-7xl px-6">
-          <div className="mb-3">
-            <p className="mb-2 inline-flex items-center gap-2 rounded-full border border-white bg-white/70 px-4 py-1.5 text-sm font-semibold text-ice shadow-[0_10px_30px_-14px_rgba(22,101,52,0.5)] backdrop-blur-xl">
-              <span className="h-1.5 w-1.5 rounded-full bg-violet" /> Leadership &amp; Global Presence
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
+            <div>
+              <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#14532d]/10 bg-white px-4 py-1.5 text-sm font-semibold text-ice shadow-[0_10px_30px_-14px_rgba(22,101,52,0.5)]">
+                <span className="h-1.5 w-1.5 rounded-full bg-violet" /> Leadership &amp; Global Presence
+              </p>
+              <h2 data-split className="font-display text-[clamp(2rem,4.2vw,3.6rem)] leading-[0.98]">
+                Led by vision. Delivering worldwide
+              </h2>
+            </div>
+            <p data-reveal className="max-w-md text-[0.98rem] leading-[1.9] text-muted">
+              Headquartered in{" "}
+              <span className="hq-pill relative inline-flex items-center gap-1.5 overflow-hidden rounded-full bg-gradient-to-r from-[#14532d] via-[#16a34a] to-[#ca8a04] py-0.5 pl-1 pr-3 align-middle font-semibold text-white shadow-[0_8px_18px_-8px_rgba(20,83,45,0.75)]">
+                <span className="grid h-5 w-5 place-items-center rounded-full bg-white/20">
+                  <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.2" /></svg>
+                </span>
+                Puducherry, India
+              </span>{" "}
+              — building for clients across four continents. Point at a country to see its route from our HQ.
             </p>
-            <h2 data-split className="font-display text-[clamp(2rem,4.2vw,3.6rem)] leading-[0.98]">
-              Led by vision. Delivering worldwide
-            </h2>
           </div>
 
-          <div className="flex flex-col gap-3">
-            <div data-reveal className="glass rounded-[1.4rem] px-5 py-3.5 sm:px-6 sm:py-4">
-              <p className="text-sm font-semibold text-ice">Global presence</p>
-              <h3 className="font-display text-[clamp(1.45rem,2.4vw,2rem)] leading-tight">Eight countries. One team</h3>
-              <p className="mt-1 text-sm leading-snug text-muted sm:text-[0.95rem]">Headquartered in Puducherry, India — building for clients across four continents. Point at a country to see its route from India.</p>
-              <p className="mt-2.5 border-t border-[#14532d]/10 pt-2.5 font-display text-base leading-snug text-[#14532d] sm:text-lg">“We connect AI to real business workflows — not demos.”</p>
-            </div>
-            <div className="grid items-stretch gap-3 lg:grid-cols-[minmax(14.5rem,18rem)_minmax(0,1fr)]">
-              <Founder />
-              <div data-reveal className="rounded-[1.4rem] border border-white bg-gradient-to-br from-white/85 via-white/55 to-[#ecfdf3] px-2 pb-1.5 pt-4 sm:px-3 sm:pt-5">
+          <div className="grid items-stretch gap-4 lg:grid-cols-[minmax(16rem,20rem)_minmax(0,1fr)]">
+            <Founder />
+            <div data-reveal className="relative overflow-hidden rounded-[1.6rem] border border-[#14532d]/10 bg-[linear-gradient(140deg,#ffffff_0%,#f3fbf6_55%,#fefce8_100%)] px-2 pb-2 pt-4 shadow-[0_30px_70px_-46px_rgba(20,83,45,0.6)] sm:px-4 sm:pt-5">
+              <span aria-hidden className="pointer-events-none absolute inset-0 opacity-60 [background-image:radial-gradient(rgba(22,163,74,0.12)_1px,transparent_1.2px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_at_60%_50%,#000,transparent_75%)]" />
+              <div className="relative">
                 <WorldMap />
               </div>
             </div>
