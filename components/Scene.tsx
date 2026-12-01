@@ -478,11 +478,22 @@ export default function Scene() {
     // The home hero stays pinned for a little over one screen. After that the
     // model must be gone, or it paints through the sections underneath.
     const limit = () => window.innerHeight * (path === "/" ? 1.15 : 0.95);
-    const f = () => setActive(!document.hidden && window.scrollY < limit());
+    const heroShown = () => {
+      if (path !== "/") return false;
+      const h1 = document.querySelector("main h1");
+      if (!h1) return false;
+      const top = h1.getBoundingClientRect().top;
+      return top > -window.innerHeight * 0.2 && top < window.innerHeight * 0.95;
+    };
+    const f = () => setActive(!document.hidden && (heroShown() || window.scrollY < limit()));
     f();
+    // The scroll-to-top on a new page is swallowed by the smooth-scroll engine, so a
+    // single check here can leave the robot hidden after coming back to Home.
+    const ticks = [40, 180, 420, 800, 1400, 2200].map((ms) => window.setTimeout(f, ms));
     window.addEventListener("scroll", f, { passive: true });
     document.addEventListener("visibilitychange", f);
     return () => {
+      ticks.forEach((id) => window.clearTimeout(id));
       window.removeEventListener("scroll", f);
       document.removeEventListener("visibilitychange", f);
     };

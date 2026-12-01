@@ -446,21 +446,44 @@ export function Globe({ palette }: { palette: RobotPalette }) {
       return new THREE.QuadraticBezierCurve3(a, mid, b);
     });
   }, []);
-  const arcGeos = useMemo(() => arcs.map((c) => new THREE.TubeGeometry(c, 60, 0.012, 6)), [arcs]);
+  const arcGeos = useMemo(() => arcs.map((c) => new THREE.TubeGeometry(c, 32, 0.012, 5)), [arcs]);
   const glow = useMemo(() => new THREE.MeshBasicMaterial({ color: "#eab308", toneMapped: false }), []);
+  const gold = useMemo(() => new THREE.Color("#eab308"), []);
+  // Sample the routes once. getPoint() every frame was allocating a vector per route per frame.
+  const pulsePts = useMemo(
+    () =>
+      arcs.map((c) => {
+        const count = 40;
+        const pts: THREE.Vector3[] = [];
+        for (let i = 0; i < count; i++) pts.push(c.getPoint(i / (count - 1)));
+        return pts;
+      }),
+    [arcs]
+  );
+  const markers = useMemo(
+    () =>
+      CITIES.map((c, i) => {
+        const p = ll(c.lat, c.lon, R + 0.02);
+        const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), p.clone().normalize());
+        return { c, i, p, q, label: ll(c.lat, c.lon, R + 0.42) };
+      }),
+    []
+  );
 
   const live = useLive();
-  useFrame(() => {
+  useFrame((_, dt) => {
     if (!live.current) return;
     const t = palette.uTime.value;
-    glow.color.copy(palette.uA.value).lerp(new THREE.Color("#eab308"), 0.4);
+    const step = Math.min(dt, 1 / 30);
+    glow.color.copy(palette.uA.value).lerp(gold, 0.4);
     if (dotMat.current) dotMat.current.color.copy(palette.uA.value);
     // the globe turns to face each country in turn and highlights it
     const active = Math.floor(t / 3.4) % CITIES.length;
     const target = -(CITIES[active].lon * Math.PI) / 180 + mouse.current.x * 0.25;
     let diff = target - rot.current.y;
     diff = Math.atan2(Math.sin(diff), Math.cos(diff));
-    rot.current.y += diff * (1 - Math.exp(-2.2 * 0.016));
+    // Real frame time, so a dropped frame doesn't freeze the turn or make it crawl.
+    rot.current.y += diff * (1 - Math.exp(-4.5 * step));
     spin.current.rotation.y = rot.current.y;
     labels.current.forEach((sp, i) => {
       if (!sp) return;
@@ -480,8 +503,14 @@ export function Globe({ palette }: { palette: RobotPalette }) {
     sat.current.position.set(Math.cos(t * 0.7) * 2.9, Math.sin(t * 0.7) * 0.5, Math.sin(t * 0.7) * 2.9);
     pulses.current.forEach((m, i) => {
       if (!m) return;
-      const k = (t * 0.25 + i * 0.17) % 1;
-      m.position.copy(arcs[i].getPoint(k));
+      const pts = pulsePts[i];
+      const f = ((t * 0.25 + i * 0.17) % 1) * (pts.length - 1);
+      const i0 = f | 0;
+      const i1 = i0 + 1 < pts.length ? i0 + 1 : i0;
+      const u = f - i0;
+      const a = pts[i0];
+      const b = pts[i1];
+      m.position.set(a.x + (b.x - a.x) * u, a.y + (b.y - a.y) * u, a.z + (b.z - a.z) * u);
     });
   });
 
@@ -490,8 +519,8 @@ export function Globe({ palette }: { palette: RobotPalette }) {
       <group ref={spin}>
         {/* glass globe */}
         <mesh>
-          <sphereGeometry args={[R, 64, 64]} />
-          <meshPhysicalMaterial color="#eef1ff" roughness={0.12} metalness={0} clearcoat={1} transparent opacity={0.55} envMapIntensity={1.3} />
+          <sphereGeometry args={[R, 40, 32]} />
+          <meshStandardMaterial color="#eef1ff" roughness={0.22} metalness={0.04} transparent opacity={0.5} />
         </mesh>
         <points geometry={dots}>
           <pointsMaterial ref={dotMat} map={dotTex} size={0.052} sizeAttenuation transparent alphaTest={0.4} depthWrite={false} color="#14532d" />
@@ -507,29 +536,26 @@ export function Globe({ palette }: { palette: RobotPalette }) {
             }}
             material={glow}
           >
-            <sphereGeometry args={[0.055, 16, 16]} />
+            <sphereGeometry args={[0.055, 10, 10]} />
           </mesh>
         ))}
-        {CITIES.map((c, i) => {
-          const p = ll(c.lat, c.lon, R + 0.02);
-          const n = p.clone().normalize();
-          return (
+        {markers.map(({ c, i, p, q, label }) => (
             <group key={c.n}>
               <mesh position={p} material={glow}>
-                <sphereGeometry args={[i === 0 ? 0.09 : 0.065, 16, 16]} />
+                <sphereGeometry args={[i === 0 ? 0.09 : 0.065, 12, 12]} />
               </mesh>
               <mesh
                 position={p}
-                quaternion={new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), n)}
+                quaternion={q}
                 ref={(m) => {
                   if (m) beacons.current[i] = m;
                 }}
               >
-                <ringGeometry args={[0.1, 0.13, 32]} />
+                <ringGeometry args={[0.1, 0.13, 24]} />
                 <meshBasicMaterial color={i === 0 ? "#eab308" : "#16a34a"} transparent toneMapped={false} depthWrite={false} side={THREE.DoubleSide} />
               </mesh>
               <sprite
-                position={ll(c.lat, c.lon, R + 0.42)}
+                position={label}
                 scale={[1.2, 0.3, 1]}
                 ref={(sp) => {
                   if (sp) labels.current[i] = sp;
@@ -538,21 +564,20 @@ export function Globe({ palette }: { palette: RobotPalette }) {
                 <spriteMaterial map={labelTex[i]} transparent toneMapped={false} depthWrite={false} />
               </sprite>
             </group>
-          );
-        })}
+        ))}
       </group>
       {/* atmosphere */}
       <mesh scale={1.12}>
-        <sphereGeometry args={[R, 48, 48]} />
+        <sphereGeometry args={[R, 32, 24]} />
         <shaderMaterial vertexShader={ATMO_V} fragmentShader={ATMO_F} uniforms={atmo} transparent side={THREE.BackSide} depthWrite={false} />
       </mesh>
       {/* orbit ring + satellite */}
       <mesh rotation={[1.35, 0, 0.3]}>
-        <torusGeometry args={[2.9, 0.01, 8, 200]} />
+        <torusGeometry args={[2.9, 0.01, 8, 96]} />
         <meshBasicMaterial color="#16a34a" transparent opacity={0.45} />
       </mesh>
       <mesh ref={sat}>
-        <sphereGeometry args={[0.1, 20, 20]} />
+        <sphereGeometry args={[0.1, 12, 12]} />
         <meshPhysicalMaterial color="#f4f6ff" metalness={0.9} roughness={0.15} />
       </mesh>
     </group>

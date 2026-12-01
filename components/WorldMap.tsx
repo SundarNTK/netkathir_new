@@ -26,6 +26,19 @@ const OFFSET: [string, string][] = [
 
 const hq = PRESENCE[0];
 
+// One path per shade, built once. Thousands of <circle> nodes were re-drawn on every
+// country change and that is what stalled Chrome and crashed Firefox and Safari.
+const DOT_LAYERS = [0, 1, 2].map((layer) => {
+  let d = "";
+  for (let i = 0; i < WORLD_DOTS.length; i++) {
+    if (i % 3 !== layer) continue;
+    const x = px(WORLD_DOTS[i][0]).toFixed(1);
+    const y = py(WORLD_DOTS[i][1]).toFixed(1);
+    d += `M${x},${y}m-1.1,0a1.1,1.1 0 1,0 2.2,0a1.1,1.1 0 1,0 -2.2,0`;
+  }
+  return { d, opacity: 0.32 + layer * 0.08 };
+});
+
 function arc(lon: number, lat: number) {
   const x1 = px(hq.lon), y1 = py(hq.lat), x2 = px(lon), y2 = py(lat);
   const mx = (x1 + x2) / 2;
@@ -62,6 +75,11 @@ export default function WorldMap() {
 
   return (
     <div className="relative w-full" style={{ aspectRatio: `${W} / ${H}` }}>
+      <svg viewBox={`0 0 ${W} ${H}`} className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden>
+        {DOT_LAYERS.map((layer) => (
+          <path key={layer.opacity} d={layer.d} fill="#166534" opacity={layer.opacity} />
+        ))}
+      </svg>
       <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 h-full w-full" role="img" aria-label="Netkathir works in eight countries">
         <defs>
           <linearGradient id="arcg" x1="0" x2="1">
@@ -70,9 +88,6 @@ export default function WorldMap() {
             <stop offset="1" stopColor="#22c55e" />
           </linearGradient>
         </defs>
-        {WORLD_DOTS.map(([lon, lat], i) => (
-          <circle key={i} cx={px(lon)} cy={py(lat)} r="2.1" fill="#166534" opacity={0.28 + ((i * 7) % 10) * 0.025} />
-        ))}
         {PRESENCE.slice(1).map((p, i) => {
           const on = active === 0 || active === i + 1;
           return (

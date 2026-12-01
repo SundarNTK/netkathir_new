@@ -11,6 +11,16 @@ const H = ((LAT_TOP - LAT_BOT) / 360) * W;
 const px = (lon: number) => ((lon + 180) / 360) * W;
 const py = (lat: number) => ((LAT_TOP - lat) / (LAT_TOP - LAT_BOT)) * H;
 const PINS = PRESENCE.map((p) => [p.lon, p.lat, !!p.hq] as const);
+const STAT_DOTS = [0, 1, 2].map((layer) => {
+  let d = "";
+  for (let i = 0; i < WORLD_DOTS.length; i++) {
+    if (i % 3 !== layer) continue;
+    const x = px(WORLD_DOTS[i][0]).toFixed(1);
+    const y = py(WORLD_DOTS[i][1]).toFixed(1);
+    d += `M${x},${y}m-1.7,0a1.7,1.7 0 1,0 3.4,0a1.7,1.7 0 1,0 -3.4,0`;
+  }
+  return { d, opacity: 0.24 + layer * 0.08 };
+});
 const arc = (a: readonly [number, number, boolean], b: readonly [number, number, boolean]) => {
   const x1 = px(a[0]), y1 = py(a[1]), x2 = px(b[0]), y2 = py(b[1]);
   return `M${x1},${y1} Q${(x1 + x2) / 2},${(y1 + y2) / 2 - Math.min(150, Math.hypot(x2 - x1, y2 - y1) * 0.34)} ${x2},${y2}`;
@@ -46,10 +56,13 @@ function Visual({ kind }: { kind: Kind }) {
   }
   if (kind === "countries")
     return (
-      <svg viewBox={`0 0 ${W} ${H}`} className="h-full w-full" preserveAspectRatio="xMidYMid meet" aria-hidden>
-        {WORLD_DOTS.map(([lon, lat], i) => (
-          <circle key={i} cx={px(lon)} cy={py(lat)} r="3.4" fill="#16a34a" opacity={0.2 + ((i * 7) % 10) * 0.02} />
+      <div className="relative h-full w-full">
+      <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMid meet" aria-hidden>
+        {STAT_DOTS.map((layer) => (
+          <path key={layer.opacity} d={layer.d} fill="#16a34a" opacity={layer.opacity} />
         ))}
+      </svg>
+      <svg viewBox={`0 0 ${W} ${H}`} className="relative h-full w-full" preserveAspectRatio="xMidYMid meet" aria-hidden>
         {PINS.slice(1).map((p, i) => (
           <path key={i} d={arc(PINS[0], p)} fill="none" stroke="#eab308" strokeWidth="5" strokeLinecap="round" pathLength={100} className="sc-arc" style={{ animationDelay: `${i * 0.45}s` }} />
         ))}
@@ -60,6 +73,7 @@ function Visual({ kind }: { kind: Kind }) {
           </g>
         ))}
       </svg>
+      </div>
     );
   return (
     <div className="sc-crowd" aria-hidden>

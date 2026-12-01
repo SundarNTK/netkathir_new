@@ -9,6 +9,29 @@ import { NAV } from "@/lib/data";
 
 gsap.registerPlugin(ScrollTrigger);
 
+/** Lenis ignores scrollTo(0) when its target is already 0, even if the window is still on a lower section. */
+function forceTop(l: Lenis | null) {
+  const y = () => window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
+  if (l && l.targetScroll <= 0 && y() > 1) l.targetScroll = 1;
+  window.scrollTo(0, 0);
+  document.documentElement.scrollTop = 0;
+  document.body.scrollTop = 0;
+  if (l) l.scrollTo(0, { immediate: true, force: true });
+  if (y() > 1 && l) {
+    l.targetScroll = 1;
+    l.scrollTo(0, { immediate: true, force: true });
+  }
+}
+
+/** Scroll is at the top, or the page title is actually in view (a transformed title at scroll 0 still counts). */
+function heroOnScreen() {
+  if ((window.scrollY || document.documentElement.scrollTop || 0) < 2) return true;
+  const h1 = document.querySelector("main h1");
+  if (!h1) return false;
+  const top = h1.getBoundingClientRect().top;
+  return top > -80 && top < window.innerHeight * 0.92;
+}
+
 /**
  * Global motion layer: smooth scroll, custom cursor, page transitions,
  * and declarative scroll animations driven by data-* attributes:
@@ -159,21 +182,11 @@ export default function Effects() {
       // the page we were leaving and flash a section from halfway down (the flight strip).
       ScrollTrigger.clearScrollMemory();
       gsap.set("#main, footer", { clearProps: "opacity,transform" });
-      if (!url.hash) {
-        document.documentElement.classList.add("nk-at-top");
-        const from = pathRef.current;
-        window.setTimeout(() => {
-          if (location.pathname === from) document.documentElement.classList.remove("nk-at-top");
-        }, 2000);
-      }
       const l = lenisRef.current;
-      window.scrollTo(0, 0);
-      document.documentElement.scrollTop = 0;
-      if (l) {
-        if (l.isStopped) l.start();
-        else l.reset();
-        l.scrollTo(0, { immediate: true, force: true });
-      }
+      // A trackpad flick was still moving the window when Home mounted. The flight
+      // pin then locked that view in place, so the robot never came back.
+      if (l && !l.isStopped) l.stop();
+      if (!url.hash) forceTop(l);
       router.push(dest, { scroll: false });
       const label = NAV.find((n) => n.href === url.pathname)?.label ?? "Netkathir";
       const tok = ++navTok.current;
@@ -233,73 +246,63 @@ export default function Effects() {
       const el = t.trigger;
       if (el && !el.isConnected) t.kill();
     });
-    if (location.hash) {
-      document.documentElement.classList.remove("nk-at-top");
-      return;
-    }
+    if (location.hash) return;
+    // Before paint, so the first frame is the hero and not the flight section.
     const l = lenisRef.current;
-    window.scrollTo(0, 0);
-    document.documentElement.scrollTop = 0;
-    if (l) {
-      if (l.isStopped && window.__nkIntro !== "playing") l.start();
-      else l.reset();
-      l.scrollTo(0, { immediate: true, force: true });
-    }
+    if (l && !l.isStopped) l.stop();
+    ScrollTrigger.clearScrollMemory();
+    forceTop(l);
   }, [path]);
 
   // Per-page animations + reveal
   useEffect(() => {
-    // Back on a page that was visited before, the browser/React may restore its old scroll position a moment later,
-    // and the smooth-scroll engine keeps its own copy too. Force the top several times while the page settles.
-    // ...but never after the visitor has started scrolling: yanking them back to the top felt like the page got stuck.
-    // IMPORTANT: attach the "user moved" listeners only AFTER the page transition animation has fully landed
-    // (the closing animation is 0.5s + router.push latency ≈ ~650ms). If we listen from the start, any
-    // wheel/key event during the outgoing transition sets userMoved=true and the new page never resets to top.
+    // A saved scroll position (the flight section) can land after the first paint. Hold the hero
+    // in view until that settles. A wheel flick from the page we left does not count as reading
+    // this one — only a gesture once the title is actually on screen.
     let userMoved = false;
-    const moved = () => { userMoved = true; };
-    // Wheel and touch only. A click (pointerdown) is how the visitor opened this page, and counting
-    // it as a scroll left the browser's restored position in place.
-    const moveEvents = ["wheel", "touchmove"] as const;
-    moveEvents.forEach((ev) => window.addEventListener(ev, moved, { passive: true, once: true }));
-    const toTop = () => {
-      if (location.hash || userMoved) return;
-      const l = lenisRef.current;
-      window.scrollTo(0, 0);
-      document.documentElement.scrollTop = 0;
-      if (l) {
-        if (l.isStopped) l.start();
-        else l.reset();
-        l.scrollTo(0, { immediate: true, force: true });
+    let hold = true;
+    const noteMove = (e: Event) => {
+      if (!heroOnScreen()) return;
+      if (e.type === "keydown") {
+        const k = (e as KeyboardEvent).key;
+        if (![" ", "PageDown", "PageUp", "ArrowDown", "ArrowUp", "Home", "End"].includes(k)) return;
       }
+      userMoved = true;
+    };
+    const moveEvents = ["wheel", "touchmove", "keydown"] as const;
+    moveEvents.forEach((ev) => window.addEventListener(ev, noteMove, { passive: true }));
+    const toTop = () => {
+      if (location.hash || userMoved || !hold) return;
+      ScrollTrigger.clearScrollMemory();
+      forceTop(lenisRef.current);
+      ScrollTrigger.update();
+    };
+    const releaseLenis = () => {
+      if (window.__nkIntro === "playing") return;
+      const l = lenisRef.current;
+      if (l?.isStopped) l.start();
     };
     toTop();
-    // Pin setup and the browser both write a saved scroll position after the first paint.
-    // Hold the top until that settles, unless the visitor actually scrolls.
-    let hold = true;
     const holdTop = () => {
       if (!hold || location.hash || userMoved) return;
-      if ((window.scrollY || document.documentElement.scrollTop) > 1) toTop();
+      if (!heroOnScreen()) toTop();
     };
     window.addEventListener("scroll", holdTop, { passive: true });
+    const settle = window.setInterval(() => {
+      if (!hold) return;
+      if (location.hash || userMoved || heroOnScreen()) releaseLenis();
+      else toTop();
+    }, 48);
+    const onIntroDone = () => {
+      if (!userMoved && !location.hash && !heroOnScreen()) toTop();
+      releaseLenis();
+    };
+    window.addEventListener("nk:intro-done", onIntroDone);
     const release = window.setTimeout(() => {
       hold = false;
-      document.documentElement.classList.remove("nk-at-top");
-      if (!location.hash) toTop();
-    }, 1600);
-    const tops = [50, 180, 400, 700].map((ms) => window.setTimeout(toTop, ms));
-    // Cover the first paints, then drop the lock and remeasure. Measuring while the body
-    // is fixed would size the pins wrong; measuring after the lock is what keeps the hero put.
-    const unlockAt = window.setTimeout(() => {
-      if (window.__nkIntro === "playing") return;
-      document.documentElement.classList.remove("nk-at-top");
-      if (!location.hash) toTop();
-      requestAnimationFrame(() => {
-        if (!location.hash && !userMoved) {
-          ScrollTrigger.refresh();
-          toTop();
-        }
-      });
-    }, 180);
+      window.clearInterval(settle);
+      releaseLenis();
+    }, 2600);
     const toHash = () => {
       const id = decodeURIComponent(location.hash.replace(/^#/, ""));
       if (!id || userMoved) return;
@@ -649,7 +652,9 @@ export default function Effects() {
           t = window.setTimeout(refreshWhenStill, 180);
           return;
         }
+        if (hold && !userMoved && !location.hash) toTop();
         ScrollTrigger.refresh();
+        if (hold && !userMoved && !location.hash && !heroOnScreen()) toTop();
       };
       ro = new ResizeObserver(() => {
         const h = document.documentElement.scrollHeight;
@@ -679,18 +684,18 @@ export default function Effects() {
     }
     return () => {
       window.removeEventListener("nk:intro-reveal", onReveal);
+      window.removeEventListener("nk:intro-done", onIntroDone);
       window.removeEventListener("load", onLoadRefresh);
       window.removeEventListener("scroll", holdTop);
       cancelled = true;
       hold = false;
+      window.clearInterval(settle);
       if (refresh) clearTimeout(refresh);
       if (timer) clearTimeout(timer);
       clearTimeout(fadeT);
       clearTimeout(release);
-      clearTimeout(unlockAt);
-      tops.forEach((t) => window.clearTimeout(t));
       hashes.forEach((t) => window.clearTimeout(t));
-      moveEvents.forEach((ev) => window.removeEventListener(ev, moved));
+      moveEvents.forEach((ev) => window.removeEventListener(ev, noteMove));
       faded = true;
       ro?.disconnect();
       ctx?.revert();

@@ -6,6 +6,30 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
 
+/** A pin measured while the window is still on this section sticks to the viewport and covers the hero. */
+function armWhenTop(build: () => () => void) {
+  let undo = () => {};
+  let dead = false;
+  const started = performance.now();
+  const arm = () => {
+    if (dead) return;
+    const y = window.scrollY || document.documentElement.scrollTop;
+    if (y > 2 && performance.now() - started < 3000) {
+      const id = window.setTimeout(arm, 40);
+      undo = () => window.clearTimeout(id);
+      return;
+    }
+    const off = build();
+    undo = () => off();
+  };
+  const id = window.setTimeout(arm, 0);
+  undo = () => window.clearTimeout(id);
+  return () => {
+    dead = true;
+    undo();
+  };
+}
+
 /* Scroll "flight" sections — a paper plane (our intro motif) that flies along a path as you scroll.
    FlightJourney: pinned, plane visits stations, background shifts day → night.
    FlyAnywhere:   pinned, "We automate ✈ …" destination list that cycles with the scroll.
@@ -76,6 +100,7 @@ export function FlightJourney({ kicker, title, stops }: { kicker: string; title:
     };
     place();
 
+    return armWhenTop(() => {
     const mm = gsap.matchMedia();
     mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
       root.style.setProperty("--fj-fg", "#0a2417");
@@ -128,6 +153,7 @@ export function FlightJourney({ kicker, title, stops }: { kicker: string; title:
       gsap.set(dots, { scale: 1, opacity: 1 });
     });
     return () => mm.revert();
+    });
   }, []);
 
   return (
@@ -253,6 +279,7 @@ export function FlyAnywhere({ lead, items, mark, caption }: { lead: string; item
       });
       if (now) now.textContent = `${String(Math.round(f) + 1).padStart(2, "0")} / ${String(n).padStart(2, "0")}`;
     };
+    return armWhenTop(() => {
     const mm = gsap.matchMedia();
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       const st = { p: 0 };
@@ -277,6 +304,7 @@ export function FlyAnywhere({ lead, items, mark, caption }: { lead: string; item
     });
     mm.add("(prefers-reduced-motion: reduce)", () => paint(0));
     return () => mm.revert();
+    });
   }, []);
 
   return (

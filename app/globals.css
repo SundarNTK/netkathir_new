@@ -35,17 +35,12 @@ html {
   scroll-padding-top: 5.5rem;
   scroll-behavior: auto;
   overscroll-behavior: none;
+  /* Pin spacers shift layout. Anchoring was scrolling the flight section back under the header. */
+  overflow-anchor: none;
 }
 /* the opening has already played in this browser: never paint its overlay (class is set by an inline script before first paint) */
 html.nk-intro-seen [data-nk-intro] {
   display: none !important;
-}
-/* Opening a new page: keep the top of the document on screen even if a saved scroll position lands for a frame. */
-html.nk-at-top body {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  overflow: hidden;
 }
 html.lenis,
 html.lenis body {
