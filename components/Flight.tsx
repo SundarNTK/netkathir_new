@@ -22,7 +22,7 @@ function armWhenTop(build: () => () => void) {
     const off = build();
     undo = () => off();
   };
-  const id = window.setTimeout(arm, 0);
+  const id = window.setTimeout(arm, 220);
   undo = () => window.clearTimeout(id);
   return () => {
     dead = true;
@@ -347,7 +347,8 @@ export function FlightStrip({ from, to, note }: { from: string; to: string; note
     const plane = root.querySelector<HTMLElement>("[data-sx]")!;
     const msg = root.querySelector<HTMLElement>("[data-sm]")!;
     const len = p.getTotalLength();
-    const mm = gsap.matchMedia();
+    let mm: gsap.MatchMedia | undefined;
+    let dead = false;
     const paint = (v: number) => {
       const a = p.getPointAtLength(Math.max(0, v * len - 3));
       const b = p.getPointAtLength(Math.min(len, v * len + 3));
@@ -355,6 +356,9 @@ export function FlightStrip({ from, to, note }: { from: string; to: string; note
       gsap.set(plane, { left: `${(q.x / 1000) * 100}%`, top: `${(q.y / 180) * 100}%`, rotation: (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI });
       tr.style.strokeDashoffset = String(len * (1 - v));
     };
+    const id = window.setTimeout(() => {
+    if (dead) return;
+    mm = gsap.matchMedia();
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       gsap.set(tr, { strokeDasharray: len, strokeDashoffset: len });
       gsap.set(msg, { autoAlpha: 0, y: 18 });
@@ -367,13 +371,20 @@ export function FlightStrip({ from, to, note }: { from: string; to: string; note
       paint(0);
       // the strip itself appears: line fades up, end tags pop in, then the plane takes off
       const pills = root.querySelectorAll<HTMLElement>("[data-pill]");
-      gsap.set(root.firstElementChild, { opacity: 0, y: 26 });
-      gsap.set(pills, { scale: 0.4, opacity: 0, y: 12 });
+      const seen = root.getBoundingClientRect().top < window.innerHeight * 0.96;
+      if (!seen) {
+        gsap.set(root.firstElementChild, { opacity: 0, y: 26 });
+        gsap.set(pills, { scale: 0.4, opacity: 0, y: 12 });
+      }
       const appear = ScrollTrigger.create({
         trigger: root,
         start: "top 98%",
         once: true,
         onEnter: () => {
+          if (seen) {
+            go = true;
+            return;
+          }
           gsap.to(root.firstElementChild, { opacity: 1, y: 0, duration: 0.9, ease: "power3.out", delay: 0.45 });
           gsap.to(pills, { scale: 1, opacity: 1, y: 0, duration: 0.6, ease: "back.out(2)", stagger: 0.18, delay: 0.7 });
           gsap.delayedCall(0.95, () => (go = true));
@@ -404,7 +415,12 @@ export function FlightStrip({ from, to, note }: { from: string; to: string; note
       gsap.set(tr, { strokeDasharray: len, strokeDashoffset: 0 });
       paint(1);
     });
-    return () => mm.revert();
+    }, 220);
+    return () => {
+      dead = true;
+      window.clearTimeout(id);
+      mm?.revert();
+    };
   }, []);
 
   return (

@@ -187,23 +187,17 @@ export default function Effects() {
       // pin then locked that view in place, so the robot never came back.
       if (l && !l.isStopped) l.stop();
       if (!url.hash) forceTop(l);
+      // Inertia is already cleared. Leaving scroll stopped is the hitch the journal page never has.
+      if (l && window.__nkIntro !== "playing") l.start();
       router.push(dest, { scroll: false });
-      const label = NAV.find((n) => n.href === url.pathname)?.label ?? "Netkathir";
       const tok = ++navTok.current;
       window.setTimeout(() => {
         if (navTok.current === tok) window.location.assign(dest);
       }, 8000);
-      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        slowTimer.current = window.setTimeout(() => {
-          viaClick.current = true;
-          gsap.set(curtain.current, { autoAlpha: 1 });
-          playCover(label, true);
-        }, 1400);
-      }
     };
     document.addEventListener("click", onClick, true); // capture: runs before Next's own Link handler
     return () => document.removeEventListener("click", onClick, true);
-  }, [router, playCover]);
+  }, [router]);
 
   // Cursor
   useEffect(() => {
@@ -252,6 +246,7 @@ export default function Effects() {
     if (l && !l.isStopped) l.stop();
     ScrollTrigger.clearScrollMemory();
     forceTop(l);
+    if (l && window.__nkIntro !== "playing") l.start();
   }, [path]);
 
   // Per-page animations + reveal
@@ -273,6 +268,7 @@ export default function Effects() {
     moveEvents.forEach((ev) => window.addEventListener(ev, noteMove, { passive: true }));
     const toTop = () => {
       if (location.hash || userMoved || !hold) return;
+      if ((window.scrollY || document.documentElement.scrollTop || 0) < 2) return;
       ScrollTrigger.clearScrollMemory();
       forceTop(lenisRef.current);
       ScrollTrigger.update();
@@ -404,11 +400,12 @@ export default function Effects() {
         fadeIn();
         return;
       }
-      // Measure the new page before hiding anything, so on-screen text is not parked offstage until a later refresh.
-      ScrollTrigger.refresh();
+      // Measuring every pin here blocked the first frames. The journal page never does that,
+      // so its entrance starts immediately. Pins are measured once, after the hero is on screen.
       ctx = gsap.context(() => {
-        // split text
+        // split text — never rewrite a headline that is already on screen; that reflow is the entry hitch
         document.querySelectorAll<HTMLElement>("[data-split]").forEach((el) => {
+          if (inView(el)) return;
           if (!el.dataset.done) {
             const words = (el.textContent ?? "").split(/\s+/).filter(Boolean);
             el.innerHTML = words
@@ -417,10 +414,6 @@ export default function Effects() {
             el.dataset.done = "1";
           }
           const spans = el.querySelectorAll(".sw > span");
-          if (inView(el)) {
-            gsap.set(spans, { yPercent: 0, rotate: 0 });
-            return;
-          }
           gsap.set(spans, { yPercent: 115, rotate: 6 });
           ScrollTrigger.create({
             trigger: el,
@@ -631,18 +624,12 @@ export default function Effects() {
       fadeIn();
       toTop();
       refresh = setTimeout(() => {
+        if (cancelled) return;
         ScrollTrigger.refresh();
         toTop();
-      }, 150);
+      }, 420);
       // pins are measured from the page above them: measure again once every image and font has landed
       if (document.readyState !== "complete") window.addEventListener("load", onLoadRefresh, { once: true });
-      document.fonts?.ready.then(() => {
-        if (!cancelled) window.setTimeout(() => {
-          if (cancelled) return;
-          ScrollTrigger.refresh();
-          toTop();
-        }, 120);
-      });
       // images, fonts and the 3D canvas keep changing the page height after the first measure; pinned sections must be re-measured
       // or they unpin late and the next section slides over them. Re-measure (debounced) whenever the page height settles on a new value.
       let lastH = document.documentElement.scrollHeight;
@@ -704,7 +691,7 @@ export default function Effects() {
 
   return (
     <>
-      <div ref={curtain} className="fixed inset-0 z-[95] pointer-events-none flex" style={{ visibility: "visible" }}>
+      <div ref={curtain} className="fixed inset-0 z-[95] pointer-events-none flex" style={{ visibility: "hidden", opacity: 0 }}>
         {[0, 1, 2, 3, 4, 5, 6].map((i) => (
           <div key={i} className="pt-strip relative h-full flex-1 overflow-hidden bg-[linear-gradient(180deg,#03231a_0%,#064e2b_55%,#0b6b3a_100%)]">
             <span aria-hidden className="absolute inset-y-0 right-0 w-px bg-gradient-to-b from-transparent via-[#fde68a]/70 to-transparent" />

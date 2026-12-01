@@ -36,9 +36,8 @@ export default function Home() {
         <div className="relative mx-auto max-w-7xl px-6 w-full">
           <div className="max-w-[34rem]">
           <div
-            data-reveal
-            data-delay="0.3"
-            className="inline-flex items-center gap-4 rounded-2xl border border-white bg-white/80 p-2 pr-6 shadow-[0_18px_50px_-20px_rgba(22,101,52,0.55)] backdrop-blur-xl mb-[clamp(0.9rem,3vh,2.25rem)]"
+            className="nk-up inline-flex items-center gap-4 rounded-2xl border border-white bg-white/80 p-2 pr-6 shadow-[0_18px_50px_-20px_rgba(22,101,52,0.55)] backdrop-blur-xl mb-[clamp(0.9rem,3vh,2.25rem)]"
+            style={{ animationDelay: "0.05s" }}
           >
             <span className="relative grid h-16 w-16 place-items-center overflow-hidden rounded-xl bg-gradient-to-br from-[#166534] via-[#16a34a] to-[#eab308] font-display text-[2.4rem] font-bold leading-none tracking-tighter text-white shadow-inner">
               <span className="absolute inset-0 bg-[linear-gradient(110deg,transparent_30%,rgba(255,255,255,0.45)_50%,transparent_70%)] bg-[length:250%_100%] animate-[btn-flow_3.5s_linear_infinite]" />
@@ -52,18 +51,18 @@ export default function Home() {
               </span>
             </span>
           </div>
-          <h1 data-split data-delay="0.2" className="font-display text-[clamp(2.3rem,min(6.2vw,11vh),6.6rem)] leading-[0.92] text-grad">
+          <h1 className="nk-up font-display text-[clamp(2.3rem,min(6.2vw,11vh),6.6rem)] leading-[0.92] text-grad" style={{ animationDelay: "0.12s" }}>
             AI-First Software Company
           </h1>
           {/* mobile: the robot stands in this gap, under the title and above the subtitle */}
           <div data-robot-slot className="h-[min(38vh,17.5rem)] lg:hidden" aria-hidden />
-          <h2 data-split data-delay="0.9" className="font-display text-[clamp(1.1rem,min(2.3vw,3.6vh),2.1rem)] leading-tight mt-6 text-ink/90 lg:mt-[clamp(0.7rem,2.2vh,1.6rem)]">
+          <h2 className="nk-up font-display text-[clamp(1.1rem,min(2.3vw,3.6vh),2.1rem)] leading-tight mt-6 text-ink/90 lg:mt-[clamp(0.7rem,2.2vh,1.6rem)]" style={{ animationDelay: "0.28s" }}>
             Intelligence engineered into every line
           </h2>
-          <p data-reveal data-delay="1.1" className="mt-[clamp(0.5rem,1.8vh,1.4rem)] max-w-xl text-muted text-[clamp(0.9rem,2.1vh,1.1rem)]">
+          <p className="nk-up mt-[clamp(0.5rem,1.8vh,1.4rem)] max-w-xl text-muted text-[clamp(0.9rem,2.1vh,1.1rem)]" style={{ animationDelay: "0.4s" }}>
             AI agents, GenAI and enterprise software that plug into real workflows — for healthcare, education, eCommerce, manufacturing, HR and agriculture.
           </p>
-          <div data-reveal data-delay="1.3" className="mt-[clamp(0.9rem,3.6vh,2.6rem)] flex flex-wrap gap-4">
+          <div className="nk-up mt-[clamp(0.9rem,3.6vh,2.6rem)] flex flex-wrap gap-4" style={{ animationDelay: "0.5s" }}>
             <Link href="/services" data-magnetic className="btn btn-solid">
               Explore Our Services →
             </Link>
@@ -71,7 +70,7 @@ export default function Home() {
               Contact Us
             </Link>
           </div>
-          <ul data-reveal data-delay="1.5" className="mt-[clamp(0.9rem,3.2vh,2.6rem)] flex flex-wrap gap-x-8 gap-y-3 text-sm font-medium text-ink/70">
+          <ul className="nk-up mt-[clamp(0.9rem,3.2vh,2.6rem)] flex flex-wrap gap-x-8 gap-y-3 text-sm font-medium text-ink/70" style={{ animationDelay: "0.62s" }}>
             {["ISO 27001 Certified", "Clients in 8 countries", "50+ engineers"].map((t) => (
               <li key={t} className="flex items-center gap-2">
                 <svg viewBox="0 0 20 20" className="h-4 w-4 text-glow" fill="currentColor" aria-hidden>

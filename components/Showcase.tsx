@@ -21,7 +21,11 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
   useEffect(() => {
     const root = sec.current;
     if (!root) return;
-    const mm = gsap.matchMedia();
+    let mm: gsap.MatchMedia | undefined;
+    let dead = false;
+    const id = window.setTimeout(() => {
+    if (dead) return;
+    mm = gsap.matchMedia();
     mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
       const q = (sel: string) => Array.from(root.querySelectorAll<HTMLElement>(sel));
       const one = (sel: string) => root.querySelector<HTMLElement>(sel)!;
@@ -139,7 +143,12 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
         tabs.forEach((el, j) => el.setAttribute("data-on", j === k ? "1" : "0"));
       });
     });
-    return () => mm.revert();
+    }, 220);
+    return () => {
+      dead = true;
+      window.clearTimeout(id);
+      mm?.revert();
+    };
   }, [areas]);
 
   return (
@@ -261,7 +270,11 @@ export function Collage({ tag, lines, text, cta, href, main, floats, mark }: { t
   useEffect(() => {
     const root = sec.current;
     if (!root) return;
-    const mm = gsap.matchMedia();
+    let mm: gsap.MatchMedia | undefined;
+    let dead = false;
+    const id = window.setTimeout(() => {
+    if (dead) return;
+    mm = gsap.matchMedia();
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       const st = (trigger: Element) => ({ trigger, start: "top bottom", end: "bottom top", scrub: true });
       const enter = (trigger: Element, start = "top 80%", end = "top 25%") => ({ trigger, start, end, scrub: true });
@@ -299,7 +312,12 @@ export function Collage({ tag, lines, text, cta, href, main, floats, mark }: { t
         gsap.fromTo(el, { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, ease: "none", scrollTrigger: enter(root, `top ${88 - i * 4}%`, `top ${62 - i * 4}%`) });
       });
     });
-    return () => mm.revert();
+    }, 220);
+    return () => {
+      dead = true;
+      window.clearTimeout(id);
+      mm?.revert();
+    };
   }, []);
 
   return (
@@ -462,7 +480,11 @@ export function ClientReel({ clients, notes }: { clients: { name: string; logo: 
   useEffect(() => {
     const root = sec.current;
     if (!root) return;
-    const mm = gsap.matchMedia();
+    let mm: gsap.MatchMedia | undefined;
+    let dead = false;
+    const id = window.setTimeout(() => {
+    if (dead) return;
+    mm = gsap.matchMedia();
     mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
       const track = root.querySelector<HTMLElement>("[data-rl-track]")!;
       const cards = Array.from(root.querySelectorAll<HTMLElement>("[data-rl-card]"));
@@ -517,7 +539,12 @@ export function ClientReel({ clients, notes }: { clients: { name: string; logo: 
         gsap.set(root, { clearProps: "backgroundColor" });
       };
     });
-    return () => mm.revert();
+    }, 220);
+    return () => {
+      dead = true;
+      window.clearTimeout(id);
+      mm?.revert();
+    };
   }, [clients.length]);
 
   return (
