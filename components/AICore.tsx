@@ -658,7 +658,9 @@ export default function AICore({ palette, mobile }: { palette: RobotPalette; mob
     const wph = E * 11;
     const hold = sg(4.0, 4.85);
     const gl = clamp01((E - 4.85) / 0.9);
-    const follow = sg(4.7, 5.7);
+    // after the globe appears the robot studies it for a moment, then starts following the cursor
+    const follow = sg(7.3, 8.4);
+    const gaze = gl * (1 - follow);
 
     // ---- pokes and hover: ray from the camera through the mouse into the robot's hit-boxes
     robot.current.updateWorldMatrix(true, true);
@@ -708,7 +710,7 @@ export default function AICore({ palette, mobile }: { palette: RobotPalette; mob
     // ---- body: turn in, follow the cursor, giggle shake
     const shake = rk === "giggle" ? Math.sin(ra * 40) * 0.06 * (1 - ra / 1.7) : 0;
     const turn = Math.min(d, 1 / 60);
-    const targetY = -0.05 + e * 0.3 + fx0 * 0.75 + (1 - rIn) * 3.0;
+    const targetY = -0.05 + e * 0.3 + fx0 * 0.75 + (1 - rIn) * 3.0 - 0.22 * gaze; // leans its body a little toward the globe
     // The bind pose is the back view. Snapping the first frames onto the entrance pose
     // avoids sitting on that back view before the ease catches up.
     robot.current.rotation.y = (E > 1 && frames.current < 4 ? targetY : THREE.MathUtils.damp(robot.current.rotation.y, targetY, 4.6, turn)) + shake;
@@ -831,9 +833,12 @@ export default function AICore({ palette, mobile }: { palette: RobotPalette; mob
 
     // ---- head: looks at the visitor, the globe or the cursor; reacts to pokes
     const bp = K.bp;
-    const look = (1 - wave) * follow;
-    let hy = THREE.MathUtils.clamp(Math.atan2(bp.x, bp.z + 0.5) * 0.4, -0.45, 0.45) * look * gl + 0.06 * wave + fx0 * 0.6;
-    let hx = THREE.MathUtils.clamp(-Math.atan2(bp.y - (L.head - 0.4), Math.hypot(bp.x, bp.z)) * 0.5, -0.3, 0.3) * look * gl - fy0 * 0.4;
+    // gaze: turn the head fully to the globe in its hand; once following, only a light glance at it remains
+    const gy = THREE.MathUtils.clamp(Math.atan2(bp.x, bp.z + 0.5) * 0.85, -0.75, 0.75);
+    const gx = THREE.MathUtils.clamp(-Math.atan2(bp.y - (L.head - 0.4), Math.hypot(bp.x, bp.z)) * 0.8, -0.4, 0.4);
+    const glance = (1 - wave) * (gaze + 0.15 * follow * gl);
+    let hy = gy * glance + 0.06 * wave + fx0 * 0.6;
+    let hx = gx * glance - fy0 * 0.4;
     let hz = -0.14 * waveW + 0.04 * env * Math.sin(wph - 0.8);
     let squash = 0;
     if (rk === "bonk") {
