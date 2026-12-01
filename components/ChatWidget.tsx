@@ -10,7 +10,7 @@ const GREETING: Msg = {
   role: "assistant",
   content: "Hi! I'm NKT Nova, Netkathir's AI assistant. Ask me about our AI, software, cloud or product services — or how to start a project with us.",
 };
-const SUGGESTIONS = ["What services do you offer?", "Tell me about Garage Bill", "How do I start a project?", "Where are your offices?"];
+const SUGGESTIONS = ["What services do you offer?", "Tell me about GoByt", "How do I start a project?", "Where are your offices?"];
 
 /** turns bare URLs, emails and site paths into links (the reply is plain text) */
 function linkify(text: string) {

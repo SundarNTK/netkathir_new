@@ -77,9 +77,9 @@ type Topic = {
 
 const list = (xs: string[]) => xs.map((x) => `- ${x}`).join("\n");
 const groupKeys: Record<string, (string | [string, number])[]> = {
-  "AI & GenAI": [["ai", 2], ["ml", 2], ["genai", 3], ["chatbot", 3], ["rag", 3], ["llm", 3], "gpt", ["agent", 2], "assistant", "automation", "automate", "analytics", "intelligence", "predictive", "nlp", ["fine tuning", 2]],
-  "Enterprise Software": [["saas", 3], ["erp", 3], ["crm", 3], ["website", 2], ["mobileapp", 3], ["web app", 2], "app", "flutter", "react", "angular", "dotnet", ["iot", 3], ["software development", 2], "application", "portal", "ecommerce", "platform", "android", "ios"],
-  "Cloud & DevOps": [["cloud", 3], ["aws", 2], ["azure", 2], ["gcp", 2], ["devops", 3], ["cicd", 3], ["docker", 2], ["kubernetes", 2], ["jenkins", 2], "migration", "hosting", "server", "deployment", "pipeline", "infrastructure"],
+  "AI & GenAI": [["ai", 2], ["ml", 2], ["genai", 3], ["chatbot", 3], ["rag", 3], ["llm", 3], "gpt", ["agent", 2], ["langgraph", 3], ["n8n", 3], "assistant", "automation", "automate", "analytics", "intelligence", "predictive", "nlp", ["fine tuning", 2]],
+  "Enterprise Software": [["saas", 3], ["erp", 3], ["crm", 3], ["website", 2], ["mobileapp", 3], ["web app", 2], "app", "flutter", "react", "angular", "dotnet", ["java", 3], ["iot", 3], ["aws iot", 4], ["door access", 4], ["software development", 2], "application", "portal", "ecommerce", "platform", "android", "ios"],
+  "Cloud & DevOps": [["cloud", 3], ["aws", 2], ["azure", 2], ["gcp", 2], ["okd", 2], ["devops", 3], ["cicd", 3], ["docker", 2], ["kubernetes", 2], ["k8s", 2], ["jenkins", 2], "migration", "hosting", "server", "deployment", "pipeline", "infrastructure"],
   "Digital Transformation": [["digital transformation", 4], ["consulting", 3], "consultant", "architecture", ["legacy", 3], "modernization", "modernise", "modernize", "strategy", "transformation", "roadmap"],
 };
 
@@ -128,15 +128,21 @@ const TOPICS: Topic[] = [
   },
   ...PRODUCTS.map((p) => {
     const keys: Record<string, (string | [string, number])[]> = {
+      GoByt: [["gobyt", 5], ["go byt", 5], ["gobyte", 4], ["travel", 3], ["tourism", 3], ["tourist", 3], ["puducherry", 2], ["destination", 3], ["things to do", 3], ["city discovery", 3]],
       "Garage Bill": [["garage bill", 5], ["garage", 4], ["workshop", 3], ["mechanic", 3], ["service centre", 3], ["service center", 3], ["billing", 2], ["invoice", 2], ["invoicing", 2], ["vehicle", 2], ["car", 1], ["bike", 1]],
-      HRMS: [["hrms", 5], ["payroll", 4], ["attendance", 3], ["leave", 2], ["recruitment", 3], ["employee management", 3], ["hr", 3], ["performance", 1]],
+      HRMS: [["hrms", 5], ["payroll", 4], ["attendance", 3], ["leave", 2], ["recruitment", 3], ["employee management", 3], ["hr", 3], ["performance", 1], ["iot", 2]],
       Coolie: [["coolie", 5], ["coming soon", 2], ["new product", 2], ["upcoming", 2]],
     };
     return {
       id: `product:${p.name}`,
       keys: keys[p.name] ?? [[p.name.toLowerCase(), 5]],
-      reply: `${p.name} — ${p.line}\n${p.text}\nStatus: ${p.tag}.${p.live ? " We'd be happy to show you a demo." : ""}`,
-      actions: [{ label: `About ${p.name}`, href: "/products" }, p.live ? { label: "Request a demo", href: "/contact" } : ENQUIRY],
+      reply: `${p.name} — ${p.line}\n${p.text}${"detail" in p && p.detail ? `\n${p.detail}` : ""}${"site" in p && p.site ? `\nWebsite: ${p.site}` : ""}${"play" in p && p.play ? `\nGoogle Play: ${p.play}` : ""}\nStatus: ${p.tag}.${p.live && !("site" in p && p.site) ? " We'd be happy to show you a demo." : ""}`,
+      actions: [
+        { label: `About ${p.name}`, href: "/products" },
+        ...("site" in p && p.site ? [{ label: `Visit ${p.name}`, href: p.site }] : []),
+        ...("play" in p && p.play ? [{ label: "Google Play", href: p.play }] : []),
+        ...(!("site" in p && p.site) ? [p.live ? { label: "Request a demo", href: "/contact" } : ENQUIRY] : []),
+      ],
     } as Topic;
   }),
   {
@@ -196,7 +202,7 @@ const TOPICS: Topic[] = [
   {
     id: "tech",
     keys: [["technology", 3], ["technologies", 3], ["tech stack", 4], ["stack", 2], ["language", 2], ["framework", 3], ["python", 2], ["node", 2], ["java", 2], ["php", 2], ["tools you use", 3]],
-    reply: "We pick the right tools for each project. Our teams work with React, Angular and .NET for web, Flutter for mobile, leading cloud platforms with DevOps and CI/CD, and modern AI stacks (LLMs, RAG, AI agents).",
+    reply: "We pick the right tools for each project. Our teams work with React, Angular, .NET and Java for web, Flutter for mobile, LangGraph and n8n for AI workflows, and AWS, Azure and GCP with Kubernetes. IoT is configured in HRMS, and HEB door access runs on AWS IoT.",
     actions: [{ label: "See services", href: "/services" }, ENQUIRY],
   },
   {

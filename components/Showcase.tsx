@@ -175,7 +175,7 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
               <div key={a.name} data-sr-chip className="absolute bottom-5 left-5 max-w-[16rem] rounded-2xl bg-white/95 px-4 py-3 shadow-xl">
                 <p className="font-mono text-[0.8rem] font-extrabold uppercase tracking-[0.2em] text-black">0{i + 1} / 0{areas.length}</p>
                 <p className="mt-1 font-display text-xl leading-tight" style={{ color: a.ink === "#ecfdf5" ? "#052e16" : a.ink }}>{a.name}</p>
-                <p className="text-xs text-[#3f5a4a]">{a.items.length} services · {a.tags.slice(0, 2).join(" · ")}</p>
+                <p className="text-xs text-[#3f5a4a]">{a.items.length} services · {a.tags.slice(0, 4).join(" · ")}</p>
               </div>
             ))}
           </div>
@@ -237,6 +237,11 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
                   <li key={s} className="flex gap-2"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: a.accent }} />{s.replace(/ \(.*\)/, "")}</li>
                 ))}
               </ul>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {a.tags.map((t) => (
+                  <span key={t} className="rounded-full border px-3 py-1 text-xs font-semibold" style={{ borderColor: `${a.ink}33`, background: "rgba(255,255,255,.55)", color: a.ink === "#ecfdf5" ? "#052e16" : a.ink }}>{t}</span>
+                ))}
+              </div>
               <Link href={contactHref({ service: AREA_SERVICE[a.name], message: `I'd like to discuss your ${a.name} services.` })} className="btn btn-solid mt-5">Discuss this →</Link>
             </div>
           </div>
@@ -426,7 +431,7 @@ const REEL_TONES: [string, string, string][] = [
 ];
 const SECTORS: Record<string, string> = {
   "MedConnect AI": "Healthcare · AI",
-  HEB: "Public sector · Bookings",
+  HEB: "Bookings · AWS IoT door access",
   "Auroville Learning": "Education",
   WhyScience: "Education",
   "Meena Fiberglas Industries": "Manufacturing",

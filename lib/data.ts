@@ -56,17 +56,17 @@ export const NAV = [
 export const PILLARS = [
   {
     title: "AI & Generative AI Solutions",
-    text: "Machine learning, chatbots, RAG, LLM integration and AI agents wired into real business workflows.",
+    text: "Machine learning, chatbots, RAG and AI agents, orchestrated with LangGraph and n8n workflows.",
     image: IMAGES.heroes.services,
   },
   {
     title: "Enterprise Software Solutions",
-    text: "SaaS, ERP/CRM, web and mobile applications engineered to scale with your business.",
+    text: "SaaS, ERP/CRM, Java, web and mobile applications, plus IoT configured for HRMS and AWS IoT door access for HEB.",
     image: IMAGES.heroes.products,
   },
   {
     title: "Cloud & DevOps Solutions",
-    text: "Cloud migration, CI/CD and infrastructure that ships reliably and securely.",
+    text: "Cloud migration on AWS, Azure and GCP, with Kubernetes, OKD and CI/CD. AWS IoT is configured for HEB door access.",
     image: IMAGES.heroes.projects,
   },
   {
@@ -92,11 +92,11 @@ export const SERVICE_GROUPS = [
   },
   {
     name: "Enterprise Software",
-    blurb: "Products and platforms built to carry your operations.",
+    blurb: "Products and platforms built to carry your operations, including IoT in HRMS and AWS IoT door access.",
     items: [
       "SaaS Product Development",
       "Enterprise Application Development",
-      "Web Application Development (React, Angular, .NET)",
+      "Web Application Development (React, Angular, .NET, Java)",
       "Mobile App Development (Flutter)",
       "ERP & CRM Development / Integration",
       "IoT Solutions",
@@ -121,6 +121,40 @@ export const SERVICE_GROUPS = [
 
 export const PRODUCTS = [
   {
+    name: "GoByt",
+    tag: "Available Now",
+    line: "Discover More. Experience More.",
+    text: "A smart city discovery and travel experience platform for destinations, activities, events, food and travel services — starting with Pondicherry.",
+    detail:
+      "GoByt brings tourist attractions, hidden places, activities, local events, restaurants and travel services into one place. Tourists and residents can browse by category, plan a trip, save favourites and get navigation, with Tamil and French phrase help for the journey. It is built to connect travellers, local communities, event organisers and businesses, beginning with Pondicherry and the places around it. The Android app is on Google Play.",
+    live: true,
+    site: "https://www.gobyt.in/",
+    logo: true,
+    image: "/gobyt_logo_full_without_text.webp",
+    icon: "",
+    shots: ["/images/gobyt/explore.jpg", "/images/gobyt/place.jpg", "/images/gobyt/itinerary.jpg"],
+    play: "https://play.google.com/store/apps/details?id=com.gobyt.app",
+    meta: ["Web & Android", "Pondicherry", "Travel & tourism"],
+    features: [
+      { title: "Tourist destinations", text: "Beaches, landmarks, museums, heritage sites, nature spots and quieter places, with the details that help you decide where to go." },
+      { title: "Activities & experiences", text: "Adventure, outdoor and water sports, cultural experiences, entertainment and other things to do." },
+      { title: "Events & festivals", text: "Upcoming festivals, exhibitions, parties and cultural programmes, with registration where an event supports it." },
+      { title: "Food & dining", text: "Restaurants, cafes and local kitchens, browsed by the kind of meal you are looking for." },
+      { title: "Travel & rentals", text: "Local transport and bike rental information so a destination is easier to get around." },
+      { title: "Nearby discovery", text: "Places and things to do based on where you are, so exploring the area around you is straightforward." },
+      { title: "Search & categories", text: "Find places, activities, events and services by search or by category." },
+      { title: "Trip planning", text: "Lay stops out on a trip timeline and shape a more organised day." },
+      { title: "Favourites & navigation", text: "Save places for later and open directions to the ones you pick." },
+      { title: "Travel assistance", text: "Everyday Tamil and French phrases with audio, plus emergency contacts for the journey." },
+    ],
+    benefits: [
+      "One place for destinations, activities, events, food and travel services.",
+      "Popular sights and lesser-known places, side by side.",
+      "Easier discovery for visitors, and a clearer shop window for local businesses and event organisers.",
+      "A simple way to organise a trip and then go.",
+    ],
+  },
+  {
     name: "Garage Bill",
     tag: "Available Now",
     line: "Wrenches to Wallets",
@@ -134,7 +168,8 @@ export const PRODUCTS = [
     name: "HRMS",
     tag: "Available Now",
     line: "People operations, simplified",
-    text: "Payroll, leave, attendance, recruitment and performance in one platform.",
+    text: "Payroll, leave, attendance, recruitment and performance in one platform, with IoT configured into HRMS.",
+    detail: "The IoT side of HRMS is configured by Netkathir, so connected devices sit in the same system as payroll, leave, attendance, recruitment and performance.",
     live: true,
     image: IMAGES.heroes.products,
     icon: "",

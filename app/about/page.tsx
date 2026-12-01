@@ -26,13 +26,13 @@ export default function About() {
             <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#14532d]/10 bg-white px-4 py-1.5 text-sm font-semibold text-[#15803d] shadow-sm"><span className="h-1.5 w-1.5 rounded-full bg-[#eab308]" />Who we are</p>
             <h2 data-split className="font-display text-[clamp(2.4rem,5vw,4.4rem)] leading-[1.02]">Founded 2015. AI-first today</h2>
             <p data-reveal className="mt-7 max-w-xl text-[clamp(1.08rem,1.5vw,1.3rem)] leading-relaxed text-ink/80">
-              Netkathir was founded in 2015 to build custom ERP and CRM systems, AI automation and enterprise applications — and today we also run our own products, Garage Bill and HRMS.
+              Netkathir was founded in 2015 to build custom ERP and CRM systems, AI automation and enterprise applications — and today we also run our own products, GoByt, Garage Bill and HRMS.
             </p>
             <p data-reveal className="mt-7 max-w-xl font-display text-[clamp(1.4rem,2.2vw,2rem)] font-semibold leading-snug text-[#14532d]">
               We connect AI to <span className="hl">real business workflows</span>, not demos.
             </p>
             <div data-reveal className="mt-9 flex flex-wrap gap-3">
-              {["Custom ERP & CRM", "AI automation", "Enterprise applications", "Garage Bill", "HRMS"].map((t) => (
+              {["Custom ERP & CRM", "AI automation", "Enterprise applications", "GoByt", "Garage Bill", "HRMS"].map((t) => (
                 <span key={t} className="rounded-full border border-[#14532d]/10 bg-white px-4 py-2 text-sm font-semibold text-[#14532d] shadow-sm transition-transform duration-300 hover:-translate-y-1">{t}</span>
               ))}
             </div>

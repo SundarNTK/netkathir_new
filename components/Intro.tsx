@@ -381,7 +381,7 @@ export default function Intro() {
   if (!show) return null;
 
   return (
-    <div ref={root} data-nk-intro className="fixed inset-0 z-[120] overflow-hidden bg-[#f6faf6] text-ink" role="dialog" aria-label="Netkathir Technologies — 2015 to 2026, 11 years of excellence">
+    <div ref={root} data-nk-intro className="fixed inset-0 z-[120] overflow-hidden bg-[#f6faf6] text-ink" role="dialog" aria-label="Netkathir Technologies — eleven years">
       {/* loader: shown until the page, fonts, images and 3D are ready */}
       <div className="ld absolute inset-0 z-30 flex flex-col items-center justify-center bg-[#f6faf6] px-6">
         <div className="pointer-events-none absolute inset-0 [background:radial-gradient(ellipse_55%_45%_at_50%_42%,rgba(34,150,80,0.18),transparent_70%),radial-gradient(ellipse_60%_40%_at_50%_100%,rgba(217,185,106,0.22),transparent_70%)]" />
@@ -535,7 +535,7 @@ export default function Intro() {
             <circle cx="100" cy="100" r="64" fill="none" stroke="url(#in-gold)" strokeWidth="0.9" strokeDasharray="1.5 3.2" />
             <g className="origin-center [animation:nk-spin_38s_linear_infinite]" style={{ transformOrigin: "100px 100px" }}>
               <text fontSize="8.2" fontWeight="700" letterSpacing="3.2" fill="#9a6f12" fontFamily="var(--font-display), sans-serif">
-                <textPath href="#in-ring">ELEVEN YEARS · 2015 — 2026 · ELEVEN YEARS · 2015 — 2026 · ELEVEN YEARS ·</textPath>
+                <textPath href="#in-ring">ELEVEN YEARS · ONE TEAM · ELEVEN YEARS · ONE TEAM · ELEVEN YEARS ·</textPath>
               </text>
             </g>
             {[-1, 1].map((side) => (

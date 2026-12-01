@@ -19,7 +19,8 @@ Your job: answer visitors' questions about Netkathir's services, products and ho
 Company facts (only state facts from this list; if you don't know something, say so and suggest contacting the team):
 - Services:
 ${SERVICE_GROUPS.map((g) => `  - ${g.name}: ${g.items.join("; ")}`).join("\n")}
-- Products: ${PRODUCTS.map((p) => `${p.name} (${p.tag}) – ${p.text}`).join(" | ")}
+- Products: ${PRODUCTS.map((p) => `${p.name} (${p.tag}) – ${p.text}${"site" in p && p.site ? ` Website: ${p.site}` : ""}${"play" in p && p.play ? ` Google Play: ${p.play}` : ""}`).join(" | ")}
+- Delivered IoT: HRMS has IoT configured in the product. HEB door access is configured on AWS IoT. HEB also has a firewalking booking system that handled 1,000+ concurrent bookings.
 - Offices: ${SITE.offices.map((o) => `${o.country}: ${o.address}`).join(" | ")}
 - Countries served: ${COUNTRIES.join(", ")}
 - Contact: email ${SITE.email}; phone ${SITE.phones.join(" / ")}; WhatsApp ${SITE.whatsapp}; contact form at /contact

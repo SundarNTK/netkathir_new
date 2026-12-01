@@ -41,8 +41,6 @@ function Visual({ kind }: { kind: Kind }) {
           <circle r="11" fill="#eab308" opacity=".3" className="sc-ping" />
           <circle r="5.5" fill="#eab308" stroke="#fff" strokeWidth="2.5" />
         </g>
-        <text x="20" y="143" fontSize="10" fontWeight="700" fill="#14532d" opacity=".65" letterSpacing="1.6">2015</text>
-        <text x="266" y="143" fontSize="10" fontWeight="700" fill="#14532d" opacity=".65" letterSpacing="1.6" textAnchor="middle">2026</text>
       </svg>
     );
   }

@@ -17,9 +17,9 @@ const STEPS = [
 ];
 
 const AREAS = [
-  { tags: ["OpenAI", "LangChain", "Python", "Vector DB"], image: IMAGES.heroes.services, bg: "#dcfce7", ink: "#052e16", accent: "#15803d" },
-  { tags: [".NET", "React", "Angular", "Flutter"], image: IMAGES.heroes.products, bg: "#fef3c7", ink: "#422006", accent: "#b45309" },
-  { tags: ["AWS", "Azure", "Docker", "Jenkins"], image: IMAGES.heroes.projects, bg: "#d9f2f4", ink: "#083344", accent: "#0e7490" },
+  { tags: ["OpenAI", "n8n", "LangGraph", "Python", "Vector DB"], image: IMAGES.heroes.services, bg: "#dcfce7", ink: "#052e16", accent: "#15803d" },
+  { tags: [".NET", "Java", "React", "Angular", "Flutter"], image: IMAGES.heroes.products, bg: "#fef3c7", ink: "#422006", accent: "#b45309" },
+  { tags: ["AWS", "AWS IoT", "Azure", "GCP", "Kubernetes", "OKD", "Docker", "Jenkins"], image: IMAGES.heroes.projects, bg: "#d9f2f4", ink: "#083344", accent: "#0e7490" },
   { tags: ["Roadmaps", "Architecture", "Modernization"], image: IMAGES.heroes.about, bg: "#0f3d22", ink: "#ecfdf5", accent: "#fde68a" },
 ].map((a, i) => ({ ...a, name: SERVICE_GROUPS[i].name, blurb: SERVICE_GROUPS[i].blurb, items: SERVICE_GROUPS[i].items }));
 

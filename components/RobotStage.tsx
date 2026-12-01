@@ -160,12 +160,6 @@ function drawPage(c: CanvasRenderingContext2D, kind: number, t: number) {
     c.lineTo(ex + 2, ey - 6);
     c.closePath();
     c.fill();
-    c.fillStyle = "#15803d";
-    c.font = "700 19px Arial";
-    c.fillText("2015", 28, base + 26);
-    c.textAlign = "right";
-    c.fillText("2026", 306, base + 26);
-    c.textAlign = "left";
     // headline
     c.fillStyle = "#16a34a";
     c.font = "800 72px Arial";
@@ -174,10 +168,6 @@ function drawPage(c: CanvasRenderingContext2D, kind: number, t: number) {
     c.font = "700 25px Arial";
     c.fillText("Years of", 336, 196);
     c.fillText("excellence", 336, 226);
-    row(334, 246, 148, 38, 19, "rgba(22,163,74,0.14)");
-    c.fillStyle = "#15803d";
-    c.font = "700 19px Arial";
-    c.fillText("Since 2015", 352, 272);
   } else if (kind === 1) {
     // services: the four disciplines, one highlighted in turn
     const areas: [string, string, string][] = [["AI & GenAI", "7 services", "#16a34a"], ["Enterprise Software", "6 services", "#f59e0b"], ["Cloud & DevOps", "2 services", "#0d9488"], ["Digital Transformation", "4 services", "#22c55e"]];

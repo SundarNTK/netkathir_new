@@ -10,7 +10,7 @@ type Cta = { line: string; label: string; href: string };
 const CTAS: Record<string, Cta> = {
   "/": { line: "Let's build your next intelligent solution", label: "Get Started Now", href: contactHref({ message: "I'd like to start a project with Netkathir." }) },
   "/services": { line: "Tell us what you want to automate", label: "Talk to our engineers", href: contactHref({ message: "I'd like to talk about your services and which one fits what I need." }) },
-  "/products": { line: "See Garage Bill and HRMS in action", label: "Request a demo", href: contactHref({ service: "SaaS Product Development", message: "I'd like a demo of your products, Garage Bill and HRMS." }) },
+  "/products": { line: "See GoByt, Garage Bill and HRMS in action", label: "Request a demo", href: contactHref({ service: "SaaS Product Development", message: "I'd like a demo of your products, including GoByt, Garage Bill and HRMS." }) },
   "/projects": { line: "Your project could be next", label: "Start a project", href: contactHref({ message: "I'd like to start a project with Netkathir." }) },
   "/blogs": { line: "Have a topic you want us to cover?", label: "Suggest a topic", href: contactHref({ message: "I have a topic I'd like the Netkathir blog to cover." }) },
   "/about": { line: "Work with the team behind Netkathir", label: "Get in touch", href: contactHref({ message: "I'd like to get in touch with the Netkathir team." }) },

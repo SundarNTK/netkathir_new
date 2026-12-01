@@ -7,7 +7,7 @@ import { contactHref } from "@/lib/contactLink";
 
 const SHOWCASE = [
   { href: "/services", label: "Services", image: IMAGES.heroes.services, desc: "AI agents, ERP, cloud and automation built around your workflow." },
-  { href: "/products", label: "Products", image: IMAGES.heroes.products, desc: "Garage Bill and HRMS — our own software, live with real teams." },
+  { href: "/products", label: "Products", image: IMAGES.heroes.products, desc: "GoByt, Garage Bill and HRMS — our own software, live with real teams." },
   { href: "/projects", label: "Projects", image: IMAGES.heroes.projects, desc: "Selected client work across retail, health, education and more." },
   { href: "/about", label: "About", image: IMAGES.heroes.about, desc: "Eleven years, 50+ people and a team across eight countries." },
 ];
@@ -15,14 +15,14 @@ const SHOWCASE = [
 const JOURNEY = [
   { k: "Discover", image: IMAGES.heroes.about, t: "We map your workflow", d: "Sit with your team, find the slow, manual steps worth automating.", tags: ["Workshops", "Process maps"] },
   { k: "Design", image: IMAGES.heroes.products, t: "Architecture & UX", d: "Clear screens and a system that fits how you already work.", tags: ["Next.js", "Figma"] },
-  { k: "Build AI", image: IMAGES.heroes.services, t: "Agents, RAG & LLMs", d: "Chatbots and assistants wired into your own data and tools.", tags: ["LLMs", "RAG", "Python"] },
-  { k: "Deploy", image: IMAGES.heroes.projects, t: "Cloud & DevOps", d: "Secure releases on AWS or Azure with automated pipelines.", tags: ["AWS", "Docker", "CI/CD"] },
+  { k: "Build AI", image: IMAGES.heroes.services, t: "Agents, RAG & LLMs", d: "Chatbots and assistants wired into your own data, with LangGraph and n8n workflows.", tags: ["LLMs", "RAG", "LangGraph", "n8n"] },
+  { k: "Deploy", image: IMAGES.heroes.projects, t: "Cloud & DevOps", d: "Secure releases on AWS, Azure and GCP, with Kubernetes, OKD and AWS IoT.", tags: ["AWS", "AWS IoT", "GCP", "Kubernetes", "OKD"] },
   { k: "Support", image: IMAGES.heroes.contact, t: "Run it, improve it", d: "Monitoring and a team that stays after launch. ISO 27001.", tags: ["24/7", "ISO 27001"] },
 ];
 
-const REACH = ["ERP systems", "CRM platforms", "AI chatbots", "AI agents", "RAG search", "Workflow automation", "Garage Bill", "HRMS", "Cloud migration", "DevOps pipelines"];
+const REACH = ["ERP systems", "CRM platforms", "AI chatbots", "AI agents", "RAG search", "n8n workflows", "LangGraph", "GoByt", "Garage Bill", "HRMS", "AWS IoT", "Cloud migration"];
 
-const AI_WORDS = ["Generative AI", "AI Agents", "RAG", "LLMs", "Chatbots", "Automation", "ERP", "Cloud", "DevOps"];
+const AI_WORDS = ["Generative AI", "AI Agents", "LangGraph", "n8n", "RAG", "LLMs", "Chatbots", "ERP", "Java", "AWS IoT"];
 
 export default function Home() {
   const logos = [...CLIENTS, ...CLIENTS];

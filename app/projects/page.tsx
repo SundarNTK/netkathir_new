@@ -7,7 +7,7 @@ import { CLIENTS } from "@/lib/data";
 export const metadata = { title: "Projects — Netkathir Technologies" };
 
 const CASES: Record<string, string> = {
-  HEB: "Concurrent booking system — 1,000+ bookings for firewalking events.",
+  HEB: "Firewalking bookings at 1,000+ concurrent users, plus door access configured on AWS IoT.",
   APPGM: "Malaysia impact portal — project management for social programmes.",
   WhyScience: "Online education platform for curious learners.",
 };
@@ -26,8 +26,8 @@ export default function Projects() {
         kicker="Projects"
         title="Transforming Ideas into Intelligent Solutions"
       />
-      <Ticker items={["Healthcare", "Education", "eCommerce", "Manufacturing", "HR"]} />
-      <FlightStrip from="2015" to="2026" note="11 years of clients, one flight path" />
+      <Ticker items={["Healthcare", "Education", "eCommerce", "Manufacturing", "HR", "AWS IoT"]} />
+      <FlightStrip from="Idea" to="Delivery" note="Selected client work, one flight path" />
 
       <section className="py-10">
         <div className="mx-auto max-w-7xl px-6">
@@ -51,7 +51,7 @@ export default function Projects() {
         </div>
       </section>
 
-      <LetterWall rows={["PLAN", "DESIGN", "BUILD", "CONNECT", "AUTOMATE", "INTEGRATE", "DELIVER", "SUPPORT", "SCALE", "SECURE", "MAINTAIN"]} stamp="Netkathir · 2015 — 2026" title="11 years. 50+ projects. One team" sub="From hospitals to marine to e-commerce — software that keeps running." />
+      <LetterWall rows={["PLAN", "DESIGN", "BUILD", "CONNECT", "AUTOMATE", "INTEGRATE", "DELIVER", "SUPPORT", "SCALE", "SECURE", "MAINTAIN"]} stamp="Netkathir" title="50+ projects. One team" sub="From hospitals to marine to e-commerce — software that keeps running." />
       <ClientReel clients={CLIENTS} notes={CASES} />
     </div>
   );

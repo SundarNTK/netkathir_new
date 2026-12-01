@@ -4,12 +4,14 @@ import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { NAV } from "@/lib/data";
 
-const NEED = 700; // wheel distance (px) needed at the very bottom to complete the bar
+const NEED = 700; // extra wheel distance, once the page is already resting at the bottom
 const TOUCH_NEED = 260;
+const STEP = 140; // one tick can only fill part of the bar, so it loads instead of snapping
 
 /**
- * "Keep scrolling" footer strip: once the page is at its very bottom, further scrolling fills a progress bar,
- * and when it completes the next page opens (through the normal animated page transition).
+ * "Keep scrolling" footer strip. The bar stays empty while the page is still moving.
+ * After the visitor is actually at the bottom and that scroll has settled, further
+ * scrolling fills the bar, and a full bar opens the next page.
  */
 export default function NextPage() {
   const path = usePathname();
@@ -21,14 +23,31 @@ export default function NextPage() {
   const pct = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
+    const resetVisual = () => {
+      if (fill.current) fill.current.style.transform = "scaleX(0)";
+      if (arrow.current) arrow.current.style.transform = "none";
+      if (pct.current) pct.current.textContent = "0%";
+      if (root.current) root.current.style.setProperty("--np", "0");
+    };
+    resetVisual();
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
     let p = 0;
     let target = 0;
     let fired = false;
+    let parkedAt = 0; // when the page first sat at the bottom; 0 while it is still above that
     let raf = 0;
     let idle = 0;
+    let navTimer = 0;
     let touchY = 0;
-    const atBottom = () => window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 3;
+    const GRACE = 400; // the scroll that arrives at the bottom does not count
+
+    const metrics = () => {
+      const el = document.scrollingElement || document.documentElement;
+      const max = Math.max(0, el.scrollHeight - window.innerHeight);
+      const y = window.scrollY || el.scrollTop;
+      return { at: max > 24 && y >= max - 12 };
+    };
     const paint = () => {
       p += (target - p) * 0.2;
       if (Math.abs(target - p) < 0.002) p = target;
@@ -42,29 +61,45 @@ export default function NextPage() {
     const kick = () => {
       if (!raf) raf = requestAnimationFrame(paint);
     };
+    const clear = () => {
+      parkedAt = 0;
+      window.clearTimeout(navTimer);
+      fired = false;
+      if (target > 0) {
+        target = 0;
+        kick();
+      }
+    };
+    const noteBottom = () => {
+      if (!metrics().at) {
+        clear();
+        return false;
+      }
+      if (!parkedAt) parkedAt = performance.now();
+      return performance.now() - parkedAt >= GRACE;
+    };
     const add = (amount: number, need: number) => {
-      if (fired) return;
-      target = Math.min(1, Math.max(0, target + amount / need));
+      if (fired || !noteBottom()) return;
+      const step = Math.sign(amount) * Math.min(Math.abs(amount), STEP);
+      target = Math.min(1, Math.max(0, target + step / need));
       window.clearTimeout(idle);
       idle = window.setTimeout(() => {
-        target = 0; // let go and it drains back
+        if (fired) return;
+        target = 0;
         kick();
       }, 900);
       kick();
       if (target >= 1) {
         fired = true;
-        window.setTimeout(() => root.current?.click(), 180); // goes through the animated page transition
+        navTimer = window.setTimeout(() => root.current?.click(), 180);
       }
     };
+    const onScroll = () => {
+      noteBottom();
+    };
     const onWheel = (e: WheelEvent) => {
-      if (!atBottom()) {
-        if (target > 0 && !fired) {
-          target = 0;
-          kick();
-        }
-        return;
-      }
-      add(e.deltaY, NEED); // scrolling up drains it
+      if (!noteBottom()) return;
+      add(e.deltaY, NEED);
     };
     const onTouchStart = (e: TouchEvent) => {
       touchY = e.touches[0].clientY;
@@ -73,27 +108,29 @@ export default function NextPage() {
       const y = e.touches[0].clientY;
       const d = touchY - y;
       touchY = y;
-      if (atBottom()) add(d, TOUCH_NEED);
-      else if (target > 0 && !fired) {
-        target = 0;
-        kick();
-      }
+      if (!noteBottom()) return;
+      add(d, TOUCH_NEED);
     };
     const onKey = (e: KeyboardEvent) => {
-      if (!atBottom()) return;
+      if (!noteBottom()) return;
       if (e.key === "ArrowDown" || e.key === "PageDown" || e.key === " " || e.key === "End") add(140, NEED);
     };
+    window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("wheel", onWheel, { passive: true });
     window.addEventListener("touchstart", onTouchStart, { passive: true });
     window.addEventListener("touchmove", onTouchMove, { passive: true });
     window.addEventListener("keydown", onKey);
+    onScroll();
     return () => {
+      window.removeEventListener("scroll", onScroll);
       window.removeEventListener("wheel", onWheel);
       window.removeEventListener("touchstart", onTouchStart);
       window.removeEventListener("touchmove", onTouchMove);
       window.removeEventListener("keydown", onKey);
       window.clearTimeout(idle);
+      window.clearTimeout(navTimer);
       cancelAnimationFrame(raf);
+      resetVisual();
     };
   }, [path]);
 
