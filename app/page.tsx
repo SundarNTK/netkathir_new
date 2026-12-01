@@ -15,14 +15,14 @@ const SHOWCASE = [
 const JOURNEY = [
   { k: "Discover", image: IMAGES.heroes.about, t: "We map your workflow", d: "Sit with your team, find the slow, manual steps worth automating.", tags: ["Workshops", "Process maps"] },
   { k: "Design", image: IMAGES.heroes.products, t: "Architecture & UX", d: "Clear screens and a system that fits how you already work.", tags: ["Next.js", "Figma"] },
-  { k: "Build AI", image: IMAGES.heroes.services, t: "Agents, RAG & LLMs", d: "Chatbots and assistants wired into your own data, with LangGraph and n8n workflows.", tags: ["LLMs", "RAG", "LangGraph", "n8n"] },
+  { k: "Build AI", image: IMAGES.heroes.services, t: "Agents, RAG & LLMs", d: "Chatbots, soil analysis and crop analysis wired into your own data, with LangGraph and n8n workflows.", tags: ["LLMs", "RAG", "LangGraph", "n8n", "Soil analysis", "Crop analysis"] },
   { k: "Deploy", image: IMAGES.heroes.projects, t: "Cloud & DevOps", d: "Secure releases on AWS, Azure and GCP, with Kubernetes, OKD and AWS IoT.", tags: ["AWS", "AWS IoT", "GCP", "Kubernetes", "OKD"] },
   { k: "Support", image: IMAGES.heroes.contact, t: "Run it, improve it", d: "Monitoring and a team that stays after launch. ISO 27001.", tags: ["24/7", "ISO 27001"] },
 ];
 
-const REACH = ["ERP systems", "CRM platforms", "AI chatbots", "AI agents", "RAG search", "n8n workflows", "LangGraph", "GoByt", "Garage Bill", "HRMS", "AWS IoT", "Cloud migration"];
+const REACH = ["ERP systems", "CRM platforms", "AI chatbots", "AI agents", "RAG search", "Soil analysis", "Crop analysis", "n8n workflows", "LangGraph", "GoByt", "Garage Bill", "HRMS", "AWS IoT", "Cloud migration"];
 
-const AI_WORDS = ["Generative AI", "AI Agents", "LangGraph", "n8n", "RAG", "LLMs", "Chatbots", "ERP", "Java", "AWS IoT"];
+const AI_WORDS = ["Generative AI", "AI Agents", "LangGraph", "n8n", "RAG", "LLMs", "Chatbots", "Soil analysis", "Crop analysis", "ERP", "Java", "AWS IoT"];
 
 export default function Home() {
   const logos = [...CLIENTS, ...CLIENTS];
@@ -61,7 +61,7 @@ export default function Home() {
             Intelligence engineered into every line
           </h2>
           <p data-reveal data-delay="1.1" className="mt-[clamp(0.5rem,1.8vh,1.4rem)] max-w-xl text-muted text-[clamp(0.9rem,2.1vh,1.1rem)]">
-            AI agents, GenAI and enterprise software that plug into real workflows — for healthcare, education, eCommerce, manufacturing and HR.
+            AI agents, GenAI and enterprise software that plug into real workflows — for healthcare, education, eCommerce, manufacturing, HR and agriculture.
           </p>
           <div data-reveal data-delay="1.3" className="mt-[clamp(0.9rem,3.6vh,2.6rem)] flex flex-wrap gap-4">
             <Link href="/services" data-magnetic className="btn btn-solid">
@@ -217,14 +217,14 @@ export default function Home() {
       <FlyAnywhere caption="What we automate" lead="We build" items={REACH} mark="Technology" />
 
       <Collage
-        tag="Our product · Garage Bill"
-        lines={["Wrenches", "to", "Wallets."]}
-        text="Billing, invoicing and workshop management built for garages and service centres — designed, run and supported by Netkathir."
-        cta="See Garage Bill"
-        href="/products"
-        main="/images/garage-bill/garage-owners.jpg"
-        floats={["/images/garage-bill/digital-invoicing.jpg", "/images/garage-bill/mechanics.jpg"]}
-        sticker="Built in-house"
+        tag="Our product · GoByt"
+        lines={["Discover", "more.", "Experience."]}
+        text="A city discovery and travel app for places, activities, events and food — starting with Pondicherry. Designed, run and supported by Netkathir."
+        cta="See GoByt"
+        href="/products#gobyt"
+        main="/images/gobyt/explore.jpg"
+        floats={["/images/gobyt/place.jpg", "/images/gobyt/itinerary.jpg"]}
+        mark="/gobyt_logo_full_without_text.webp"
       />
 
       {/* ───────────── SERVICE GROUPS ───────────── */}

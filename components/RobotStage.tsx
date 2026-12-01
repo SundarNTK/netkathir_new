@@ -6,7 +6,7 @@ import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three-stdlib";
 import { useLive } from "@/lib/live";
-import { PRESENCE } from "@/lib/data";
+import { PRESENCE, SERVICE_GROUPS } from "@/lib/data";
 import { WORLD_DOTS } from "@/lib/worldDots";
 import type { RobotPalette } from "./Hero3D";
 
@@ -170,7 +170,8 @@ function drawPage(c: CanvasRenderingContext2D, kind: number, t: number) {
     c.fillText("excellence", 336, 226);
   } else if (kind === 1) {
     // services: the four disciplines, one highlighted in turn
-    const areas: [string, string, string][] = [["AI & GenAI", "7 services", "#16a34a"], ["Enterprise Software", "6 services", "#f59e0b"], ["Cloud & DevOps", "2 services", "#0d9488"], ["Digital Transformation", "4 services", "#22c55e"]];
+    const colors = ["#16a34a", "#f59e0b", "#0d9488", "#22c55e"];
+    const areas: [string, string, string][] = SERVICE_GROUPS.map((g, i) => [g.name, `${g.items.length} services`, colors[i]]);
     const on = Math.floor(t * 0.6) % 4;
     areas.forEach(([name, cnt, col], i) => {
       const y = 78 + i * 58;

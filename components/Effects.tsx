@@ -253,6 +253,22 @@ export default function Effects() {
     };
     toTop();
     const tops = [40, 160, 400, 800].map((ms) => window.setTimeout(toTop, ms));
+    const toHash = () => {
+      const id = decodeURIComponent(location.hash.replace(/^#/, ""));
+      if (!id || userMoved) return;
+      const el = document.getElementById(id);
+      if (!el) return;
+      const l = lenisRef.current;
+      const current = l ? l.scroll : window.scrollY;
+      const top = Math.max(0, el.getBoundingClientRect().top + current - 96);
+      if (l) {
+        l.resize();
+        l.scrollTo(top, { force: true, immediate: true });
+      } else {
+        window.scrollTo(0, top);
+      }
+    };
+    const hashes = location.hash ? [160, 480, 1000, 1500].map((ms) => window.setTimeout(toHash, ms)) : [];
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const introPlaying = window.__nkIntro === "playing";
 
@@ -587,6 +603,7 @@ export default function Effects() {
       if (timer) clearTimeout(timer);
       clearTimeout(fadeT);
       tops.forEach((t) => window.clearTimeout(t));
+      hashes.forEach((t) => window.clearTimeout(t));
       window.clearTimeout(moveListenerTimer);
       moveEvents.forEach((ev) => window.removeEventListener(ev, moved));
       faded = true;

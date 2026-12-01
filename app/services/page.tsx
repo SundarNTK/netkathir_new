@@ -17,7 +17,7 @@ const STEPS = [
 ];
 
 const AREAS = [
-  { tags: ["OpenAI", "n8n", "LangGraph", "Python", "Vector DB"], image: IMAGES.heroes.services, focus: "72% center", bg: "#dcfce7", ink: "#052e16", accent: "#15803d" },
+  { tags: ["OpenAI", "n8n", "LangGraph", "Python", "Vector DB", "Soil analysis", "Crop analysis"], image: IMAGES.heroes.services, focus: "72% center", bg: "#dcfce7", ink: "#052e16", accent: "#15803d" },
   { tags: [".NET", "Java", "React", "Angular", "Flutter"], image: IMAGES.heroes.products, focus: "72% center", bg: "#fef3c7", ink: "#422006", accent: "#b45309" },
   { tags: ["AWS", "AWS IoT", "Azure", "GCP", "Kubernetes", "OKD", "Docker", "Jenkins"], image: IMAGES.heroes.projects, focus: "58% center", bg: "#d9f2f4", ink: "#083344", accent: "#0e7490" },
   { tags: ["Roadmaps", "Architecture", "Modernization"], image: IMAGES.heroes.about, focus: "66% center", bg: "#0f3d22", ink: "#ecfdf5", accent: "#fde68a" },
@@ -29,7 +29,7 @@ export default function Services() {
       <PageHero
         kicker="Services"
         title="Our Services"
-        sub="Twenty capabilities across four disciplines — one team to take you from idea to scale."
+        sub="Twenty-one capabilities across four disciplines — one team to take you from idea to scale."
       />
       <Ticker items={["AI & GenAI", "Enterprise Software", "Cloud & DevOps", "Digital Transformation"]} />
       <FlightStrip from="Your idea" to="Live" note="Brief in. Working software out" />

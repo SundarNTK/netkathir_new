@@ -18,6 +18,8 @@ const TOPIC_RULES: [RegExp, string][] = [
   [/\brag\b|retrieval-augmented/, "Retrieval-Augmented Generation (RAG) Solutions"],
   [/fine-tun|\bllm\b|language model/, "LLM Integration & Fine-Tuning"],
   [/ai agent|langgraph/, "AI Agent Development"],
+  [/soil/, "Soil Analysis"],
+  [/crop|agricultur|farm/, "Crop Analysis"],
   [/analytics|business intelligence/, "Intelligent Business Analytics with AI"],
   [/automation|workflow|n8n/, "AI Workflow & Process Automation"],
   [/machine learning|genai|generative|\bai\b/, "AI & Machine Learning Solutions"],

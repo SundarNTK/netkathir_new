@@ -56,7 +56,7 @@ export const NAV = [
 export const PILLARS = [
   {
     title: "AI & Generative AI Solutions",
-    text: "Machine learning, chatbots, RAG and AI agents, orchestrated with LangGraph and n8n workflows.",
+    text: "Machine learning, chatbots, RAG, AI agents, soil analysis and crop analysis, orchestrated with LangGraph and n8n workflows.",
     image: IMAGES.heroes.services,
   },
   {
@@ -79,7 +79,7 @@ export const PILLARS = [
 export const SERVICE_GROUPS = [
   {
     name: "AI & GenAI",
-    blurb: "Intelligence that connects to real workflows — not demos.",
+    blurb: "Intelligence that connects to real workflows — including soil analysis and crop analysis.",
     items: [
       "AI & Machine Learning Solutions",
       "Enterprise AI Chatbots & Virtual Assistants",
@@ -88,6 +88,8 @@ export const SERVICE_GROUPS = [
       "AI Workflow & Process Automation",
       "Intelligent Business Analytics with AI",
       "AI Agent Development",
+      "Soil Analysis",
+      "Crop Analysis",
     ],
   },
   {

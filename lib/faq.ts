@@ -77,7 +77,7 @@ type Topic = {
 
 const list = (xs: string[]) => xs.map((x) => `- ${x}`).join("\n");
 const groupKeys: Record<string, (string | [string, number])[]> = {
-  "AI & GenAI": [["ai", 2], ["ml", 2], ["genai", 3], ["chatbot", 3], ["rag", 3], ["llm", 3], "gpt", ["agent", 2], ["langgraph", 3], ["n8n", 3], "assistant", "automation", "automate", "analytics", "intelligence", "predictive", "nlp", ["fine tuning", 2]],
+  "AI & GenAI": [["ai", 2], ["ml", 2], ["genai", 3], ["chatbot", 3], ["rag", 3], ["llm", 3], "gpt", ["agent", 2], ["langgraph", 3], ["n8n", 3], "assistant", "automation", "automate", "analytics", "intelligence", "predictive", "nlp", ["fine tuning", 2], ["soil", 4], ["soil analysis", 5], ["crop", 4], ["crop analysis", 5], ["agriculture", 3], ["farming", 3]],
   "Enterprise Software": [["saas", 3], ["erp", 3], ["crm", 3], ["website", 2], ["mobileapp", 3], ["web app", 2], "app", "flutter", "react", "angular", "dotnet", ["java", 3], ["iot", 3], ["aws iot", 4], ["door access", 4], ["software development", 2], "application", "portal", "ecommerce", "platform", "android", "ios"],
   "Cloud & DevOps": [["cloud", 3], ["aws", 2], ["azure", 2], ["gcp", 2], ["okd", 2], ["devops", 3], ["cicd", 3], ["docker", 2], ["kubernetes", 2], ["k8s", 2], ["jenkins", 2], "migration", "hosting", "server", "deployment", "pipeline", "infrastructure"],
   "Digital Transformation": [["digital transformation", 4], ["consulting", 3], "consultant", "architecture", ["legacy", 3], "modernization", "modernise", "modernize", "strategy", "transformation", "roadmap"],
@@ -202,7 +202,7 @@ const TOPICS: Topic[] = [
   {
     id: "tech",
     keys: [["technology", 3], ["technologies", 3], ["tech stack", 4], ["stack", 2], ["language", 2], ["framework", 3], ["python", 2], ["node", 2], ["java", 2], ["php", 2], ["tools you use", 3]],
-    reply: "We pick the right tools for each project. Our teams work with React, Angular, .NET and Java for web, Flutter for mobile, LangGraph and n8n for AI workflows, and AWS, Azure and GCP with Kubernetes. IoT is configured in HRMS, and HEB door access runs on AWS IoT.",
+    reply: "We pick the right tools for each project. Our teams work with React, Angular, .NET and Java for web, Flutter for mobile, LangGraph and n8n for AI workflows, and AWS, Azure and GCP with Kubernetes. AI work also covers soil analysis and crop analysis. IoT is configured in HRMS, and HEB door access runs on AWS IoT.",
     actions: [{ label: "See services", href: "/services" }, ENQUIRY],
   },
   {

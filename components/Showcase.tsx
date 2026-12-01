@@ -154,7 +154,7 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
         <div data-sr-head className="pointer-events-none absolute inset-x-0 top-[12vh] z-10 text-center">
           <p data-sr-kick className="mb-3 font-mono text-xs uppercase tracking-[0.3em] text-[#15803d]">What we offer</p>
           <h2 className="font-display text-[clamp(2.4rem,5.6vw,5rem)] leading-[1] text-[#0a2417]">
-            <span data-sr-h1 className="block">Twenty capabilities.</span>
+            <span data-sr-h1 className="block">Twenty-one capabilities.</span>
             <span data-sr-h2 className="block">Four disciplines</span>
           </h2>
         </div>
@@ -224,7 +224,7 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
 
       {/* mobile / reduced motion: simple stacked cards */}
       <div className="space-y-5 px-4 py-14 md:hidden">
-        <h2 data-split className="font-display text-[clamp(2rem,8vw,3rem)] leading-none text-[#0a2417]">Twenty capabilities. Four disciplines</h2>
+        <h2 data-split className="font-display text-[clamp(2rem,8vw,3rem)] leading-none text-[#0a2417]">Twenty-one capabilities. Four disciplines</h2>
         {areas.map((a, i) => (
           <div key={a.name} data-reveal className="overflow-hidden rounded-3xl border border-[#14532d]/10 shadow-sm" style={{ background: a.bg, color: a.ink }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -256,7 +256,7 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
    Collage — editorial product story: dome edge, big headline, tall hero
    image with smaller pictures floating at different scroll speeds.
    ────────────────────────────────────────────────────────────── */
-export function Collage({ tag, lines, text, cta, href, main, floats, sticker }: { tag: string; lines: [string, string, string]; text: string; cta: string; href: string; main: string; floats: [string, string]; sticker: string }) {
+export function Collage({ tag, lines, text, cta, href, main, floats, mark }: { tag: string; lines: [string, string, string]; text: string; cta: string; href: string; main: string; floats: [string, string]; mark?: string }) {
   const sec = useRef<HTMLElement>(null);
   useEffect(() => {
     const root = sec.current;
@@ -269,7 +269,6 @@ export function Collage({ tag, lines, text, cta, href, main, floats, sticker }: 
       const m = q("[data-c-main]");
       const a = q("[data-c-a]");
       const b = q("[data-c-b]");
-      const s = q("[data-c-s]");
 
       // dome edge: small rise only — a big y-offset after a pin release felt like the scroll skipped
       gsap.fromTo(root, { y: 28 }, { y: 0, ease: "none", scrollTrigger: { trigger: root, start: "top 100%", end: "top 55%", scrub: true } });
@@ -293,23 +292,12 @@ export function Collage({ tag, lines, text, cta, href, main, floats, sticker }: 
       }
       gsap.fromTo(q("[data-c-cta]"), { y: 40, opacity: 0, scale: 0.9 }, { y: 0, opacity: 1, scale: 1, ease: "none", scrollTrigger: enter(root, "top 40%", "top 5%") });
 
-      // pictures: each one is unmasked by a wipe from a different side, then keeps drifting at its own speed
-      const wipe = (el: HTMLElement | null, from: string, y0: number, y1: number, rot0: number, rot1: number, delay: number) => {
+      // the screens stay whole — a clip or a long drift was cutting the app off
+      [m, a, b].forEach((el, i) => {
         if (!el) return;
-        const img = el.querySelector("img");
-        gsap.fromTo(el, { clipPath: from }, { clipPath: "inset(0% 0% 0% 0%)", ease: "none", scrollTrigger: enter(root, `top ${82 - delay}%`, `top ${30 - delay}%`) });
-        if (img) gsap.fromTo(img, { scale: 1.5 }, { scale: 1, ease: "none", scrollTrigger: st(root) });
-        gsap.fromTo(el, { y: y0, rotate: rot0 }, { y: y1, rotate: rot1, ease: "none", scrollTrigger: st(root) });
-      };
-      wipe(m, "inset(100% 0% 0% 0%)", 90, -50, 0, 0, 0);
-      wipe(a, "inset(0% 0% 0% 100%)", 220, -170, 5, -3, 8);
-      wipe(b, "inset(0% 100% 0% 0%)", 260, -90, -6, 2, 14);
-      if (s) {
-        gsap.fromTo(s, { scale: 0, rotate: -120 }, { scale: 1, rotate: 0, ease: "back.out(1.8)", scrollTrigger: { trigger: root, start: "top 35%", toggleActions: "play none none reverse" } });
-        gsap.fromTo(s, { y: 120 }, { y: -120, ease: "none", scrollTrigger: st(root), immediateRender: false, overwrite: false });
-      }
-      const ring = q("[data-c-ring]");
-      if (ring) gsap.fromTo(ring, { rotate: 0 }, { rotate: 300, ease: "none", scrollTrigger: st(root) });
+        gsap.set(el, { clipPath: "none", y: 0, rotate: 0 });
+        gsap.fromTo(el, { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, ease: "none", scrollTrigger: enter(root, `top ${88 - i * 4}%`, `top ${62 - i * 4}%`) });
+      });
     });
     return () => mm.revert();
   }, []);
@@ -323,9 +311,15 @@ export function Collage({ tag, lines, text, cta, href, main, floats, sticker }: 
       </svg>
       <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-6 lg:grid-cols-[1fr_1fr]">
         <div className="relative z-10">
-          <p data-c-tag className="mb-5 inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.25em] text-[#14532d]">
-            <span className="h-2 w-2 rounded-full bg-[#84cc16]" />
-            {tag}
+          <p data-c-tag className="mb-5 inline-flex items-center gap-2.5 rounded-full border-2 border-[#16a34a] bg-gradient-to-r from-[#ecfccb] via-white to-[#fef3c7] px-4 py-2 shadow-[0_16px_34px_-14px_rgba(22,163,74,0.85)]">
+            <span className="h-2.5 w-2.5 rounded-full bg-[#84cc16] shadow-[0_0_0_4px_rgba(132,204,22,0.45)]" />
+            <span className="font-mono text-xs font-extrabold uppercase tracking-[0.22em] text-[#166534]">{tag.split(" · ")[0]}</span>
+            {tag.includes(" · ") && (
+              <>
+                <span className="text-lg font-black text-[#ca8a04]">·</span>
+                <span className="bg-gradient-to-r from-[#0e7490] via-[#16a34a] to-[#d97706] bg-clip-text font-display text-2xl font-extrabold tracking-tight text-transparent">{tag.split(" · ")[1]}</span>
+              </>
+            )}
           </p>
           <h2 className="font-display text-[clamp(3rem,7.4vw,6.6rem)] leading-[0.98] tracking-[-0.02em] text-[#10241a]">
             {lines.map((ln, li) => (
@@ -343,22 +337,24 @@ export function Collage({ tag, lines, text, cta, href, main, floats, sticker }: 
             {cta} <span aria-hidden>→</span>
           </Link>
         </div>
-        <div className="relative mx-auto h-[34rem] w-full max-w-xl sm:h-[42rem]">
-          <div data-c-main className="absolute left-[14%] top-0 h-[78%] w-[62%] overflow-hidden shadow-[0_40px_80px_-40px_rgba(0,0,0,0.6)]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={main} alt="" className="h-full w-full object-cover" />
-          </div>
-          <div data-c-a className="absolute right-0 top-[18%] h-[26%] w-[40%] overflow-hidden shadow-[0_30px_60px_-30px_rgba(0,0,0,0.55)]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={floats[0]} alt="" className="h-full w-full object-cover" />
-          </div>
-          <div data-c-b className="absolute bottom-0 left-0 h-[34%] w-[38%] overflow-hidden bg-white shadow-[0_30px_60px_-30px_rgba(0,0,0,0.55)]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={floats[1]} alt="" className="h-full w-full object-cover" />
-          </div>
-          <div data-c-s className="absolute bottom-[4%] right-[4%] grid h-28 w-28 place-items-center rounded-full bg-gradient-to-br from-[#14532d] to-[#22a559] text-center font-display text-sm font-bold uppercase leading-tight text-[#fde68a] shadow-xl">
-            <span data-c-ring aria-hidden className="pointer-events-none absolute -inset-2 rounded-full border-2 border-dashed border-[#eab308]/80" />
-            <span className="relative px-2">{sticker}</span>
+        <div className="relative mx-auto w-full max-w-xl">
+          {mark && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={mark} alt="GoByt" className="mb-4 h-12 w-auto rounded-xl border-2 border-[#16a34a] bg-white px-2.5 py-1.5 shadow-[0_16px_32px_-14px_rgba(22,101,52,0.7)] sm:h-14" />
+          )}
+          <div className="flex items-end justify-center gap-4 sm:gap-5">
+            <div data-c-b className="w-[30%] overflow-hidden rounded-[1.4rem] border-4 border-[#15803d] bg-white p-1 shadow-[0_26px_44px_-16px_rgba(6,40,20,0.7),0_0_0_6px_#d9f99d]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={floats[1]} alt="GoByt itinerary" className="block h-auto w-full rounded-[1rem]" />
+            </div>
+            <div data-c-main className="relative z-10 w-[36%] overflow-hidden rounded-[1.6rem] border-4 border-[#14532d] bg-white p-1 shadow-[0_32px_54px_-16px_rgba(6,40,20,0.75),0_0_0_7px_#fde68a]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={main} alt="GoByt explore" className="block h-auto w-full rounded-[1.15rem]" />
+            </div>
+            <div data-c-a className="w-[30%] overflow-hidden rounded-[1.4rem] border-4 border-[#0e7490] bg-white p-1 shadow-[0_26px_44px_-16px_rgba(6,40,20,0.7),0_0_0_6px_#a5f3fc]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={floats[0]} alt="GoByt place" className="block h-auto w-full rounded-[1rem]" />
+            </div>
           </div>
         </div>
       </div>

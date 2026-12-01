@@ -64,7 +64,7 @@ export default function Products() {
           const features = ("features" in p ? p.features : undefined) ?? [];
           const benefits = ("benefits" in p ? p.benefits : undefined) ?? [];
           return (
-            <section key={p.name} className="relative overflow-hidden py-10 md:py-16">
+            <section key={p.name} id={p.name === "GoByt" ? "gobyt" : undefined} className="relative scroll-mt-28 overflow-hidden py-10 md:py-16">
               <div className={`relative mx-auto grid max-w-7xl items-center gap-10 px-6 lg:grid-cols-2 lg:gap-16 ${i % 2 ? "lg:[&>*:first-child]:order-2" : ""}`}>
                 <div {...(logo ? {} : { "data-clip": true })} className={`relative aspect-[4/3] overflow-hidden rounded-[1.75rem] shadow-[0_40px_90px_-40px_rgba(20,83,45,0.7)] ${logo ? "bg-[linear-gradient(165deg,#ecfdf5_0%,#ffffff_48%,#fff7d6_100%)]" : "bg-[#0f3d22]"}`}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
