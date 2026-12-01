@@ -12,7 +12,7 @@ gsap.registerPlugin(ScrollTrigger);
    ServiceReveal — a tile that grows into a full panel as you scroll,
    then each service area opens in turn with its offering details.
    ────────────────────────────────────────────────────────────── */
-export type Area = { name: string; blurb: string; items: string[]; tags: string[]; image: string; bg: string; ink: string; accent: string };
+export type Area = { name: string; blurb: string; items: string[]; tags: string[]; image: string; bg: string; ink: string; accent: string; focus?: string };
 
 export function ServiceReveal({ areas }: { areas: Area[] }) {
   const sec = useRef<HTMLElement>(null);
@@ -52,7 +52,7 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
 
       gsap.set(panel, { transformPerspective: 1500, transformOrigin: "50% 70%" });
       gsap.set(groups, { autoAlpha: 0 });
-      gsap.set(imgs, { clipPath: "inset(100% 0% 0% 0%)", scale: 1.3 });
+      gsap.set(imgs, { clipPath: "inset(100% 0% 0% 0%)", scale: 1, x: 0, y: 0, xPercent: 0, yPercent: 0, transformOrigin: "50% 50%" });
       gsap.set(chips, { autoAlpha: 0, y: 40, scale: 0.9 });
       gsap.set(fills, { scaleX: 0 });
       gsap.set(wipes, { clipPath: "circle(0% at 78% 55%)" });
@@ -98,10 +98,8 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
         // two soft lights drift to new corners and take the step's accent colour
         tl.to(orbs[0], { "--orb": rgba(areas[i].accent, 0.34), xPercent: ORB_X[0][i], yPercent: ORB_Y[0][i], duration: 0.09, ease: "power2.inOut" }, s - 0.01);
         tl.to(orbs[1], { "--orb": rgba(areas[i].accent, 0.22), xPercent: ORB_X[1][i], yPercent: ORB_Y[1][i], duration: 0.09, ease: "power2.inOut" }, s - 0.01);
-        // picture wipes up over the previous one, then drifts and slowly settles
+        // picture wipes up over the previous one and stays framed on the subject
         tl.to(imgs[i], { clipPath: "inset(0% 0% 0% 0%)", duration: 0.055, ease: "power2.inOut" }, s);
-        tl.to(imgs[i], { scale: 1.12, duration: seg, ease: "none" }, s);
-        tl.fromTo(imgs[i], { yPercent: 5 }, { yPercent: -5, duration: seg, ease: "none" }, s);
         tl.to(chips[i], { autoAlpha: 1, y: 0, scale: 1, duration: 0.05, ease: "back.out(1.6)" }, s + 0.03);
         // text arrives piece by piece; the giant ghost number slides through behind it
         tl.to(g, { autoAlpha: 1, duration: 0.01 }, s);
@@ -126,8 +124,11 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
       goTo.current = (i: number) => {
         const st = tl.scrollTrigger;
         if (!st) return;
-        const prog = E + i * seg + seg * 0.4;
-        window.scrollTo({ top: st.start + (st.end - st.start) * prog, behavior: "smooth" });
+        const prog = E + i * seg + seg * 0.45;
+        const top = st.start + (st.end - st.start) * prog;
+        const lenis = (window as unknown as { __nkLenis?: { scrollTo: (target: number, opts?: { force?: boolean; duration?: number }) => void } }).__nkLenis;
+        if (lenis) lenis.scrollTo(top, { force: true, duration: 1.05 });
+        else window.scrollTo({ top, behavior: "smooth" });
       };
       let last = -2;
       tl.eventCallback("onUpdate", () => {
@@ -150,7 +151,7 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
           <div data-sr-row className="whitespace-nowrap font-display text-[clamp(6rem,15vw,14rem)] leading-[0.9] text-transparent [-webkit-text-stroke:2px_rgba(21,128,61,0.2)]">AI &amp; GenAI · Enterprise · Cloud · DevOps · Transformation · AI &amp; GenAI · Enterprise</div>
           <div data-sr-row className="whitespace-nowrap font-display text-[clamp(6rem,15vw,14rem)] leading-[0.9] text-[rgba(21,128,61,0.1)]">Strategy · Build · Automate · Scale · Secure · Support · Strategy · Build · Automate</div>
         </div>
-        <div data-sr-head className="absolute inset-x-0 top-[12vh] z-10 text-center">
+        <div data-sr-head className="pointer-events-none absolute inset-x-0 top-[12vh] z-10 text-center">
           <p data-sr-kick className="mb-3 font-mono text-xs uppercase tracking-[0.3em] text-[#15803d]">What we offer</p>
           <h2 className="font-display text-[clamp(2.4rem,5.6vw,5rem)] leading-[1] text-[#0a2417]">
             <span data-sr-h1 className="block">Twenty capabilities.</span>
@@ -168,7 +169,7 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
           <div className="absolute inset-y-0 right-0 w-[40%] overflow-hidden">
             {areas.map((a) => (
               // eslint-disable-next-line @next/next/no-img-element
-              <img key={a.name} data-sr-img src={a.image} alt="" className="absolute inset-0 h-full w-full object-cover" />
+              <img key={a.name} data-sr-img src={a.image} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: a.focus ?? "center" }} />
             ))}
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent" />
             {areas.map((a, i) => (
@@ -181,7 +182,7 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
           </div>
 
           {/* step tabs with progress lines */}
-          <ol className="absolute left-0 top-0 z-10 flex w-[60%] gap-3 px-8 pt-7 lg:px-12">
+          <ol className="absolute left-0 top-0 z-30 flex w-[60%] gap-3 px-8 pt-7 lg:px-12">
             {areas.map((a, i) => (
               <li key={a.name} data-sr-i data-on="0" className="group min-w-0 flex-1 opacity-45 transition-opacity duration-500 hover:opacity-90 data-[on='1']:opacity-100">
                 <button type="button" onClick={() => goTo.current(i)} aria-label={`Go to ${a.name}`} className="block w-full cursor-pointer pointer-events-auto text-left">
@@ -195,7 +196,7 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
           </ol>
 
           {/* content */}
-          <div className="absolute inset-y-0 left-0 w-[60%]">
+          <div className="absolute bottom-0 left-0 top-16 w-[60%]">
             {areas.map((a) => (
               <div key={a.name} data-sr-g className="absolute inset-0 flex flex-col justify-center px-8 pt-10 lg:px-12" style={{ color: a.ink }}>
                 <p data-sr-a className="relative font-mono text-xs uppercase tracking-[0.3em]" style={{ color: a.accent }}>{a.items.length} services</p>
@@ -227,7 +228,7 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
         {areas.map((a, i) => (
           <div key={a.name} data-reveal className="overflow-hidden rounded-3xl border border-[#14532d]/10 shadow-sm" style={{ background: a.bg, color: a.ink }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={a.image} alt="" className="h-40 w-full object-cover" />
+            <img src={a.image} alt="" className="h-40 w-full object-cover object-center" />
             <div className="p-5">
               <p className="font-mono text-xs" style={{ color: a.accent }}>0{i + 1} · {a.items.length} services</p>
               <h3 className="mt-1 font-display text-2xl">{a.name}</h3>

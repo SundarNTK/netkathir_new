@@ -60,6 +60,7 @@ export default function Effects() {
       },
     });
     lenisRef.current = lenis;
+    (window as unknown as { __nkLenis?: Lenis }).__nkLenis = lenis;
     if (window.__nkIntro === "playing") lenis.stop();
     const resume = () => lenis.start();
     window.addEventListener("nk:intro-done", resume);
@@ -84,6 +85,7 @@ export default function Effects() {
       window.removeEventListener("nk:intro-done", smooth);
       ScrollTrigger.removeEventListener("refresh", onRefresh);
       gsap.ticker.remove(tick);
+      delete (window as unknown as { __nkLenis?: Lenis }).__nkLenis;
       lenis.destroy();
     };
   }, []);
