@@ -35,9 +35,9 @@ const DOT_LAYERS = [0, 1, 2].map((layer) => {
     if (i % 3 !== layer) continue;
     const x = px(WORLD_DOTS[i][0]).toFixed(1);
     const y = py(WORLD_DOTS[i][1]).toFixed(1);
-    d += `M${x},${y}m-1.1,0a1.1,1.1 0 1,0 2.2,0a1.1,1.1 0 1,0 -2.2,0`;
+    d += `M${x},${y}m-1.45,0a1.45,1.45 0 1,0 2.9,0a1.45,1.45 0 1,0 -2.9,0`;
   }
-  return { d, opacity: 0.3 + layer * 0.09 };
+  return { d, opacity: 0.5 + layer * 0.1 };
 });
 
 function arc(lon: number, lat: number) {
@@ -99,7 +99,7 @@ export default function WorldMap() {
   const dest = active > 0 ? PRESENCE[active] : null;
 
   return (
-    <div ref={box} className={`wm flex flex-col gap-3 ${shown ? "is-in" : ""}`}>
+    <div ref={box} className={`wm flex h-full flex-col gap-3 ${shown ? "is-in" : ""}`}>
       {/* live route label: follows whichever country is lit */}
       <div className="flex flex-wrap items-center justify-between gap-2 px-2">
         <p className="inline-flex items-center gap-2 font-mono text-[0.64rem] font-bold uppercase tracking-[0.26em] text-[#15803d]">
@@ -120,13 +120,22 @@ export default function WorldMap() {
         </p>
       </div>
 
-      <div className="relative w-full overflow-hidden rounded-[1.2rem]" style={{ aspectRatio: `${W} / ${H}` }}>
+      <div className="wm-view relative min-h-0 w-full flex-1 overflow-hidden rounded-[1.2rem] bg-[linear-gradient(160deg,#ecfaf2_0%,#dff3ea_55%,#e8f6f1_100%)] ring-1 ring-[#14532d]/[0.07]" style={{ aspectRatio: `${W} / ${H}` }}>
+        <div className="wm-inner">
         {/* a soft light sweeping across the continents (a transform-only glow under the dots) */}
         <span aria-hidden className="wm-sweep pointer-events-none absolute -inset-y-1/4 left-0 w-[45%] rounded-full bg-[radial-gradient(closest-side,rgba(250,204,21,0.22),rgba(34,197,94,0.14)_55%,transparent)]" />
 
+        <svg viewBox={`0 0 ${W} ${H}`} className="pointer-events-none absolute inset-0 h-full w-full" fill="none" aria-hidden>
+          {[-150, -120, -90, -60, -30, 0, 30, 60, 90, 120, 150].map((lon) => (
+            <line key={lon} x1={px(lon)} y1="0" x2={px(lon)} y2={H} stroke="#14532d" strokeOpacity="0.07" strokeWidth="0.8" strokeDasharray="2 6" />
+          ))}
+          {[60, 30, 0, -30].map((lat) => (
+            <line key={lat} x1="0" y1={py(lat)} x2={W} y2={py(lat)} stroke="#14532d" strokeOpacity={lat === 0 ? 0.12 : 0.07} strokeWidth="0.8" strokeDasharray="2 6" />
+          ))}
+        </svg>
         <svg viewBox={`0 0 ${W} ${H}`} className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden>
-          {DOT_LAYERS.map((layer) => (
-            <path key={layer.opacity} d={layer.d} fill="#166534" opacity={layer.opacity} />
+          {DOT_LAYERS.map((layer, li) => (
+            <path key={layer.opacity} d={layer.d} fill="#14532d" opacity={layer.opacity} className="wm-twinkle" style={{ animationDelay: `${li * -1.6}s`, ["--o" as string]: layer.opacity }} />
           ))}
         </svg>
 
@@ -149,7 +158,7 @@ export default function WorldMap() {
             return (
               <g key={p.name} style={{ ["--k" as string]: i }}>
                 {/* soft wide underlay (a static glow without any blur filter) */}
-                <path d={ROUTES[i]} fill="none" stroke="#eab308" strokeOpacity={on ? 0.22 : 0.08} strokeWidth={on ? 9 : 5} strokeLinecap="round" className="wm-arc-draw" pathLength={1} />
+                <path d={ROUTES[i]} fill="none" stroke="#eab308" strokeOpacity={on ? 0.28 : 0.1} strokeWidth={on ? 9 : 5} strokeLinecap="round" className="wm-arc-draw" pathLength={1} />
                 {/* the route itself: draws out of the HQ on arrival, then flows */}
                 <path d={ROUTES[i]} fill="none" stroke="url(#arcg)" strokeWidth={on ? 2.8 : 1.6} strokeLinecap="round" className="wm-arc-draw" pathLength={1} />
                 <path d={ROUTES[i]} fill="none" stroke="url(#arcg)" strokeWidth={on ? 2.8 : 1.5} strokeLinecap="round" className={on ? "map-arc is-on wm-flow" : "map-arc wm-flow"} pathLength={100} />
@@ -202,29 +211,7 @@ export default function WorldMap() {
             </button>
           );
         })}
-      </div>
-
-      {/* the same countries as chips: synced with the map, click to hold one */}
-      <div className="flex flex-wrap justify-center gap-1.5 px-1 pb-1.5">
-        {PRESENCE.map((p, i) => {
-          const on = i === active;
-          return (
-            <button
-              key={p.name}
-              type="button"
-              aria-pressed={locked === i}
-              onMouseEnter={() => setHover(i)}
-              onMouseLeave={() => setHover(null)}
-              onClick={() => setLocked((cur) => (cur === i ? null : i))}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[0.74rem] font-semibold transition-all duration-300 ${
-                on ? "-translate-y-0.5 bg-gradient-to-r from-[#14532d] to-[#16a34a] text-white shadow-[0_10px_20px_-10px_rgba(20,83,45,0.8)]" : "bg-white text-[#14532d] ring-1 ring-[#14532d]/10 hover:-translate-y-0.5"
-              }`}
-            >
-              <span className={`h-1.5 w-1.5 rounded-full ${p.hq ? "bg-[#eab308]" : on ? "bg-[#fde68a]" : "bg-[#22c55e]"}`} />
-              {label(p.name)}
-            </button>
-          );
-        })}
+        </div>
       </div>
     </div>
   );

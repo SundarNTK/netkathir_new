@@ -57,7 +57,7 @@ export default function About() {
 
       <section className="py-10 md:py-12">
         <div className="mx-auto max-w-7xl px-6">
-          <div className="mb-6 flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-x-10 gap-y-3">
             <div>
               <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#14532d]/10 bg-white px-4 py-1.5 text-sm font-semibold text-ice shadow-[0_10px_30px_-14px_rgba(22,101,52,0.5)]">
                 <span className="h-1.5 w-1.5 rounded-full bg-violet" /> Leadership &amp; Global Presence
@@ -66,7 +66,7 @@ export default function About() {
                 Led by vision. Delivering worldwide
               </h2>
             </div>
-            <p data-reveal className="max-w-md text-[0.98rem] leading-[1.9] text-muted">
+            <p data-reveal className="basis-full text-[0.98rem] leading-[1.9] text-muted xl:whitespace-nowrap">
               Headquartered in{" "}
               <span className="hq-pill relative inline-flex items-center gap-1.5 overflow-hidden rounded-full bg-gradient-to-r from-[#14532d] via-[#16a34a] to-[#ca8a04] py-0.5 pl-1 pr-3 align-middle font-semibold text-white shadow-[0_8px_18px_-8px_rgba(20,83,45,0.75)]">
                 <span className="grid h-5 w-5 place-items-center rounded-full bg-white/20">
@@ -80,9 +80,9 @@ export default function About() {
 
           <div className="grid items-stretch gap-4 lg:grid-cols-[minmax(16rem,20rem)_minmax(0,1fr)]">
             <Founder />
-            <div data-reveal className="relative overflow-hidden rounded-[1.6rem] border border-[#14532d]/10 bg-[linear-gradient(140deg,#ffffff_0%,#f3fbf6_55%,#fefce8_100%)] px-2 pb-2 pt-4 shadow-[0_30px_70px_-46px_rgba(20,83,45,0.6)] sm:px-4 sm:pt-5">
+            <div data-reveal className="relative flex flex-col overflow-hidden rounded-[1.6rem] border border-[#14532d]/10 bg-[linear-gradient(140deg,#ffffff_0%,#f3fbf6_55%,#fefce8_100%)] px-2 pb-2 pt-4 shadow-[0_30px_70px_-46px_rgba(20,83,45,0.6)] sm:px-4 sm:pt-5">
               <span aria-hidden className="pointer-events-none absolute inset-0 opacity-60 [background-image:radial-gradient(rgba(22,163,74,0.12)_1px,transparent_1.2px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_at_60%_50%,#000,transparent_75%)]" />
-              <div className="relative">
+              <div className="relative min-h-0 flex-1">
                 <WorldMap />
               </div>
             </div>

@@ -658,3 +658,20 @@ main {
 }
 /* the highlighted "Puducherry, India" in the About text: a light sweep passes over it now and then */
 .hq-pill::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 30%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent); animation: tag-shine 4.5s ease-in-out 1s infinite; }
+
+/* founder card extras */
+@keyframes founder-arch2 { 0%, 100% { transform: scale(1); opacity: 0.9; } 50% { transform: scale(1.025); opacity: 0.35; } }
+@keyframes founder-sweep { 0%, 58% { transform: translateX(-130%) skewX(-16deg); } 100% { transform: translateX(420%) skewX(-16deg); } }
+.founder-arch2 { animation: founder-arch2 4.5s ease-in-out infinite; }
+.founder-sweep { animation: founder-sweep 7s ease-in-out 1.5s infinite; }
+@media (prefers-reduced-motion: reduce) { .founder-arch2, .founder-sweep { animation: none; } }
+
+/* world map: on desktop the map is scaled to cover its card (centred on Europe–Asia so USA → Australia stays in view); on small screens it keeps its own shape */
+@keyframes wm-twinkle { 0%, 100% { opacity: var(--o, 0.55); } 50% { opacity: calc(var(--o, 0.55) + 0.28); } }
+.wm-view { container-type: size; }
+.wm-inner { position: absolute; inset: 0; }
+@media (min-width: 1024px) {
+  .wm-inner { inset: auto; top: 50%; left: 50%; width: max(100cqw, calc(100cqh * 2.688)); aspect-ratio: 1000 / 372; transform: translate(-53.5%, -50%); }
+}
+.wm-twinkle { animation: wm-twinkle 4.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .wm-twinkle { animation: none; } }
