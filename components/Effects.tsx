@@ -73,8 +73,9 @@ export default function Effects() {
       lerp: 0.1,
       wheelMultiplier: 0.9,
       touchMultiplier: 1,
-      syncTouch: true,
-      syncTouchLerp: 0.08,
+      // Touch screens keep the browser's own momentum scrolling. Lenis' synced touch fights iOS Safari's address bar and
+      // rubber-band, which is where the phone stutter / freezes came from; native touch scrolling is the smoothest there.
+      syncTouch: false,
       virtualScroll: (data) => {
         const { deltaY, event } = data;
         if (!event.type.includes("wheel") || event.ctrlKey || !deltaY) return true;
@@ -465,7 +466,9 @@ export default function Effects() {
         gsap.utils.toArray<HTMLElement>("[data-batch]").forEach((grid) => {
           const items = (Array.from(grid.children) as HTMLElement[]).filter((el) => !inView(el));
           if (!items.length) return;
-          gsap.set(items, { opacity: 0, y: 40, scale: 0.96, filter: "blur(6px)" });
+          // WebKit repaints a filtered layer on every frame of the tween; a whole grid of blurred cards was a Safari stall
+          const blur = !document.documentElement.classList.contains("nk-webkit");
+          gsap.set(items, { opacity: 0, y: 40, scale: 0.96, ...(blur ? { filter: "blur(6px)" } : {}) });
           ScrollTrigger.batch(items, {
             start: "top 92%",
             once: true,
@@ -474,7 +477,7 @@ export default function Effects() {
                 opacity: 1,
                 y: 0,
                 scale: 1,
-                filter: "blur(0px)",
+                ...(blur ? { filter: "blur(0px)" } : {}),
                 duration: 0.65,
                 ease: "power3.out",
                 stagger: 0.08,

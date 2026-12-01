@@ -3,6 +3,7 @@ import PageHero from "@/components/PageHero";
 import { FlightStrip } from "@/components/Flight";
 import Ticker from "@/components/Ticker";
 import Demo from "@/components/Demo";
+import GobytStory from "@/components/GobytStory";
 import { IMAGES, PRODUCTS } from "@/lib/data";
 import { contactHref } from "@/lib/contactLink";
 
@@ -56,6 +57,8 @@ export default function Products() {
 
       <div className="space-y-6 pb-16 md:space-y-10">
         {PRODUCTS.map((p, i) => {
+          // GoByt has its own story section in its brand colours
+          if (p.name === "GoByt") return <GobytStory key={p.name} />;
           const site = "site" in p ? p.site : "";
           const play = "play" in p ? p.play : "";
           const logo = "logo" in p && p.logo;

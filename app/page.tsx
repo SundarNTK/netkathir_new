@@ -223,6 +223,10 @@ export default function Home() {
         main="/images/gobyt/explore.jpg"
         floats={["/images/gobyt/place.jpg", "/images/gobyt/itinerary.jpg"]}
         mark="/gobyt_logo_full_without_text.webp"
+        links={[
+          { label: "gobyt.in", href: "https://www.gobyt.in/", icon: "web" },
+          { label: "Google Play", href: "https://play.google.com/store/apps/details?id=com.gobyt.app", icon: "play" },
+        ]}
       />
 
       {/* ───────────── SERVICE GROUPS ───────────── */}

@@ -2,7 +2,7 @@
 "use client";
 
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Environment, Lightformer } from "@react-three/drei";
+import { Environment, Lightformer, PerformanceMonitor } from "@react-three/drei";
 import AICore from "./AICore";
 import { Articles, Chip, Devices, Globe, ContactScene, Presence, Workbench } from "./Hero3D";
 import { usePathname } from "next/navigation";
@@ -485,8 +485,17 @@ export default function Scene() {
       const top = h1.getBoundingClientRect().top;
       return top > -window.innerHeight * 0.2 && top < window.innerHeight * 0.95;
     };
-    const f = () => setActive(!document.hidden && (heroShown() || window.scrollY < limit()));
-    f();
+    const check = () => setActive(!document.hidden && (heroShown() || window.scrollY < limit()));
+    // at most one check per frame: scroll events fire far more often than frames, and each check measures the title
+    let queued = 0;
+    const f = () => {
+      if (queued) return;
+      queued = requestAnimationFrame(() => {
+        queued = 0;
+        check();
+      });
+    };
+    check();
     // The scroll-to-top on a new page is swallowed by the smooth-scroll engine, so a
     // single check here can leave the robot hidden after coming back to Home.
     const ticks = [40, 180, 420, 800, 1400, 2200].map((ms) => window.setTimeout(f, ms));
@@ -494,20 +503,40 @@ export default function Scene() {
     document.addEventListener("visibilitychange", f);
     return () => {
       ticks.forEach((id) => window.clearTimeout(id));
+      cancelAnimationFrame(queued);
       window.removeEventListener("scroll", f);
       document.removeEventListener("visibilitychange", f);
     };
   }, [path]);
   const hidden = variant === "none";
+  const webkit = typeof document !== "undefined" && document.documentElement.classList.contains("nk-webkit");
+  // Adaptive resolution: the scene renders at full sharpness, and only if the device can't hold a smooth frame rate does
+  // it step the pixel ratio down (and back up again once it recovers), so quality is never traded away on a fast machine.
+  const maxDpr = Math.min(typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1, mobile ? 1.25 : 1.5);
+  const [dpr, setDpr] = useState(maxDpr);
   return (
     <Canvas
       frameloop={!warmed || (active && !asleep && !hidden) ? "always" : "never"}
-      dpr={[1, mobile ? 1.25 : 1.5]}
+      dpr={dpr}
       camera={{ position: [0, 0, 8.5], fov: 45 }}
-      gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+      // WebKit: "high-performance" forces the discrete GPU on dual-GPU Macs (a GPU switch mid-page is a known Safari
+      // context-loss / crash trigger), and a stencil buffer is never used here, so it isn't allocated.
+      gl={{ antialias: true, alpha: true, stencil: false, powerPreference: webkit ? "default" : "high-performance" }}
+      onCreated={({ gl }) => {
+        gl.debug.checkShaderErrors = process.env.NODE_ENV !== "production"; // no synchronous shader-compile stalls in production
+        // if the browser reclaims the GPU (memory pressure, sleep, GPU switch) let three restore the scene instead of a blank canvas
+        gl.domElement.addEventListener("webglcontextlost", (e) => e.preventDefault(), false);
+      }}
       style={{ position: "absolute", inset: 0, opacity: active && !hidden ? 1 : 0, transition: "opacity .2s linear" }}
     >
-      <World mobile={mobile} reduced={reduced} />
+      <PerformanceMonitor
+        bounds={(hz) => (hz > 90 ? [50, 80] : [45, 58])}
+        flipflops={4}
+        onDecline={() => setDpr((d) => Math.max(1, +(d - 0.25).toFixed(2)))}
+        onIncline={() => setDpr((d) => Math.min(maxDpr, +(d + 0.25).toFixed(2)))}
+      >
+        <World mobile={mobile} reduced={reduced} />
+      </PerformanceMonitor>
     </Canvas>
   );
 }

@@ -112,12 +112,15 @@ function Logo({ state, onReady, lite }: { state: IntroState; onReady?: () => voi
 export default function IntroScene({ state, onReady, run }: { state: IntroState; onReady?: () => void; run: boolean }) {
   const mobile = typeof window !== "undefined" && window.innerWidth < 800;
   const lite = mobile || (typeof navigator !== "undefined" && (navigator.hardwareConcurrency ?? 8) <= 4);
+  // WebKit runs this canvas alongside the page's own 3D canvas: two full-size 2× buffers was the Safari memory crash on
+  // load. 1.5× with antialiasing is visually indistinguishable on a Retina screen and needs ~45% less GPU memory.
+  const webkit = typeof document !== "undefined" && document.documentElement.classList.contains("nk-webkit");
   return (
     <Canvas
       frameloop={run ? "always" : "demand"}
-      dpr={[1, lite ? 1.5 : 2]}
+      dpr={[1, lite || webkit ? 1.5 : 2]}
       camera={{ position: [0, 0, 13], fov: 50 }}
-      gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+      gl={{ antialias: true, alpha: true, stencil: false, powerPreference: webkit ? "default" : "high-performance" }}
       onCreated={({ gl }) => {
         gl.debug.checkShaderErrors = process.env.NODE_ENV !== "production"; // no synchronous compile stalls in production
       }}

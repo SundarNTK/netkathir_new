@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -36,15 +36,18 @@ function armWhenTop(build: () => () => void) {
    FlightStrip:   light, un-pinned plane crossing used between sections. */
 
 export function PlaneIcon({ className = "", style }: { className?: string; style?: React.CSSProperties }) {
+  // Unique per instance: several pages draw a plane and the router keeps visited pages mounted (hidden). A shared id
+  // made url(#…) resolve to the gradient inside a hidden page, which doesn't paint, so only half the plane showed.
+  const gid = `pl-g-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   return (
     <svg viewBox="0 0 26 24" className={className} style={style} aria-hidden>
       <defs>
-        <linearGradient id="pl-g" x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#22c55e" />
           <stop offset="1" stopColor="#14532d" />
         </linearGradient>
       </defs>
-      <polygon points="25,12 1,2 7.5,12 1,22" fill="url(#pl-g)" />
+      <polygon points="25,12 1,2 7.5,12 1,22" fill={`url(#${gid})`} />
       <polygon points="25,12 7.5,12 1,22" fill="#0f3d22" opacity=".55" />
       <polyline points="25,12 7.5,12" stroke="#fde68a" strokeWidth="1.3" fill="none" />
     </svg>
@@ -157,103 +160,106 @@ export function FlightJourney({ kicker, title, stops }: { kicker: string; title:
   }, []);
 
   return (
-    <section ref={sec} data-nolift className="relative overflow-hidden bg-white text-[color:var(--fj-fg,#0a2417)]" style={{ ["--fj-fg" as string]: "#0a2417" }}>
-      {/* soft clouds / dust that drift past */}
-      {[
-        ["12%", "62%", "34rem", "9rem"],
-        ["60%", "18%", "28rem", "7rem"],
-        ["30%", "84%", "40rem", "10rem"],
-      ].map(([l, t, w, h], i) => (
-        <span key={i} data-float aria-hidden className="pointer-events-none absolute rounded-[50%] bg-[radial-gradient(closest-side,rgba(255,255,255,.95),rgba(255,255,255,0))] opacity-70 mix-blend-soft-light md:opacity-100" style={{ left: l, top: t, width: w, height: h }} />
-      ))}
+    <div data-pin-wrap>
+      {/* pinned below: React hides this wrapper when the page is kept in the background; GSAP's pin-spacer stays inside it */}
+      <section ref={sec} data-nolift className="relative overflow-hidden bg-white text-[color:var(--fj-fg,#0a2417)]" style={{ ["--fj-fg" as string]: "#0a2417" }}>
+        {/* soft clouds / dust that drift past */}
+        {[
+          ["12%", "62%", "34rem", "9rem"],
+          ["60%", "18%", "28rem", "7rem"],
+          ["30%", "84%", "40rem", "10rem"],
+        ].map(([l, t, w, h], i) => (
+          <span key={i} data-float aria-hidden className="pointer-events-none absolute rounded-[50%] bg-[radial-gradient(closest-side,rgba(255,255,255,.95),rgba(255,255,255,0))] opacity-70 mix-blend-soft-light md:opacity-100" style={{ left: l, top: t, width: w, height: h }} />
+        ))}
 
-      <div className="mx-auto flex max-w-7xl flex-col justify-center px-6 py-8 md:min-h-screen md:py-10">
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-4 md:mb-2">
-          <div>
-            <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#14532d]/15 bg-white px-4 py-1.5 text-sm font-semibold text-[#15803d] shadow-sm">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#eab308]" />
-              {kicker}
-            </p>
-            <h2 className="font-display text-[clamp(2rem,4.4vw,3.8rem)] leading-[1.02]">{title}</h2>
+        <div className="mx-auto flex max-w-7xl flex-col justify-center px-6 py-8 md:min-h-screen md:py-10">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-4 md:mb-2">
+            <div>
+              <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#14532d]/15 bg-white px-4 py-1.5 text-sm font-semibold text-[#15803d] shadow-sm">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#eab308]" />
+                {kicker}
+              </p>
+              <h2 className="font-display text-[clamp(2rem,4.4vw,3.8rem)] leading-[1.02]">{title}</h2>
+            </div>
+            <div className="hidden items-center gap-4 font-mono text-xs uppercase tracking-[0.3em] opacity-70 md:flex">
+              <span>
+                Stage <b data-count-now className="text-base">01</b> / 0{stops.length}
+              </span>
+              <span className="relative h-[3px] w-40 overflow-hidden rounded bg-current/20">
+                <span data-bar className="absolute inset-0 origin-left bg-gradient-to-r from-[#22c55e] to-[#eab308]" style={{ transform: "scaleX(0)" }} />
+              </span>
+            </div>
           </div>
-          <div className="hidden items-center gap-4 font-mono text-xs uppercase tracking-[0.3em] opacity-70 md:flex">
-            <span>
-              Stage <b data-count-now className="text-base">01</b> / 0{stops.length}
-            </span>
-            <span className="relative h-[3px] w-40 overflow-hidden rounded bg-current/20">
-              <span data-bar className="absolute inset-0 origin-left bg-gradient-to-r from-[#22c55e] to-[#eab308]" style={{ transform: "scaleX(0)" }} />
-            </span>
-          </div>
-        </div>
 
-        {/* desktop: plane flies along the path */}
-        <div className="relative mx-auto hidden w-[min(100%,calc((100vh-14rem)*2.3))] md:block" style={{ aspectRatio: "1200 / 520" }}>
-          <svg viewBox="0 0 1200 520" className="absolute inset-0 h-full w-full overflow-visible" fill="none">
-            <defs>
-              <linearGradient id="fj-grad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1200" y2="0">
-                <stop offset="0" stopColor="#22c55e" />
-                <stop offset="0.6" stopColor="#84cc16" />
-                <stop offset="1" stopColor="#eab308" />
-              </linearGradient>
-            </defs>
-            <path ref={path} d={PATH} stroke="currentColor" strokeOpacity=".35" strokeWidth="2" strokeLinecap="round" />
-            <path ref={trail} d={PATH} stroke="url(#fj-grad)" strokeWidth="5" strokeLinecap="round" />
-          </svg>
-          {stops.map((s, i) => (
-            <span key={`d${i}`} data-dot aria-hidden className="absolute z-10 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-white bg-[#16a34a] shadow-[0_0_0_6px_rgba(34,197,94,0.25)]" />
-          ))}
-          {stops.map((s, i) => (
-            <article key={s.k} data-stop className="absolute z-20 w-[13.75rem] rounded-2xl border border-[#14532d]/10 bg-white p-4 text-[#0a2417] shadow-[0_26px_60px_-30px_rgba(0,0,0,0.5)]">
-              {s.image && (
-                <div className="relative -mx-1 -mt-1 mb-3 h-24 overflow-hidden rounded-xl">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={s.image} alt="" className="h-full w-full object-cover" />
-                  <span className="absolute left-2 top-2 rounded-full bg-gradient-to-r from-[#14532d] to-[#22a559] px-2.5 py-0.5 font-mono text-[0.65rem] font-bold tracking-widest text-white">0{i + 1}</span>
+          {/* desktop: plane flies along the path */}
+          <div className="relative mx-auto hidden w-[min(100%,calc((100vh-14rem)*2.3))] md:block" style={{ aspectRatio: "1200 / 520" }}>
+            <svg viewBox="0 0 1200 520" className="absolute inset-0 h-full w-full overflow-visible" fill="none">
+              <defs>
+                <linearGradient id="fj-grad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1200" y2="0">
+                  <stop offset="0" stopColor="#22c55e" />
+                  <stop offset="0.6" stopColor="#84cc16" />
+                  <stop offset="1" stopColor="#eab308" />
+                </linearGradient>
+              </defs>
+              <path ref={path} d={PATH} stroke="currentColor" strokeOpacity=".35" strokeWidth="2" strokeLinecap="round" />
+              <path ref={trail} d={PATH} stroke="url(#fj-grad)" strokeWidth="5" strokeLinecap="round" />
+            </svg>
+            {stops.map((s, i) => (
+              <span key={`d${i}`} data-dot aria-hidden className="absolute z-10 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-white bg-[#16a34a] shadow-[0_0_0_6px_rgba(34,197,94,0.25)]" />
+            ))}
+            {stops.map((s, i) => (
+              <article key={s.k} data-stop className="absolute z-20 w-[13.75rem] rounded-2xl border border-[#14532d]/10 bg-white p-4 text-[#0a2417] shadow-[0_26px_60px_-30px_rgba(0,0,0,0.5)]">
+                {s.image && (
+                  <div className="relative -mx-1 -mt-1 mb-3 h-24 overflow-hidden rounded-xl">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={s.image} alt="" className="h-full w-full object-cover" />
+                    <span className="absolute left-2 top-2 rounded-full bg-gradient-to-r from-[#14532d] to-[#22a559] px-2.5 py-0.5 font-mono text-[0.65rem] font-bold tracking-widest text-white">0{i + 1}</span>
+                  </div>
+                )}
+                <div className="mb-2 flex items-center justify-between">
+                  <span className={`rounded-full bg-gradient-to-r from-[#14532d] to-[#22a559] px-2.5 py-0.5 font-mono text-[0.65rem] font-bold tracking-widest text-white ${s.image ? "hidden" : ""}`}>0{i + 1}</span>
+                  <span className="text-[0.7rem] font-semibold uppercase tracking-widest text-[#15803d]">{s.k}</span>
                 </div>
-              )}
-              <div className="mb-2 flex items-center justify-between">
-                <span className={`rounded-full bg-gradient-to-r from-[#14532d] to-[#22a559] px-2.5 py-0.5 font-mono text-[0.65rem] font-bold tracking-widest text-white ${s.image ? "hidden" : ""}`}>0{i + 1}</span>
-                <span className="text-[0.7rem] font-semibold uppercase tracking-widest text-[#15803d]">{s.k}</span>
-              </div>
-              <h3 className="font-display text-lg leading-tight">{s.t}</h3>
-              <p className="mt-1 text-[0.8rem] leading-snug text-[#3f5a4a]">{s.d}</p>
-              <div className="mt-3 flex flex-wrap gap-1.5">
-                {s.tags.map((t) => (
-                  <span key={t} className="rounded-full bg-[#ecfccb] px-2 py-0.5 text-[0.65rem] font-semibold text-[#14532d]">{t}</span>
-                ))}
-              </div>
-            </article>
-          ))}
-          <svg viewBox="0 0 1200 520" className="pointer-events-none absolute inset-0 z-30 h-full w-full overflow-visible" fill="none" aria-hidden>
-            <defs>
-              <linearGradient id="fj-pl" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stopColor="#22c55e" />
-                <stop offset="1" stopColor="#14532d" />
-              </linearGradient>
-            </defs>
-            <g data-plane transform="translate(0 358)" style={{ filter: "drop-shadow(0 8px 8px rgba(0,0,0,0.28))" }}>
-              <g transform="translate(-23 -22) scale(1.85)">
-                <polygon points="25,12 1,2 7.5,12 1,22" fill="url(#fj-pl)" />
-                <polygon points="25,12 7.5,12 1,22" fill="#0f3d22" opacity=".55" />
-                <polyline points="25,12 7.5,12" stroke="#fde68a" strokeWidth="1.3" />
+                <h3 className="font-display text-lg leading-tight">{s.t}</h3>
+                <p className="mt-1 text-[0.8rem] leading-snug text-[#3f5a4a]">{s.d}</p>
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {s.tags.map((t) => (
+                    <span key={t} className="rounded-full bg-[#ecfccb] px-2 py-0.5 text-[0.65rem] font-semibold text-[#14532d]">{t}</span>
+                  ))}
+                </div>
+              </article>
+            ))}
+            <svg viewBox="0 0 1200 520" className="pointer-events-none absolute inset-0 z-30 h-full w-full overflow-visible" fill="none" aria-hidden>
+              <defs>
+                <linearGradient id="fj-pl" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stopColor="#22c55e" />
+                  <stop offset="1" stopColor="#14532d" />
+                </linearGradient>
+              </defs>
+              <g data-plane transform="translate(0 358)" style={{ filter: "drop-shadow(0 8px 8px rgba(0,0,0,0.28))" }}>
+                <g transform="translate(-23 -22) scale(1.85)">
+                  <polygon points="25,12 1,2 7.5,12 1,22" fill="url(#fj-pl)" />
+                  <polygon points="25,12 7.5,12 1,22" fill="#0f3d22" opacity=".55" />
+                  <polyline points="25,12 7.5,12" stroke="#fde68a" strokeWidth="1.3" />
+                </g>
               </g>
-            </g>
-          </svg>
-        </div>
+            </svg>
+          </div>
 
-        {/* mobile: simple vertical flight log */}
-        <ol className="relative mt-4 space-y-4 border-l-2 border-dashed border-[#16a34a]/40 pl-6 md:hidden">
-          {stops.map((s, i) => (
-            <li key={s.k} data-reveal className="relative rounded-2xl border border-[#14532d]/10 bg-white p-4 text-[#0a2417] shadow-sm">
-              <span className="absolute -left-[2.15rem] top-5 h-3.5 w-3.5 rounded-full border-2 border-white bg-[#16a34a]" />
-              <p className="text-[0.7rem] font-semibold uppercase tracking-widest text-[#15803d]">0{i + 1} · {s.k}</p>
-              <h3 className="font-display text-lg">{s.t}</h3>
-              <p className="text-sm text-[#3f5a4a]">{s.d}</p>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </section>
+          {/* mobile: simple vertical flight log */}
+          <ol className="relative mt-4 space-y-4 border-l-2 border-dashed border-[#16a34a]/40 pl-6 md:hidden">
+            {stops.map((s, i) => (
+              <li key={s.k} data-reveal className="relative rounded-2xl border border-[#14532d]/10 bg-white p-4 text-[#0a2417] shadow-sm">
+                <span className="absolute -left-[2.15rem] top-5 h-3.5 w-3.5 rounded-full border-2 border-white bg-[#16a34a]" />
+                <p className="text-[0.7rem] font-semibold uppercase tracking-widest text-[#15803d]">0{i + 1} · {s.k}</p>
+                <h3 className="font-display text-lg">{s.t}</h3>
+                <p className="text-sm text-[#3f5a4a]">{s.d}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+    </div>
   );
 }
 
@@ -308,32 +314,35 @@ export function FlyAnywhere({ lead, items, mark, caption }: { lead: string; item
   }, []);
 
   return (
-    <section ref={sec} data-nolift className="relative overflow-hidden bg-[#07210f] text-white">
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-[#07210f] to-transparent" />
-      <div aria-hidden className="pointer-events-none absolute inset-0 opacity-60" style={{ backgroundImage: "radial-gradient(rgba(134,239,172,.18) 1.2px, transparent 1.4px)", backgroundSize: "38px 38px", maskImage: "radial-gradient(ellipse at 50% 55%, #000, transparent 70%)", WebkitMaskImage: "radial-gradient(ellipse at 50% 55%, #000, transparent 70%)" }} />
-      <div data-mark aria-hidden className="pointer-events-none absolute left-0 top-1/2 -translate-y-1/2 whitespace-nowrap font-display text-[clamp(9rem,26vw,24rem)] font-semibold leading-none text-white/[0.05]">
-        {mark}
-      </div>
-      <div className="relative mx-auto flex h-[72vh] max-h-[52rem] max-w-7xl md:h-screen flex-col items-center justify-center px-6">
-        <p className="mb-8 font-mono text-xs uppercase tracking-[0.3em] text-[#86efac]">{caption ?? "Our reach"}</p>
-        <div className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-8">
-          <p className="text-right font-display text-[clamp(1.2rem,3.4vw,3rem)] leading-tight">{lead}</p>
-          <div className="flex items-center gap-2">
-            <span data-line className="hidden h-px w-12 origin-right bg-gradient-to-r from-transparent to-[#86efac] sm:block md:w-24" />
-            <PlaneIcon className="h-7 w-7 sm:h-10 sm:w-10" />
-            <span className="hidden h-px w-12 bg-gradient-to-r from-[#86efac] to-transparent sm:block md:w-24" />
-          </div>
-          <div className="relative h-[calc(var(--rows,7)*3.5rem)] overflow-hidden [--rows:7]" style={{ height: "24.5rem", maskImage: "linear-gradient(transparent, #000 30%, #000 70%, transparent)", WebkitMaskImage: "linear-gradient(transparent, #000 30%, #000 70%, transparent)" }}>
-            <ul data-list className="absolute inset-x-0 top-[10.5rem] will-change-transform">
-              {items.map((it) => (
-                <li key={it} data-li className="flex h-14 items-center font-display text-[clamp(1.1rem,3vw,2.6rem)] leading-none will-change-transform">{it}</li>
-              ))}
-            </ul>
-          </div>
+    <div data-pin-wrap>
+      {/* pinned below: React hides this wrapper when the page is kept in the background; GSAP's pin-spacer stays inside it */}
+      <section ref={sec} data-nolift className="relative overflow-hidden bg-[#07210f] text-white">
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-[#07210f] to-transparent" />
+        <div aria-hidden className="pointer-events-none absolute inset-0 opacity-60" style={{ backgroundImage: "radial-gradient(rgba(134,239,172,.18) 1.2px, transparent 1.4px)", backgroundSize: "38px 38px", maskImage: "radial-gradient(ellipse at 50% 55%, #000, transparent 70%)", WebkitMaskImage: "radial-gradient(ellipse at 50% 55%, #000, transparent 70%)" }} />
+        <div data-mark aria-hidden className="pointer-events-none absolute left-0 top-1/2 -translate-y-1/2 whitespace-nowrap font-display text-[clamp(9rem,26vw,24rem)] font-semibold leading-none text-white/[0.05]">
+          {mark}
         </div>
-        <p data-now className="mt-10 font-mono text-xs tracking-[0.3em] text-white/50">01 / 01</p>
-      </div>
-    </section>
+        <div className="relative mx-auto flex h-[72vh] max-h-[52rem] max-w-7xl md:h-screen flex-col items-center justify-center px-6">
+          <p className="mb-8 font-mono text-xs uppercase tracking-[0.3em] text-[#86efac]">{caption ?? "Our reach"}</p>
+          <div className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-8">
+            <p className="text-right font-display text-[clamp(1.2rem,3.4vw,3rem)] leading-tight">{lead}</p>
+            <div className="flex items-center gap-2">
+              <span data-line className="hidden h-px w-12 origin-right bg-gradient-to-r from-transparent to-[#86efac] sm:block md:w-24" />
+              <PlaneIcon className="h-7 w-7 sm:h-10 sm:w-10" />
+              <span className="hidden h-px w-12 bg-gradient-to-r from-[#86efac] to-transparent sm:block md:w-24" />
+            </div>
+            <div className="relative h-[calc(var(--rows,7)*3.5rem)] overflow-hidden [--rows:7]" style={{ height: "24.5rem", maskImage: "linear-gradient(transparent, #000 30%, #000 70%, transparent)", WebkitMaskImage: "linear-gradient(transparent, #000 30%, #000 70%, transparent)" }}>
+              <ul data-list className="absolute inset-x-0 top-[10.5rem] will-change-transform">
+                {items.map((it) => (
+                  <li key={it} data-li className="flex h-14 items-center font-display text-[clamp(1.1rem,3vw,2.6rem)] leading-none will-change-transform">{it}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+          <p data-now className="mt-10 font-mono text-xs tracking-[0.3em] text-white/50">01 / 01</p>
+        </div>
+      </section>
+    </div>
   );
 }
 
@@ -347,15 +356,35 @@ export function FlightStrip({ from, to, note }: { from: string; to: string; note
     const plane = root.querySelector<HTMLElement>("[data-sx]")!;
     const msg = root.querySelector<HTMLElement>("[data-sm]")!;
     const len = p.getTotalLength();
+    const box = plane.parentElement!;
     let mm: gsap.MatchMedia | undefined;
     let dead = false;
+    // The plane is positioned with a GPU transform measured against the strip box (left/top forced a layout every frame).
+    // The SVG is stretched (preserveAspectRatio="none"), so path units map to the box with separate x / y scales.
+    let bw = box.clientWidth;
+    let bh = box.clientHeight;
+    let last = 0;
     const paint = (v: number) => {
+      last = v;
       const a = p.getPointAtLength(Math.max(0, v * len - 3));
       const b = p.getPointAtLength(Math.min(len, v * len + 3));
       const q = p.getPointAtLength(v * len);
-      gsap.set(plane, { left: `${(q.x / 1000) * 100}%`, top: `${(q.y / 180) * 100}%`, rotation: (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI });
+      // the rotation follows the path as drawn on screen (stretched), so the nose always points along the visible line
+      const ang = (Math.atan2(((b.y - a.y) * bh) / 180, ((b.x - a.x) * bw) / 1000) * 180) / Math.PI;
+      plane.style.transform = `translate3d(${((q.x / 1000) * bw).toFixed(2)}px, ${((q.y / 180) * bh).toFixed(2)}px, 0) rotate(${ang.toFixed(2)}deg)`;
       tr.style.strokeDashoffset = String(len * (1 - v));
     };
+    const ro = new ResizeObserver(() => {
+      bw = box.clientWidth;
+      bh = box.clientHeight;
+      paint(last);
+    });
+    ro.observe(box);
+    // first paint: the plane already sits at the start of the line (it used to wait in the corner until the timer below fired)
+    const reducedNow = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!reducedNow) tr.style.strokeDasharray = String(len);
+    paint(reducedNow ? 1 : 0);
+    plane.style.visibility = "visible";
     const id = window.setTimeout(() => {
     if (dead) return;
     mm = gsap.matchMedia();
@@ -419,6 +448,7 @@ export function FlightStrip({ from, to, note }: { from: string; to: string; note
     return () => {
       dead = true;
       window.clearTimeout(id);
+      ro.disconnect();
       mm?.revert();
     };
   }, []);
@@ -430,7 +460,9 @@ export function FlightStrip({ from, to, note }: { from: string; to: string; note
           <path data-sp d="M0 140 C180 140 220 40 400 60 S 640 150 780 90 S 940 30 1000 50" stroke="#14532d" strokeOpacity=".3" strokeWidth="2" strokeDasharray="5 10" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
           <path data-st d="M0 140 C180 140 220 40 400 60 S 640 150 780 90 S 940 30 1000 50" stroke="#22a559" strokeWidth="4" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
         </svg>
-        <div data-sx className="absolute z-10 h-9 w-9 -ml-[1.125rem] -mt-[1.125rem] drop-shadow-[0_8px_10px_rgba(0,0,0,0.25)]">
+        {/* Anchored at the box's top-left and moved with a transform. It stays hidden until the script has put it on the
+            line, so it can never flash in the corner of the strip. */}
+        <div data-sx className="absolute left-0 top-0 z-10 h-9 w-9 -ml-[1.125rem] -mt-[1.125rem] will-change-transform drop-shadow-[0_8px_10px_rgba(0,0,0,0.25)]" style={{ visibility: "hidden" }}>
           <PlaneIcon className="h-full w-full" />
         </div>
       </div>

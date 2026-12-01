@@ -98,6 +98,31 @@ h3,
   .nk-up { animation: none; }
 }
 
+/* ---- WebKit (Safari on Mac, every browser on iPhone / iPad) performance path -------------------------------------
+   The page sits on top of a fixed WebGL canvas that redraws every frame. WebKit re-runs every backdrop-filter that
+   covers a changing layer on every one of those frames (Chrome caches them), so ~30 frosted panels over the 3D scene
+   turned into the Safari stalls and tab crashes. The panels are already 70–90% opaque white over soft colour fields,
+   so dropping the frosting there is visually near-identical; the backgrounds are nudged up a little to compensate.
+   Same idea for the hero title: the blur in the entrance animation is replaced by a pure fade + rise (GPU-only). */
+.nk-webkit [class*="backdrop-blur"],
+.nk-webkit .btn,
+.nk-webkit .xp-card,
+.nk-webkit .ar-card {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+/* only the light frosted panels get the compensation; dark-section glass (bg-white/10 … /40) keeps its tint */
+.nk-webkit [class*="backdrop-blur"]:is(.bg-white\/70, .bg-white\/75, .bg-white\/80, .bg-white\/85) {
+  background-color: rgba(255, 255, 255, 0.9);
+}
+@keyframes nk-up-webkit {
+  from { opacity: 0; transform: translate3d(0, 26px, 0); }
+  to { opacity: 1; transform: none; }
+}
+.nk-webkit .nk-up {
+  animation-name: nk-up-webkit;
+}
+
 .glass:not(.sticky):not(.absolute):not(.fixed) {
   position: relative;
 }

@@ -152,126 +152,149 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
   }, [areas]);
 
   return (
-    <section ref={sec} data-nolift className="relative bg-white">
-      {/* desktop: pinned expanding panel */}
-      <div className="relative hidden h-screen items-center justify-center overflow-hidden px-3 md:flex">
-        {/* giant outlined words that slide past behind the small tile */}
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-[6vh] z-0 flex flex-col gap-3 overflow-hidden">
-          <div data-sr-row className="whitespace-nowrap font-display text-[clamp(6rem,15vw,14rem)] leading-[0.9] text-transparent [-webkit-text-stroke:2px_rgba(21,128,61,0.2)]">AI &amp; GenAI · Enterprise · Cloud · DevOps · Transformation · AI &amp; GenAI · Enterprise</div>
-          <div data-sr-row className="whitespace-nowrap font-display text-[clamp(6rem,15vw,14rem)] leading-[0.9] text-[rgba(21,128,61,0.1)]">Strategy · Build · Automate · Scale · Secure · Support · Strategy · Build · Automate</div>
-        </div>
-        <div data-sr-head className="pointer-events-none absolute inset-x-0 top-[12vh] z-10 text-center">
-          <p data-sr-kick className="mb-3 font-mono text-xs uppercase tracking-[0.3em] text-[#15803d]">What we offer</p>
-          <h2 className="font-display text-[clamp(2.4rem,5.6vw,5rem)] leading-[1] text-[#0a2417]">
-            <span data-sr-h1 className="block">Twenty-one capabilities.</span>
-            <span data-sr-h2 className="block">Four disciplines</span>
-          </h2>
-        </div>
-        <div data-sr-panel className="relative mt-16 h-[calc(100vh-7rem)] w-full max-w-[84rem] overflow-hidden" style={{ backgroundColor: areas[0].bg, clipPath: "inset(36% 30% 8% 30% round 3rem)", ["--sr-ink" as string]: areas[0].ink, color: "var(--sr-ink)" }}>
-          {/* colour ripples (one per step after the first) and two drifting lights */}
-          {areas.slice(1).map((a) => (
-            <div key={a.name} data-sr-wipe aria-hidden className="absolute inset-0" style={{ background: a.bg }} />
-          ))}
-          <div data-sr-orb aria-hidden className="pointer-events-none absolute -left-[10%] -top-[28%] h-[34rem] w-[34rem] rounded-full" style={{ background: "radial-gradient(circle, var(--orb), transparent 66%)" }} />
-          <div data-sr-orb aria-hidden className="pointer-events-none absolute -bottom-[34%] left-[34%] h-[30rem] w-[30rem] rounded-full" style={{ background: "radial-gradient(circle, var(--orb), transparent 66%)" }} />
-          {/* right: pictures wipe over each other */}
-          <div className="absolute inset-y-0 right-0 w-[40%] overflow-hidden">
-            {areas.map((a) => (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img key={a.name} data-sr-img src={a.image} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: a.focus ?? "center" }} />
-            ))}
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent" />
-            {areas.map((a, i) => (
-              <div key={a.name} data-sr-chip className="absolute bottom-5 left-5 max-w-[16rem] rounded-2xl bg-white/95 px-4 py-3 shadow-xl">
-                <p className="font-mono text-[0.8rem] font-extrabold uppercase tracking-[0.2em] text-black">0{i + 1} / 0{areas.length}</p>
-                <p className="mt-1 font-display text-xl leading-tight" style={{ color: a.ink === "#ecfdf5" ? "#052e16" : a.ink }}>{a.name}</p>
-                <p className="text-xs text-[#3f5a4a]">{a.items.length} services · {a.tags.slice(0, 4).join(" · ")}</p>
-              </div>
-            ))}
+    <div data-pin-wrap>
+      {/* pinned below: React hides this wrapper when the page is kept in the background; GSAP's pin-spacer stays inside it */}
+      <section ref={sec} data-nolift className="relative bg-white">
+        {/* desktop: pinned expanding panel */}
+        <div className="relative hidden h-screen items-center justify-center overflow-hidden px-3 md:flex">
+          {/* giant outlined words that slide past behind the small tile */}
+          <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-[6vh] z-0 flex flex-col gap-3 overflow-hidden">
+            <div data-sr-row className="whitespace-nowrap font-display text-[clamp(6rem,15vw,14rem)] leading-[0.9] text-transparent [-webkit-text-stroke:2px_rgba(21,128,61,0.2)]">AI &amp; GenAI · Enterprise · Cloud · DevOps · Transformation · AI &amp; GenAI · Enterprise</div>
+            <div data-sr-row className="whitespace-nowrap font-display text-[clamp(6rem,15vw,14rem)] leading-[0.9] text-[rgba(21,128,61,0.1)]">Strategy · Build · Automate · Scale · Secure · Support · Strategy · Build · Automate</div>
           </div>
-
-          {/* step tabs with progress lines */}
-          <ol className="absolute left-0 top-0 z-30 flex w-[60%] gap-3 px-8 pt-7 lg:px-12">
-            {areas.map((a, i) => (
-              <li key={a.name} data-sr-i data-on="0" className="group min-w-0 flex-1 opacity-45 transition-opacity duration-500 hover:opacity-90 data-[on='1']:opacity-100">
-                <button type="button" onClick={() => goTo.current(i)} aria-label={`Go to ${a.name}`} className="block w-full cursor-pointer pointer-events-auto text-left">
-                  <span className="block truncate font-mono text-[0.62rem] font-bold uppercase tracking-widest">0{i + 1} · {a.name.split(" ")[0]}</span>
-                  <span className="relative mt-2 block h-[3px] overflow-hidden rounded bg-current/20 transition-all group-hover:h-[5px]">
-                    <span data-sr-fill className="absolute inset-0 origin-left rounded bg-current" />
-                  </span>
-                </button>
-              </li>
+          <div data-sr-head className="pointer-events-none absolute inset-x-0 top-[12vh] z-10 text-center">
+            <p data-sr-kick className="mb-3 font-mono text-xs uppercase tracking-[0.3em] text-[#15803d]">What we offer</p>
+            <h2 className="font-display text-[clamp(2.4rem,5.6vw,5rem)] leading-[1] text-[#0a2417]">
+              <span data-sr-h1 className="block">Twenty-one capabilities.</span>
+              <span data-sr-h2 className="block">Four disciplines</span>
+            </h2>
+          </div>
+          <div data-sr-panel className="relative mt-16 h-[calc(100vh-7rem)] w-full max-w-[84rem] overflow-hidden" style={{ backgroundColor: areas[0].bg, clipPath: "inset(36% 30% 8% 30% round 3rem)", ["--sr-ink" as string]: areas[0].ink, color: "var(--sr-ink)" }}>
+            {/* colour ripples (one per step after the first) and two drifting lights */}
+            {areas.slice(1).map((a) => (
+              <div key={a.name} data-sr-wipe aria-hidden className="absolute inset-0" style={{ background: a.bg }} />
             ))}
-          </ol>
-
-          {/* content */}
-          <div className="absolute bottom-0 left-0 top-16 w-[60%]">
-            {areas.map((a) => (
-              <div key={a.name} data-sr-g className="absolute inset-0 flex flex-col justify-center px-8 pt-10 lg:px-12" style={{ color: a.ink }}>
-                <p data-sr-a className="relative font-mono text-xs uppercase tracking-[0.3em]" style={{ color: a.accent }}>{a.items.length} services</p>
-                <h3 data-sr-a className="relative mt-3 font-display text-[clamp(2rem,3.9vw,3.6rem)] leading-[0.98]">{a.name}</h3>
-                <p data-sr-a className="relative mt-3 max-w-md text-[0.95rem] opacity-75">{a.blurb}</p>
-                <ul className="relative mt-6 grid max-w-xl grid-cols-1 gap-x-8 gap-y-1.5 xl:grid-cols-2">
-                  {a.items.map((s) => (
-                    <li key={s} data-sr-x className="flex items-start gap-2 text-[0.88rem] leading-snug">
-                      <span className="mt-[0.4rem] h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: a.accent }} />
-                      {s.replace(/ \(.*\)/, "")}
-                    </li>
-                  ))}
-                </ul>
-                <div className="relative mt-6 flex flex-wrap gap-2">
-                  {a.tags.map((t) => (
-                    <span key={t} data-sr-t className="rounded-full border px-3 py-1 text-xs font-semibold" style={{ borderColor: `${a.ink}33`, background: "rgba(255,255,255,.55)", color: a.ink === "#ecfdf5" ? "#052e16" : a.ink }}>{t}</span>
-                  ))}
+            <div data-sr-orb aria-hidden className="pointer-events-none absolute -left-[10%] -top-[28%] h-[34rem] w-[34rem] rounded-full" style={{ background: "radial-gradient(circle, var(--orb), transparent 66%)" }} />
+            <div data-sr-orb aria-hidden className="pointer-events-none absolute -bottom-[34%] left-[34%] h-[30rem] w-[30rem] rounded-full" style={{ background: "radial-gradient(circle, var(--orb), transparent 66%)" }} />
+            {/* right: pictures wipe over each other */}
+            <div className="absolute inset-y-0 right-0 w-[40%] overflow-hidden">
+              {areas.map((a) => (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img key={a.name} data-sr-img src={a.image} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: a.focus ?? "center" }} />
+              ))}
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent" />
+              {areas.map((a, i) => (
+                <div key={a.name} data-sr-chip className="absolute bottom-5 left-5 max-w-[16rem] rounded-2xl bg-white/95 px-4 py-3 shadow-xl">
+                  <p className="font-mono text-[0.8rem] font-extrabold uppercase tracking-[0.2em] text-black">0{i + 1} / 0{areas.length}</p>
+                  <p className="mt-1 font-display text-xl leading-tight" style={{ color: a.ink === "#ecfdf5" ? "#052e16" : a.ink }}>{a.name}</p>
+                  <p className="text-xs text-[#3f5a4a]">{a.items.length} services · {a.tags.slice(0, 4).join(" · ")}</p>
                 </div>
-                <Link data-sr-a href={contactHref({ service: AREA_SERVICE[a.name], message: `I'd like to discuss your ${a.name} services.` })} className="btn btn-solid relative mt-7 w-fit">Discuss this →</Link>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
+              ))}
+            </div>
 
-      {/* mobile / reduced motion: simple stacked cards */}
-      <div className="space-y-5 px-4 py-14 md:hidden">
-        <h2 data-split className="font-display text-[clamp(2rem,8vw,3rem)] leading-none text-[#0a2417]">Twenty-one capabilities. Four disciplines</h2>
-        {areas.map((a, i) => (
-          <div key={a.name} data-reveal className="overflow-hidden rounded-3xl border border-[#14532d]/10 shadow-sm" style={{ background: a.bg, color: a.ink }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={a.image} alt="" className="h-40 w-full object-cover object-center" />
-            <div className="p-5">
-              <p className="font-mono text-xs" style={{ color: a.accent }}>0{i + 1} · {a.items.length} services</p>
-              <h3 className="mt-1 font-display text-2xl">{a.name}</h3>
-              <p className="mt-2 text-sm opacity-75">{a.blurb}</p>
-              <ul className="mt-3 space-y-1 text-sm">
-                {a.items.map((s) => (
-                  <li key={s} className="flex gap-2"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: a.accent }} />{s.replace(/ \(.*\)/, "")}</li>
-                ))}
-              </ul>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {a.tags.map((t) => (
-                  <span key={t} className="rounded-full border px-3 py-1 text-xs font-semibold" style={{ borderColor: `${a.ink}33`, background: "rgba(255,255,255,.55)", color: a.ink === "#ecfdf5" ? "#052e16" : a.ink }}>{t}</span>
-                ))}
-              </div>
-              <Link href={contactHref({ service: AREA_SERVICE[a.name], message: `I'd like to discuss your ${a.name} services.` })} className="btn btn-solid mt-5">Discuss this →</Link>
+            {/* step tabs with progress lines */}
+            <ol className="absolute left-0 top-0 z-30 flex w-[60%] gap-3 px-8 pt-7 lg:px-12">
+              {areas.map((a, i) => (
+                <li key={a.name} data-sr-i data-on="0" className="group min-w-0 flex-1 opacity-45 transition-opacity duration-500 hover:opacity-90 data-[on='1']:opacity-100">
+                  <button type="button" onClick={() => goTo.current(i)} aria-label={`Go to ${a.name}`} className="block w-full cursor-pointer pointer-events-auto text-left">
+                    <span className="block truncate font-mono text-[0.62rem] font-bold uppercase tracking-widest">0{i + 1} · {a.name.split(" ")[0]}</span>
+                    <span className="relative mt-2 block h-[3px] overflow-hidden rounded bg-current/20 transition-all group-hover:h-[5px]">
+                      <span data-sr-fill className="absolute inset-0 origin-left rounded bg-current" />
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+
+            {/* content */}
+            <div className="absolute bottom-0 left-0 top-16 w-[60%]">
+              {areas.map((a) => (
+                <div key={a.name} data-sr-g className="absolute inset-0 flex flex-col justify-center px-8 pt-10 lg:px-12" style={{ color: a.ink }}>
+                  <p data-sr-a className="relative font-mono text-xs uppercase tracking-[0.3em]" style={{ color: a.accent }}>{a.items.length} services</p>
+                  <h3 data-sr-a className="relative mt-3 font-display text-[clamp(2rem,3.9vw,3.6rem)] leading-[0.98]">{a.name}</h3>
+                  <p data-sr-a className="relative mt-3 max-w-md text-[0.95rem] opacity-75">{a.blurb}</p>
+                  <ul className="relative mt-6 grid max-w-xl grid-cols-1 gap-x-8 gap-y-1.5 xl:grid-cols-2">
+                    {a.items.map((s) => (
+                      <li key={s} data-sr-x className="flex items-start gap-2 text-[0.88rem] leading-snug">
+                        <span className="mt-[0.4rem] h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: a.accent }} />
+                        {s.replace(/ \(.*\)/, "")}
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="relative mt-6 flex flex-wrap gap-2">
+                    {a.tags.map((t) => (
+                      <span key={t} data-sr-t className="rounded-full border px-3 py-1 text-xs font-semibold" style={{ borderColor: `${a.ink}33`, background: "rgba(255,255,255,.55)", color: a.ink === "#ecfdf5" ? "#052e16" : a.ink }}>{t}</span>
+                    ))}
+                  </div>
+                  <Link data-sr-a href={contactHref({ service: AREA_SERVICE[a.name], message: `I'd like to discuss your ${a.name} services.` })} className="btn btn-solid relative mt-7 w-fit">Discuss this →</Link>
+                </div>
+              ))}
             </div>
           </div>
-        ))}
-      </div>
-    </section>
+        </div>
+
+        {/* mobile / reduced motion: simple stacked cards */}
+        <div className="space-y-5 px-4 py-14 md:hidden">
+          <h2 data-split className="font-display text-[clamp(2rem,8vw,3rem)] leading-none text-[#0a2417]">Twenty-one capabilities. Four disciplines</h2>
+          {areas.map((a, i) => (
+            <div key={a.name} data-reveal className="overflow-hidden rounded-3xl border border-[#14532d]/10 shadow-sm" style={{ background: a.bg, color: a.ink }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={a.image} alt="" className="h-40 w-full object-cover object-center" />
+              <div className="p-5">
+                <p className="font-mono text-xs" style={{ color: a.accent }}>0{i + 1} · {a.items.length} services</p>
+                <h3 className="mt-1 font-display text-2xl">{a.name}</h3>
+                <p className="mt-2 text-sm opacity-75">{a.blurb}</p>
+                <ul className="mt-3 space-y-1 text-sm">
+                  {a.items.map((s) => (
+                    <li key={s} className="flex gap-2"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: a.accent }} />{s.replace(/ \(.*\)/, "")}</li>
+                  ))}
+                </ul>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {a.tags.map((t) => (
+                    <span key={t} className="rounded-full border px-3 py-1 text-xs font-semibold" style={{ borderColor: `${a.ink}33`, background: "rgba(255,255,255,.55)", color: a.ink === "#ecfdf5" ? "#052e16" : a.ink }}>{t}</span>
+                  ))}
+                </div>
+                <Link href={contactHref({ service: AREA_SERVICE[a.name], message: `I'd like to discuss your ${a.name} services.` })} className="btn btn-solid mt-5">Discuss this →</Link>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
   );
 }
 
+/* the categories GoByt covers (from its product description), floating round the phones */
+const GB_CHIPS = [
+  { label: "Places", d: "M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21zm0-9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z", c: "#15504f", pos: "left-[-4%] top-[14%]" },
+  { label: "Activities", d: "M13 2L4 14h7l-1 8 9-12h-7l1-8z", c: "#ff6a00", pos: "right-[-5%] top-[6%]" },
+  { label: "Events", d: "M4 6h16v14H4V6zm0 4h16M8 3v4m8-4v4", c: "#0a3a7a", pos: "right-[-7%] top-[58%]" },
+  { label: "Food", d: "M6 3v8a3 3 0 0 0 6 0V3M9 3v18M17 3c-2 2-2 6 0 8v10", c: "#15504f", pos: "left-[-7%] top-[64%]" },
+];
+
 /* ──────────────────────────────────────────────────────────────
-   Collage — editorial product story: dome edge, big headline, tall hero
-   image with smaller pictures floating at different scroll speeds.
+   Collage — the GoByt product story, in GoByt's own colours (teal, navy, lighthouse orange).
+   Signature motion: the lighthouse from the logo sweeps a soft beam across the section; a travel route draws itself
+   between map pins as you scroll; the phones float in 3D and lean toward the pointer; category chips orbit them.
    ────────────────────────────────────────────────────────────── */
-export function Collage({ tag, lines, text, cta, href, main, floats, mark }: { tag: string; lines: [string, string, string]; text: string; cta: string; href: string; main: string; floats: [string, string]; mark?: string }) {
+export function Collage({ tag, lines, text, cta, href, main, floats, mark, links }: { tag: string; lines: [string, string, string]; text: string; cta: string; href: string; main: string; floats: [string, string]; mark?: string; links?: { label: string; href: string; icon?: "play" | "web" }[] }) {
   const sec = useRef<HTMLElement>(null);
   useEffect(() => {
     const root = sec.current;
     if (!root) return;
     let mm: gsap.MatchMedia | undefined;
     let dead = false;
+    // the CSS entrance (pin drops, chips, brand card) starts once the section is actually reached
+    const io = new IntersectionObserver(
+      (es) => {
+        if (es.some((e) => e.isIntersecting)) {
+          root.classList.add("gb-in");
+          io.disconnect();
+        }
+      },
+      { rootMargin: "0px 0px -18% 0px" }
+    );
+    io.observe(root);
     const id = window.setTimeout(() => {
     if (dead) return;
     mm = gsap.matchMedia();
@@ -279,105 +302,242 @@ export function Collage({ tag, lines, text, cta, href, main, floats, mark }: { t
       const st = (trigger: Element) => ({ trigger, start: "top bottom", end: "bottom top", scrub: true });
       const enter = (trigger: Element, start = "top 80%", end = "top 25%") => ({ trigger, start, end, scrub: true });
       const q = (x: string) => root.querySelector<HTMLElement>(x);
-      const m = q("[data-c-main]");
-      const a = q("[data-c-a]");
-      const b = q("[data-c-b]");
 
       // dome edge: small rise only — a big y-offset after a pin release felt like the scroll skipped
       gsap.fromTo(root, { y: 28 }, { y: 0, ease: "none", scrollTrigger: { trigger: root, start: "top 100%", end: "top 55%", scrub: true } });
 
-      // the contour lines draw themselves, then drift
-      root.querySelectorAll<SVGPathElement>("[data-c-topo] path").forEach((p, i) => {
-        gsap.fromTo(p, { strokeDasharray: 2400, strokeDashoffset: 2400 }, { strokeDashoffset: 0, ease: "none", scrollTrigger: { trigger: root, start: "top 90%", end: `top ${20 - i * 4}%`, scrub: 0.8 } });
-      });
-      gsap.fromTo(q("[data-c-topo]"), { yPercent: 8 }, { yPercent: -8, ease: "none", scrollTrigger: st(root) });
+      // map contours drift; the travel route draws itself with the scroll
+      gsap.fromTo(q("[data-c-topo]"), { yPercent: 6 }, { yPercent: -6, ease: "none", scrollTrigger: st(root) });
+      const route = q("[data-gb-route]") as unknown as SVGPathElement | null;
+      if (route) gsap.fromTo(route, { strokeDashoffset: 1 }, { strokeDashoffset: 0, ease: "none", scrollTrigger: enter(root, "top 75%", "top 10%") });
 
       // headline: letters rise out of a mask, line by line, tied to the scroll
       root.querySelectorAll<HTMLElement>("[data-c-line]").forEach((line, i) => {
         const chs = line.querySelectorAll("[data-c-ch]");
         gsap.fromTo(chs, { yPercent: 118, rotateX: -75, opacity: 0, transformPerspective: 700 }, { yPercent: 0, rotateX: 0, opacity: 1, stagger: 0.04, ease: "none", scrollTrigger: enter(root, `top ${78 - i * 6}%`, `top ${34 - i * 6}%`) });
       });
-      gsap.fromTo(q("[data-c-tag]"), { x: -40, opacity: 0 }, { x: 0, opacity: 1, ease: "none", scrollTrigger: enter(root, "top 80%", "top 50%") });
       const para = q("[data-c-p]");
       if (para) {
-        para.innerHTML = (para.textContent ?? "").split(/\s+/).map((w) => `<span style="opacity:.15">${w}</span>`).join(" ");
-        gsap.to(para.querySelectorAll("span"), { opacity: 1, stagger: 0.12, ease: "none", scrollTrigger: { trigger: para, start: "top 85%", end: "bottom 50%", scrub: true } });
+        para.innerHTML = (para.textContent ?? "").split(/\s+/).map((w) => `<span style="opacity:.3">${w}</span>`).join(" ");
+        gsap.to(para.querySelectorAll("span"), { opacity: 1, stagger: 0.12, ease: "none", scrollTrigger: { trigger: para, start: "top 88%", end: "bottom 55%", scrub: true } });
       }
-      gsap.fromTo(q("[data-c-cta]"), { y: 40, opacity: 0, scale: 0.9 }, { y: 0, opacity: 1, scale: 1, ease: "none", scrollTrigger: enter(root, "top 40%", "top 5%") });
 
-      // the screens stay whole — a clip or a long drift was cutting the app off
-      [m, a, b].forEach((el, i) => {
-        if (!el) return;
-        gsap.set(el, { clipPath: "none", y: 0, rotate: 0 });
-        gsap.fromTo(el, { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, ease: "none", scrollTrigger: enter(root, `top ${88 - i * 4}%`, `top ${62 - i * 4}%`) });
+      // phones: rise in, then drift at their own speeds (small, so a screen is never cut off)
+      const phones = Array.from(root.querySelectorAll<HTMLElement>("[data-gb-phone]"));
+      phones.forEach((el, i) => {
+        gsap.fromTo(el, { autoAlpha: 0, y: 60 }, { autoAlpha: 1, y: 0, ease: "none", scrollTrigger: enter(root, `top ${86 - i * 4}%`, `top ${52 - i * 4}%`) });
       });
+      const stage = q("[data-gb-stage]");
+      if (stage) gsap.fromTo(stage, { y: 30 }, { y: -30, ease: "none", scrollTrigger: st(root) });
+
+      // the phone group leans toward the pointer (desktop pointers only)
+      const tilt = q("[data-gb-tilt]");
+      if (tilt && window.matchMedia("(pointer: fine)").matches) {
+        const rx = gsap.quickTo(tilt, "rotationX", { duration: 0.8, ease: "power3" });
+        const ry = gsap.quickTo(tilt, "rotationY", { duration: 0.8, ease: "power3" });
+        gsap.set(tilt, { transformPerspective: 1200 });
+        const move = (e: PointerEvent) => {
+          const r = tilt.getBoundingClientRect();
+          ry(((e.clientX - (r.left + r.width / 2)) / r.width) * 10);
+          rx(-((e.clientY - (r.top + r.height / 2)) / r.height) * 8);
+        };
+        const leave = () => {
+          rx(0);
+          ry(0);
+        };
+        root.addEventListener("pointermove", move);
+        root.addEventListener("pointerleave", leave);
+        return () => {
+          root.removeEventListener("pointermove", move);
+          root.removeEventListener("pointerleave", leave);
+        };
+      }
     });
     }, 220);
     return () => {
       dead = true;
+      io.disconnect();
       window.clearTimeout(id);
       mm?.revert();
     };
   }, []);
 
+  const [kicker, name] = tag.includes(" · ") ? tag.split(" · ") : [tag, ""];
+
   return (
-    <section ref={sec} data-nolift className="relative z-10 -mt-10 overflow-hidden bg-[#f5f4ec] pb-16 pt-20 md:pt-28" style={{ borderRadius: "50% 50% 0 0 / 6rem 6rem 0 0" }}>
-      <svg data-c-topo aria-hidden className="pointer-events-none absolute inset-0 h-[115%] w-full opacity-60" viewBox="0 0 1200 800" fill="none" preserveAspectRatio="none">
+    <section ref={sec} data-nolift className="gb relative z-10 -mt-10 overflow-hidden bg-[linear-gradient(160deg,#fff8ef_0%,#fbfaf5_45%,#eef5ff_100%)] pb-20 pt-20 md:pt-28" style={{ borderRadius: "50% 50% 0 0 / 6rem 6rem 0 0" }}>
+      {/* map contours */}
+      <svg data-c-topo aria-hidden className="pointer-events-none absolute inset-0 h-[115%] w-full opacity-70" viewBox="0 0 1200 800" fill="none" preserveAspectRatio="none">
         {[0, 1, 2, 3, 4, 5].map((i) => (
-          <path key={i} d={`M-50 ${120 + i * 120} C 200 ${40 + i * 120}, 380 ${260 + i * 110}, 620 ${150 + i * 120} S 1000 ${60 + i * 110}, 1260 ${180 + i * 120}`} stroke="#14532d" strokeOpacity=".09" strokeWidth="1.3" />
+          <path key={i} d={`M-50 ${120 + i * 120} C 200 ${40 + i * 120}, 380 ${260 + i * 110}, 620 ${150 + i * 120} S 1000 ${60 + i * 110}, 1260 ${180 + i * 120}`} stroke="#15504f" strokeOpacity=".08" strokeWidth="1.3" />
         ))}
       </svg>
-      <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-6 lg:grid-cols-[1fr_1fr]">
+
+      {/* the lighthouse beam: sweeps slowly back and forth from the brand mark */}
+      <span aria-hidden className="gb-beam-wrap pointer-events-none absolute left-[12%] top-[17rem] h-0 w-0 md:top-[15rem]">
+        <span className="gb-beam absolute left-1/2 top-1/2 h-[150vmax] w-[150vmax] rounded-full" />
+      </span>
+
+      <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-6 lg:grid-cols-[1fr_1.05fr]">
         <div className="relative z-10">
-          <p data-c-tag className="mb-5 inline-flex items-center gap-2.5 rounded-full border-2 border-[#16a34a] bg-gradient-to-r from-[#ecfccb] via-white to-[#fef3c7] px-4 py-2 shadow-[0_16px_34px_-14px_rgba(22,163,74,0.85)]">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#84cc16] shadow-[0_0_0_4px_rgba(132,204,22,0.45)]" />
-            <span className="font-mono text-xs font-extrabold uppercase tracking-[0.22em] text-[#166534]">{tag.split(" · ")[0]}</span>
-            {tag.includes(" · ") && (
-              <>
-                <span className="text-lg font-black text-[#ca8a04]">·</span>
-                <span className="bg-gradient-to-r from-[#0e7490] via-[#16a34a] to-[#d97706] bg-clip-text font-display text-2xl font-extrabold tracking-tight text-transparent">{tag.split(" · ")[1]}</span>
-              </>
+          {/* brand lockup: the GoByt logo, front and centre */}
+          <div className="gb-brand relative mb-8 inline-flex max-w-full items-center gap-4 rounded-[1.6rem] bg-white p-3 pr-6 shadow-[0_24px_50px_-26px_rgba(10,58,122,0.55)] sm:gap-5">
+            <span aria-hidden className="gb-brand-ring pointer-events-none absolute inset-0 rounded-[inherit]" />
+            <span aria-hidden className="gb-brand-shine pointer-events-none absolute inset-y-0 left-0 w-1/4 rounded-[inherit]" />
+            {mark && (
+              <span className="gb-logo relative grid shrink-0 place-items-center rounded-[1.1rem] bg-[#fff8ef] px-3 py-2">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={mark} alt={name || "GoByt"} width={160} height={65} className="h-12 w-auto sm:h-16" />
+              </span>
             )}
-          </p>
-          <h2 className="font-display text-[clamp(3rem,7.4vw,6.6rem)] leading-[0.98] tracking-[-0.02em] text-[#10241a]">
+            <span className="relative min-w-0">
+              <span className="flex items-center gap-2 font-mono text-[0.66rem] font-bold uppercase tracking-[0.26em] text-[#ff6a00]">
+                <span className="gb-live relative h-2 w-2 rounded-full bg-[#22c55e]" />
+                {kicker}
+              </span>
+              <span className="gb-name mt-1 block font-display text-[clamp(1.7rem,3vw,2.3rem)] font-extrabold leading-none tracking-tight">{name || "GoByt"}</span>
+              <span className="mt-1.5 block text-[0.8rem] font-semibold text-[#15504f]/70">City discovery &amp; travel app</span>
+            </span>
+          </div>
+
+          <h2 className="font-display text-[clamp(3rem,7.4vw,6.6rem)] leading-[0.98] tracking-[-0.02em] text-[#0b2233]">
             {lines.map((ln, li) => (
               <span key={li} data-c-line className="block overflow-hidden pb-[0.14em]">
                 {ln.split("").map((ch, k) => (
-                  <span key={k} data-c-ch className="inline-block" style={{ color: li === 2 ? `hsl(${150 - (k / Math.max(1, ln.length - 1)) * 105} ${62 + (k % 2) * 4}% ${30 + (k / Math.max(1, ln.length - 1)) * 18}%)` : undefined }}>
-                    {ch === " " ? " " : ch}
+                  <span key={k} data-c-ch className="inline-block" style={li === 2 ? { color: gbTone(k / Math.max(1, ln.length - 1)) } : undefined}>
+                    {ch === " " ? " " : ch}
                   </span>
                 ))}
               </span>
             ))}
           </h2>
-          <p data-c-p className="mt-8 max-w-md text-lg leading-relaxed text-[#10241a]/80">{text}</p>
-          <Link data-c-cta href={href} className="mt-8 inline-flex items-center gap-2 rounded-md bg-[#d4f63a] px-5 py-3 text-sm font-extrabold uppercase tracking-wide text-[#10241a] shadow-[0_14px_30px_-14px_rgba(132,204,22,0.9)] transition-transform hover:-translate-y-1">
-            {cta} <span aria-hidden>→</span>
-          </Link>
-        </div>
-        <div className="relative mx-auto w-full max-w-xl">
-          {mark && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={mark} alt="GoByt" className="mb-4 h-12 w-auto rounded-xl border-2 border-[#16a34a] bg-white px-2.5 py-1.5 shadow-[0_16px_32px_-14px_rgba(22,101,52,0.7)] sm:h-14" />
-          )}
-          <div className="flex items-end justify-center gap-4 sm:gap-5">
-            <div data-c-b className="w-[30%] overflow-hidden rounded-[1.4rem] border-4 border-[#15803d] bg-white p-1 shadow-[0_26px_44px_-16px_rgba(6,40,20,0.7),0_0_0_6px_#d9f99d]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={floats[1]} alt="GoByt itinerary" className="block h-auto w-full rounded-[1rem]" />
-            </div>
-            <div data-c-main className="relative z-10 w-[36%] overflow-hidden rounded-[1.6rem] border-4 border-[#14532d] bg-white p-1 shadow-[0_32px_54px_-16px_rgba(6,40,20,0.75),0_0_0_7px_#fde68a]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={main} alt="GoByt explore" className="block h-auto w-full rounded-[1.15rem]" />
-            </div>
-            <div data-c-a className="w-[30%] overflow-hidden rounded-[1.4rem] border-4 border-[#0e7490] bg-white p-1 shadow-[0_26px_44px_-16px_rgba(6,40,20,0.7),0_0_0_6px_#a5f3fc]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={floats[0]} alt="GoByt place" className="block h-auto w-full rounded-[1rem]" />
-            </div>
+
+          <p className="mt-6 inline-flex items-center gap-2 rounded-full border border-[#15504f]/15 bg-white/80 py-1.5 pl-1.5 pr-4 text-sm font-semibold text-[#15504f] shadow-sm">
+            <span className="gb-pinchip relative grid h-7 w-7 place-items-center rounded-full bg-[#ff6a00] text-white">
+              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" />
+                <circle cx="12" cy="9.5" r="2.4" />
+              </svg>
+            </span>
+            Starting with Pondicherry
+          </p>
+
+          <p data-c-p className="mt-6 max-w-md text-lg leading-relaxed text-[#0b2233]/80">{text}</p>
+
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <Link href={href} className="gb-cta group relative inline-flex items-center gap-3 overflow-hidden rounded-full bg-[linear-gradient(110deg,#0a3a7a,#15504f)] py-2 pl-6 pr-2 text-sm font-extrabold uppercase tracking-wide text-white shadow-[0_18px_36px_-14px_rgba(10,58,122,0.75)] transition-transform duration-500 hover:-translate-y-1">
+              <span aria-hidden className="gb-cta-shine pointer-events-none absolute inset-y-0 left-0 w-1/3" />
+              <span className="relative">{cta}</span>
+              <span className="relative grid h-9 w-9 place-items-center rounded-full bg-[#ff6a00] text-white transition-transform duration-500 group-hover:translate-x-1 group-hover:-rotate-45">→</span>
+            </Link>
+            {links?.map((l) => (
+              <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className="group/l inline-flex items-center gap-2 rounded-full border border-[#0a3a7a]/15 bg-white py-2 pl-2 pr-4 text-sm font-bold text-[#0a3a7a] shadow-[0_10px_24px_-16px_rgba(10,58,122,0.6)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#ff6a00]/50">
+                <span className="grid h-7 w-7 place-items-center rounded-full bg-[#f1f5fb] transition-transform duration-500 group-hover/l:rotate-[-8deg] group-hover/l:scale-110">
+                  {l.icon === "play" ? <PlayStoreIcon className="h-4 w-4" /> : <GlobeIcon className="h-4 w-4 text-[#15504f]" />}
+                </span>
+                {l.label}
+                <span aria-hidden className="text-[#0a3a7a]/40 transition-all duration-300 group-hover/l:translate-x-0.5 group-hover/l:-translate-y-0.5 group-hover/l:text-[#ff6a00]">↗</span>
+              </a>
+            ))}
           </div>
+        </div>
+
+        {/* phones on a sunlit disc, with a route between map pins and the categories orbiting */}
+        <div data-gb-stage className="relative mx-auto w-full max-w-xl">
+          <span aria-hidden className="gb-sun absolute left-1/2 top-1/2 aspect-square w-[92%] -translate-x-1/2 -translate-y-1/2 rounded-full" />
+          <span aria-hidden className="absolute left-1/2 top-1/2 aspect-square w-[104%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#15504f]/10" />
+          <span aria-hidden className="gb-spin absolute left-1/2 top-1/2 aspect-square w-[80%] rounded-full border border-dashed border-[#ff6a00]/30" />
+
+          {/* travel route + pins */}
+          <svg aria-hidden viewBox="0 0 600 600" className="pointer-events-none absolute inset-0 z-0 h-full w-full overflow-visible" fill="none">
+            <path data-gb-route d="M40 520 C 140 420, 60 300, 180 250 S 380 300, 420 170 S 560 90, 580 40" stroke="#ff6a00" strokeWidth="3" strokeLinecap="round" strokeDasharray="1" strokeDashoffset="0" pathLength={1} opacity=".55" />
+            <path d="M40 520 C 140 420, 60 300, 180 250 S 380 300, 420 170 S 560 90, 580 40" stroke="#ff6a00" strokeWidth="3" strokeLinecap="round" strokeDasharray="2 12" opacity=".25" />
+            <circle r="7" fill="#ff6a00" className="gb-traveller">
+              <animateMotion dur="7s" repeatCount="indefinite" path="M40 520 C 140 420, 60 300, 180 250 S 380 300, 420 170 S 560 90, 580 40" />
+            </circle>
+          </svg>
+          {[
+            { x: "1%", y: "99%", c: "#15504f", k: 0 },
+            { x: "70%", y: "28%", c: "#0a3a7a", k: 1 },
+            { x: "96.5%", y: "6.5%", c: "#ff6a00", k: 2 },
+          ].map((p) => (
+            <span key={p.k} aria-hidden className="gb-pin absolute z-20" style={{ left: p.x, top: p.y, ["--k" as string]: p.k }}>
+              <svg viewBox="0 0 24 30" className="h-9 w-7 drop-shadow-[0_8px_8px_rgba(0,0,0,0.25)]">
+                <path d="M12 29s-10-9-10-17a10 10 0 0 1 20 0c0 8-10 17-10 17z" fill={p.c} />
+                <circle cx="12" cy="12" r="4" fill="#fff" />
+              </svg>
+              <span className="gb-pin-ripple absolute bottom-0 left-1/2 h-2 w-6 -translate-x-1/2 translate-y-1/2 rounded-[50%]" style={{ background: p.c }} />
+            </span>
+          ))}
+
+          <div data-gb-tilt className="relative z-10 flex items-end justify-center gap-4 py-6 sm:gap-5" style={{ transformStyle: "preserve-3d" }}>
+            {[
+              { src: floats[1], alt: "GoByt itinerary", w: "w-[30%]", glow: "rgba(21,80,79,0.55)", k: 0 },
+              { src: main, alt: "GoByt explore", w: "w-[37%]", glow: "rgba(255,106,0,0.5)", k: 1, hero: true },
+              { src: floats[0], alt: "GoByt place", w: "w-[30%]", glow: "rgba(10,58,122,0.5)", k: 2 },
+            ].map((ph) => (
+              <div key={ph.alt} data-gb-phone className={`${ph.w} ${ph.hero ? "z-10 -mb-2" : ""}`}>
+                <div className="gb-float relative rounded-[1.7rem] bg-[#0b1b2b] p-[5px] shadow-[0_34px_60px_-24px_var(--glow),0_0_0_1px_rgba(255,255,255,0.08)_inset]" style={{ ["--glow" as string]: ph.glow, ["--k" as string]: ph.k }}>
+                  <span aria-hidden className="absolute left-1/2 top-[7px] z-10 h-[5px] w-[26%] -translate-x-1/2 rounded-full bg-black/70" />
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={ph.src} alt={ph.alt} className="block h-auto w-full rounded-[1.35rem]" loading="lazy" />
+                  <span aria-hidden className="gb-glare pointer-events-none absolute inset-[5px] rounded-[1.35rem]" />
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {GB_CHIPS.map((c, i) => (
+            <span key={c.label} aria-hidden className={`gb-chip absolute z-20 ${c.pos}`} style={{ ["--k" as string]: i }}>
+              <span className="gb-chip-in flex items-center gap-2 rounded-full border border-white bg-white/95 py-1.5 pl-1.5 pr-3.5 text-[0.8rem] font-bold text-[#0b2233] shadow-[0_16px_30px_-14px_rgba(10,58,122,0.5)]">
+                <span className="grid h-7 w-7 place-items-center rounded-full text-white" style={{ background: c.c }}>
+                  <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d={c.d} />
+                  </svg>
+                </span>
+                {c.label}
+              </span>
+            </span>
+          ))}
         </div>
       </div>
     </section>
   );
+}
+
+/** Google Play mark (the four-colour play triangle) */
+export function PlayStoreIcon({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 26" className={className} aria-hidden>
+      <path d="M1.2 0.6 13.3 12.9 1.1 25.3C0.6 25 0.3 24.4 0.3 23.7V2.2C0.3 1.5 0.6 0.9 1.2 0.6Z" fill="#00d7fe" />
+      <path d="M17.4 8.8 13.3 12.9 1.2 0.6c.3-.2.8-.2 1.3.1l14.9 8.1Z" fill="#32bb3f" />
+      <path d="M17.4 17 2.5 25.2c-.5.3-1 .3-1.4.1L13.3 12.9 17.4 17Z" fill="#f7333f" />
+      <path d="M22.2 11.5c1.1.6 1.1 2.2 0 2.8L17.4 17l-4.1-4.1 4.1-4.1 4.8 2.7Z" fill="#ffd400" />
+    </svg>
+  );
+}
+
+function GlobeIcon({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z" />
+    </svg>
+  );
+}
+
+/** GoByt's brand ramp across a word: teal → navy → lighthouse orange */
+function gbTone(t: number) {
+  const stops: [number, number, number][] = [
+    [21, 80, 79],
+    [10, 58, 122],
+    [255, 106, 0],
+  ];
+  const s = t * (stops.length - 1);
+  const i = Math.min(stops.length - 2, Math.floor(s));
+  const f = s - i;
+  const [a, b] = [stops[i], stops[i + 1]];
+  return `rgb(${a.map((v, j) => Math.round(v + (b[j] - v) * f)).join(" ")})`;
 }
 
 /* ──────────────────────────────────────────────────────────────
@@ -548,64 +708,67 @@ export function ClientReel({ clients, notes }: { clients: { name: string; logo: 
   }, [clients.length]);
 
   return (
-    <section ref={sec} data-nolift className="relative overflow-hidden bg-[#e3f8ec]">
-      {/* desktop: pinned reel */}
-      <div className="hidden h-screen flex-col justify-center md:flex">
-        <div className="mx-auto mb-8 flex w-full max-w-7xl items-end justify-between gap-6 px-6 pt-20">
-          <div>
-            <p className="mb-3 font-mono text-xs uppercase tracking-[0.3em] text-[#15803d]">Everyone we have worked with</p>
-            <h2 className="font-display text-[clamp(2.2rem,4.6vw,4.2rem)] leading-[1] text-[#0a2417]">Clients who trust us</h2>
+    <div data-pin-wrap>
+      {/* pinned below: React hides this wrapper when the page is kept in the background; GSAP's pin-spacer stays inside it */}
+      <section ref={sec} data-nolift className="relative overflow-hidden bg-[#e3f8ec]">
+        {/* desktop: pinned reel */}
+        <div className="hidden h-screen flex-col justify-center md:flex">
+          <div className="mx-auto mb-8 flex w-full max-w-7xl items-end justify-between gap-6 px-6 pt-20">
+            <div>
+              <p className="mb-3 font-mono text-xs uppercase tracking-[0.3em] text-[#15803d]">Everyone we have worked with</p>
+              <h2 className="font-display text-[clamp(2.2rem,4.6vw,4.2rem)] leading-[1] text-[#0a2417]">Clients who trust us</h2>
+            </div>
+            <div className="text-right font-mono text-xs uppercase tracking-[0.3em] text-[#0a2417]/70">
+              <span data-rl-now className="font-display text-5xl normal-case tracking-normal text-[#0a2417]">01</span> / {String(clients.length).padStart(2, "0")}
+              <span className="mt-3 block h-[3px] w-40 overflow-hidden rounded bg-[#0a2417]/15">
+                <span data-rl-bar className="block h-full origin-left bg-gradient-to-r from-[#14532d] to-[#eab308]" style={{ transform: "scaleX(0)" }} />
+              </span>
+            </div>
           </div>
-          <div className="text-right font-mono text-xs uppercase tracking-[0.3em] text-[#0a2417]/70">
-            <span data-rl-now className="font-display text-5xl normal-case tracking-normal text-[#0a2417]">01</span> / {String(clients.length).padStart(2, "0")}
-            <span className="mt-3 block h-[3px] w-40 overflow-hidden rounded bg-[#0a2417]/15">
-              <span data-rl-bar className="block h-full origin-left bg-gradient-to-r from-[#14532d] to-[#eab308]" style={{ transform: "scaleX(0)" }} />
-            </span>
+          <div data-rl-track className="flex w-max items-center gap-8 px-[max(1.5rem,calc((100vw-72rem)/2+1.5rem))] pb-10">
+            {clients.map((c, i) => {
+              const t = REEL_TONES[i % REEL_TONES.length];
+              return (
+                <article key={c.name} data-rl-card className="relative flex h-[min(32rem,64vh)] w-[min(44rem,66vw)] shrink-0 flex-col justify-between overflow-hidden rounded-[2rem] border border-white/70 p-8 shadow-[0_40px_80px_-40px_rgba(20,83,45,0.55)] will-change-transform" style={{ background: `linear-gradient(145deg, #ffffff 0%, ${t[0]} 40%, ${t[1]} 100%)`, color: t[2] }}>
+                  <span aria-hidden className="pointer-events-none absolute -bottom-16 -right-6 font-display text-[18rem] font-bold leading-none opacity-[0.1]">{String(i + 1).padStart(2, "0")}</span>
+                  <span aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full border-2 border-current opacity-10" />
+                  <span aria-hidden className="pointer-events-none absolute -right-8 -top-8 h-44 w-44 rounded-full border border-current opacity-10" />
+                  <span className="absolute right-7 top-6 z-10 font-mono text-xs font-bold uppercase tracking-[0.25em] opacity-70">{String(i + 1).padStart(2, "0")} / {String(clients.length).padStart(2, "0")}</span>
+                  {/* the client logo hangs on the wall like a framed picture */}
+                  <div className="relative flex flex-1 items-center justify-center pb-4 pt-12">
+                  <div data-rl-plate className="relative w-[min(18rem,54%)]">
+                    <LogoFrame src={c.logo} alt={c.name} />
+                  </div>
+                  </div>
+                  <div className="relative">
+                    {SECTORS[c.name] && <span className="mb-3 inline-block rounded-full bg-white/70 px-3 py-1 text-[0.7rem] font-bold uppercase tracking-[0.18em]">{SECTORS[c.name]}</span>}
+                    <h3 className="font-display text-[clamp(2rem,3.6vw,3.3rem)] leading-[1.02]">{c.name}</h3>
+                    <p className="mt-2 line-clamp-2 max-w-md text-[0.95rem] leading-snug opacity-80">{notes[c.name] ?? "Delivered by Netkathir."}</p>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         </div>
-        <div data-rl-track className="flex w-max items-center gap-8 px-[max(1.5rem,calc((100vw-72rem)/2+1.5rem))] pb-10">
+
+        {/* mobile / reduced motion: a simple stack */}
+        <div className="space-y-4 px-4 py-14 md:hidden">
+          <p className="font-mono text-xs uppercase tracking-[0.3em] text-[#15803d]">Everyone we have worked with</p>
+          <h2 data-split className="font-display text-[clamp(2rem,8vw,3rem)] leading-none text-[#0a2417]">Clients who trust us</h2>
           {clients.map((c, i) => {
             const t = REEL_TONES[i % REEL_TONES.length];
             return (
-              <article key={c.name} data-rl-card className="relative flex h-[min(32rem,64vh)] w-[min(44rem,66vw)] shrink-0 flex-col justify-between overflow-hidden rounded-[2rem] border border-white/70 p-8 shadow-[0_40px_80px_-40px_rgba(20,83,45,0.55)] will-change-transform" style={{ background: `linear-gradient(145deg, #ffffff 0%, ${t[0]} 40%, ${t[1]} 100%)`, color: t[2] }}>
-                <span aria-hidden className="pointer-events-none absolute -bottom-16 -right-6 font-display text-[18rem] font-bold leading-none opacity-[0.1]">{String(i + 1).padStart(2, "0")}</span>
-                <span aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full border-2 border-current opacity-10" />
-                <span aria-hidden className="pointer-events-none absolute -right-8 -top-8 h-44 w-44 rounded-full border border-current opacity-10" />
-                <span className="absolute right-7 top-6 z-10 font-mono text-xs font-bold uppercase tracking-[0.25em] opacity-70">{String(i + 1).padStart(2, "0")} / {String(clients.length).padStart(2, "0")}</span>
-                {/* the client logo hangs on the wall like a framed picture */}
-                <div className="relative flex flex-1 items-center justify-center pb-4 pt-12">
-                <div data-rl-plate className="relative w-[min(18rem,54%)]">
+              <div key={c.name} data-reveal className="rounded-3xl p-5 shadow-sm" style={{ background: `linear-gradient(145deg,#fff,${t[0]} 45%,${t[1]})`, color: t[2] }}>
+                <div className="mx-auto mb-2 mt-9 w-[min(15rem,78%)]">
                   <LogoFrame src={c.logo} alt={c.name} />
                 </div>
-                </div>
-                <div className="relative">
-                  {SECTORS[c.name] && <span className="mb-3 inline-block rounded-full bg-white/70 px-3 py-1 text-[0.7rem] font-bold uppercase tracking-[0.18em]">{SECTORS[c.name]}</span>}
-                  <h3 className="font-display text-[clamp(2rem,3.6vw,3.3rem)] leading-[1.02]">{c.name}</h3>
-                  <p className="mt-2 line-clamp-2 max-w-md text-[0.95rem] leading-snug opacity-80">{notes[c.name] ?? "Delivered by Netkathir."}</p>
-                </div>
-              </article>
+                <h3 className="mt-5 font-display text-2xl">{c.name}</h3>
+                <p className="mt-1 text-sm opacity-80">{notes[c.name] ?? "Delivered by Netkathir."}</p>
+              </div>
             );
           })}
         </div>
-      </div>
-
-      {/* mobile / reduced motion: a simple stack */}
-      <div className="space-y-4 px-4 py-14 md:hidden">
-        <p className="font-mono text-xs uppercase tracking-[0.3em] text-[#15803d]">Everyone we have worked with</p>
-        <h2 data-split className="font-display text-[clamp(2rem,8vw,3rem)] leading-none text-[#0a2417]">Clients who trust us</h2>
-        {clients.map((c, i) => {
-          const t = REEL_TONES[i % REEL_TONES.length];
-          return (
-            <div key={c.name} data-reveal className="rounded-3xl p-5 shadow-sm" style={{ background: `linear-gradient(145deg,#fff,${t[0]} 45%,${t[1]})`, color: t[2] }}>
-              <div className="mx-auto mb-2 mt-9 w-[min(15rem,78%)]">
-                <LogoFrame src={c.logo} alt={c.name} />
-              </div>
-              <h3 className="mt-5 font-display text-2xl">{c.name}</h3>
-              <p className="mt-1 text-sm opacity-80">{notes[c.name] ?? "Delivered by Netkathir."}</p>
-            </div>
-          );
-        })}
-      </div>
-    </section>
+      </section>
+    </div>
   );
 }
