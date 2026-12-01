@@ -712,7 +712,7 @@ export default function Effects() {
             <span aria-hidden className="absolute -inset-5 rounded-full border border-dashed border-[#fde68a]/40 [animation:nk-spin_9s_linear_infinite_reverse]" />
             <span className="relative grid h-28 w-28 place-items-center rounded-full bg-white shadow-[0_0_60px_rgba(250,204,21,0.55)]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/images/brand/netkathir-emblem.png" alt="" className="h-[5.2rem] w-[5.2rem] object-contain" />
+              <img src="/images/brand/netkathir-emblem.webp" alt="" className="h-[5.2rem] w-[5.2rem] object-contain" />
             </span>
           </div>
           <p className="pt-tx relative mt-7 font-mono text-[0.68rem] uppercase tracking-[0.45em] text-[#bbf7d0]">Now opening</p>

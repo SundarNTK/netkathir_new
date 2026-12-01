@@ -1,13 +1,11 @@
 export const IMAGES = {
-  logo: "/images/brand/netkathir-logo.png",
+  logo: "/images/brand/netkathir-logo.webp",
   iso: "/images/brand/iso-27001-badge.webp",
   heroes: {
-    home: "/images/hero/hero-bg.webp",
     services: "/images/hero/services-hero-bg.webp",
     products: "/images/hero/products-hero-bg.webp",
     projects: "/images/hero/project-hero-bg.webp",
     about: "/images/hero/aboutus-hero-bg.webp",
-    blogs: "/images/hero/blogs-hero-bg.webp",
     contact: "/images/hero/contact-hero-bg.webp",
     garage: "/images/hero/garage-bill-hero-bg.webp",
   },
@@ -190,15 +188,15 @@ export const PRODUCTS = [
 ];
 
 export const CLIENTS = [
-  { name: "MedConnect AI", logo: "/images/clients/medconnect-ai.png" },
-  { name: "Nurtem", logo: "/images/clients/nurtem.png" },
-  { name: "HEB", logo: "/images/clients/heb.png" },
-  { name: "Golden Marine", logo: "/images/clients/golden-marine.png" },
-  { name: "HH Services", logo: "/images/clients/hh-services.png" },
-  { name: "Auroville Learning", logo: "/images/clients/auroville-learning.png" },
-  { name: "WhyScience", logo: "/images/clients/why-science.png" },
-  { name: "Meena Fiberglas Industries", logo: "/images/clients/meena-fiberglas.png" },
-  { name: "APPGM", logo: "/images/clients/appgm.webp" },
+  { name: "MedConnect AI", logo: "/images/clients/trim/medconnect-ai.webp" },
+  { name: "Nurtem", logo: "/images/clients/trim/nurtem.webp" },
+  { name: "HEB", logo: "/images/clients/trim/heb.webp" },
+  { name: "Golden Marine", logo: "/images/clients/trim/golden-marine.webp" },
+  { name: "HH Services", logo: "/images/clients/trim/hh-services.webp" },
+  { name: "Auroville Learning", logo: "/images/clients/trim/auroville-learning.webp" },
+  { name: "WhyScience", logo: "/images/clients/trim/why-science.webp" },
+  { name: "Meena Fiberglas Industries", logo: "/images/clients/trim/meena-fiberglas.webp" },
+  { name: "APPGM", logo: "/images/clients/trim/appgm.webp" },
 ];
 
 export const TESTIMONIALS = [

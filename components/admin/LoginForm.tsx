@@ -39,7 +39,7 @@ export default function LoginForm() {
         <div className="mb-8 flex flex-col items-center text-center">
           <span className="grid h-16 w-16 place-items-center rounded-3xl bg-white shadow-[0_24px_50px_-24px_rgba(20,83,45,0.7)] ring-1 ring-[#14532d]/10">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/images/brand/netkathir-emblem.png" alt="" className="h-10 w-10 object-contain" />
+            <img src="/images/brand/netkathir-emblem.webp" alt="" className="h-10 w-10 object-contain" />
           </span>
           <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-[#0f3d22]">Welcome back</h1>
           <p className="mt-1.5 text-sm text-[#6b8577]">Sign in to manage blogs and contact enquiries</p>

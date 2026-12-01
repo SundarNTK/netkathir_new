@@ -315,7 +315,7 @@ export default function Intro() {
           ? Promise.resolve()
           : new Promise((res) => window.addEventListener("load", res, { once: true }))
       );
-      ["/images/brand/netkathir-logo-hd.png", "/images/brand/netkathir-logo-3d.png", "/images/brand/netkathir-icon.png"].forEach((src) =>
+      ["/images/brand/netkathir-logo-hd.webp", "/images/brand/netkathir-icon.webp"].forEach((src) =>
         track(
           new Promise((res) => {
             const im = new Image();
@@ -387,7 +387,7 @@ export default function Intro() {
         <div className="pointer-events-none absolute inset-0 [background:radial-gradient(ellipse_55%_45%_at_50%_42%,rgba(34,150,80,0.18),transparent_70%),radial-gradient(ellipse_60%_40%_at_50%_100%,rgba(217,185,106,0.22),transparent_70%)]" />
         <div className="ld-logo relative w-[min(19rem,68vw)]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/brand/netkathir-logo-hd.png" alt="Netkathir Technologies" className="w-full animate-[ld-breathe_2.4s_ease-in-out_infinite]" />
+          <img src="/images/brand/netkathir-logo-hd.webp" alt="Netkathir Technologies" className="w-full animate-[ld-breathe_2.4s_ease-in-out_infinite]" />
         </div>
         <div className="relative mt-9 w-[min(14rem,56vw)]">
           <span className="block h-[3px] overflow-hidden rounded-full bg-[#14532d]/12">
@@ -503,7 +503,7 @@ export default function Intro() {
         <div className="i-scene absolute inset-0 opacity-0">{sceneOn && <IntroScene state={state} onReady={onReady} run={logoRun} />}</div>
       ) : (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src="/images/brand/netkathir-logo-hd.png" alt="Netkathir Technologies" className="i-fallback absolute left-1/2 top-[28%] w-[min(34rem,78vw)] -translate-x-1/2 -translate-y-1/2 opacity-0 drop-shadow-[0_18px_30px_rgba(20,83,45,0.25)]" />
+        <img src="/images/brand/netkathir-logo-hd.webp" alt="Netkathir Technologies" className="i-fallback absolute left-1/2 top-[28%] w-[min(34rem,78vw)] -translate-x-1/2 -translate-y-1/2 opacity-0 drop-shadow-[0_18px_30px_rgba(20,83,45,0.25)]" />
       )}
 
       <div className="i-content pointer-events-none absolute inset-x-0 top-[44%] flex flex-col items-center px-6 text-center max-sm:top-[41%] [@media(max-height:700px)]:top-[41%] [@media(max-height:700px)_and_(max-width:639px)]:top-[37%]">

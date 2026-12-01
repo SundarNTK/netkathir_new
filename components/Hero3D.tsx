@@ -1347,7 +1347,7 @@ export function ContactScene({ palette, mobile = false }: { palette: RobotPalett
       drawSeal((sealTex.image as HTMLCanvasElement).getContext("2d")!, emblem);
       sealTex.needsUpdate = true;
     };
-    emblem.src = "/images/brand/netkathir-emblem.png";
+    emblem.src = "/images/brand/netkathir-emblem.webp";
   }, [envTex, sealTex]);
   const letTex = useMemo(() => contactLetterTexture(), []);
   const badgeTex = useMemo(() => BADGES.map((b) => badgeTexture(b.glyph, b.label, b.a, b.b)), []);

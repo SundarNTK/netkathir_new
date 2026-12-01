@@ -235,7 +235,7 @@ function Grid({ posts }: { posts: Post[] }) {
                     <span className="flex items-center gap-2.5">
                       <span className="grid h-9 w-9 place-items-center rounded-full bg-[#f0fdf4] ring-1 ring-[#15803d]/15">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src="/images/brand/netkathir-emblem.png" alt="" className="h-5 w-5 object-contain" />
+                        <img src="/images/brand/netkathir-emblem.webp" alt="" className="h-5 w-5 object-contain" />
                       </span>
                       <span className="leading-tight">
                         <span className="block text-[0.8rem] font-semibold text-[#10231a]">Netkathir Team</span>

@@ -32,7 +32,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
           <Link href={`${ADMIN_PANEL}/blogs`} className="flex items-center gap-3 lg:mb-7 lg:px-2">
             <span className="grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br from-[#f0fdf4] to-[#dcfce7] ring-1 ring-[#14532d]/10">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/images/brand/netkathir-emblem.png" alt="" className="h-7 w-7 object-contain" />
+              <img src="/images/brand/netkathir-emblem.webp" alt="" className="h-7 w-7 object-contain" />
             </span>
             <span className="leading-tight">
               <span className="block text-base font-extrabold tracking-tight text-[#14532d]">Netkathir</span>
