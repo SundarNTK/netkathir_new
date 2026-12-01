@@ -641,7 +641,8 @@ export default function AICore({ palette, mobile }: { palette: RobotPalette; mob
     const introOn = (window as unknown as { __nkIntro?: string }).__nkIntro === "playing";
     const sceneWarm = !!(window as unknown as { __nkWarm?: boolean }).__nkWarm || !!(window as unknown as { __nkSceneReady?: boolean }).__nkSceneReady;
     if (pinAt.current !== null) en.current = pinAt.current;
-    else if (!introOn && (sceneWarm || frames.current > 8)) {
+    // the entrance waits until every 3D object has been built (the loader is still up), so it never plays through that work
+    else if (!introOn && (sceneWarm || !!(window as unknown as { __nkLoaderOff?: boolean }).__nkLoaderOff || performance.now() > 6500)) {
       // The first part of the clock faces the robot away. Starting there made it flash its
       // back, then whip around. Begin at the turn-in so the wave plays straight through.
       if (en.current === 0) en.current = 1.55;
@@ -649,6 +650,13 @@ export default function AICore({ palette, mobile }: { palette: RobotPalette; mob
     }
     const E = en.current;
     const sg = (a: number, b: number) => sstep(a, b, E);
+
+    // ---- intro: nothing shows until the entrance starts, then the robot drops onto the pedestal and settles
+    const rev = E <= 0 ? 0 : clamp01((E - 1.55) / 0.85);
+    const dropE = 1 - Math.pow(1 - rev, 3);
+    robot.current.visible = rev > 0.001;
+    robot.current.position.y = 1.1 * (1 - dropE);
+    robot.current.scale.setScalar(L.scale * (0.7 + 0.3 * dropE));
 
     // ---- story: turn in, wave "Hii!", raise the globe and keep it in hand (standing)
     const rIn = sg(0.2, 1.7);

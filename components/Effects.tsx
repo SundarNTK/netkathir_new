@@ -332,6 +332,7 @@ export default function Effects() {
     // titles never flash on screen and then replay.
     // Only hide #main when there is a loader curtain covering the screen (viaClick or first run).
     // For fast navigation (no curtain), leave #main visible immediately — hiding it was causing sections to appear blank.
+    let loaderCleanup: (() => void) | undefined;
     const first = firstRun.current;
     firstRun.current = false;
     let faded = false;
@@ -349,22 +350,47 @@ export default function Effects() {
       gsap.set("#main", { opacity: 0 });
       gsap.set(curtain.current, { autoAlpha: 1 });
       if (first && !reduce) playCover(NAV.find((n) => n.href === path)?.label ?? "Netkathir", false);
-      const hold = reduce ? 0 : viaClick.current ? 0.2 : 0.9;
-      gsap.to(".pt-center", { opacity: 0, scale: 1.18, duration: 0.4, delay: hold - 0.1, ease: "power2.in" });
-      gsap.to(".pt-strip", {
-        yPercent: (i) => (i % 2 ? 100 : -100),
-        duration: reduce ? 0 : 0.7,
-        ease: "power4.inOut",
-        stagger: { each: 0.05, from: "edges" },
-        delay: hold,
-        overwrite: "auto",
-        onComplete: () => {
-          gsap.set(curtain.current, { autoAlpha: 0 });
-          gsap.set(".pt-center", { opacity: 0, scale: 1 });
-          viaClick.current = false;
-        },
-      });
+      const minHold = reduce ? 0 : viaClick.current ? 0.2 : 0.9;
+      const lift = (hold: number) => {
+        // the robot's entrance begins as the curtain starts to open, so the two always line up
+        window.setTimeout(() => ((window as unknown as { __nkLoaderOff?: boolean }).__nkLoaderOff = true), Math.max(0, hold - 0.05) * 1000);
+        gsap.to(".pt-center", { opacity: 0, scale: 1.18, duration: 0.4, delay: Math.max(0, hold - 0.1), ease: "power2.in" });
+        gsap.to(".pt-strip", {
+          yPercent: (i) => (i % 2 ? 100 : -100),
+          duration: reduce ? 0 : 0.7,
+          ease: "power4.inOut",
+          stagger: { each: 0.05, from: "edges" },
+          delay: hold,
+          overwrite: "auto",
+          onComplete: () => {
+            gsap.set(curtain.current, { autoAlpha: 0 });
+            gsap.set(".pt-center", { opacity: 0, scale: 1 });
+            viaClick.current = false;
+          },
+        });
+      };
+      const w = window as unknown as { __nkWarm?: boolean };
+      if (first && !reduce && !w.__nkWarm) {
+        // First visit: the 3D scene is still being built and compiled behind the loader. Lifting it after a fixed second showed the
+        // robot and the page stuttering through that work, so it stays up until the scene reports ready (4.5s at most).
+        const t0 = performance.now();
+        let lifted = false;
+        const go = () => {
+          if (lifted) return;
+          lifted = true;
+          window.removeEventListener("nk:scene-warm", go);
+          window.clearTimeout(cap);
+          lift(Math.max(0.05, minHold - (performance.now() - t0) / 1000));
+        };
+        const cap = window.setTimeout(go, 4500);
+        window.addEventListener("nk:scene-warm", go);
+        loaderCleanup = () => {
+          window.removeEventListener("nk:scene-warm", go);
+          window.clearTimeout(cap);
+        };
+      } else lift(minHold);
     } else {
+      (window as unknown as { __nkLoaderOff?: boolean }).__nkLoaderOff = true;
       // Fast navigation — no curtain, no opacity hide. Show immediately and let scroll animations run normally.
       gsap.set(curtain.current, { autoAlpha: 0 });
       gsap.set("#main", { clearProps: "opacity" });
@@ -686,6 +712,7 @@ export default function Effects() {
       clearTimeout(release);
       hashes.forEach((t) => window.clearTimeout(t));
       moveEvents.forEach((ev) => window.removeEventListener(ev, noteMove));
+      loaderCleanup?.();
       faded = true;
       ro?.disconnect();
       ctx?.revert();
