@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -41,6 +41,7 @@ export default function Effects() {
     // a pinned section, so its cards / list items never had time to show. While the scroll is heading into or through a pin,
     // wheel input is paused whenever the page is already more than MAX_LEAD px behind where the visitor asked it to be.
     // Gentle scrolling never reaches that limit, and everywhere else on the page nothing is throttled.
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
     ScrollTrigger.config({ ignoreMobileResize: true });
     // Keep a pinned scene from being flicked past, but never by throwing wheel ticks away.
     // Dropped ticks are what made Firefox (big line-sized deltas) and the pinned pages in Chrome stutter.
@@ -81,7 +82,8 @@ export default function Effects() {
     else smooth();
     // Keep Lenis's measured page height in sync whenever ScrollTrigger remasures pins/spacers.
     const onRefresh = () => {
-      if (lenis.isScrolling) return; // resize() snaps the smoothed position; doing it mid-gesture is a hitch
+      // resize() jumps the smoothed position. Skip it while a gesture is in progress; autoResize still tracks height.
+      if (lenis.isScrolling === true) return;
       lenis.resize();
     };
     ScrollTrigger.addEventListener("refresh", onRefresh);
@@ -151,54 +153,40 @@ export default function Effects() {
       if (url.origin !== location.origin || url.pathname === pathRef.current) return;
       e.preventDefault();
       const dest = url.pathname + url.search + url.hash;
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        router.push(dest, { scroll: false }); // we reset the scroll ourselves (Next's own scroll could land on a pinned section)
-        return;
-      }
-      // navigate right away. The loader screen is only shown if the next page is slow to arrive.
-      const label = NAV.find((n) => n.href === url.pathname)?.label ?? "Netkathir";
       window.clearTimeout(slowTimer.current);
       viaClick.current = false;
-      // closing transition: whatever is on screen lifts away, top to bottom, then the next page opens
-      const main = document.getElementById("main");
-      let kids: Element[] = main ? Array.from(main.children) : [];
-      if (kids.length === 1) kids = Array.from(kids[0].children);
-      const foot = document.querySelector("footer");
-      if (foot) kids.push(foot);
-      const vh = window.innerHeight;
-      const seen = kids.filter((k) => {
-        const r = k.getBoundingClientRect();
-        return r.bottom > 0 && r.top < vh;
-      });
-      const CLOSE = 0.5;
-      gsap.killTweensOf(kids);
-      gsap.to(seen, { opacity: 0, y: -46, scale: 0.975, duration: 0.42, ease: "power2.in", stagger: 0.06, overwrite: true });
-      gsap.delayedCall(CLOSE, () => {
-        gsap.set("#main", { opacity: 0 }); // the swap itself happens while nothing is visible
-        gsap.set(kids.filter((k) => k !== foot), { clearProps: "opacity,transform" }); // the footer stays hidden until the next page is ready
-        // Kill all pinned ScrollTriggers NOW so they release their scroll-position lock before the new page mounts.
-        // Without this, FlightJourney / FlyAnywhere pins hold the page at their pinned offset.
-        ScrollTrigger.getAll().forEach((t) => t.kill());
-        ScrollTrigger.clearScrollMemory();
-        // Reset scroll before the new page mounts
-        if (lenisRef.current) {
-          lenisRef.current.scrollTo(0, { immediate: true, force: true });
-        }
-        window.scrollTo(0, 0);
-        document.documentElement.scrollTop = 0;
-        router.push(dest, { scroll: false }); // we reset the scroll ourselves (Next's own scroll could land on a pinned section)
-        // The pinned sections of this page were released above. If the next page is very slow (or never arrives), this page would
-        // stay on screen without its scroll animations, so fall back to a normal page load.
-        const tok = ++navTok.current;
+      // Pin the view to the top before the next page paints. Killing pins here used to collapse
+      // the page we were leaving and flash a section from halfway down (the flight strip).
+      ScrollTrigger.clearScrollMemory();
+      gsap.set("#main, footer", { clearProps: "opacity,transform" });
+      if (!url.hash) {
+        document.documentElement.classList.add("nk-at-top");
+        const from = pathRef.current;
         window.setTimeout(() => {
-          if (navTok.current === tok) window.location.assign(dest); // still the same navigation, and no page has arrived since
-        }, 8000);
-      });
-      slowTimer.current = window.setTimeout(() => {
-        viaClick.current = true;
-        gsap.set(curtain.current, { autoAlpha: 1 });
-        playCover(label, true);
-      }, 900 + 500); // only a genuinely slow page gets the loader screen (the closing animation takes the first 0.5s)
+          if (location.pathname === from) document.documentElement.classList.remove("nk-at-top");
+        }, 2000);
+      }
+      const l = lenisRef.current;
+      window.scrollTo(0, 0);
+      document.documentElement.scrollTop = 0;
+      if (l) {
+        if (l.isStopped) l.start();
+        else l.reset();
+        l.scrollTo(0, { immediate: true, force: true });
+      }
+      router.push(dest, { scroll: false });
+      const label = NAV.find((n) => n.href === url.pathname)?.label ?? "Netkathir";
+      const tok = ++navTok.current;
+      window.setTimeout(() => {
+        if (navTok.current === tok) window.location.assign(dest);
+      }, 8000);
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        slowTimer.current = window.setTimeout(() => {
+          viaClick.current = true;
+          gsap.set(curtain.current, { autoAlpha: 1 });
+          playCover(label, true);
+        }, 1400);
+      }
     };
     document.addEventListener("click", onClick, true); // capture: runs before Next's own Link handler
     return () => document.removeEventListener("click", onClick, true);
@@ -238,6 +226,27 @@ export default function Effects() {
     };
   }, []);
 
+  // Before the new page paints, put it at the top. Otherwise the first frame is a section from
+  // halfway down (the flight strip on Services) until the scroll engine catches up.
+  useLayoutEffect(() => {
+    ScrollTrigger.getAll().forEach((t) => {
+      const el = t.trigger;
+      if (el && !el.isConnected) t.kill();
+    });
+    if (location.hash) {
+      document.documentElement.classList.remove("nk-at-top");
+      return;
+    }
+    const l = lenisRef.current;
+    window.scrollTo(0, 0);
+    document.documentElement.scrollTop = 0;
+    if (l) {
+      if (l.isStopped && window.__nkIntro !== "playing") l.start();
+      else l.reset();
+      l.scrollTo(0, { immediate: true, force: true });
+    }
+  }, [path]);
+
   // Per-page animations + reveal
   useEffect(() => {
     // Back on a page that was visited before, the browser/React may restore its old scroll position a moment later,
@@ -247,24 +256,50 @@ export default function Effects() {
     // (the closing animation is 0.5s + router.push latency ≈ ~650ms). If we listen from the start, any
     // wheel/key event during the outgoing transition sets userMoved=true and the new page never resets to top.
     let userMoved = false;
-    const moved = () => (userMoved = true);
-    const moveEvents = ["wheel", "touchstart", "keydown", "pointerdown"] as const;
-    // Delay attaching move listeners until after the page transition has fully settled
-    const moveListenerTimer = window.setTimeout(() => {
-      moveEvents.forEach((ev) => window.addEventListener(ev, moved, { passive: true, once: true }));
-    }, 700);
+    const moved = () => { userMoved = true; };
+    // Wheel and touch only. A click (pointerdown) is how the visitor opened this page, and counting
+    // it as a scroll left the browser's restored position in place.
+    const moveEvents = ["wheel", "touchmove"] as const;
+    moveEvents.forEach((ev) => window.addEventListener(ev, moved, { passive: true, once: true }));
     const toTop = () => {
       if (location.hash || userMoved) return;
       const l = lenisRef.current;
-      if (l) {
-        l.resize();
-        l.scrollTo(0, { immediate: true, force: true });
-      }
       window.scrollTo(0, 0);
       document.documentElement.scrollTop = 0;
+      if (l) {
+        if (l.isStopped) l.start();
+        else l.reset();
+        l.scrollTo(0, { immediate: true, force: true });
+      }
     };
     toTop();
-    const tops = [40, 160, 400, 800].map((ms) => window.setTimeout(toTop, ms));
+    // Pin setup and the browser both write a saved scroll position after the first paint.
+    // Hold the top until that settles, unless the visitor actually scrolls.
+    let hold = true;
+    const holdTop = () => {
+      if (!hold || location.hash || userMoved) return;
+      if ((window.scrollY || document.documentElement.scrollTop) > 1) toTop();
+    };
+    window.addEventListener("scroll", holdTop, { passive: true });
+    const release = window.setTimeout(() => {
+      hold = false;
+      document.documentElement.classList.remove("nk-at-top");
+      if (!location.hash) toTop();
+    }, 1600);
+    const tops = [50, 180, 400, 700].map((ms) => window.setTimeout(toTop, ms));
+    // Cover the first paints, then drop the lock and remeasure. Measuring while the body
+    // is fixed would size the pins wrong; measuring after the lock is what keeps the hero put.
+    const unlockAt = window.setTimeout(() => {
+      if (window.__nkIntro === "playing") return;
+      document.documentElement.classList.remove("nk-at-top");
+      if (!location.hash) toTop();
+      requestAnimationFrame(() => {
+        if (!location.hash && !userMoved) {
+          ScrollTrigger.refresh();
+          toTop();
+        }
+      });
+    }, 180);
     const toHash = () => {
       const id = decodeURIComponent(location.hash.replace(/^#/, ""));
       if (!id || userMoved) return;
@@ -273,14 +308,10 @@ export default function Effects() {
       const l = lenisRef.current;
       const current = l ? l.scroll : window.scrollY;
       const top = Math.max(0, el.getBoundingClientRect().top + current - 96);
-      if (l) {
-        l.resize();
-        l.scrollTo(top, { force: true, immediate: true });
-      } else {
-        window.scrollTo(0, top);
-      }
+      if (l) l.scrollTo(top, { force: true, immediate: true });
+      else window.scrollTo(0, top);
     };
-    const hashes = location.hash ? [160, 480, 1000, 1500].map((ms) => window.setTimeout(toHash, ms)) : [];
+    const hashes = location.hash ? [80, 400].map((ms) => window.setTimeout(toHash, ms)) : [];
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const introPlaying = window.__nkIntro === "playing";
 
@@ -307,7 +338,6 @@ export default function Effects() {
     const fadeIn = () => {
       if (faded) return;
       faded = true;
-      toTop();
       gsap.to("#main", { opacity: 1, duration: reduce ? 0 : 0.6, ease: "power2.out", clearProps: "opacity", overwrite: true });
       gsap.to("footer", { opacity: 1, y: 0, scale: 1, duration: reduce ? 0 : 0.6, ease: "power2.out", clearProps: "opacity,transform", overwrite: true });
     };
@@ -348,14 +378,31 @@ export default function Effects() {
     let ro: ResizeObserver | undefined;
     let cancelled = false;
     const onLoadRefresh = () => {
-      if (!cancelled) window.setTimeout(() => !cancelled && ScrollTrigger.refresh(), 120);
+      if (!cancelled) window.setTimeout(() => {
+        if (cancelled) return;
+        ScrollTrigger.refresh();
+        toTop();
+      }, 120);
     };
 
+    // Anything that belongs in the first screen is shown at once. Measuring only the
+    // current rect hides the new page's title when layout or scroll isn't settled yet,
+    // which is the blank hero above the flight strip.
+    const inView = (el: Element) => {
+      const node = el as HTMLElement;
+      const y = window.scrollY || document.documentElement.scrollTop;
+      const r = node.getBoundingClientRect();
+      const docTop = r.top + y;
+      if ((r.width === 0 && r.height === 0) || docTop < window.innerHeight * 0.92) return true;
+      return r.top < window.innerHeight * 0.92 && r.bottom > 0;
+    };
     const build = () => {
       if (reduce) {
         fadeIn();
         return;
       }
+      // Measure the new page before hiding anything, so on-screen text is not parked offstage until a later refresh.
+      ScrollTrigger.refresh();
       ctx = gsap.context(() => {
         // split text
         document.querySelectorAll<HTMLElement>("[data-split]").forEach((el) => {
@@ -367,6 +414,10 @@ export default function Effects() {
             el.dataset.done = "1";
           }
           const spans = el.querySelectorAll(".sw > span");
+          if (inView(el)) {
+            gsap.set(spans, { yPercent: 0, rotate: 0 });
+            return;
+          }
           gsap.set(spans, { yPercent: 115, rotate: 6 });
           ScrollTrigger.create({
             trigger: el,
@@ -385,6 +436,7 @@ export default function Effects() {
         });
 
         gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((el) => {
+          if (inView(el)) return;
           gsap.from(el, {
             y: 50,
             opacity: 0,
@@ -397,6 +449,7 @@ export default function Effects() {
         });
 
         gsap.utils.toArray<HTMLElement>("[data-stagger]").forEach((el) => {
+          if (inView(el)) return;
           gsap.from(el.children, {
             y: 70,
             opacity: 0,
@@ -414,7 +467,8 @@ export default function Effects() {
 
         // data-batch: children pop in quickly, row by row, as they enter the viewport
         gsap.utils.toArray<HTMLElement>("[data-batch]").forEach((grid) => {
-          const items = Array.from(grid.children) as HTMLElement[];
+          const items = (Array.from(grid.children) as HTMLElement[]).filter((el) => !inView(el));
+          if (!items.length) return;
           gsap.set(items, { opacity: 0, y: 40, scale: 0.96, filter: "blur(6px)" });
           ScrollTrigger.batch(items, {
             start: "top 92%",
@@ -457,6 +511,7 @@ export default function Effects() {
         });
 
         gsap.utils.toArray<HTMLElement>("[data-highlight]").forEach((el) => {
+          if (inView(el)) return;
           if (!el.dataset.done) {
             el.innerHTML = (el.textContent ?? "")
               .split(/\s+/)
@@ -506,7 +561,7 @@ export default function Effects() {
         if (pathRef.current !== "/") {
           const secs = gsap.utils.toArray<HTMLElement>("main section").filter((s) => !s.parentElement?.closest("section"));
           secs.forEach((sec, i) => {
-            if (i === 0 || sec.hasAttribute("data-panel") || sec.hasAttribute("data-nolift") || sec.querySelector("[data-stack], [data-panel], .sticky")) return;
+            if (i === 0 || sec.hasAttribute("data-panel") || sec.hasAttribute("data-nolift") || sec.querySelector("[data-stack], [data-panel], .sticky") || inView(sec)) return;
             gsap.fromTo(sec, { y: 80, opacity: 0, force3D: true }, { y: 0, opacity: 1, force3D: true, ease: "none", scrollTrigger: { trigger: sec, start: "top 96%", end: "top 62%", scrub: true } });
           });
         }
@@ -571,11 +626,19 @@ export default function Effects() {
         });
       });
       fadeIn();
-      refresh = setTimeout(() => ScrollTrigger.refresh(), 150);
+      toTop();
+      refresh = setTimeout(() => {
+        ScrollTrigger.refresh();
+        toTop();
+      }, 150);
       // pins are measured from the page above them: measure again once every image and font has landed
       if (document.readyState !== "complete") window.addEventListener("load", onLoadRefresh, { once: true });
       document.fonts?.ready.then(() => {
-        if (!cancelled) window.setTimeout(() => !cancelled && ScrollTrigger.refresh(), 120);
+        if (!cancelled) window.setTimeout(() => {
+          if (cancelled) return;
+          ScrollTrigger.refresh();
+          toTop();
+        }, 120);
       });
       // images, fonts and the 3D canvas keep changing the page height after the first measure; pinned sections must be re-measured
       // or they unpin late and the next section slides over them. Re-measure (debounced) whenever the page height settles on a new value.
@@ -617,13 +680,16 @@ export default function Effects() {
     return () => {
       window.removeEventListener("nk:intro-reveal", onReveal);
       window.removeEventListener("load", onLoadRefresh);
+      window.removeEventListener("scroll", holdTop);
       cancelled = true;
+      hold = false;
       if (refresh) clearTimeout(refresh);
       if (timer) clearTimeout(timer);
       clearTimeout(fadeT);
+      clearTimeout(release);
+      clearTimeout(unlockAt);
       tops.forEach((t) => window.clearTimeout(t));
       hashes.forEach((t) => window.clearTimeout(t));
-      window.clearTimeout(moveListenerTimer);
       moveEvents.forEach((ev) => window.removeEventListener(ev, moved));
       faded = true;
       ro?.disconnect();

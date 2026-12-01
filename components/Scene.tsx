@@ -332,6 +332,11 @@ function World({ mobile, reduced }: { mobile: boolean; reduced: boolean }) {
   }, [path]);
 
   const frames = useRef(0);
+  const seenPath = useRef(path);
+  if (seenPath.current !== path) {
+    seenPath.current = path;
+    snap.current = true;
+  }
   useFrame((state, d) => {
     // the loader waits for this: every 3D object has been built, compiled and drawn once, so nothing hitches afterwards
     // (a safety net releases it anyway if some device is very slow)
@@ -489,7 +494,7 @@ export default function Scene() {
       dpr={[1, mobile ? 1.25 : 1.5]}
       camera={{ position: [0, 0, 8.5], fov: 45 }}
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
-      style={{ position: "absolute", inset: 0, opacity: active && !hidden ? 1 : 0, transition: "opacity .5s" }}
+      style={{ position: "absolute", inset: 0, opacity: active && !hidden ? 1 : 0, transition: "opacity .2s linear" }}
     >
       <World mobile={mobile} reduced={reduced} />
     </Canvas>

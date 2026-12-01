@@ -3,7 +3,7 @@
 
 import { useFrame, useThree } from "@react-three/fiber";
 import { Edges, RoundedBox } from "@react-three/drei";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import * as THREE from "three";
 import { LiveCtx, useLive } from "@/lib/live";
 import { PRESENCE } from "@/lib/data";
@@ -104,6 +104,16 @@ export function Presence({ active, warm: doWarm = true, children }: { active: bo
     if (!mounted || !active) return;
     window.dispatchEvent(new CustomEvent("nk:obj-loading", { detail: false }));
   }, [mounted, active]);
+  useLayoutEffect(() => {
+    const g = ref.current;
+    if (!g) return;
+    // Start on the settled pose. A scale of 0.0001 here gets reapplied on the next
+    // render and the robot pops from a speck for a frame before the ease catches up.
+    g.scale.setScalar(active ? 1 : 0.0001);
+    g.rotation.y = active ? 0 : 1.4;
+    // mount only — later show/hide is the damped step in useFrame
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   useFrame((_, dt) => {
     const w = waiter.current;
     if (w && --w.n <= 0) {
@@ -112,7 +122,9 @@ export function Presence({ active, warm: doWarm = true, children }: { active: bo
     }
     const g = ref.current;
     if (!g) return;
-    const d = Math.min(dt, 0.25);
+    // One long frame used to leap most of the scale and spin. Stepping at most one
+    // frame keeps the entrance continuous through that hitch.
+    const d = Math.min(dt, 1 / 60);
     const s = THREE.MathUtils.damp(g.scale.x, active ? 1 : 0, 6, d);
     g.scale.setScalar(Math.max(s, 0.0001));
     const warming = warmFrames.current > 0;
@@ -122,7 +134,7 @@ export function Presence({ active, warm: doWarm = true, children }: { active: bo
     g.rotation.y = THREE.MathUtils.damp(g.rotation.y, active ? 0 : 1.4, 5, d);
   });
   return (
-    <group ref={ref} scale={0.0001}>
+    <group ref={ref}>
       <LiveCtx.Provider value={live}>{mounted && children}</LiveCtx.Provider>
     </group>
   );

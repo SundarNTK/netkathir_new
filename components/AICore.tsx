@@ -638,8 +638,15 @@ export default function AICore({ palette, mobile }: { palette: RobotPalette; mob
 
     // ---- entrance clock (held while the intro plays; /?robotAt=N freezes it for checking poses)
     frames.current += 1;
+    const introOn = (window as unknown as { __nkIntro?: string }).__nkIntro === "playing";
+    const sceneWarm = !!(window as unknown as { __nkWarm?: boolean }).__nkWarm || !!(window as unknown as { __nkSceneReady?: boolean }).__nkSceneReady;
     if (pinAt.current !== null) en.current = pinAt.current;
-    else if (frames.current > 14 && (window as unknown as { __nkIntro?: string }).__nkIntro !== "playing") en.current += Math.min(d, 0.04);
+    else if (!introOn && (sceneWarm || frames.current > 8)) {
+      // The first part of the clock faces the robot away. Starting there made it flash its
+      // back, then whip around. Begin at the turn-in so the wave plays straight through.
+      if (en.current === 0) en.current = 1.55;
+      en.current += Math.min(d, 1 / 60);
+    }
     const E = en.current;
     const sg = (a: number, b: number) => sstep(a, b, E);
 
@@ -700,7 +707,11 @@ export default function AICore({ palette, mobile }: { palette: RobotPalette; mob
 
     // ---- body: turn in, follow the cursor, giggle shake
     const shake = rk === "giggle" ? Math.sin(ra * 40) * 0.06 * (1 - ra / 1.7) : 0;
-    robot.current.rotation.y = THREE.MathUtils.damp(robot.current.rotation.y, -0.05 + e * 0.3 + fx0 * 0.75 + (1 - rIn) * 3.0, 4.6, d) + shake;
+    const turn = Math.min(d, 1 / 60);
+    const targetY = -0.05 + e * 0.3 + fx0 * 0.75 + (1 - rIn) * 3.0;
+    // The bind pose is the back view. Snapping the first frames onto the entrance pose
+    // avoids sitting on that back view before the ease catches up.
+    robot.current.rotation.y = (E > 1 && frames.current < 4 ? targetY : THREE.MathUtils.damp(robot.current.rotation.y, targetY, 4.6, turn)) + shake;
     robot.current.rotation.x = THREE.MathUtils.damp(robot.current.rotation.x, -fy0 * 0.08, 4.6, d);
     robot.current.rotation.z = THREE.MathUtils.damp(robot.current.rotation.z, 0.035 * waveW + 0.018 * env * Math.sin(wph - 1.4), 8, d);
     // standing: the body only breathes a little

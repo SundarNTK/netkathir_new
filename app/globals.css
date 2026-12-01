@@ -40,6 +40,13 @@ html {
 html.nk-intro-seen [data-nk-intro] {
   display: none !important;
 }
+/* Opening a new page: keep the top of the document on screen even if a saved scroll position lands for a frame. */
+html.nk-at-top body {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  overflow: hidden;
+}
 html.lenis,
 html.lenis body {
   height: auto;
