@@ -1,6 +1,6 @@
 import Link from "next/link";
 import PageHero from "@/components/PageHero";
-import { FlightStrip } from "@/components/Flight";
+import { AssembleStrip } from "@/components/PageStrips";
 import Ticker from "@/components/Ticker";
 import Demo from "@/components/Demo";
 import GobytStory from "@/components/GobytStory";
@@ -53,7 +53,7 @@ export default function Products() {
         sub="GoByt, Garage Bill and HRMS — software we design, run and stand behind ourselves."
       />
       <Ticker items={["GoByt", "Garage Bill", "HRMS", "Designed in-house", "Run and supported by Netkathir"]} />
-      <FlightStrip from="Prototype" to="In production" note="Built in-house. Flown by real teams" />
+      <AssembleStrip from="Prototype" to="In production" note="Built in-house. Run by real teams" />
 
       <div className="space-y-6 pb-16 md:space-y-10">
         {PRODUCTS.map((p, i) => {

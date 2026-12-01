@@ -1,5 +1,5 @@
 import PageHero from "@/components/PageHero";
-import { FlightStrip } from "@/components/Flight";
+import { CommitStrip } from "@/components/PageStrips";
 import { ClientReel, LetterWall } from "@/components/Showcase";
 import Ticker from "@/components/Ticker";
 import { CLIENTS } from "@/lib/data";
@@ -27,7 +27,7 @@ export default function Projects() {
         title="Transforming Ideas into Intelligent Solutions"
       />
       <Ticker items={["Healthcare", "Education", "eCommerce", "Manufacturing", "HR", "AWS IoT"]} />
-      <FlightStrip from="Idea" to="Delivery" note="Selected client work, one flight path" />
+      <CommitStrip from="Idea" to="Delivery" note="Selected client work, merged and delivered" />
 
       <section className="py-10">
         <div className="mx-auto max-w-7xl px-6">

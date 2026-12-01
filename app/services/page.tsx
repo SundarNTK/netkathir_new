@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Steps from "@/components/Steps";
 import PageHero from "@/components/PageHero";
-import { FlightStrip } from "@/components/Flight";
+import { PipelineStrip } from "@/components/PageStrips";
 import { ServiceReveal } from "@/components/Showcase";
 import Ticker from "@/components/Ticker";
 import { IMAGES, SERVICE_GROUPS } from "@/lib/data";
@@ -32,7 +32,7 @@ export default function Services() {
         sub="Twenty-one capabilities across four disciplines — one team to take you from idea to scale."
       />
       <Ticker items={["AI & GenAI", "Enterprise Software", "Cloud & DevOps", "Digital Transformation"]} />
-      <FlightStrip from="Your idea" to="Live" note="Brief in. Working software out" />
+      <PipelineStrip from="Your idea" to="Live" note="Brief in. Working software out" />
 
       <ServiceReveal areas={AREAS} />
 
