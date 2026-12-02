@@ -1246,7 +1246,7 @@ body:has(.nf404) nextjs-portal { display: none !important; }
   100% { transform: translate3d(0, 0, 0); }
 }
 .gb-laptop-scene { perspective: 1600px; }
-.gb-laptop { transform-style: preserve-3d; filter: drop-shadow(0 30px 24px rgba(10, 58, 122, 0.28)); }
+.gb-laptop { transform-style: preserve-3d; }
 .gb-lid { transform-origin: 50% 100%; transform: rotateX(-68deg); }
 .gb.gb-in .gb-lid, .gbs-fan.is-in .gb-lid { animation: gb-open 1.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
 .gb-bezel {
@@ -1254,7 +1254,7 @@ body:has(.nf404) nextjs-portal { display: none !important; }
   border-radius: 1.15rem 1.15rem 0.7rem 0.7rem;
   padding: 0.72rem 0.72rem 0.95rem;
   background: linear-gradient(180deg, #2a3442 0%, #141b24 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 0 0 1px rgba(10, 16, 24, 0.6);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 0 0 1px rgba(10, 16, 24, 0.6), 0 28px 36px -22px rgba(10, 58, 122, 0.45);
 }
 .gb-cam {
   position: absolute;
@@ -1275,7 +1275,8 @@ body:has(.nf404) nextjs-portal { display: none !important; }
   border-radius: 0.35rem;
   background: #fff;
 }
-.gb-page { will-change: transform; animation: gb-pagescroll 18s ease-in-out infinite; }
+.gb-page { animation: none; }
+.gb-laptop-scene.is-on .gb-page { animation: gb-pagescroll 18s ease-in-out infinite; }
 .gb-page img { display: block; width: 100%; height: auto; }
 .gb-glass {
   pointer-events: none;
@@ -1326,7 +1327,6 @@ body:has(.nf404) nextjs-portal { display: none !important; }
   background: #8e99a8;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
 }
-.gb.gb-in .gb-laptop-scene, .gbs-fan.is-in .gb-laptop-scene { animation: gb-float 7.5s ease-in-out 1.15s infinite; }
 /* phones on the product page rise in with the laptop; the home page drives the same frames with scroll */
 .gbs-js .gbs-fan:not(.is-in) [data-gb-phone] { opacity: 0; transform: translateY(36px); }
 .gbs-fan.is-in [data-gb-phone] { animation: gb-pop 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(0.4s + var(--k, 0) * 0.12s); }

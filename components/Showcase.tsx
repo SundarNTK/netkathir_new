@@ -360,9 +360,17 @@ export function GobytLaptop({ src, alt }: { src: string; alt: string }) {
     const ro = new ResizeObserver(fit);
     ro.observe(frameEl);
     if (img) ro.observe(img);
+    // the full-page capture only scrolls while the laptop is on screen, so it does not keep repainting the rest of the page
+    const scene = frameEl.closest(".gb-laptop-scene");
+    const io = new IntersectionObserver(
+      (es) => scene?.classList.toggle("is-on", es.some((e) => e.isIntersecting)),
+      { rootMargin: "120px 0px" }
+    );
+    if (scene) io.observe(scene);
     return () => {
       img?.removeEventListener("load", fit);
       ro.disconnect();
+      io.disconnect();
     };
   }, []);
 
@@ -455,9 +463,6 @@ export function Collage({ tag, lines, text, cta, href, web, shots, mark, links }
       const enter = (trigger: Element, start = "top 80%", end = "top 25%") => ({ trigger, start, end, scrub: true });
       const q = (x: string) => root.querySelector<HTMLElement>(x);
 
-      // dome edge: small rise only — a big y-offset after a pin release felt like the scroll skipped
-      gsap.fromTo(root, { y: 28 }, { y: 0, ease: "none", scrollTrigger: { trigger: root, start: "top 100%", end: "top 55%", scrub: true } });
-
       // map contours drift; the travel route draws itself with the scroll
       gsap.fromTo(q("[data-c-topo]"), { yPercent: 6 }, { yPercent: -6, ease: "none", scrollTrigger: st(root) });
       const route = q("[data-gb-route]") as unknown as SVGPathElement | null;
@@ -480,8 +485,6 @@ export function Collage({ tag, lines, text, cta, href, web, shots, mark, links }
       root.querySelectorAll<HTMLElement>("[data-gb-phone]").forEach((el, i) => {
         gsap.fromTo(el, { autoAlpha: 0, y: 56 }, { autoAlpha: 1, y: 0, ease: "none", scrollTrigger: enter(root, `top ${80 - i * 3}%`, `top ${46 - i * 3}%`) });
       });
-      const stage = q("[data-gb-stage]");
-      if (stage) gsap.fromTo(stage, { y: 30 }, { y: -30, ease: "none", scrollTrigger: st(root) });
 
       // the phone group leans toward the pointer (desktop pointers only)
       const tilt = q("[data-gb-tilt]");
