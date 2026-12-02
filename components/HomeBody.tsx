@@ -3,22 +3,22 @@ import Capabilities from "@/components/Capabilities";
 import { FlightJourney, FlyAnywhere } from "@/components/Flight";
 import { Collage } from "@/components/Showcase";
 import CtaBand from "@/components/CtaBand";
-import { CLIENTS, IMAGES, SERVICE_GROUPS, TESTIMONIALS } from "@/lib/data";
+import { CLIENTS, IMAGES, SERVICE_GROUPS, TESTIMONIALS, cardImg } from "@/lib/data";
 import { contactHref } from "@/lib/contactLink";
 
 const SHOWCASE = [
-  { href: "/services", label: "Services", image: IMAGES.heroes.services, desc: "AI agents, ERP, cloud and automation built around your workflow." },
-  { href: "/products", label: "Products", image: IMAGES.heroes.products, desc: "GoByt, Garage Bill and HRMS — our own software, live with real teams." },
-  { href: "/projects", label: "Projects", image: IMAGES.heroes.projects, desc: "Selected client work across retail, health, education and more." },
-  { href: "/about", label: "About", image: IMAGES.heroes.about, desc: "Eleven years, 50+ people and a team across eight countries." },
+  { href: "/services", label: "Services", image: cardImg(IMAGES.heroes.services), desc: "AI agents, ERP, cloud and automation built around your workflow." },
+  { href: "/products", label: "Products", image: cardImg(IMAGES.heroes.products), desc: "GoByt, Garage Bill and HRMS — our own software, live with real teams." },
+  { href: "/projects", label: "Projects", image: cardImg(IMAGES.heroes.projects), desc: "Selected client work across retail, health, education and more." },
+  { href: "/about", label: "About", image: cardImg(IMAGES.heroes.about), desc: "Eleven years, 50+ people and a team across eight countries." },
 ];
 
 const JOURNEY = [
-  { k: "Discover", image: IMAGES.heroes.about, t: "We map your workflow", d: "Sit with your team, find the slow, manual steps worth automating.", tags: ["Workshops", "Process maps"] },
-  { k: "Design", image: IMAGES.heroes.products, t: "Architecture & UX", d: "Clear screens and a system that fits how you already work.", tags: ["Next.js", "Figma"] },
-  { k: "Build AI", image: IMAGES.heroes.services, t: "Agents, RAG & LLMs", d: "Chatbots, soil analysis and crop analysis wired into your own data, with LangGraph and n8n workflows.", tags: ["LLMs", "RAG", "LangGraph", "n8n", "Soil analysis", "Crop analysis"] },
-  { k: "Deploy", image: IMAGES.heroes.projects, t: "Cloud & DevOps", d: "Secure releases on AWS, Azure and GCP, with Kubernetes, OKD and AWS IoT.", tags: ["AWS", "AWS IoT", "GCP", "Kubernetes", "OKD"] },
-  { k: "Support", image: IMAGES.heroes.contact, t: "Run it, improve it", d: "Monitoring and a team that stays after launch. ISO 27001.", tags: ["24/7", "ISO 27001"] },
+  { k: "Discover", image: cardImg(IMAGES.heroes.about), t: "We map your workflow", d: "Sit with your team, find the slow, manual steps worth automating.", tags: ["Workshops", "Process maps"] },
+  { k: "Design", image: cardImg(IMAGES.heroes.products), t: "Architecture & UX", d: "Clear screens and a system that fits how you already work.", tags: ["Next.js", "Figma"] },
+  { k: "Build AI", image: cardImg(IMAGES.heroes.services), t: "Agents, RAG & LLMs", d: "Chatbots, soil analysis and crop analysis wired into your own data, with LangGraph and n8n workflows.", tags: ["LLMs", "RAG", "LangGraph", "n8n", "Soil analysis", "Crop analysis"] },
+  { k: "Deploy", image: cardImg(IMAGES.heroes.projects), t: "Cloud & DevOps", d: "Secure releases on AWS, Azure and GCP, with Kubernetes, OKD and AWS IoT.", tags: ["AWS", "AWS IoT", "GCP", "Kubernetes", "OKD"] },
+  { k: "Support", image: cardImg(IMAGES.heroes.contact), t: "Run it, improve it", d: "Monitoring and a team that stays after launch. ISO 27001.", tags: ["24/7", "ISO 27001"] },
 ];
 
 const REACH = ["ERP systems", "CRM platforms", "AI chatbots", "AI agents", "RAG search", "Soil analysis", "Crop analysis", "n8n workflows", "LangGraph", "GoByt", "Garage Bill", "HRMS", "AWS IoT", "Cloud migration"];
@@ -147,7 +147,7 @@ export default function HomeBody() {
                   <div data-tilt className="group relative h-[26rem] overflow-hidden rounded-[1.75rem] border border-[#14532d]/10 bg-[#0a2417] shadow-[0_30px_70px_-38px_rgba(20,83,45,0.7)]">
                     <div data-pimg className="absolute -inset-x-2 -inset-y-10">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={s.image} alt="" className="h-full w-full object-cover transition duration-700 group-hover:scale-110" />
+                      <img src={s.image} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700 group-hover:scale-110" />
                     </div>
                     <div className="absolute inset-0 bg-gradient-to-t from-[#06190e]/95 via-[#06190e]/35 to-transparent" />
                     <div className="absolute inset-0 bg-gradient-to-br from-[#22a559]/35 via-transparent to-[#eab308]/25 opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
@@ -176,8 +176,8 @@ export default function HomeBody() {
         cta="See GoByt"
         href="/products#gobyt"
         web="/images/gobyt/gobyt_web_1280.webp"
-        shots={["/images/gobyt/explore.jpg", "/images/gobyt/place.jpg", "/images/gobyt/itinerary.jpg"]}
-        mark="/gobyt_logo_full_without_text.webp"
+        shots={["/images/gobyt/explore-540.webp", "/images/gobyt/place-540.webp", "/images/gobyt/itinerary-540.webp"]}
+        mark="/gobyt_logo_full_without_text-520.webp"
         links={[
           { label: "gobyt.in", href: "https://www.gobyt.in/", icon: "web" },
           { label: "Google Play", href: "https://play.google.com/store/apps/details?id=com.gobyt.app", icon: "play" },
@@ -195,7 +195,7 @@ export default function HomeBody() {
             <Link href="/services" className="btn">All services →</Link>
           </div>
           <Capabilities
-            groups={SERVICE_GROUPS.map((g, i) => ({ ...g, image: [IMAGES.heroes.services, IMAGES.heroes.products, IMAGES.heroes.projects, IMAGES.heroes.about][i % 4] }))}
+            groups={SERVICE_GROUPS.map((g, i) => ({ ...g, image: cardImg([IMAGES.heroes.services, IMAGES.heroes.products, IMAGES.heroes.projects, IMAGES.heroes.about][i % 4]) }))}
           />
         </div>
       </section>

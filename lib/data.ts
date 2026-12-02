@@ -288,3 +288,6 @@ export const CONTACT_SERVICES = [
   ...SERVICE_GROUPS.flatMap((g) => g.items),
   "Other",
 ];
+
+/** the 960 px copy of a hero picture, for cards that are never shown full width (a 1920 px decode costs a visible hitch) */
+export const cardImg = (src: string) => src.replace(/\.webp$/, "-card.webp");

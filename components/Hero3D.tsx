@@ -30,18 +30,42 @@ function finishWarm() {
   window.dispatchEvent(new Event("nk:scene-warm"));
 }
 const sleep = (ms: number) => new Promise<void>((r) => window.setTimeout(r, ms));
+
+/** whether a warm-up job is building right now (the canvas only draws for it, or for a visible hero) */
+function setWarmBusy(b: boolean) {
+  (window as unknown as { __nkWarmBusy?: boolean }).__nkWarmBusy = b;
+  window.dispatchEvent(new CustomEvent("nk:warm-busy", { detail: b }));
+}
+/** resolves once the visitor has not scrolled, wheeled, touched or pressed a key for `ms` */
+let lastInput = 0;
+let inputWatched = false;
+function watchInput() {
+  if (inputWatched || typeof window === "undefined") return;
+  inputWatched = true;
+  const mark = () => (lastInput = performance.now());
+  (["wheel", "touchmove", "scroll", "keydown", "pointerdown"] as const).forEach((e) => window.addEventListener(e, mark, { passive: true }));
+}
+async function stillFor(ms: number) {
+  watchInput();
+  while (performance.now() - lastInput < ms) await sleep(120);
+}
 async function pumpWarm() {
   if (warm.running) return;
+  watchInput();
   warm.running = true;
   while (warm.queue.length) {
     const job = warm.queue.shift()!;
     // The first job is the visitor's own page, so the loader only waits for that one. The rest are built afterwards, one at a
     // time, in quiet moments: never while the intro plays or the robot makes its entrance, and never during a click.
     if (warm.done > 0) {
+      setWarmBusy(false); // the canvas rests between jobs (nothing is drawn while the next one waits)
       while ((window as unknown as { __nkIntro?: string }).__nkIntro === "playing") await sleep(300);
       await sleep(warm.done === 1 ? 4500 : 700);
+      // never while the visitor is scrolling or touching the page: wait until it has been still for a moment
+      await stillFor(700);
       await new Promise<void>((r) => ((window as unknown as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 50)))(() => r(), { timeout: 1500 }));
     }
+    setWarmBusy(true);
     try {
       await job();
     } catch {
@@ -55,6 +79,7 @@ async function pumpWarm() {
     window.dispatchEvent(new CustomEvent("nk:scene-progress", { detail: warm.done / Math.max(1, warm.total) }));
   }
   warm.running = false;
+  setWarmBusy(false);
   if (warm.done >= warm.total) finishWarm();
 }
 

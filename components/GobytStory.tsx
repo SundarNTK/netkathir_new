@@ -113,8 +113,8 @@ export default function GobytStory() {
         </span>
 
         {/* ── intro ── */}
-        <div className="relative grid items-center gap-12 px-5 pb-6 pt-10 sm:px-10 sm:pt-14 lg:grid-cols-[1fr_1fr] lg:px-14 lg:pt-16">
-          <div data-gbs className="gbs-rise relative z-10">
+        <div className="relative grid grid-cols-[minmax(0,1fr)] items-center gap-8 px-5 pb-6 pt-8 sm:px-10 sm:pt-14 lg:grid-cols-[1fr_1fr] lg:gap-12 lg:px-14 lg:pt-16">
+          <div data-gbs className="gbs-rise relative z-10 min-w-0">
             <span className="inline-flex items-center gap-2 rounded-full bg-[#dcfce7] px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-[#166534]">
               <span className="gb-live relative h-2 w-2 rounded-full bg-[#22c55e]" />
               {p.tag}

@@ -212,7 +212,7 @@ export function FlightJourney({ kicker, title, stops }: { kicker: string; title:
                 {s.image && (
                   <div className="relative -mx-1 -mt-1 mb-3 h-24 overflow-hidden rounded-xl">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={s.image} alt="" className="h-full w-full object-cover" />
+                    <img src={s.image} alt="" decoding="async" className="h-full w-full object-cover" />
                     <span className="absolute left-2 top-2 rounded-full bg-gradient-to-r from-[#14532d] to-[#22a559] px-2.5 py-0.5 font-mono text-[0.65rem] font-bold tracking-widest text-white">0{i + 1}</span>
                   </div>
                 )}
@@ -322,7 +322,7 @@ export function FlyAnywhere({ lead, items, mark, caption }: { lead: string; item
         <div data-mark aria-hidden className="pointer-events-none absolute left-0 top-1/2 -translate-y-1/2 whitespace-nowrap font-display text-[clamp(9rem,26vw,24rem)] font-semibold leading-none text-white/[0.05]">
           {mark}
         </div>
-        <div className="relative mx-auto flex h-[72vh] max-h-[52rem] max-w-7xl flex-col items-center justify-center px-6 pb-16 md:h-screen md:pb-0">
+        <div className="relative mx-auto flex h-[100svh] max-w-7xl flex-col items-center justify-center px-6 pb-6 pt-20 md:h-screen md:max-h-[52rem] md:pb-0 md:pt-0">
           <p className="mb-5 font-mono text-xs uppercase tracking-[0.3em] text-[#86efac] md:mb-8">{caption ?? "Our reach"}</p>
           <div className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-8">
             <p className="text-right font-display text-[clamp(1.2rem,3.4vw,3rem)] leading-tight">{lead}</p>

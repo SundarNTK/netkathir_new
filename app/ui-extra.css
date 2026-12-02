@@ -1114,8 +1114,6 @@
 /* phones: full-width sheet, and the chat button rides above it instead of hiding behind it */
 @media (max-width: 639px) {
   .ck-banner, .ck-banner.is-custom { left: 0.6rem; right: 0.6rem; bottom: 0.6rem; width: auto; max-height: calc(100dvh - 5.5rem); padding: 0.95rem 0.9rem 1rem; }
-  html.nk-cookie-open .nk-chat { bottom: calc(var(--nk-cookie-h, 0px) + 1.35rem); }
-  html.nk-cookie-open .nk-chat { transition: bottom 0.4s cubic-bezier(0.2, 0.9, 0.25, 1); }
   .ck-actions { grid-template-columns: 1fr; }
   .ck-btn { min-height: 2.8rem; }
 }
@@ -1646,7 +1644,6 @@ body:has(.nf404) nextjs-portal { display: none !important; }
 @keyframes eco-dash { to { stroke-dashoffset: -480; } }
 @keyframes eco-run { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -1000; } }
 @keyframes eco-breathe { 0%, 100% { opacity: 0.25; transform: scale(0.985); } 50% { opacity: 0.95; transform: scale(1.02); } }
-@keyframes eco-brain { 0%, 100% { opacity: 0.35; transform: scale(0.94); } 50% { opacity: 1; transform: scale(1.08); } }
 @keyframes eco-shield { 0%, 100% { opacity: 0.15; transform: scale(0.94); } 50% { opacity: 0.8; transform: scale(1.05); } }
 @keyframes eco-check { 0%, 55%, 100% { stroke-dasharray: 0 100; opacity: 0; } 62% { opacity: 1; } 78% { stroke-dasharray: 100 0; opacity: 1; } 92% { stroke-dasharray: 100 0; opacity: 0; } }
 @keyframes eco-node { 0%, 100% { opacity: 0.2; transform: scale(0.6); } 50% { opacity: 1; transform: scale(1.25); } }
@@ -1663,9 +1660,8 @@ body:has(.nf404) nextjs-portal { display: none !important; }
 .eco-dash-b { animation: eco-dash 20s linear infinite reverse; }
 .eco-arc-a { stroke-dasharray: 90 910; animation: eco-run 7s linear infinite; }
 .eco-arc-b { stroke-dasharray: 90 910; animation: eco-run 9s linear infinite reverse; }
-.eco-breathe, .eco-brain, .eco-shield, .eco-node, .eco-twinkle, .eco-cube { transform-box: fill-box; transform-origin: center; }
+.eco-breathe, .eco-shield, .eco-node, .eco-twinkle, .eco-cube { transform-box: fill-box; transform-origin: center; }
 .eco-breathe { animation: eco-breathe 4.6s ease-in-out infinite; }
-.eco-brain { animation: eco-brain 4.2s ease-in-out infinite; }
 .eco-shield { animation: eco-shield 4.8s ease-in-out infinite 0.8s; }
 .eco-check { stroke-dasharray: 0 100; animation: eco-check 7s ease-in-out infinite; }
 .eco-node { animation: eco-node 3.6s ease-in-out infinite; }
@@ -1739,7 +1735,6 @@ body:has(.nf404) nextjs-portal { display: none !important; }
 .eco-flow-r { animation-direction: reverse; stroke-opacity: 0.75; }
 @keyframes eco-o-brain { 0%, 100% { transform: translate3d(0, 0, 0) scale(1.17, 1.17) rotate(-1.2deg); } 25% { transform: translate3d(0.4cqw, -1.1cqw, 0) scale(1.2, 1.19) rotate(0.4deg); } 50% { transform: translate3d(0, -2cqw, 0) scale(1.24, 1.21) rotate(1.4deg); } 75% { transform: translate3d(-0.4cqw, -1cqw, 0) scale(1.2, 1.2) rotate(0.2deg); } }
 .eco-obj-brain { transform-origin: 49.5% 35%; animation: eco-o-brain 6.4s ease-in-out -1s infinite; }
-.eco-brain-b { animation-duration: 2.8s; animation-delay: -0.9s; }
 /* contact shadows on the pads: they shrink and fade as each object rises, on the same clock as the float */
 @keyframes eco-sh { 0%, 100% { transform: scale(1); opacity: 0.34; } 50% { transform: scale(0.8); opacity: 0.16; } }
 .eco-sh { transform-box: fill-box; transform-origin: center; }
@@ -1749,4 +1744,48 @@ body:has(.nf404) nextjs-portal { display: none !important; }
 .eco-sh-mag { animation: eco-sh 5.8s ease-in-out -3s infinite; }
 .eco-sh-srv { animation: eco-sh 6.6s ease-in-out -1.5s infinite; }
 .eco-sh-blk { animation: eco-sh 6s ease-in-out -4s infinite; }
+
+/* ───── the grand opening (first visit only): the scene wakes up from the AI platform outward ───── */
+@keyframes eco-rv-base { from { clip-path: ellipse(0% 0% at 49% 52%); opacity: 0; transform: scale(0.94); } 12% { opacity: 1; } to { clip-path: ellipse(130% 130% at 49% 52%); opacity: 1; transform: none; } }
+@keyframes eco-rv-drop { from { opacity: 0; transform: translate3d(0, -5cqw, 0) scale(0.8); } 55% { opacity: 1; transform: translate3d(0, 0.7cqw, 0) scale(1.04); } to { opacity: 1; transform: none; } }
+@keyframes eco-rv-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes eco-rv-wave { 0% { opacity: 0.9; transform: scale(0.04); } 100% { opacity: 0; transform: scale(1.18); } }
+@keyframes eco-rv-brain { from { opacity: 0; transform: scale(0.45) translate3d(0, 2cqw, 0); } 60% { opacity: 1; transform: scale(1.08) translate3d(0, -0.4cqw, 0); } to { opacity: 1; transform: none; } }
+.eco-wave { opacity: 0; transform-box: fill-box; transform-origin: center; }
+html.nk-eco-first .eco:not([data-reveal]) .eco-stage, .eco[data-reveal="wait"] .eco-stage { visibility: hidden; }
+.eco[data-reveal="play"] .eco-base { animation: eco-rv-base 1.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.eco[data-reveal="play"] .eco-wave { animation: eco-rv-wave 1.9s ease-out both; }
+.eco[data-reveal="play"] .eco-shadows { animation: eco-rv-fade 0.9s ease 1.3s both; }
+.eco[data-reveal="play"] .eco-over { animation: eco-rv-fade 1s ease 0.9s both; }
+.eco[data-reveal="play"] .eco-obj > * { animation: eco-rv-drop 1s cubic-bezier(0.2, 1.1, 0.3, 1) both; }
+.eco[data-reveal="play"] .eco-obj-brain > * { animation: eco-rv-brain 1.1s cubic-bezier(0.2, 1, 0.3, 1) 0.55s both; }
+.eco[data-reveal="play"] .eco-obj-db > * { animation-delay: 1s; }
+.eco[data-reveal="play"] .eco-obj-cloud > * { animation-delay: 1.1s; }
+.eco[data-reveal="play"] .eco-obj-shield > * { animation-delay: 1.2s; }
+.eco[data-reveal="play"] .eco-obj-srv > * { animation-delay: 1.3s; }
+.eco[data-reveal="play"] .eco-obj-mag > * { animation-delay: 1.4s; }
+.eco[data-reveal="play"] .eco-obj-blk > * { animation-delay: 1.5s; }
+.eco[data-reveal="play"] .eco-gears { animation: eco-rv-drop 1s cubic-bezier(0.2, 1.1, 0.3, 1) 1.6s both; }
+
+/* ───── CtaBand: the reveal follows the scroll (scroll-driven animations; older browsers keep the one-shot entrance) ───── */
+@supports (animation-timeline: view()) {
+  @keyframes cb-s-panel { from { opacity: 0.2; transform: translate3d(0, 90px, 0) scale(0.9); } to { opacity: 1; transform: none; } }
+  @keyframes cb-s-pill { from { opacity: 0; transform: translate3d(0, 26px, 0) scale(0.85); } to { opacity: 1; transform: none; } }
+  @keyframes cb-s-word { from { opacity: 0; transform: translate3d(0, 0.55em, 0) rotate(3deg); } to { opacity: 1; transform: none; } }
+  @keyframes cb-s-card { from { opacity: 0; transform: translate3d(var(--dx), 38px, 0) rotate(calc(var(--dx) / 24)) scale(0.92); } to { opacity: 1; transform: none; } }
+  @keyframes cb-s-orb { from { opacity: 0; transform: scale(0.5) rotate(-60deg); } to { opacity: 1; transform: none; } }
+  @keyframes cb-s-rise { from { opacity: 0; transform: translate3d(0, 34px, 0); } to { opacity: 1; transform: none; } }
+  @keyframes cb-s-glow { from { transform: translate3d(0, -70px, 0); } to { transform: translate3d(0, 90px, 0); } }
+  .cb-js .cb-r, .cb-js:not(.is-in) .cb-r, .cb-js.is-in .cb-r { animation: none; opacity: 1; transform: none; }
+  .cb-panel { transform-origin: 50% 100%; animation: cb-s-panel linear backwards; animation-timeline: view(); animation-range: entry 0% entry 55%; }
+  .cb.cb-js .cb-pill { animation: cb-s-pill linear backwards; animation-timeline: view(); animation-range: entry 6% entry 40%; }
+  .cb-w { animation: cb-s-word linear backwards; animation-timeline: view(); animation-range: entry calc(10% + var(--w) * 3.5%) entry calc(38% + var(--w) * 3.5%); }
+  .cb.cb-js .cb-card:nth-child(odd) { --dx: -54px; }
+  .cb.cb-js .cb-card:nth-child(even) { --dx: 54px; }
+  .cb.cb-js .cb-card { animation: cb-s-card linear backwards; animation-timeline: view(); animation-range: entry calc(14% + var(--i) * 6%) entry calc(52% + var(--i) * 6%); }
+  .cb.cb-js .cb-orb { animation: cb-s-orb linear backwards; animation-timeline: view(); animation-range: entry 4% entry 62%; }
+  .cb.cb-js .cb-cta-row { animation: cb-s-rise linear backwards; animation-timeline: view(); animation-range: entry 24% entry 66%; }
+  .cb-glow { animation: cb-s-glow linear both; animation-timeline: view(); animation-range: cover; }
+  @media (prefers-reduced-motion: reduce) { .cb-panel, .cb-pill, .cb-w, .cb-card, .cb-orb, .cb-cta-row, .cb-glow { animation: none; } }
+}
 

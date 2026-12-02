@@ -128,6 +128,35 @@ export default function EcosystemArt({ className = "" }: { className?: string })
       return;
     }
     const flow = flowRef.current ? startFlow(flowRef.current) : null;
+    // the grand opening, on every full page load (hard refresh or a typed URL), not when moving between pages: it waits for the welcome intro, then the scene wakes up from the centre outward
+    const html = document.documentElement;
+    const timers: number[] = [];
+    if (html.classList.contains("nk-eco-first")) {
+      el.dataset.reveal = "wait";
+      let started = false;
+      const go = () => {
+        if (started) return;
+        started = true;
+        el.dataset.reveal = "play";
+        flow?.reveal();
+        timers.push(
+          window.setTimeout(() => {
+            el.dataset.reveal = "done";
+            html.classList.remove("nk-eco-first");
+          }, 4600)
+        );
+      };
+      // start the moment the page is actually on screen: after the welcome intro and once the "Now opening" curtain starts to lift
+      const ready = () => window.__nkIntro !== "playing" && (window as unknown as { __nkLoaderOff?: boolean }).__nkLoaderOff === true;
+      const poll = window.setInterval(() => {
+        if (ready()) {
+          window.clearInterval(poll);
+          go();
+        }
+      }, 60);
+      timers.push(poll);
+      timers.push(window.setTimeout(go, 9000));
+    }
     // run only while on screen and the tab is visible
     let on = true;
     const sync = () => {
@@ -149,6 +178,7 @@ export default function EcosystemArt({ className = "" }: { className?: string })
 
     return () => {
       flow?.destroy();
+      timers.forEach((id) => { window.clearTimeout(id); window.clearInterval(id); });
       io.disconnect();
       document.removeEventListener("visibilitychange", sync);
     };
@@ -160,8 +190,8 @@ export default function EcosystemArt({ className = "" }: { className?: string })
         <div className="eco-float">
           <div className="eco-stage">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/images/hero/ai-ecosystem-base.webp" alt="" width={W} height={H} fetchPriority="high" decoding="async" className="block h-auto w-full select-none" draggable={false} />
-            <svg viewBox={`0 0 ${W} ${H}`} className="pointer-events-none absolute inset-0 h-full w-full" fill="none">
+            <img src="/images/hero/ai-ecosystem-base.webp" alt="" width={W} height={H} fetchPriority="high" decoding="async" className="eco-base block h-auto w-full select-none" draggable={false} />
+            <svg viewBox={`0 0 ${W} ${H}`} className="eco-shadows pointer-events-none absolute inset-0 h-full w-full" fill="none">
               <defs>
                 <radialGradient id="eco-shd">
                   <stop offset="0" stopColor="#06483a" stopOpacity="0.55" />
@@ -235,21 +265,18 @@ export default function EcosystemArt({ className = "" }: { className?: string })
         <animateMotion dur="6s" repeatCount="indefinite" path="M393 668 a62 62 0 1 1 124 0 a62 62 0 1 1 -124 0" />
       </g>
             </Obj>
-            <Gear name="g1" />
-            <Gear name="g2" />
-            <Gear name="g3" />
+            <div className="eco-gears absolute inset-0">
+              <Gear name="g1" />
+              <Gear name="g2" />
+              <Gear name="g3" />
+            </div>
             <canvas ref={flowRef} className="pointer-events-none absolute inset-0 h-full w-full" />
-              <svg viewBox={`0 0 ${W} ${H}`} className="pointer-events-none absolute inset-0 h-full w-full" fill="none">
+              <svg viewBox={`0 0 ${W} ${H}`} className="eco-over pointer-events-none absolute inset-0 h-full w-full" fill="none">
             <defs>
               <radialGradient id="eco-p">
                 <stop offset="0" stopColor="#ffffff" />
                 <stop offset="0.35" stopColor="#a7f3d0" />
                 <stop offset="1" stopColor="#34d399" stopOpacity="0" />
-              </radialGradient>
-              <radialGradient id="eco-brain">
-                <stop offset="0" stopColor="#e6f9ff" stopOpacity="0.95" />
-                <stop offset="0.45" stopColor="#7dd3fc" stopOpacity="0.6" />
-                <stop offset="1" stopColor="#38bdf8" stopOpacity="0" />
               </radialGradient>
               <radialGradient id="eco-shield">
                 <stop offset="0" stopColor="#bbf7d0" stopOpacity="0.9" />
@@ -284,6 +311,10 @@ export default function EcosystemArt({ className = "" }: { className?: string })
               <clipPath id="eco-shieldclip"><path d="M1424 415 L1490 440 L1485 520 Q1470 575 1424 598 Q1378 575 1363 520 L1358 440Z" /></clipPath>
             </defs>
 
+            {/* the opening: pulses that sweep out from the AI platform as the scene wakes up */}
+            {[0, 1, 2].map((i) => (
+              <ellipse key={i} className="eco-wave" cx="820" cy="500" rx="780" ry="340" stroke={i === 1 ? "#22d3ee" : "#34d399"} strokeWidth={4 - i} style={{ animationDelay: `${0.15 + i * 0.32}s` }} />
+            ))}
             {/* the platform: rings turning in opposite directions, with a bright arc of light running round each */}
             <g className="eco-rings">
               <ellipse className="eco-dash-a" cx="820" cy="472" rx="326" ry="128" stroke="#34d399" strokeOpacity=".55" strokeWidth="2" strokeDasharray="8 16" />

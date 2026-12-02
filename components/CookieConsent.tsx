@@ -126,27 +126,39 @@ export default function CookieConsent() {
     return () => window.removeEventListener("nk:cookie-settings", reopen);
   }, [show]);
 
-  // keep the chat button clear of the banner on small screens (see .ck-open in ui-extra.css)
+  // keep the chat button clear of the banner on phones (the banner is a full-width sheet there). Only the chat button is touched: setting a
+  // variable or a class on <html> restyled the whole page in the middle of the first scroll, which was a visible stall on desktops too.
   useEffect(() => {
-    const root = document.documentElement;
     const el = rootRef.current;
-    if (!open || !el) {
-      root.classList.remove("nk-cookie-open");
-      root.style.removeProperty("--nk-cookie-h");
+    const phone = window.matchMedia("(max-width: 639px)");
+    const chat = () => document.querySelector<HTMLElement>(".nk-chat");
+    const reset = () => {
+      const c = chat();
+      if (c) {
+        c.style.removeProperty("bottom");
+        c.style.removeProperty("transition");
+      }
+    };
+    if (!open || !el || !phone.matches) {
+      reset();
       return;
     }
     const sync = () => {
-      root.style.setProperty("--nk-cookie-h", `${el.offsetHeight}px`);
-      // lift the chat button above a compact banner; behind the tall preferences panel it would end up under the header, so leave it
-      root.classList.toggle("nk-cookie-open", el.offsetHeight < window.innerHeight * 0.4);
+      const c = chat();
+      if (!c) return;
+      const h = el.offsetHeight;
+      // behind the tall preferences panel the button would end up under the header, so only a compact banner lifts it
+      if (h < window.innerHeight * 0.4) {
+        c.style.transition = "bottom 0.4s cubic-bezier(0.2, 0.9, 0.25, 1)";
+        c.style.bottom = `calc(${h}px + 1.35rem)`;
+      } else reset();
     };
     sync();
     const ro = new ResizeObserver(sync);
     ro.observe(el);
     return () => {
       ro.disconnect();
-      root.classList.remove("nk-cookie-open");
-      root.style.removeProperty("--nk-cookie-h");
+      reset();
     };
   }, [open, view]);
 

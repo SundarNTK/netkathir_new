@@ -137,8 +137,8 @@ export default function ProductStory({ name }: { name: "Garage Bill" | "HRMS" })
         <span aria-hidden className="pointer-events-none absolute inset-0 opacity-50 [background-image:radial-gradient(rgba(10,36,23,0.1)_1px,transparent_1.2px)] [background-size:24px_24px] [mask-image:radial-gradient(ellipse_at_72%_40%,#000,transparent_72%)]" />
 
         {/* ── intro ── */}
-        <div className="relative grid items-center gap-12 px-5 pb-6 pt-10 sm:px-10 sm:pt-14 lg:grid-cols-[1fr_1.05fr] lg:px-14 lg:pt-16">
-          <div data-gbs className="gbs-rise relative z-10">
+        <div className="relative grid grid-cols-[minmax(0,1fr)] items-center gap-8 px-5 pb-6 pt-8 sm:px-10 sm:pt-14 lg:grid-cols-[1fr_1.05fr] lg:gap-12 lg:px-14 lg:pt-16">
+          <div data-gbs className="gbs-rise relative z-10 min-w-0">
             <span className="pd-live flex w-fit items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-[color:var(--pa)] shadow-sm">
               <span className="pd-dot relative h-2 w-2 rounded-full bg-[#22c55e]" />
               Live now

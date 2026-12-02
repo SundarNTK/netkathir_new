@@ -12,7 +12,7 @@ export default function Home() {
           <HomeHeroCopy mobileSlot={<div data-robot-slot className="h-[min(38vh,17.5rem)] lg:hidden" aria-hidden />} />
         </div>
 
-        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-ink/40 text-[0.65rem] tracking-[0.3em] font-mono">
+        <div className="absolute bottom-8 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 text-ink/40 lg:flex text-[0.65rem] tracking-[0.3em] font-mono">
           SCROLL
           <span className="block h-12 w-px bg-gradient-to-b from-cyan via-violet to-transparent float" />
         </div>

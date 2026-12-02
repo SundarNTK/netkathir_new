@@ -19,7 +19,7 @@
 .xp {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 0.9rem;
   width: 100%;
   max-width: 100%;
 }
@@ -60,11 +60,11 @@
 /* On mobile: body is NOT absolutely positioned — it flows normally inside the item */
 .xp-body {
   position: relative;
-  padding: 1.25rem 1rem 1.25rem;
+  padding: 0.9rem 0.8rem 0.8rem;
   box-sizing: border-box;
   width: 100%;
   /* push it to the bottom visually by putting the image as a background */
-  margin-top: 5rem;
+  margin-top: 2.4rem;
 }
 .xp-pill {
   display: inline-flex;

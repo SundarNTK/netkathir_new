@@ -59,7 +59,7 @@ type Mote = { x: number; y: number; vx: number; vy: number; s: number; ph: numbe
 
 export function startFlow(canvas: HTMLCanvasElement) {
   const ctx = canvas.getContext("2d");
-  if (!ctx) return { setActive() {}, destroy() {} };
+  if (!ctx) return { setActive() {}, reveal() {}, destroy() {} };
   const c2 = ctx;
   let sx = 1;
   const pipes = document.createElement("canvas");
@@ -113,6 +113,8 @@ export function startFlow(canvas: HTMLCanvasElement) {
   ro.observe(canvas);
   resize();
 
+  // reveal clock: counts up from 0 while the opening animation plays, then rests at 99 (everything live)
+  let rv = 99;
   const packets: Packet[] = [];
   const ripples: Ripple[] = [];
   const rnd = (a: number, b: number) => a + Math.random() * (b - a);
@@ -160,16 +162,21 @@ export function startFlow(canvas: HTMLCanvasElement) {
   let tTop = 1.2;
   let lastLink = -1;
   const step = (dt: number) => {
-    tIn -= dt;
-    if (tIn <= 0) {
+    if (rv < 99) {
+      rv += dt;
+      if (rv >= 2.2) rv = 99;
+    }
+    const live = rv >= 99 || rv > 1.7;
+    if (live) tIn -= dt;
+    if (live && tIn <= 0) {
       tIn = rnd(0.9, 1.7);
       let i = Math.floor(Math.random() * LINK_ROUTES.length);
       if (i === lastLink) i = (i + 1) % LINK_ROUTES.length;
       lastLink = i;
       spawn(LINK_ROUTES[i], 1);
     }
-    tTop -= dt;
-    if (tTop <= 0) {
+    if (live) tTop -= dt;
+    if (live && tTop <= 0) {
       tTop = rnd(2.2, 3.8);
       spawn(pick([TOPL, TOPR]), Math.random() < 0.62 ? 1 : -1);
     }
@@ -198,13 +205,27 @@ export function startFlow(canvas: HTMLCanvasElement) {
 
   const draw = () => {
     c2.setTransform(1, 0, 0, 1, 0, 0);
+    c2.globalAlpha = 1;
     c2.clearRect(0, 0, canvas.width, canvas.height);
     c2.setTransform(sx, 0, 0, sx, 0, 0);
 
     // the glass pipes (cached)
-    c2.setTransform(1, 0, 0, 1, 0, 0);
-    c2.drawImage(pipes, 0, 0);
-    c2.setTransform(sx, 0, 0, sx, 0, 0);
+    const k = rv >= 99 ? 1 : Math.max(0, Math.min(1, (rv - 0.2) / 1.5));
+    if (k < 1) {
+      c2.save();
+      c2.beginPath();
+      c2.ellipse(820, 480, 40 + k * 1300, 20 + k * 620, 0, 0, 6.283);
+      c2.clip();
+      c2.setTransform(1, 0, 0, 1, 0, 0);
+      c2.drawImage(pipes, 0, 0);
+      c2.restore();
+      c2.setTransform(sx, 0, 0, sx, 0, 0);
+    } else {
+      c2.setTransform(1, 0, 0, 1, 0, 0);
+      c2.drawImage(pipes, 0, 0);
+      c2.setTransform(sx, 0, 0, sx, 0, 0);
+    }
+    c2.globalAlpha = rv >= 99 ? 1 : Math.max(0, Math.min(1, (rv - 1) / 0.8));
 
     // ambient motes drifting up through the scene
     motes.forEach((m) => {
@@ -279,6 +300,9 @@ export function startFlow(canvas: HTMLCanvasElement) {
     draw();
   };
   return {
+    reveal() {
+      rv = -0.05;
+    },
     setActive(on: boolean) {
       cancelAnimationFrame(raf);
       raf = 0;

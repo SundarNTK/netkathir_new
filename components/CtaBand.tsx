@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { Fragment, useEffect, useRef } from "react";
 
 const CARDS = [
   { t: "Custom Solutions", d: "Designed around how you actually work.", c: "#059669", c2: "#34d399", i: "M4 6h10M4 12h16M4 18h7M17 4v4M13 16v4M20 10v4" },
@@ -18,7 +18,9 @@ const SATS = [
 
 /**
  * Closing call-to-action on Home: a light panel with four colour-coded promises and an orbit of what we build.
- * The reveal is one CSS entrance (an IntersectionObserver adds .is-in once), so scrolling past costs nothing.
+ * The reveal follows the scroll with CSS scroll-driven animations (transform and opacity only, no JavaScript per frame): the panel rises
+ * and settles, the headline words lift one by one, the cards slide in from alternating sides, the orbit unwinds into place. Browsers
+ * without that feature get the one-shot entrance (an IntersectionObserver adds .is-in once).
  */
 export default function CtaBand({ href }: { href: string }) {
   const root = useRef<HTMLElement>(null);
@@ -45,23 +47,28 @@ export default function CtaBand({ href }: { href: string }) {
 
   return (
     <section ref={root} data-nolift className="cb relative px-3 py-10 sm:px-6 md:py-14">
-      <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] border border-[#16a34a]/15 bg-[linear-gradient(135deg,#f0fdf6_0%,#ffffff_46%,#fefce8_100%)] shadow-[0_50px_100px_-60px_rgba(20,83,45,0.7)] sm:rounded-[2.75rem]">
+      <div className="cb-panel relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] border border-[#16a34a]/15 bg-[linear-gradient(135deg,#f0fdf6_0%,#ffffff_46%,#fefce8_100%)] shadow-[0_50px_100px_-60px_rgba(20,83,45,0.7)] sm:rounded-[2.75rem]">
         <span aria-hidden className="pointer-events-none absolute inset-0 opacity-50 [background-image:radial-gradient(rgba(22,163,74,0.14)_1px,transparent_1.2px)] [background-size:24px_24px] [mask-image:radial-gradient(ellipse_at_70%_40%,#000,transparent_75%)]" />
         <span aria-hidden className="cb-glow pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-[radial-gradient(circle,rgba(250,204,21,0.22),transparent_70%)]" />
 
         <div className="relative grid items-center gap-10 px-5 py-10 sm:px-10 sm:py-14 lg:grid-cols-[1.2fr_0.8fr] lg:px-14">
           <div>
-            <p className="cb-r inline-flex items-center gap-2 rounded-full border border-[#14532d]/10 bg-white px-4 py-1.5 text-sm font-semibold text-[#15803d] shadow-sm" style={{ ["--d" as string]: "0s" }}>
+            <p className="cb-r cb-pill inline-flex items-center gap-2 rounded-full border border-[#14532d]/10 bg-white px-4 py-1.5 text-sm font-semibold text-[#15803d] shadow-sm" style={{ ["--d" as string]: "0s" }}>
               <span className="h-1.5 w-1.5 rounded-full bg-[#eab308]" />
               Let&apos;s build
             </p>
             <h2 className="cb-r mt-5 font-display text-[clamp(2.4rem,5.6vw,4.9rem)] leading-[0.98] tracking-[-0.02em] text-[#0a2417]" style={{ ["--d" as string]: "0.08s" }}>
-              We build your future with <span className="cb-grad whitespace-nowrap">AI &amp; ERP</span>
+              {["We", "build", "your", "future", "with"].map((w, i) => (
+                <Fragment key={w}>
+                  <span className="cb-w inline-block" style={{ ["--w" as string]: i }}>{w}</span>{" "}
+                </Fragment>
+              ))}
+              <span className="cb-w cb-grad inline-block whitespace-nowrap" style={{ ["--w" as string]: 5 }}>AI &amp; ERP</span>
             </h2>
 
             <ul className="mt-9 grid gap-3.5 sm:grid-cols-2">
               {CARDS.map((c, i) => (
-                <li key={c.t} className="cb-r cb-card group relative overflow-hidden rounded-2xl border border-[#0a2417]/[0.07] bg-white p-4 shadow-[0_18px_40px_-30px_rgba(20,83,45,0.6)]" style={{ ["--d" as string]: `${0.2 + i * 0.1}s`, ["--c" as string]: c.c, ["--c2" as string]: c.c2 }}>
+                <li key={c.t} className="cb-r cb-card group relative overflow-hidden rounded-2xl border border-[#0a2417]/[0.07] bg-white p-4 shadow-[0_18px_40px_-30px_rgba(20,83,45,0.6)]" style={{ ["--d" as string]: `${0.2 + i * 0.1}s`, ["--i" as string]: i, ["--c" as string]: c.c, ["--c2" as string]: c.c2 }}>
                   <span aria-hidden className="cb-bar absolute inset-x-0 top-0 h-[3px]" />
                   <span className="flex items-center gap-3.5">
                     <span className="cb-ico relative grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-white">
@@ -78,7 +85,7 @@ export default function CtaBand({ href }: { href: string }) {
               ))}
             </ul>
 
-            <div className="cb-r mt-9 flex flex-wrap items-center gap-4" style={{ ["--d" as string]: "0.65s" }}>
+            <div className="cb-r cb-cta-row mt-9 flex flex-wrap items-center gap-4" style={{ ["--d" as string]: "0.65s" }}>
               <Link href={href} className="cb-cta group relative inline-flex items-center gap-3 overflow-hidden rounded-full bg-[linear-gradient(110deg,#14532d,#16a34a)] py-2.5 pl-7 pr-2.5 text-[0.95rem] font-bold text-white shadow-[0_22px_44px_-18px_rgba(20,83,45,0.9)] transition-transform duration-500 hover:-translate-y-1">
                 <span aria-hidden className="cb-shine pointer-events-none absolute inset-y-0 left-0 w-1/3" />
                 <span className="relative">Get Started Now</span>
@@ -92,7 +99,7 @@ export default function CtaBand({ href }: { href: string }) {
           </div>
 
           {/* what we build, in orbit */}
-          <div aria-hidden className="cb-r relative mx-auto aspect-square w-full max-w-[24rem]" style={{ ["--d" as string]: "0.3s" }}>
+          <div aria-hidden className="cb-r cb-orb relative mx-auto aspect-square w-full max-w-[24rem]" style={{ ["--d" as string]: "0.3s" }}>
             <span className="absolute inset-[4%] rounded-full border border-[#16a34a]/15" />
             <span className="absolute inset-[22%] rounded-full border border-[#eab308]/25" />
             <span className="cb-orbit absolute inset-[12%] rounded-full border border-dashed border-[#16a34a]/30">

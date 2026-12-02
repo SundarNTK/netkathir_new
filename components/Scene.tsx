@@ -451,6 +451,13 @@ export default function Scene() {
   const [asleep, setAsleep] = useState(false);
   // until the warm-up has finished the canvas keeps drawing (even on a page without 3D, hidden), so the loader can be released
   const [warmed, setWarmed] = useState(() => typeof window !== "undefined" && !!(window as unknown as { __nkWarm?: boolean }).__nkWarm);
+  // a warm-up job is building (it needs frames); between jobs the canvas rests unless the hero is visible
+  const [busy, setBusy] = useState(() => !(typeof window !== "undefined" && (window as unknown as { __nkWarm?: boolean }).__nkWarm));
+  useEffect(() => {
+    const f = (e: Event) => setBusy(!!(e as CustomEvent<boolean>).detail);
+    window.addEventListener("nk:warm-busy", f);
+    return () => window.removeEventListener("nk:warm-busy", f);
+  }, []);
   useEffect(() => {
     const f = () => setWarmed(true);
     // the canvas must keep drawing until EVERY object is built (nk:scene-warm), not just the first one (nk:scene-ready)
@@ -511,7 +518,7 @@ export default function Scene() {
   const [dpr, setDpr] = useState(maxDpr);
   return (
     <Canvas
-      frameloop={!warmed || (active && !asleep && !hidden) ? "always" : "never"}
+      frameloop={(!warmed && busy) || (active && !asleep && !hidden) ? "always" : "never"}
       dpr={dpr}
       camera={{ position: [0, 0, 8.5], fov: 45 }}
       // WebKit: "high-performance" forces the discrete GPU on dual-GPU Macs (a GPU switch mid-page is a known Safari

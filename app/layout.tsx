@@ -35,6 +35,7 @@ const INTRO_SEEN_SCRIPT = `try{if(localStorage.getItem("nk-intro-seen")==="1"||s
 // Safari on the Mac and every iOS browser (all of them run WebKit) get a few engine-specific performance paths (see globals.css / Scene.tsx)
 // A returning visitor (the intro already played) sees the short "Now opening" curtain on a hard load: mark the page before first
 // paint so the curtain is on screen immediately (it is pure CSS, no waiting for React).
+const ECO_SCRIPT = `try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("nk-eco-first")}catch(e){}`;
 const CURTAIN_SCRIPT = `try{var d=document.documentElement;if(d.classList.contains("nk-intro-seen")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)d.classList.add("nk-first")}catch(e){}`;
 const WEBKIT_SCRIPT = `try{var u=navigator.userAgent;if(/iP(hone|ad|od)/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)||(/Safari\\//.test(u)&&!/Chrom(e|ium)|Edg\\/|OPR\\/|Firefox|Android/.test(u)))document.documentElement.classList.add("nk-webkit")}catch(e){}`;
 
@@ -45,6 +46,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* runs before first paint: if the intro was already played in this browser, hide its server-rendered overlay so it never flashes */}
         <script dangerouslySetInnerHTML={{ __html: INTRO_SEEN_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: CURTAIN_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: ECO_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: WEBKIT_SCRIPT }} />
         {/* Google Consent Mode v2: everything denied until the visitor chooses (only needed when GA4 is configured) */}
         {process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID && <script dangerouslySetInnerHTML={{ __html: CONSENT_DEFAULT_SCRIPT }} />}

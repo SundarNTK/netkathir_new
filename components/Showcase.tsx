@@ -426,7 +426,7 @@ export function GobytPhone({ src, alt, k = 0 }: { src: string; alt: string; k?: 
     <div className="gb-float relative rounded-[1.35rem] bg-[#0b1b2b] p-[4px] shadow-[0_28px_46px_-20px_rgba(10,58,122,0.6),0_0_0_1px_rgba(255,255,255,0.08)_inset] sm:rounded-[1.6rem] sm:p-[5px]" style={{ ["--k" as string]: k }}>
       <span aria-hidden className="absolute left-1/2 top-[6px] z-10 h-[4px] w-[28%] -translate-x-1/2 rounded-full bg-black/70 sm:top-[7px] sm:h-[5px]" />
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={src} alt={alt} className="block h-auto w-full rounded-[1.15rem] sm:rounded-[1.3rem]" loading="lazy" />
+      <img src={src} alt={alt} width={540} height={960} decoding="async" className="block h-auto w-full rounded-[1.15rem] sm:rounded-[1.3rem]" loading="lazy" />
       <span aria-hidden className="gb-glare pointer-events-none absolute inset-[4px] rounded-[1.15rem] sm:inset-[5px] sm:rounded-[1.3rem]" />
     </div>
   );
@@ -528,7 +528,7 @@ export function Collage({ tag, lines, text, cta, href, web, shots, mark, links }
   const [kicker, name] = tag.includes(" · ") ? tag.split(" · ") : [tag, ""];
 
   return (
-    <section ref={sec} data-nolift className="gb relative z-10 -mt-10 overflow-hidden bg-[linear-gradient(160deg,#fff8ef_0%,#fbfaf5_45%,#eef5ff_100%)] pb-20 pt-20 md:pt-28" style={{ borderRadius: "50% 50% 0 0 / 6rem 6rem 0 0" }}>
+    <section ref={sec} data-nolift className="gb relative z-10 -mt-10 overflow-hidden bg-[linear-gradient(160deg,#fff8ef_0%,#fbfaf5_45%,#eef5ff_100%)] pb-8 pt-10 md:pb-12 md:pt-14" style={{ borderRadius: "50% 50% 0 0 / 5rem 5rem 0 0" }}>
       {/* map contours */}
       <svg aria-hidden className="pointer-events-none absolute inset-0 h-[115%] w-full opacity-70" viewBox="0 0 1200 800" fill="none" preserveAspectRatio="none">
         {[0, 1, 2, 3, 4, 5].map((i) => (
@@ -541,10 +541,10 @@ export function Collage({ tag, lines, text, cta, href, web, shots, mark, links }
         <span className="gb-beam absolute left-1/2 top-1/2 h-[150vmax] w-[150vmax] rounded-full" />
       </span>
 
-      <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-6 lg:grid-cols-[1fr_1.05fr]">
+      <div className="relative mx-auto grid max-w-[88rem] grid-cols-[minmax(0,1fr)] items-center gap-8 px-5 sm:px-8 lg:grid-cols-[0.86fr_1.14fr] lg:gap-4 lg:px-10">
         <div className="relative z-10">
           {/* brand lockup: the GoByt logo, front and centre */}
-          <div className="gb-brand relative mb-8 inline-flex max-w-full items-center gap-4 rounded-[1.6rem] bg-white p-3 pr-6 shadow-[0_24px_50px_-26px_rgba(10,58,122,0.55)] sm:gap-5">
+          <div className="gb-brand relative mb-5 inline-flex max-w-full items-center gap-4 rounded-[1.6rem] bg-white p-3 pr-6 shadow-[0_24px_50px_-26px_rgba(10,58,122,0.55)] sm:gap-5">
             <span aria-hidden className="gb-brand-ring pointer-events-none absolute inset-0 rounded-[inherit]" />
             <span aria-hidden className="gb-brand-shine pointer-events-none absolute inset-y-0 left-0 w-1/4 rounded-[inherit]" />
             {mark && (
@@ -563,7 +563,7 @@ export function Collage({ tag, lines, text, cta, href, web, shots, mark, links }
             </span>
           </div>
 
-          <h2 className="font-display text-[clamp(3rem,7.4vw,6.6rem)] leading-[0.98] tracking-[-0.02em] text-[#0b2233]">
+          <h2 className="font-display text-[clamp(2.8rem,6.2vw,5.8rem)] leading-[0.98] tracking-[-0.02em] text-[#0b2233]">
             {lines.map((ln, li) => (
               <span key={li} data-c-line className="block overflow-hidden pb-[0.14em]">
                 {ln.split("").map((ch, k) => (
@@ -575,7 +575,7 @@ export function Collage({ tag, lines, text, cta, href, web, shots, mark, links }
             ))}
           </h2>
 
-          <p className="mt-6 inline-flex items-center gap-2 rounded-full border border-[#15504f]/15 bg-white/80 py-1.5 pl-1.5 pr-4 text-sm font-semibold text-[#15504f] shadow-sm">
+          <p className="mt-5 inline-flex items-center gap-2 rounded-full border border-[#15504f]/15 bg-white/80 py-1.5 pl-1.5 pr-4 text-sm font-semibold text-[#15504f] shadow-sm">
             <span className="gb-pinchip relative grid h-7 w-7 place-items-center rounded-full bg-[#ff6a00] text-white">
               <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                 <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" />
@@ -585,9 +585,9 @@ export function Collage({ tag, lines, text, cta, href, web, shots, mark, links }
             Starting with Pondicherry
           </p>
 
-          <p data-c-p className="mt-6 max-w-md text-lg leading-relaxed text-[#0b2233]/80">{text}</p>
+          <p data-c-p className="mt-5 max-w-md text-lg leading-relaxed text-[#0b2233]/80">{text}</p>
 
-          <div className="mt-8 flex flex-wrap items-center gap-3">
+          <div className="mt-6 flex flex-wrap items-center gap-3">
             <Link href={href} className="gb-cta group relative inline-flex items-center gap-3 overflow-hidden rounded-full bg-[linear-gradient(110deg,#0a3a7a,#15504f)] py-2 pl-6 pr-2 text-sm font-extrabold uppercase tracking-wide text-white shadow-[0_18px_36px_-14px_rgba(10,58,122,0.75)] transition-transform duration-500 hover:-translate-y-1">
               <span aria-hidden className="gb-cta-shine pointer-events-none absolute inset-y-0 left-0 w-1/3" />
               <span className="relative">{cta}</span>
@@ -606,7 +606,7 @@ export function Collage({ tag, lines, text, cta, href, web, shots, mark, links }
         </div>
 
         {/* laptop on a sunlit disc: the website scrolls inside the screen, chips orbit it */}
-        <div data-gb-stage className="relative mx-auto w-full max-w-2xl">
+        <div data-gb-stage className="relative mx-auto w-full max-w-[48rem]">
           <span aria-hidden className="gb-sun absolute left-1/2 top-1/2 aspect-square w-[92%] -translate-x-1/2 -translate-y-1/2 rounded-full" />
           <span aria-hidden className="absolute left-1/2 top-1/2 aspect-square w-[104%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#15504f]/10" />
           <span aria-hidden className="gb-spin absolute left-1/2 top-1/2 aspect-square w-[80%] rounded-full border border-dashed border-[#ff6a00]/30" />

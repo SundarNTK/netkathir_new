@@ -20,7 +20,7 @@ export default function ProHero() {
           <EcosystemArt className="eco-desk pointer-events-none relative hidden w-[117%] lg:-ml-[12%] lg:block" />
         </div>
 
-        <div className="absolute bottom-8 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 font-mono text-[0.65rem] tracking-[0.3em] text-ink/40">
+        <div className="absolute bottom-8 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 font-mono text-[0.65rem] tracking-[0.3em] text-ink/40 lg:flex">
           SCROLL
           <span className="float block h-12 w-px bg-gradient-to-b from-cyan via-violet to-transparent" />
         </div>
