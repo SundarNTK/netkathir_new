@@ -639,7 +639,7 @@ export default function AICore({ palette, mobile }: { palette: RobotPalette; mob
     // ---- entrance clock (held while the intro plays; /?robotAt=N freezes it for checking poses)
     frames.current += 1;
     const introOn = (window as unknown as { __nkIntro?: string }).__nkIntro === "playing";
-    const sceneWarm = !!(window as unknown as { __nkWarm?: boolean }).__nkWarm || !!(window as unknown as { __nkSceneReady?: boolean }).__nkSceneReady;
+    const sceneWarm = !!(window as unknown as { __nkWarmFirst?: boolean }).__nkWarmFirst || !!(window as unknown as { __nkWarm?: boolean }).__nkWarm || !!(window as unknown as { __nkSceneReady?: boolean }).__nkSceneReady;
     if (pinAt.current !== null) en.current = pinAt.current;
     // the entrance waits until every 3D object has been built (the loader is still up), so it never plays through that work
     else if (!introOn && (sceneWarm || !!(window as unknown as { __nkLoaderOff?: boolean }).__nkLoaderOff || performance.now() > 6500)) {

@@ -29,17 +29,29 @@ function finishWarm() {
   (window as unknown as { __nkWarm?: boolean }).__nkWarm = true;
   window.dispatchEvent(new Event("nk:scene-warm"));
 }
+const sleep = (ms: number) => new Promise<void>((r) => window.setTimeout(r, ms));
 async function pumpWarm() {
   if (warm.running) return;
   warm.running = true;
   while (warm.queue.length) {
     const job = warm.queue.shift()!;
+    // The first job is the visitor's own page, so the loader only waits for that one. The rest are built afterwards, one at a
+    // time, in quiet moments: never while the intro plays or the robot makes its entrance, and never during a click.
+    if (warm.done > 0) {
+      while ((window as unknown as { __nkIntro?: string }).__nkIntro === "playing") await sleep(300);
+      await sleep(warm.done === 1 ? 4500 : 700);
+      await new Promise<void>((r) => ((window as unknown as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 50)))(() => r(), { timeout: 1500 }));
+    }
     try {
       await job();
     } catch {
       /* a failed warm-up just means that object builds lazily later */
     }
     warm.done++;
+    if (warm.done === 1) {
+      (window as unknown as { __nkWarmFirst?: boolean }).__nkWarmFirst = true;
+      window.dispatchEvent(new Event("nk:scene-first"));
+    }
     window.dispatchEvent(new CustomEvent("nk:scene-progress", { detail: warm.done / Math.max(1, warm.total) }));
   }
   warm.running = false;

@@ -369,8 +369,8 @@ export default function Effects() {
           },
         });
       };
-      const w = window as unknown as { __nkWarm?: boolean };
-      if (first && !reduce && !w.__nkWarm) {
+      const w = window as unknown as { __nkWarmFirst?: boolean };
+      if (first && !reduce && !w.__nkWarmFirst) {
         // First visit: the 3D scene is still being built and compiled behind the loader. Lifting it after a fixed second showed the
         // robot and the page stuttering through that work, so it stays up until the scene reports ready (4.5s at most).
         const t0 = performance.now();
@@ -378,14 +378,14 @@ export default function Effects() {
         const go = () => {
           if (lifted) return;
           lifted = true;
-          window.removeEventListener("nk:scene-warm", go);
+          window.removeEventListener("nk:scene-first", go);
           window.clearTimeout(cap);
           lift(Math.max(0.05, minHold - (performance.now() - t0) / 1000));
         };
         const cap = window.setTimeout(go, 4500);
-        window.addEventListener("nk:scene-warm", go);
+        window.addEventListener("nk:scene-first", go);
         loaderCleanup = () => {
-          window.removeEventListener("nk:scene-warm", go);
+          window.removeEventListener("nk:scene-first", go);
           window.clearTimeout(cap);
         };
       } else lift(minHold);

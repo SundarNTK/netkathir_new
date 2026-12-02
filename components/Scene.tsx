@@ -340,7 +340,7 @@ function World({ mobile, reduced }: { mobile: boolean; reduced: boolean }) {
   useFrame((state, d) => {
     // the loader waits for this: every 3D object has been built, compiled and drawn once, so nothing hitches afterwards
     // (a safety net releases it anyway if some device is very slow)
-    if (!frames.current && ((window as unknown as { __nkWarm?: boolean }).__nkWarm || state.clock.elapsedTime > 20)) {
+    if (!frames.current && ((window as unknown as { __nkWarm?: boolean }).__nkWarm || (window as unknown as { __nkWarmFirst?: boolean }).__nkWarmFirst || state.clock.elapsedTime > 9)) {
       frames.current = 1;
       (window as unknown as { __nkSceneReady?: boolean }).__nkSceneReady = true;
       window.dispatchEvent(new Event("nk:scene-ready"));
@@ -455,12 +455,9 @@ export default function Scene() {
   const [warmed, setWarmed] = useState(() => typeof window !== "undefined" && !!(window as unknown as { __nkWarm?: boolean }).__nkWarm);
   useEffect(() => {
     const f = () => setWarmed(true);
+    // the canvas must keep drawing until EVERY object is built (nk:scene-warm), not just the first one (nk:scene-ready)
     window.addEventListener("nk:scene-warm", f);
-    window.addEventListener("nk:scene-ready", f);
-    return () => {
-      window.removeEventListener("nk:scene-warm", f);
-      window.removeEventListener("nk:scene-ready", f);
-    };
+    return () => window.removeEventListener("nk:scene-warm", f);
   }, []);
   useEffect(() => {
     const sleep = () => {

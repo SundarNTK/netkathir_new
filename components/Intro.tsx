@@ -362,7 +362,7 @@ export default function Intro() {
         });
       };
       Promise.all(tasks).then(() => window.setTimeout(finish, Math.max(0, 1100 - (performance.now() - started))));
-      window.setTimeout(finish, 22000); // never hold the visitor longer than this (the 3D warm-up has its own 20s safety net)
+      window.setTimeout(finish, 9000); // never hold the visitor longer than this (the 3D warm-up has its own 9s safety net)
     }
 
     return () => {

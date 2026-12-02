@@ -245,26 +245,27 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
             </ol>
 
             {/* content */}
-            <div className="absolute bottom-0 left-0 top-16 w-[60%]">
+            <div className="absolute bottom-0 left-0 top-[5.4rem] w-[60%]">
               {areas.map((a, gi) => (
-                <div key={a.name} data-sr-g className="absolute inset-0 flex flex-col justify-center px-8 pt-8 lg:px-12" style={{ color: a.ink }}>
+                <div key={a.name} data-sr-g className="sr-g absolute inset-0 flex flex-col px-8 pt-1 lg:px-12" style={{ color: a.ink }}>
                   {/* oversized ghost number behind the content */}
                   <span data-sr-a aria-hidden className="pointer-events-none absolute right-6 top-6 select-none font-display text-[clamp(8rem,15vw,13rem)] font-bold leading-none text-transparent lg:right-10" style={{ WebkitTextStroke: `2px ${hexA(a.accent, 0.22)}` }}>0{gi + 1}</span>
 
+                  <div className="my-auto">
                   <div data-sr-a className="relative flex items-center gap-3">
-                    <span className="grid h-11 w-11 place-items-center rounded-2xl text-white shadow-[0_12px_24px_-12px_var(--acc)]" style={{ background: a.accent, ["--acc" as string]: a.accent }}>
+                    <span className="sr-ico grid h-11 w-11 place-items-center rounded-2xl text-white shadow-[0_12px_24px_-12px_var(--acc)]" style={{ background: a.accent, ["--acc" as string]: a.accent }}>
                       <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={AREA_ICONS[gi]} /></svg>
                     </span>
                     <span className="rounded-full px-3 py-1 font-mono text-[0.66rem] font-bold uppercase tracking-[0.25em]" style={{ background: hexA(a.accent, 0.14), color: a.ink === "#ecfdf5" ? a.accent : a.accent }}>{a.items.length} services</span>
                   </div>
-                  <h3 data-sr-a className="relative mt-4 font-display text-[clamp(2rem,3.9vw,3.6rem)] leading-[0.98]">{a.name}</h3>
-                  <span data-sr-a aria-hidden className="relative mt-4 block h-[3px] w-16 rounded-full" style={{ background: `linear-gradient(90deg, ${a.accent}, transparent)` }} />
-                  <p data-sr-a className="relative mt-4 max-w-md text-[0.95rem] opacity-80">{a.blurb}</p>
+                  <h3 data-sr-a className="sr-title relative mt-4 font-display text-[clamp(1.7rem,min(3.9vw,6.2vh),3.6rem)] leading-[0.98]">{a.name}</h3>
+                  <span data-sr-a aria-hidden className="sr-rule relative mt-4 block h-[3px] w-16 rounded-full" style={{ background: `linear-gradient(90deg, ${a.accent}, transparent)` }} />
+                  <p data-sr-a className="sr-blurb relative mt-4 max-w-md text-[0.95rem] opacity-80">{a.blurb}</p>
 
                   {/* the services: tidy rows with a check disc in the area's accent */}
-                  <ul className="relative mt-5 grid max-w-2xl grid-cols-1 gap-2 xl:grid-cols-2">
+                  <ul className="sr-list relative mt-5 grid max-w-2xl grid-cols-1 gap-2 xl:grid-cols-2">
                     {a.items.map((s) => (
-                      <li key={s} data-sr-x className="flex items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-[0.84rem] font-medium leading-snug" style={{ background: hexA(a.ink, 0.05), boxShadow: `inset 0 0 0 1px ${hexA(a.ink, 0.08)}` }}>
+                      <li key={s} data-sr-x className="sr-li flex items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-[0.84rem] font-medium leading-snug" style={{ background: hexA(a.ink, 0.05), boxShadow: `inset 0 0 0 1px ${hexA(a.ink, 0.08)}` }}>
                         <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full text-white" style={{ background: a.accent }}>
                           <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 13l4 4L19 7" /></svg>
                         </span>
@@ -274,13 +275,14 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
                   </ul>
 
                   {/* tools and technologies, each with its mark */}
-                  <p data-sr-a className="relative mt-5 font-mono text-[0.6rem] font-bold uppercase tracking-[0.3em] opacity-55">Tools &amp; technologies</p>
+                  <p data-sr-a className="sr-toolslabel relative mt-5 font-mono text-[0.6rem] font-bold uppercase tracking-[0.3em] opacity-55">Tools &amp; technologies</p>
                   <div className="relative mt-2 flex flex-wrap gap-2">
                     {a.tags.map((t) => (
                       <TechChip key={t} name={t} data-sr-t="" />
                     ))}
                   </div>
                   <Link data-sr-a href={contactHref({ service: AREA_SERVICE[a.name], message: `I'd like to discuss your ${a.name} services.` })} className="btn btn-solid relative mt-6 w-fit">Discuss this →</Link>
+                  </div>
                 </div>
               ))}
             </div>
