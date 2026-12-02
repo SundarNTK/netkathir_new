@@ -1411,3 +1411,23 @@ body:has(.nf404) nextjs-portal { display: none !important; }
 .ps-fadeout { opacity: calc(1 - var(--t)); }
 .pr-ring { stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--t)); }
 .pr-stage { opacity: calc(0.4 + 0.6 * var(--t)); transform: scale(calc(0.95 + 0.05 * var(--t))); box-shadow: 0 calc(10px + var(--t) * 24px) calc(18px + var(--t) * 26px) -18px color-mix(in srgb, var(--tc) calc(var(--t) * 55%), rgba(10, 36, 23, 0.3)); }
+
+/* About hero art (components/AboutArt.tsx) */
+@keyframes ab-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -9px; } }
+@keyframes ab-flow { to { stroke-dashoffset: -6; } }
+@keyframes ab-ping { 0% { transform: scale(1); opacity: 0.8; } 100% { transform: scale(1.9); opacity: 0; } }
+@keyframes ab-spin { to { transform: rotate(360deg); } }
+@keyframes ab-breathe { 0%, 100% { transform: scale(1); opacity: 0.85; } 50% { transform: scale(1.08); opacity: 1; } }
+.ab-card { animation: ab-bob 6s ease-in-out infinite; transition: box-shadow 0.4s ease; }
+.ab-card:hover { box-shadow: 0 26px 46px -22px color-mix(in srgb, var(--c) 55%, rgba(20, 83, 45, 0.5)); }
+.ab-flow { stroke-dasharray: 1.4 2.2; animation: ab-flow 1.4s linear infinite; }
+.ab-ping { animation: ab-ping 2.8s ease-out infinite; }
+.ab-orbit { animation: ab-spin 60s linear infinite; }
+.ab-glow { animation: ab-breathe 7s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .ab-card, .ab-flow, .ab-ping, .ab-orbit, .ab-glow { animation: none; } }
+.ab-ring { background: conic-gradient(from var(--lgx-a), transparent 0deg, #22c55e 90deg, #fde68a 160deg, transparent 230deg); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px)); mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px)); animation: lgx-turn 5s linear infinite; }
+.ab-accent { background: linear-gradient(90deg, var(--c), color-mix(in srgb, var(--c) 30%, #fde68a)); transform-origin: left; animation: ab-accent 6s ease-in-out infinite; }
+@keyframes ab-accent { 0%, 100% { transform: scaleX(0.25); } 50% { transform: scaleX(1); } }
+.ab-shine { background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.7), transparent); transform: translateX(-140%) skewX(-18deg); animation: ab-shine 6s ease-in-out infinite; }
+@keyframes ab-shine { 0%, 60% { transform: translateX(-140%) skewX(-18deg); } 100% { transform: translateX(440%) skewX(-18deg); } }
+@media (prefers-reduced-motion: reduce) { .ab-ring, .ab-accent, .ab-shine { animation: none; } }

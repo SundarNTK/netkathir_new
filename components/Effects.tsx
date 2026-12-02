@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -52,6 +52,7 @@ export default function Effects() {
     pathRef.current = path;
   }, [path]);
   const curtain = useRef<HTMLDivElement>(null);
+  const label = NAV.find((n) => n.href === path)?.label ?? "Netkathir";
   const dot = useRef<HTMLDivElement>(null);
   const ring = useRef<HTMLDivElement>(null);
   const lenisRef = useRef<Lenis | null>(null);
@@ -139,33 +140,6 @@ export default function Effects() {
   const slowTimer = useRef(0);
   const navTok = useRef(0);
   const firstRun = useRef(true);
-  const playCover = useCallback((label: string, withStrips: boolean) => {
-    const nm = document.querySelector<HTMLElement>(".pt-name");
-    const mk = document.querySelector<HTMLElement>(".pt-mark");
-    if (nm) nm.innerHTML = label.split("").map((c) => `<span class="pt-ch inline-block">${c === " " ? "&nbsp;" : c}</span>`).join("");
-    if (mk) mk.textContent = label;
-    gsap.killTweensOf(".pt-strip, .pt-center, .pt-plate, .pt-ch, .pt-tx, .pt-bar, .pt-mark, .pt-ring, .pt-spark");
-    gsap.set(".pt-center", { opacity: 0, scale: 1, visibility: "visible" }); // visibility was left hidden by the previous exit
-    gsap.set(".pt-plate", { scale: 0.3, rotate: -200, opacity: 0 });
-    gsap.set(".pt-ch", { yPercent: 120, rotateX: -80, opacity: 0, transformPerspective: 600 });
-    gsap.set(".pt-tx", { y: 14, opacity: 0 });
-    gsap.set(".pt-bar", { scaleX: 0 });
-    gsap.set(".pt-ring", { scale: 0.4, opacity: 0 });
-    gsap.set(".pt-mark", { xPercent: 10, opacity: 0 });
-    gsap.set(".pt-spark", { y: 0, opacity: 0 });
-    if (withStrips) {
-      gsap.fromTo(".pt-strip", { yPercent: (i) => (i % 2 ? 100 : -100) }, { yPercent: 0, duration: 0.6, ease: "power4.inOut", stagger: { each: 0.045, from: "center" } });
-    }
-    const d = withStrips ? 0.32 : 0.05;
-    gsap.to(".pt-center", { opacity: 1, duration: 0.15, delay: d });
-    gsap.to(".pt-mark", { xPercent: -10, opacity: 1, duration: 1.6, delay: d, ease: "power2.out" });
-    gsap.to(".pt-plate", { scale: 1, rotate: 0, opacity: 1, duration: 0.7, delay: d, ease: "back.out(1.6)" });
-    gsap.fromTo(".pt-ring", { scale: 0.4, opacity: 0.8 }, { scale: 3.4, opacity: 0, duration: 1.3, delay: d + 0.1, ease: "power2.out", stagger: 0.28 });
-    gsap.to(".pt-tx", { y: 0, opacity: 1, duration: 0.4, delay: d + 0.2, stagger: 0.1, ease: "power3.out" });
-    gsap.to(".pt-ch", { yPercent: 0, rotateX: 0, opacity: 1, duration: 0.55, delay: d + 0.25, stagger: 0.035, ease: "back.out(1.5)" });
-    gsap.to(".pt-bar", { scaleX: 1, duration: 0.9, delay: d + 0.15, ease: "power2.inOut" });
-    gsap.fromTo(".pt-spark", { y: 20, opacity: 0 }, { y: -120, opacity: 1, duration: 1.1, delay: d + 0.1, ease: "power1.out", stagger: { each: 0.05, from: "random" }, onComplete: () => gsap.to(".pt-spark", { opacity: 0, duration: 0.2 }) });
-  }, []);
 
   // Page transition: intercept internal links, cover the screen, then navigate
   useEffect(() => {
@@ -346,31 +320,22 @@ export default function Effects() {
     if (introPlaying) {
       gsap.set("#main", { opacity: 0 });
       gsap.set(curtain.current, { autoAlpha: 0 });
-    } else if (viaClick.current || first) {
+    } else if ((viaClick.current || first) && !reduce) {
       gsap.set("#main", { opacity: 0 });
-      gsap.set(curtain.current, { autoAlpha: 1 });
-      if (first && !reduce) playCover(NAV.find((n) => n.href === path)?.label ?? "Netkathir", false);
-      const minHold = reduce ? 0 : viaClick.current ? 0.2 : 0.9;
+      const minHold = viaClick.current ? 0.2 : 0.9;
+      const curtainEl = curtain.current;
       const lift = (hold: number) => {
         // the robot's entrance begins as the curtain starts to open, so the two always line up
         window.setTimeout(() => ((window as unknown as { __nkLoaderOff?: boolean }).__nkLoaderOff = true), Math.max(0, hold - 0.05) * 1000);
-        gsap.to(".pt-center", { opacity: 0, scale: 1.18, duration: 0.4, delay: Math.max(0, hold - 0.1), ease: "power2.in" });
-        gsap.to(".pt-strip", {
-          yPercent: (i) => (i % 2 ? 100 : -100),
-          duration: reduce ? 0 : 0.7,
-          ease: "power4.inOut",
-          stagger: { each: 0.05, from: "edges" },
-          delay: hold,
-          overwrite: "auto",
-          onComplete: () => {
-            gsap.set(curtain.current, { autoAlpha: 0 });
-            gsap.set(".pt-center", { opacity: 0, scale: 1 });
-            viaClick.current = false;
-          },
-        });
+        // opening and its cleanup are CSS (a class), so the lift is smooth even if the main thread is busy
+        window.setTimeout(() => curtainEl?.classList.add("pt-lift"), hold * 1000);
+        window.setTimeout(() => {
+          document.documentElement.classList.remove("nk-first");
+          viaClick.current = false;
+        }, hold * 1000 + 1300);
       };
       const w = window as unknown as { __nkWarmFirst?: boolean };
-      if (first && !reduce && !w.__nkWarmFirst) {
+      if (first && !w.__nkWarmFirst) {
         // First visit: the 3D scene is still being built and compiled behind the loader. Lifting it after a fixed second showed the
         // robot and the page stuttering through that work, so it stays up until the scene reports ready (4.5s at most).
         const t0 = performance.now();
@@ -721,34 +686,39 @@ export default function Effects() {
 
   return (
     <>
-      <div ref={curtain} className="fixed inset-0 z-[95] pointer-events-none flex" style={{ visibility: "hidden", opacity: 0 }}>
+      <div ref={curtain} aria-hidden className="pt-curtain pointer-events-none fixed inset-0 z-[95] flex">
         {[0, 1, 2, 3, 4, 5, 6].map((i) => (
-          <div key={i} className="pt-strip relative h-full flex-1 overflow-hidden bg-[linear-gradient(180deg,#03231a_0%,#064e2b_55%,#0b6b3a_100%)]">
-            <span aria-hidden className="absolute inset-y-0 right-0 w-px bg-gradient-to-b from-transparent via-[#fde68a]/70 to-transparent" />
-            <span aria-hidden className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#eab308]/25 to-transparent" />
+          <div key={i} className="pt-strip relative h-full flex-1 overflow-hidden bg-[linear-gradient(180deg,#03231a_0%,#064e2b_55%,#0b6b3a_100%)]" style={{ ["--sy" as string]: i % 2 ? "100%" : "-100%", ["--sd" as string]: `${Math.min(i, 6 - i) * 0.05}s` }}>
+            <span className="absolute inset-y-0 right-0 w-px bg-gradient-to-b from-transparent via-[#fde68a]/70 to-transparent" />
+            <span className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#eab308]/25 to-transparent" />
           </div>
         ))}
-        <div className="pt-center absolute inset-0 flex flex-col items-center justify-center overflow-hidden opacity-0">
-          <p aria-hidden className="pt-mark pointer-events-none absolute left-0 top-1/2 -translate-y-1/2 whitespace-nowrap font-display text-[clamp(8rem,26vw,24rem)] font-semibold leading-none text-white/[0.06] opacity-0">Netkathir</p>
-          <div aria-hidden className="absolute h-[34rem] w-[34rem] rounded-full bg-[radial-gradient(circle,rgba(250,204,21,0.26),rgba(34,197,94,0.16)_45%,transparent_70%)]" />
-          {[0, 1, 2].map((n) => (
-            <span key={n} aria-hidden className="pt-ring absolute h-44 w-44 rounded-full border-2 border-[#fde68a]/70 opacity-0 shadow-[0_0_24px_rgba(250,204,21,0.45)]" />
-          ))}
-          {Array.from({ length: 18 }, (_, n) => (
-            <span key={n} aria-hidden className="pt-spark absolute h-1.5 w-1.5 rounded-full bg-[#fde68a] opacity-0 shadow-[0_0_10px_#facc15]" style={{ left: `${30 + ((n * 37) % 40)}%`, top: `${48 + ((n * 13) % 18)}%` }} />
+        <div className="pt-center absolute inset-0 flex flex-col items-center justify-center overflow-hidden">
+          <p className="pt-mark pointer-events-none absolute left-0 top-1/2 -translate-y-1/2 whitespace-nowrap font-display text-[clamp(8rem,26vw,24rem)] font-semibold leading-none text-white/[0.06]">{label}</p>
+          <div className="absolute h-[34rem] w-[34rem] rounded-full bg-[radial-gradient(circle,rgba(250,204,21,0.26),rgba(34,197,94,0.16)_45%,transparent_70%)]" />
+          {[0, 1].map((n) => (
+            <span key={n} className="pt-ring absolute h-44 w-44 rounded-full border-2 border-[#fde68a]/60" style={{ animationDelay: `${0.5 + n * 0.9}s` }} />
           ))}
           <div className="pt-plate relative grid h-32 w-32 place-items-center">
-            <span aria-hidden className="absolute -inset-2 rounded-full [animation:nk-spin_1.4s_linear_infinite]" style={{ background: "conic-gradient(from 0deg, transparent 0deg, #fde68a 90deg, #22c55e 200deg, transparent 280deg)", WebkitMask: "radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px))", mask: "radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px))" }} />
-            <span aria-hidden className="absolute -inset-5 rounded-full border border-dashed border-[#fde68a]/40 [animation:nk-spin_9s_linear_infinite_reverse]" />
-            <span className="relative grid h-28 w-28 place-items-center rounded-full bg-white shadow-[0_0_60px_rgba(250,204,21,0.55)]">
+            <svg viewBox="0 0 100 100" className="pt-spin absolute -inset-2 h-[calc(100%+1rem)] w-[calc(100%+1rem)]" fill="none">
+              <defs>
+                <linearGradient id="pt-g" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stopColor="#fde68a" />
+                  <stop offset="1" stopColor="#22c55e" />
+                </linearGradient>
+              </defs>
+              <circle cx="50" cy="50" r="47" stroke="url(#pt-g)" strokeWidth="3" strokeLinecap="round" strokeDasharray="170 126" />
+            </svg>
+            <span className="pt-spin-rev absolute -inset-5 rounded-full border border-dashed border-[#fde68a]/40" />
+            <span className="relative grid h-28 w-28 place-items-center rounded-full bg-white">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/images/brand/netkathir-emblem.webp" alt="" className="h-[5.2rem] w-[5.2rem] object-contain" />
             </span>
           </div>
           <p className="pt-tx relative mt-7 font-mono text-[0.68rem] uppercase tracking-[0.45em] text-[#bbf7d0]">Now opening</p>
-          <p className="pt-name relative mt-1 flex overflow-hidden px-2 pb-2 font-display text-5xl tracking-tight text-white [text-shadow:0_0_40px_rgba(134,239,172,0.5)] md:text-7xl">Netkathir</p>
+          <p className="pt-name relative mt-1 px-2 pb-2 font-display text-5xl tracking-tight text-white md:text-7xl">{label}</p>
           <span className="pt-tx relative mt-5 block h-[3px] w-60 overflow-hidden rounded bg-white/15">
-            <span className="pt-bar absolute inset-0 origin-left bg-gradient-to-r from-[#22c55e] via-[#fde68a] to-[#eab308]" style={{ transform: "scaleX(0)" }} />
+            <span className="pt-bar absolute inset-0 origin-left bg-gradient-to-r from-[#22c55e] via-[#fde68a] to-[#eab308]" />
           </span>
         </div>
       </div>

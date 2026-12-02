@@ -675,3 +675,31 @@ main {
 }
 .wm-twinkle { animation: wm-twinkle 4.8s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .wm-twinkle { animation: none; } }
+
+/* ── first-visit curtain ("Now opening"): pure CSS, on screen from the first paint, animated off the main thread ── */
+.pt-curtain { visibility: hidden; opacity: 0; contain: layout paint; }
+html.nk-first .pt-curtain { visibility: visible; opacity: 1; animation: pt-failsafe 0.01s linear 14s forwards; }
+@keyframes pt-failsafe { to { visibility: hidden; opacity: 0; } }
+.pt-strip { will-change: transform; transition: transform 0.7s cubic-bezier(0.76, 0, 0.24, 1) var(--sd, 0s); }
+.pt-curtain.pt-lift .pt-strip { transform: translate3d(0, var(--sy, -100%), 0); }
+.pt-center { transition: opacity 0.35s ease, transform 0.55s ease; }
+.pt-curtain.pt-lift .pt-center { opacity: 0; transform: scale(1.12); }
+@keyframes pt-pop { from { opacity: 0; transform: scale(0.6) rotate(-120deg); } to { opacity: 1; transform: none; } }
+@keyframes pt-rise { from { opacity: 0; transform: translate3d(0, 14px, 0); } to { opacity: 1; transform: none; } }
+@keyframes pt-bar { from { transform: scaleX(0); } to { transform: scaleX(0.92); } }
+@keyframes pt-ring { 0% { transform: scale(0.5); opacity: 0.7; } 100% { transform: scale(3); opacity: 0; } }
+@keyframes pt-spin { to { transform: rotate(360deg); } }
+@keyframes pt-mark { from { transform: translate3d(6%, -50%, 0); } to { transform: translate3d(-6%, -50%, 0); } }
+.pt-plate, .pt-tx, .pt-name, .pt-bar, .pt-mark { opacity: 0; }
+html.nk-first .pt-plate { animation: pt-pop 0.7s cubic-bezier(0.34, 1.4, 0.64, 1) 0.05s both; }
+html.nk-first .pt-tx { animation: pt-rise 0.5s ease 0.25s both; }
+html.nk-first .pt-name { animation: pt-rise 0.6s ease 0.3s both; }
+html.nk-first .pt-bar { animation: pt-bar 3.4s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both; }
+html.nk-first .pt-mark { animation: pt-spark-in 0.4s ease 0.1s both, pt-mark 3s ease-out 0.1s both; }
+@keyframes pt-spark-in { to { opacity: 1; } }
+.pt-ring { opacity: 0; }
+html.nk-first .pt-ring { animation: pt-ring 2.2s ease-out infinite; }
+html.nk-first .pt-spin { animation: pt-spin 1.4s linear infinite; }
+.pt-spin-rev { animation: none; }
+html.nk-first .pt-spin-rev { animation: pt-spin 9s linear infinite reverse; }
+@media (prefers-reduced-motion: reduce) { .pt-curtain { display: none; } }

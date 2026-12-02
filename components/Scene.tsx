@@ -4,7 +4,7 @@
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Environment, Lightformer, PerformanceMonitor } from "@react-three/drei";
 import AICore from "./AICore";
-import { Articles, Chip, Devices, Globe, ContactScene, Presence, Workbench } from "./Hero3D";
+import { Articles, Chip, Devices, ContactScene, Presence, Workbench } from "./Hero3D";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
@@ -13,7 +13,7 @@ type Stage = { x: number; y: number; s: number; pal: [string, string, string] };
 
 /** Per-route stage: the AI core slides, scales and re-colours as you navigate. */
 // pages whose hero leaves room for the 3D object on phones (PageHero `room`)
-const MOBILE_3D = new Set(["/", "/about", "/contact"]);
+const MOBILE_3D = new Set(["/", "/contact"]);
 
 /** sub-pages use their section's 3D stage (an article at /blogs/<slug> looks like /blogs) */
 const sectionOf = (p: string) => (p.startsWith("/blogs/") || p === "/privacy-policy" || p === "/terms-and-conditions" ? "/blogs" : p); // legal pages are plain reading pages: they borrow the calm blog stage (no 3D object)
@@ -34,7 +34,7 @@ const VARIANT: Record<string, "core" | "services" | "none" | "chip" | "globe" | 
   "/projects": "none",
   "/products": "none",
   "/blogs": "none",
-  "/about": "globe",
+  "/about": "none",
   "/contact": "mail",
 };
 
@@ -414,9 +414,6 @@ function World({ mobile, reduced }: { mobile: boolean; reduced: boolean }) {
         </Presence>
         <Presence active={variant === "chip"} warm={!mobile}>
           <Chip palette={shared} />
-        </Presence>
-        <Presence active={variant === "globe"} warm>
-          <Globe palette={shared} />
         </Presence>
         <Presence active={variant === "devices"} warm={!mobile}>
           <Devices palette={shared} />

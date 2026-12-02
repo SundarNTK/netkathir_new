@@ -1,6 +1,6 @@
 import Live from "./Live";
 
-type Photo = { src: string; year: string; cap: string };
+type Photo = { src: string; year: string; cap: string; /** where the square crop is centred (CSS object-position) */ pos?: string };
 
 /** A scatter of taped polaroids that tell the story in three snapshots. They float gently and straighten when you point at one. */
 export default function Story({ photos }: { photos: [Photo, Photo, Photo] }) {
@@ -11,7 +11,7 @@ export default function Story({ photos }: { photos: [Photo, Photo, Photo] }) {
           <span className="pol-tape" aria-hidden />
           <div className="pol-img">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={p.src} alt={p.cap} loading="lazy" decoding="async" />
+            <img src={p.src} alt={p.cap} loading="lazy" decoding="async" style={p.pos ? { objectPosition: p.pos } : undefined} />
           </div>
           <figcaption>
             <b>{p.year}</b>

@@ -1,4 +1,5 @@
 import PageHero from "@/components/PageHero";
+import AboutArt from "@/components/AboutArt";
 import Story from "@/components/Story";
 import StatCards from "@/components/StatCards";
 import ValueRows from "@/components/ValueRows";
@@ -18,6 +19,7 @@ export default function About() {
         sub="Founded 2015 · Trusted by clients worldwide."
         image={IMAGES.heroes.about}
         room
+        art={<AboutArt />}
       />
 
       <section className="py-10 md:py-14">
@@ -42,7 +44,7 @@ export default function About() {
               photos={[
                 { src: "/images/contact/puducherry.jpg", year: "2015", cap: "Founded in Puducherry, India" },
                 { src: "/images/contact/dubai.jpg", year: "2019", cap: "Incorporated, reaching the Gulf" },
-                { src: IMAGES.heroes.about, year: "TODAY", cap: "50+ people, eight countries" },
+                { src: IMAGES.heroes.about, year: "TODAY", cap: "50+ people, eight countries", pos: "70% 50%" },
               ]}
             />
           </div>

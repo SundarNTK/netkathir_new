@@ -1,8 +1,11 @@
+import type { ReactNode } from "react";
+
 export default function PageHero({
   kicker,
   title,
   sub,
   room,
+  art,
 }: {
   kicker: string;
   title: string;
@@ -10,11 +13,15 @@ export default function PageHero({
   image?: string;
   /** Keep the right side clear for the 3D scene. */
   room?: boolean;
+  /** a decorative visual for the right side (phones: above the title); used instead of the page's 3D object */
+  art?: ReactNode;
 }) {
   return (
     <section className={room ? "relative pb-8 pt-[5.5rem] lg:flex lg:min-h-[62vh] lg:items-end lg:pb-12 lg:pt-32" : "relative pt-28 pb-8"}>
       {/* phones: the page's 3D object stands in this space above the title */}
-      {room && <div data-robot-slot className="h-[min(32vh,15rem)] lg:hidden" aria-hidden />}
+      {room && !art && <div data-robot-slot className="h-[min(32vh,15rem)] lg:hidden" aria-hidden />}
+      {art && <div className="mb-6 mt-5 px-5 lg:hidden">{art}</div>}
+      {art && <div className="pointer-events-none absolute right-[max(1.5rem,calc((100vw-80rem)/2+1.5rem))] top-[max(19.5rem,calc(50%+2rem))] hidden w-[min(32.5rem,40vw)] -translate-y-1/2 lg:block">{art}</div>}
       <div className="relative mx-auto w-full max-w-7xl px-5 sm:px-6">
         <p
           className="nk-up inline-flex items-center gap-2 rounded-full border border-white bg-white/70 px-4 py-1.5 text-sm font-semibold text-ice shadow-[0_10px_30px_-14px_rgba(22,101,52,0.5)] backdrop-blur-xl mb-4 sm:mb-5"
