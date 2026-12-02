@@ -646,13 +646,14 @@ export default function AICore({ palette, mobile }: { palette: RobotPalette; mob
       // The first part of the clock faces the robot away. Starting there made it flash its
       // back, then whip around. Begin at the turn-in so the wave plays straight through.
       if (en.current === 0) en.current = 1.55;
-      en.current += Math.min(d, 1 / 60);
+      // real time: capped only so one long frame cannot leap the story (a 1/60 cap made the intro slow motion below 60 fps)
+      en.current += Math.min(d, 0.05);
     }
     const E = en.current;
     const sg = (a: number, b: number) => sstep(a, b, E);
 
     // ---- intro: nothing shows until the entrance starts, then the robot drops onto the pedestal and settles
-    const rev = E <= 0 ? 0 : clamp01((E - 1.55) / 0.85);
+    const rev = E <= 0 ? 0 : clamp01((E - 1.55) / 0.7);
     const dropE = 1 - Math.pow(1 - rev, 3);
     robot.current.visible = rev > 0.001;
     robot.current.position.y = 1.1 * (1 - dropE);
@@ -660,14 +661,14 @@ export default function AICore({ palette, mobile }: { palette: RobotPalette; mob
 
     // ---- story: turn in, wave "Hii!", raise the globe and keep it in hand (standing)
     const rIn = sg(0.2, 1.7);
-    const wave = back(clamp01((E - 1.5) / 0.65)) * (1 - sg(3.95, 4.6));
+    const wave = back(clamp01((E - 1.5) / 0.55)) * (1 - sg(2.75, 3.25));
     const waveW = clamp01(wave);
-    const env = sg(1.85, 2.25) * (1 - sg(3.55, 3.95));
+    const env = sg(1.8, 2.1) * (1 - sg(2.45, 2.85));
     const wph = E * 11;
-    const hold = sg(4.0, 4.85);
-    const gl = clamp01((E - 4.85) / 0.9);
+    const hold = sg(2.7, 3.45);
+    const gl = clamp01((E - 3.4) / 0.7);
     // after the globe appears the robot studies it for a moment, then starts following the cursor
-    const follow = sg(7.3, 8.4);
+    const follow = sg(5.2, 6.2);
     const gaze = gl * (1 - follow);
 
     // ---- pokes and hover: ray from the camera through the mouse into the robot's hit-boxes
@@ -717,7 +718,7 @@ export default function AICore({ palette, mobile }: { palette: RobotPalette; mob
 
     // ---- body: turn in, follow the cursor, giggle shake
     const shake = rk === "giggle" ? Math.sin(ra * 40) * 0.06 * (1 - ra / 1.7) : 0;
-    const turn = Math.min(d, 1 / 60);
+    const turn = Math.min(d, 1 / 30);
     const targetY = -0.05 + e * 0.3 + fx0 * 0.75 + (1 - rIn) * 3.0 - 0.22 * gaze; // leans its body a little toward the globe
     // The bind pose is the back view. Snapping the first frames onto the entrance pose
     // avoids sitting on that back view before the ease catches up.
@@ -825,7 +826,7 @@ export default function AICore({ palette, mobile }: { palette: RobotPalette; mob
 
     // ---- "Hii!" bubble
     if (bubble.current) {
-      const k = Math.max(0.001, back(clamp01((E - 1.75) / 0.45)) * (1 - sg(3.85, 4.25)));
+      const k = Math.max(0.001, back(clamp01((E - 1.7) / 0.4)) * (1 - sg(2.65, 3.0)));
       bubble.current.scale.setScalar(k);
       bubble.current.visible = k > 0.01;
       // the bubble's tail tip (at its lower left) sits just above the waving hand; it eases along with the wave

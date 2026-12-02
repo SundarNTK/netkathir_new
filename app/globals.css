@@ -703,3 +703,9 @@ html.nk-first .pt-spin { animation: pt-spin 1.4s linear infinite; }
 .pt-spin-rev { animation: none; }
 html.nk-first .pt-spin-rev { animation: pt-spin 9s linear infinite reverse; }
 @media (prefers-reduced-motion: reduce) { .pt-curtain { display: none; } }
+
+/* one shared page-entrance: every page's label, title, subtitle, keyword strip and first scene use it with a rising --d, so a page
+   always arrives as a single, evenly spaced sequence (transform + opacity only, no blur, so it is cheap in Safari too) */
+@keyframes pg-in { from { opacity: 0; transform: translate3d(0, 22px, 0); } to { opacity: 1; transform: none; } }
+.pg-in { animation: pg-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: var(--d, 0s); }
+@media (prefers-reduced-motion: reduce) { .pg-in { animation: none; } }

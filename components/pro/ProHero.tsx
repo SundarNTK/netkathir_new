@@ -1,0 +1,30 @@
+import HomeHeroCopy from "@/components/HomeHeroCopy";
+import EcosystemArt from "./EcosystemArt";
+
+/**
+ * The Home hero for the preview page: the left column is the same component the current Home uses, so the text, badge and buttons are
+ * identical; only the right-hand visual changes (the AI technology ecosystem instead of the 3D robot). To adopt it on `/`, render this
+ * in place of the hero section in app/page.tsx.
+ */
+export default function ProHero() {
+  return (
+    <section className="relative">
+      <div className="relative flex min-h-screen flex-col justify-start overflow-hidden pb-12 pt-28 lg:h-screen lg:flex-row lg:items-center lg:justify-center lg:pb-10 lg:pt-24">
+        {/* one symmetric container: the same margin on the left of the text and the right of the artwork */}
+        <div className="relative mx-auto w-full max-w-[103rem] px-6 lg:grid lg:grid-cols-[minmax(0,35rem)_minmax(0,1fr)] lg:items-center lg:gap-10 lg:px-[clamp(2rem,6vw,6rem)]">
+          <div className="relative z-10">
+            {/* phones: the artwork stands under the title, where the robot used to */}
+            <HomeHeroCopy mobileSlot={<EcosystemArt className="mx-auto my-5 w-[min(100%,34rem)] lg:hidden" />} />
+          </div>
+          {/* desktop: the artwork fills the right column and leans a little into the gap, so it is as big as the room allows */}
+          <EcosystemArt className="eco-desk pointer-events-none relative hidden w-[117%] lg:-ml-[12%] lg:block" />
+        </div>
+
+        <div className="absolute bottom-8 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 font-mono text-[0.65rem] tracking-[0.3em] text-ink/40">
+          SCROLL
+          <span className="float block h-12 w-px bg-gradient-to-b from-cyan via-violet to-transparent" />
+        </div>
+      </div>
+    </section>
+  );
+}

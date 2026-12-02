@@ -89,7 +89,7 @@ const win = (a: number, b: number, extra?: Record<string, string | number>) => (
 
 function Frame({ from, to, note, children, tone = "#16a34a", stripRef }: { from: string; to: string; note: string; children: ReactNode; tone?: string; stripRef: React.RefObject<HTMLDivElement | null>; caps: Cap[]; capRef: React.RefObject<HTMLParagraphElement | null> }) {
   return (
-    <div data-nolift data-ps-scene className="ps-scene relative mx-auto my-6 w-full max-w-7xl px-4 sm:px-6">
+    <div data-nolift data-ps-scene className="ps-scene pg-in relative mx-auto my-6 w-full max-w-7xl px-4 sm:px-6" style={{ ["--d" as string]: "0.28s" }}>
       <div ref={stripRef} className="ps sticky top-[max(5.5rem,calc(50vh-15rem))] z-10 overflow-hidden rounded-[2rem] border border-[#14532d]/10 bg-[linear-gradient(135deg,#ffffff_0%,#f3fbf6_55%,#fefce8_100%)] px-4 pb-5 pt-5 shadow-[0_40px_90px_-60px_rgba(20,83,45,0.7)] sm:px-8 sm:pt-7" style={{ ["--tone" as string]: tone }}>
         <span aria-hidden className="pointer-events-none absolute inset-0 opacity-50 [background-image:radial-gradient(rgba(22,163,74,0.12)_1px,transparent_1.2px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_at_50%_50%,#000,transparent_75%)]" />
         {/* scroll progress hairline along the top edge */}
@@ -191,111 +191,6 @@ export function PipelineStrip({ from, to, note }: { from: string; to: string; no
             </div>
           );
         })}
-      </div>
-    </Frame>
-  );
-}
-
-/* ───────────────────────── Products: the launch stage ───────────────────────── */
-
-const LAUNCH = [
-  { n: "GoByt", d: "City discovery & travel", c: "#15504f", c2: "#ff6a00" },
-  { n: "Garage Bill", d: "Wrenches to Wallets", c: "#0284c7", c2: "#f59e0b" },
-  { n: "HRMS", d: "People operations, simplified", c: "#7c3aed", c2: "#ec4899" },
-  { n: "Coolie", d: "Something new is on its way", c: "#94a3b8", c2: "#cbd5e1", soon: true },
-];
-
-const BUILD_CAPS: Cap[] = [{ at: 0, k: "", t: "" }];
-
-/** Products: a launch stage. One big app window builds for each product in turn (grey wireframe → its own colours → Live) while the product list beside it tracks progress. */
-export function AssembleStrip({ from, to, note }: { from: string; to: string; note: string }) {
-  const cap = useRef<HTMLParagraphElement>(null);
-  const ref = useScrub<HTMLDivElement>(undefined, BUILD_CAPS, cap);
-  const live = LAUNCH.filter((p) => !p.soon);
-  const slot = 0.3; // each live product's share of the scroll
-  const a0 = (i: number) => 0.04 + i * slot;
-  return (
-    <Frame from={from} to={to} note={note} stripRef={ref} caps={BUILD_CAPS} capRef={cap}>
-      <div className="grid items-stretch gap-4 sm:grid-cols-[1.2fr_1fr] sm:gap-5">
-        {/* the stage */}
-        <div className="relative h-[14.5rem] overflow-hidden rounded-2xl border border-[#0a2417]/[0.07] bg-[linear-gradient(160deg,#f4fbf7,#eef6f2)] sm:h-[17.5rem]">
-          <span aria-hidden className="ps-blueprint pointer-events-none absolute inset-0 [background-image:linear-gradient(rgba(14,116,144,0.12)_1px,transparent_1px),linear-gradient(90deg,rgba(14,116,144,0.12)_1px,transparent_1px)] [background-size:20px_20px]" />
-          {live.map((p, i) => {
-            const a = a0(i);
-            const b = a + slot;
-            return (
-              <div key={p.n} className="ps-t ps-fade absolute inset-0 grid place-items-center p-3 sm:p-5" style={win(a, a + 0.05)}>
-                <div className={`${i < live.length - 1 ? "ps-t ps-fadeout" : ""} w-full max-w-md`} style={i < live.length - 1 ? win(b - 0.02, b + 0.04) : undefined}>
-                  <div className="ps-t pr-stage overflow-hidden rounded-2xl border border-[#0a2417]/[0.08] bg-white" style={{ ...win(a + 0.02, a + 0.2), ["--tc" as string]: p.c, ["--tc2" as string]: p.c2 }}>
-                    <div className="flex items-center gap-1.5 border-b border-[#0a2417]/[0.06] bg-[#f6f8f7] px-3 py-2">
-                      {[0, 1, 2].map((k) => <span key={k} className="h-2 w-2 rounded-full bg-[#0a2417]/15" />)}
-                      <span className="pr-bar2 ml-2 h-2 w-24 rounded-full" />
-                      <span className="relative ml-auto h-5 w-16">
-                        <span className="pr-pill-a absolute right-0 rounded-full bg-[#eef2ef] px-2 py-0.5 font-mono text-[0.5rem] font-bold uppercase tracking-[0.2em] text-[#0a2417]/55">Prototype</span>
-                        <span className="pr-pill-b absolute right-0 inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[0.5rem] font-bold uppercase tracking-[0.2em] text-white" style={{ background: p.c }}>
-                          <span className="pr-livedot h-1.5 w-1.5 rounded-full bg-white" />
-                          Live
-                        </span>
-                      </span>
-                    </div>
-                    <div className="grid grid-cols-[3.2rem_1fr] gap-2.5 p-3 sm:grid-cols-[4.2rem_1fr]">
-                      <div className="space-y-1.5 rounded-lg bg-[#f3f7f5] p-1.5">
-                        {[0, 1, 2, 3].map((k) => <span key={k} className="pr-bar block h-2 rounded-full" style={{ width: `${[90, 70, 80, 60][k]}%`, opacity: 0.7 }} />)}
-                      </div>
-                      <div className="space-y-2">
-                        <span className="pr-bar block h-6 rounded-lg" />
-                        <div className="grid grid-cols-3 gap-1.5">
-                          <span className="pr-bar2 block h-9 rounded-lg" />
-                          <span className="pr-bar block h-9 rounded-lg opacity-80" />
-                          <span className="pr-bar2 block h-9 rounded-lg opacity-70" />
-                        </div>
-                        <svg viewBox="0 0 240 46" className="block h-10 w-full sm:h-12" fill="none" aria-hidden>
-                          <path d="M2 38 L40 28 L78 33 L116 16 L154 22 L192 8 L238 13" stroke={p.c} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" pathLength={1} className="ps-draw" />
-                        </svg>
-                      </div>
-                    </div>
-                  </div>
-                  <p className="mt-2 text-center font-display text-lg font-semibold text-[#0a2417]">{p.n}</p>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* the product list: each row fills a progress ring while its app builds, then ticks */}
-        <ul className="flex flex-col justify-between gap-2.5">
-          {LAUNCH.map((p, i) => {
-            const a = a0(i);
-            const b = a + slot;
-            return (
-              <li key={p.n} className={`relative flex flex-1 items-center gap-3 overflow-hidden rounded-2xl bg-white px-3 py-2.5 ring-1 ${p.soon ? "pr-soon ring-[#64748b]/25" : "ring-[#0a2417]/[0.07]"}`} style={{ ["--tc" as string]: p.c }}>
-                {!p.soon && (
-                  <span aria-hidden className="ps-t ps-fade absolute inset-0" style={win(a, a + 0.05)}>
-                    <span className="ps-t ps-fadeout absolute inset-0" style={{ ...win(b - 0.02, b + 0.04), background: `linear-gradient(90deg, color-mix(in srgb, ${p.c} 12%, transparent), transparent)`, boxShadow: `inset 3px 0 0 ${p.c}` }} />
-                  </span>
-                )}
-                <span className="relative grid h-11 w-11 shrink-0 place-items-center">
-                  <svg viewBox="0 0 40 40" className="absolute inset-0 h-full w-full -rotate-90" fill="none" aria-hidden>
-                    <circle cx="20" cy="20" r="17" stroke="rgba(10,36,23,0.08)" strokeWidth="3.5" />
-                    {!p.soon && <circle className="ps-t pr-ring" cx="20" cy="20" r="17" stroke={p.c} strokeWidth="3.5" strokeLinecap="round" pathLength={1} style={win(a + 0.02, b)} />}
-                  </svg>
-                  <span className="relative font-display text-sm font-bold" style={{ color: p.soon ? "#94a3b8" : p.c }}>{p.n[0]}</span>
-                </span>
-                <span className="relative min-w-0 flex-1">
-                  <span className="block truncate font-display text-[1.02rem] font-semibold leading-tight text-[#0a2417]">{p.n}</span>
-                  <span className="block truncate text-[0.74rem] text-[#0a2417]/55">{p.d}</span>
-                </span>
-                {p.soon ? (
-                  <span className="relative shrink-0 rounded-full border border-dashed border-[#64748b]/50 px-2.5 py-0.5 font-mono text-[0.54rem] font-bold uppercase tracking-[0.2em] text-[#64748b]">Soon</span>
-                ) : (
-                  <span className="ps-t ps-pop relative grid h-6 w-6 shrink-0 place-items-center rounded-full text-white" style={{ ...win(b - 0.03, b + 0.03), background: p.c }}>
-                    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 13l4 4L19 7" /></svg>
-                  </span>
-                )}
-              </li>
-            );
-          })}
-        </ul>
       </div>
     </Frame>
   );

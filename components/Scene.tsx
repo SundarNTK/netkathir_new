@@ -35,6 +35,7 @@ const VARIANT: Record<string, "core" | "services" | "none" | "chip" | "globe" | 
   "/products": "none",
   "/blogs": "none",
   "/about": "none",
+  "/home-v2": "none", // the preview hero has its own artwork: the shared canvas stays idle there
   "/contact": "mail",
 };
 

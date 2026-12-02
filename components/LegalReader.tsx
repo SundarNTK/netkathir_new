@@ -64,6 +64,7 @@ export default function LegalReader({ items }: { items: Item[] }) {
 
     let active = -1;
     let raf = 0;
+    let lastP = "";
     const setActive = (i: number) => {
       if (i === active) return;
       active = i;
@@ -78,46 +79,81 @@ export default function LegalReader({ items }: { items: Item[] }) {
       if (chipRow && chip) chipRow.scrollTo({ left: chip.offsetLeft - chipRow.clientWidth / 2 + chip.clientWidth / 2, behavior: reduce ? "auto" : "smooth" });
     };
 
+    // ── geometry is measured here, not while scrolling ──
+    // offsetTop chain = layout position, which ignores the entrance transforms (getBoundingClientRect includes them, and would
+    // also force a layout every time a CSS variable had been written just before it: that was a ~2s cost over one read-through)
+    const docTop = (n: HTMLElement | null) => {
+      let y = 0;
+      for (; n; n = n.offsetParent as HTMLElement | null) y += n.offsetTop;
+      return y;
+    };
+    let heroTop = 0;
+    let heroH = 1;
+    let marqueeTop = 0;
+    let geo: { top: number; h: number }[] = [];
+    let drawTops: number[] = [];
+    const measure = () => {
+      if (hero) {
+        heroTop = docTop(hero);
+        heroH = hero.offsetHeight;
+      }
+      geo = chapters.map((c) => ({ top: docTop(c), h: c.offsetHeight }));
+      drawTops = draws.map((d) => docTop(d));
+      if (marquee) marqueeTop = docTop(marquee.parentElement as HTMLElement);
+    };
+    measure();
+    // a value is only written when it changes: most chapters are far off screen, where every variable sits clamped
+    const put = (el: HTMLElement, name: string, v: string) => {
+      if (el.dataset[name] === v) return;
+      el.dataset[name] = v;
+      el.style.setProperty(`--${name}`, v);
+    };
+
     const update = () => {
       raf = 0;
       const vh = window.innerHeight;
-      if (hero) {
-        const r = hero.getBoundingClientRect();
-        hero.style.setProperty("--hp", clamp(-r.top / Math.max(1, r.height * 0.85)).toFixed(3));
-      }
+      const y = window.scrollY;
+      if (hero) put(hero, "hp", clamp((y - heroTop) / Math.max(1, heroH * 0.85)).toFixed(3));
       const line = vh * 0.38;
       let cur = 0;
       let firstTop = 0;
       let lastBottom = 0;
       chapters.forEach((c, i) => {
-        const r = c.getBoundingClientRect();
-        if (i === 0) firstTop = r.top;
-        if (i === chapters.length - 1) lastBottom = r.bottom;
-        if (r.top <= line) cur = i;
+        const top = geo[i].top - y;
+        const h = geo[i].h;
+        if (i === 0) firstTop = top;
+        if (i === chapters.length - 1) lastBottom = top + h;
+        if (top <= line) cur = i;
         if (!reduce) {
-          c.style.setProperty("--c", clamp((r.top + r.height / 2 - vh / 2) / (vh / 2 + r.height / 2), -1, 1).toFixed(3));
-          c.style.setProperty("--draw", clamp((vh * 0.92 - r.top) / (vh * 0.45)).toFixed(3));
+          put(c, "c", clamp((top + h / 2 - vh / 2) / (vh / 2 + h / 2), -1, 1).toFixed(3));
+          put(c, "draw", clamp((vh * 0.92 - top) / (vh * 0.45)).toFixed(3));
         }
       });
       // at the very bottom of the page the last (short) chapter can never reach the reading line
       const doc = document.scrollingElement || document.documentElement;
-      if (window.scrollY + vh >= doc.scrollHeight - 4) cur = chapters.length - 1;
+      if (y + vh >= doc.scrollHeight - 4) cur = chapters.length - 1;
       setActive(cur);
 
       // reading progress: from the first chapter reaching the reading line to the last one fully read
       const span = Math.max(1, lastBottom - firstTop - vh * 0.62);
       const p = clamp((line - firstTop) / span);
-      rings.forEach((r) => (r.style.strokeDashoffset = (1 - p).toFixed(4)));
-      pcts.forEach((t) => (t.textContent = `${Math.round(p * 100)}%`));
-      bars.forEach((b) => (b.style.transform = `scaleX(${p.toFixed(4)})`));
+      const pr = p.toFixed(3);
+      if (pr !== lastP) {
+        lastP = pr;
+        const pct = `${Math.round(p * 100)}%`;
+        rings.forEach((r) => (r.style.strokeDashoffset = (1 - p).toFixed(4)));
+        pcts.forEach((t) => (t.textContent = pct));
+        bars.forEach((b) => (b.style.transform = `scaleX(${p.toFixed(4)})`));
+      }
       // the phone pill shows while the chapters are on screen
       pillEl.toggleAttribute("data-on", firstTop < vh * 0.6 && lastBottom > vh * 0.4);
 
       if (!reduce) {
-        draws.forEach((d) => d.style.setProperty("--draw", clamp((vh * 0.95 - d.getBoundingClientRect().top) / (vh * 0.4)).toFixed(3)));
+        draws.forEach((d, i) => put(d, "draw", clamp((vh * 0.95 - (drawTops[i] - y)) / (vh * 0.4)).toFixed(3)));
         if (marquee) {
-          const r = marquee.getBoundingClientRect();
-          marquee.style.setProperty("--mq", `${((r.top - vh) * 0.35).toFixed(1)}px`);
+          const t = marqueeTop - y;
+          // only while it can be seen: it is a drift, so off screen there is nothing to update
+          if (t > -vh * 1.5 && t < vh * 2.5) put(marquee, "mq", `${((t - vh) * 0.35).toFixed(0)}px`);
         }
       }
     };
@@ -146,11 +182,19 @@ export default function LegalReader({ items }: { items: Item[] }) {
     root.addEventListener("click", onClick);
     update();
     window.addEventListener("scroll", kick, { passive: true });
-    window.addEventListener("resize", kick);
+    const remeasure = () => {
+      measure();
+      kick();
+    };
+    window.addEventListener("resize", remeasure);
+    // fonts, images and the entrance transitions settle the page height: measure again when the document changes size
+    const ro = new ResizeObserver(remeasure);
+    ro.observe(document.body);
     return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", remeasure);
       root.removeEventListener("click", onClick);
       window.removeEventListener("scroll", kick);
-      window.removeEventListener("resize", kick);
       cancelAnimationFrame(raf);
       io?.disconnect();
       root.classList.remove("lgx-js");

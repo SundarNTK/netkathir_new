@@ -136,7 +136,7 @@ export function Presence({ active, warm: doWarm = true, children }: { active: bo
     if (!g) return;
     // One long frame used to leap most of the scale and spin. Stepping at most one
     // frame keeps the entrance continuous through that hitch.
-    const d = Math.min(dt, 1 / 60);
+    const d = Math.min(dt, 1 / 30);
     const s = THREE.MathUtils.damp(g.scale.x, active ? 1 : 0, 6, d);
     g.scale.setScalar(Math.max(s, 0.0001));
     const warming = warmFrames.current > 0;

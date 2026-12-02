@@ -42,6 +42,21 @@ export function TechChip({ name, ...rest }: { name: string } & React.HTMLAttribu
   );
 }
 
+/** one vivid gradient per discipline, chosen to stand out on that panel's own background */
+const AREA_PAL: [string, string][] = [
+  ["#7c3aed", "#d946ef"], // AI & GenAI: violet → magenta, on mint
+  ["#ea580c", "#f59e0b"], // Enterprise: orange → amber, on cream
+  ["#0ea5e9", "#6366f1"], // Cloud & DevOps: sky → indigo, on aqua
+  ["#facc15", "#fb923c"], // Transformation: gold → orange, on deep green
+];
+/** the panel's own icon per discipline (different from the tab's): robot, server stack, DevOps loop, rocket */
+const AREA_HERO_ICONS = [
+  "M12 3v3M8 6h8a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3zM9.5 12h.01M14.5 12h.01M9 15.5h6M3 11v3M21 11v3",
+  "M4 5h16v5H4zM4 14h16v5H4zM7.5 7.5h.01M7.5 16.5h.01M11 7.5h6M11 16.5h6",
+  "M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4zm0 0c2 2.67 4 4 6 4a4 4 0 1 0 0-8c-2 0-4 1.33-6 4z",
+  "M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09zM12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2zM9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5",
+];
+
 const hexA = (hex: string, a: number) => `${hex}${Math.round(a * 255).toString(16).padStart(2, "0")}`;
 
 export function ServiceReveal({ areas }: { areas: Area[] }) {
@@ -225,11 +240,12 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
             {/* step tabs with progress lines */}
             <ol className="absolute left-0 top-0 z-30 flex w-[60%] gap-3 px-8 pt-7 lg:px-12">
               {areas.map((a, i) => (
-                <li key={a.name} data-sr-i data-on="0" className="group min-w-0 flex-1 opacity-50 transition-opacity duration-500 hover:opacity-90 data-[on='1']:opacity-100" style={{ ["--acc" as string]: a.accent }}>
+                <li key={a.name} data-sr-i data-on="0" className="group min-w-0 flex-1 opacity-50 transition-opacity duration-500 hover:opacity-90 data-[on='1']:opacity-100" style={{ ["--acc" as string]: AREA_PAL[i][0], ["--acc2" as string]: AREA_PAL[i][1] }}>
                   <button type="button" onClick={() => goTo.current(i)} aria-label={`Go to ${a.name}`} className="block w-full cursor-pointer pointer-events-auto text-left">
                     <span className="flex min-w-0 items-center gap-2">
-                      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-current/10 transition-all duration-500 group-data-[on='1']:scale-110 group-data-[on='1']:bg-[var(--acc)] group-data-[on='1']:text-white group-data-[on='1']:shadow-[0_8px_16px_-8px_var(--acc)]">
-                        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={AREA_ICONS[i]} /></svg>
+                      <span className="sr-tabico relative grid h-8 w-8 shrink-0 place-items-center rounded-xl">
+                        <span aria-hidden className="sr-tabring absolute -inset-[3px] rounded-[0.9rem]" />
+                        <svg viewBox="0 0 24 24" className="sr-tabsvg relative h-[1.1rem] w-[1.1rem]" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={AREA_ICONS[i]} /></svg>
                       </span>
                       <span className="min-w-0 leading-tight">
                         <span className="block font-mono text-[0.58rem] font-bold uppercase tracking-widest opacity-60">0{i + 1}</span>
@@ -253,10 +269,11 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
 
                   <div className="my-auto">
                   <div data-sr-a className="relative flex items-center gap-3">
-                    <span className="sr-ico grid h-11 w-11 place-items-center rounded-2xl text-white shadow-[0_12px_24px_-12px_var(--acc)]" style={{ background: a.accent, ["--acc" as string]: a.accent }}>
-                      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={AREA_ICONS[gi]} /></svg>
+                    <span className="sr-ico sr-hero relative grid h-[3.1rem] w-[3.1rem] place-items-center rounded-2xl text-white" style={{ ["--acc" as string]: AREA_PAL[gi][0], ["--acc2" as string]: AREA_PAL[gi][1] }}>
+                      <span aria-hidden className="sr-orbit absolute -inset-[7px] rounded-[1.2rem]"><span className="absolute left-1/2 top-0 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: AREA_PAL[gi][1], boxShadow: `0 0 10px ${AREA_PAL[gi][1]}` }} /></span>
+                      <svg viewBox="0 0 24 24" className="sr-herosvg relative h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={AREA_HERO_ICONS[gi]} /></svg>
                     </span>
-                    <span className="rounded-full px-3 py-1 font-mono text-[0.66rem] font-bold uppercase tracking-[0.25em]" style={{ background: hexA(a.accent, 0.14), color: a.ink === "#ecfdf5" ? a.accent : a.accent }}>{a.items.length} services</span>
+                    <span className="rounded-full px-3 py-1 font-mono text-[0.66rem] font-bold uppercase tracking-[0.25em]" style={{ background: hexA(AREA_PAL[gi][0], 0.14), color: a.ink === "#ecfdf5" ? "#fde68a" : AREA_PAL[gi][0] }}>{a.items.length} services</span>
                   </div>
                   <h3 data-sr-a className="sr-title relative mt-4 font-display text-[clamp(1.7rem,min(3.9vw,6.2vh),3.6rem)] leading-[0.98]">{a.name}</h3>
                   <span data-sr-a aria-hidden className="sr-rule relative mt-4 block h-[3px] w-16 rounded-full" style={{ background: `linear-gradient(90deg, ${a.accent}, transparent)` }} />
@@ -298,8 +315,8 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
               <img src={a.image} alt="" className="h-40 w-full object-cover object-center" />
               <div className="p-5">
                 <p className="flex items-center gap-2 font-mono text-xs font-bold" style={{ color: a.accent }}>
-                  <span className="grid h-7 w-7 place-items-center rounded-lg text-white" style={{ background: a.accent }}>
-                    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={AREA_ICONS[i]} /></svg>
+                  <span className="sr-ico relative grid h-9 w-9 place-items-center rounded-xl text-white" style={{ ["--acc" as string]: AREA_PAL[i][0], ["--acc2" as string]: AREA_PAL[i][1] }}>
+                    <svg viewBox="0 0 24 24" className="sr-herosvg h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={AREA_HERO_ICONS[i]} /></svg>
                   </span>
                   0{i + 1} · {a.items.length} services
                 </p>
@@ -342,7 +359,7 @@ const GB_CHIPS = [
  * GoByt's website inside a laptop. The capture is a full page (taller than any screen),
  * so the display is a 16:10 window and the page scrolls through it.
  */
-export function GobytLaptop({ src, alt }: { src: string; alt: string }) {
+export function GobytLaptop({ src, alt, wide = false }: { src: string; alt: string; wide?: boolean }) {
   const frame = useRef<HTMLDivElement>(null);
   const page = useRef<HTMLDivElement>(null);
 
@@ -351,6 +368,12 @@ export function GobytLaptop({ src, alt }: { src: string; alt: string }) {
     const pageEl = page.current;
     if (!frameEl || !pageEl) return;
     const fit = () => {
+      if (wide) {
+        // a wide dashboard fills the screen's height and pans sideways to show the rest
+        const extra = pageEl.offsetWidth - frameEl.clientWidth;
+        if (extra > 8) frameEl.style.setProperty("--gb-pan", `${extra}px`);
+        return;
+      }
       const extra = pageEl.offsetHeight - frameEl.clientHeight;
       if (extra > 8) frameEl.style.setProperty("--gb-scroll", `${extra}px`);
     };
@@ -372,7 +395,7 @@ export function GobytLaptop({ src, alt }: { src: string; alt: string }) {
       ro.disconnect();
       io.disconnect();
     };
-  }, []);
+  }, [wide]);
 
   return (
     <div className="gb-laptop-scene" data-gb-laptop>
@@ -381,7 +404,7 @@ export function GobytLaptop({ src, alt }: { src: string; alt: string }) {
           <div className="gb-bezel">
             <span aria-hidden className="gb-cam" />
             <div ref={frame} className="gb-screen">
-              <div ref={page} className="gb-page">
+              <div ref={page} className={`gb-page${wide ? " gb-wide" : ""}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={src} alt={alt} draggable={false} decoding="async" />
               </div>
@@ -409,21 +432,28 @@ export function GobytPhone({ src, alt, k = 0 }: { src: string; alt: string; k?: 
   );
 }
 
-/** Laptop for the website, phones for the app, standing in front of the keyboard so both screens stay visible. */
-export function GobytDevices({ web, shots }: { web: string; shots: string[] }) {
-  const phones = [
-    { src: shots[2] || shots[0], alt: "GoByt itinerary", k: 0, w: "w-[30%]" },
-    { src: shots[0], alt: "GoByt explore", k: 1, w: "w-[36%]", hero: true },
-    { src: shots[1] || shots[0], alt: "GoByt place", k: 2, w: "w-[30%]" },
-  ];
+/** Laptop for the website, phones for the app, standing in front of the keyboard so both screens stay visible.
+    `shots` are the phone screens, the first one in the centre. Two or three phones; `wide` for a wide dashboard capture. */
+export function GobytDevices({ web, shots, name = "GoByt", wide = false }: { web: string; shots: string[]; name?: string; wide?: boolean }) {
+  const three = shots.length >= 3;
+  const phones = three
+    ? [
+        { src: shots[2], alt: `${name} app`, k: 0, w: "w-[30%]" },
+        { src: shots[0], alt: `${name} app`, k: 1, w: "w-[36%]", hero: true },
+        { src: shots[1], alt: `${name} app`, k: 2, w: "w-[30%]" },
+      ]
+    : [
+        { src: shots[0], alt: `${name} app`, k: 0, w: "w-[34%]", hero: true },
+        { src: shots[1] || shots[0], alt: `${name} app`, k: 1, w: "w-[30%]" },
+      ];
   return (
     <div className="gb-devices relative">
       <div className="relative z-10 mx-auto w-[94%]">
-        <GobytLaptop src={web} alt="GoByt website" />
+        <GobytLaptop src={web} alt={`${name} website`} wide={wide} />
       </div>
       <div className="relative z-20 -mt-2 flex items-end justify-center gap-2 px-1 sm:-mt-6 sm:gap-3">
         {phones.map((ph) => (
-          <div key={ph.alt} data-gb-phone className={`${ph.w} ${ph.hero ? "z-10" : "mb-2 sm:mb-3"}`} style={{ ["--k" as string]: ph.k }}>
+          <div key={ph.src} data-gb-phone className={`${ph.w} ${ph.hero ? "z-10" : "mb-2 sm:mb-3"}`} style={{ ["--k" as string]: ph.k }}>
             <GobytPhone src={ph.src} alt={ph.alt} k={ph.k} />
           </div>
         ))}
@@ -442,9 +472,14 @@ export function Collage({ tag, lines, text, cta, href, web, shots, mark, links }
   useEffect(() => {
     const root = sec.current;
     if (!root) return;
-    let mm: gsap.MatchMedia | undefined;
-    let dead = false;
-    // the CSS entrance (pin drops, chips, brand card) starts once the section is actually reached
+    // Hidden "before" states only apply once this is set, so the section is fully readable without JavaScript.
+    root.classList.add("gb-js");
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      root.classList.add("gb-in");
+      return;
+    }
+    // One IntersectionObserver starts a CSS entrance (letters, laptop, phones, pins, chips). Nothing here is tied to the scroll
+    // position any more, so scrolling past this section costs the page nothing.
     const io = new IntersectionObserver(
       (es) => {
         if (es.some((e) => e.isIntersecting)) {
@@ -452,69 +487,41 @@ export function Collage({ tag, lines, text, cta, href, web, shots, mark, links }
           io.disconnect();
         }
       },
-      { rootMargin: "0px 0px -18% 0px" }
+      { rootMargin: "0px 0px -12% 0px" }
     );
     io.observe(root);
-    const id = window.setTimeout(() => {
-    if (dead) return;
-    mm = gsap.matchMedia();
-    mm.add("(prefers-reduced-motion: no-preference)", () => {
-      const st = (trigger: Element) => ({ trigger, start: "top bottom", end: "bottom top", scrub: true });
-      const enter = (trigger: Element, start = "top 80%", end = "top 25%") => ({ trigger, start, end, scrub: true });
-      const q = (x: string) => root.querySelector<HTMLElement>(x);
 
-      // map contours drift; the travel route draws itself with the scroll
-      gsap.fromTo(q("[data-c-topo]"), { yPercent: 6 }, { yPercent: -6, ease: "none", scrollTrigger: st(root) });
-      const route = q("[data-gb-route]") as unknown as SVGPathElement | null;
-      if (route) gsap.fromTo(route, { strokeDashoffset: 1 }, { strokeDashoffset: 0, ease: "none", scrollTrigger: enter(root, "top 75%", "top 10%") });
-
-      // headline: letters rise out of a mask, line by line, tied to the scroll
-      root.querySelectorAll<HTMLElement>("[data-c-line]").forEach((line, i) => {
-        const chs = line.querySelectorAll("[data-c-ch]");
-        gsap.fromTo(chs, { yPercent: 118, rotateX: -75, opacity: 0, transformPerspective: 700 }, { yPercent: 0, rotateX: 0, opacity: 1, stagger: 0.04, ease: "none", scrollTrigger: enter(root, `top ${78 - i * 6}%`, `top ${34 - i * 6}%`) });
-      });
-      const para = q("[data-c-p]");
-      if (para) {
-        para.innerHTML = (para.textContent ?? "").split(/\s+/).map((w) => `<span style="opacity:.3">${w}</span>`).join(" ");
-        gsap.to(para.querySelectorAll("span"), { opacity: 1, stagger: 0.12, ease: "none", scrollTrigger: { trigger: para, start: "top 88%", end: "bottom 55%", scrub: true } });
-      }
-
-      // laptop, then the phones in front of it
-      const laptop = q("[data-gb-laptop]");
-      if (laptop) gsap.fromTo(laptop, { autoAlpha: 0, y: 48 }, { autoAlpha: 1, y: 0, ease: "none", scrollTrigger: enter(root, "top 86%", "top 52%") });
-      root.querySelectorAll<HTMLElement>("[data-gb-phone]").forEach((el, i) => {
-        gsap.fromTo(el, { autoAlpha: 0, y: 56 }, { autoAlpha: 1, y: 0, ease: "none", scrollTrigger: enter(root, `top ${80 - i * 3}%`, `top ${46 - i * 3}%`) });
-      });
-
-      // the phone group leans toward the pointer (desktop pointers only)
-      const tilt = q("[data-gb-tilt]");
-      if (tilt && window.matchMedia("(pointer: fine)").matches) {
-        const rx = gsap.quickTo(tilt, "rotationX", { duration: 0.8, ease: "power3" });
-        const ry = gsap.quickTo(tilt, "rotationY", { duration: 0.8, ease: "power3" });
-        gsap.set(tilt, { transformPerspective: 1200 });
-        const move = (e: PointerEvent) => {
-          const r = tilt.getBoundingClientRect();
-          ry(((e.clientX - (r.left + r.width / 2)) / r.width) * 10);
-          rx(-((e.clientY - (r.top + r.height / 2)) / r.height) * 8);
-        };
-        const leave = () => {
-          rx(0);
-          ry(0);
-        };
-        root.addEventListener("pointermove", move);
-        root.addEventListener("pointerleave", leave);
-        return () => {
-          root.removeEventListener("pointermove", move);
-          root.removeEventListener("pointerleave", leave);
-        };
-      }
-    });
-    }, 220);
+    // the device group leans toward the pointer (desktop pointers only): two CSS variables, written at most once per frame
+    const tilt = root.querySelector<HTMLElement>("[data-gb-tilt]");
+    let raf = 0;
+    let px = 0;
+    let py = 0;
+    const apply = () => {
+      raf = 0;
+      tilt?.style.setProperty("--ry", `${px.toFixed(2)}deg`);
+      tilt?.style.setProperty("--rx", `${py.toFixed(2)}deg`);
+    };
+    const move = (e: PointerEvent) => {
+      if (!tilt) return;
+      const r = tilt.getBoundingClientRect();
+      px = ((e.clientX - (r.left + r.width / 2)) / r.width) * 9;
+      py = -((e.clientY - (r.top + r.height / 2)) / r.height) * 7;
+      if (!raf) raf = requestAnimationFrame(apply);
+    };
+    const leave = () => {
+      px = py = 0;
+      if (!raf) raf = requestAnimationFrame(apply);
+    };
+    const fine = window.matchMedia("(pointer: fine)").matches;
+    if (tilt && fine) {
+      root.addEventListener("pointermove", move, { passive: true });
+      root.addEventListener("pointerleave", leave);
+    }
     return () => {
-      dead = true;
       io.disconnect();
-      window.clearTimeout(id);
-      mm?.revert();
+      cancelAnimationFrame(raf);
+      root.removeEventListener("pointermove", move);
+      root.removeEventListener("pointerleave", leave);
     };
   }, []);
 
@@ -523,7 +530,7 @@ export function Collage({ tag, lines, text, cta, href, web, shots, mark, links }
   return (
     <section ref={sec} data-nolift className="gb relative z-10 -mt-10 overflow-hidden bg-[linear-gradient(160deg,#fff8ef_0%,#fbfaf5_45%,#eef5ff_100%)] pb-20 pt-20 md:pt-28" style={{ borderRadius: "50% 50% 0 0 / 6rem 6rem 0 0" }}>
       {/* map contours */}
-      <svg data-c-topo aria-hidden className="pointer-events-none absolute inset-0 h-[115%] w-full opacity-70" viewBox="0 0 1200 800" fill="none" preserveAspectRatio="none">
+      <svg aria-hidden className="pointer-events-none absolute inset-0 h-[115%] w-full opacity-70" viewBox="0 0 1200 800" fill="none" preserveAspectRatio="none">
         {[0, 1, 2, 3, 4, 5].map((i) => (
           <path key={i} d={`M-50 ${120 + i * 120} C 200 ${40 + i * 120}, 380 ${260 + i * 110}, 620 ${150 + i * 120} S 1000 ${60 + i * 110}, 1260 ${180 + i * 120}`} stroke="#15504f" strokeOpacity=".08" strokeWidth="1.3" />
         ))}
@@ -560,7 +567,7 @@ export function Collage({ tag, lines, text, cta, href, web, shots, mark, links }
             {lines.map((ln, li) => (
               <span key={li} data-c-line className="block overflow-hidden pb-[0.14em]">
                 {ln.split("").map((ch, k) => (
-                  <span key={k} data-c-ch className="inline-block" style={li === 2 ? { color: gbTone(k / Math.max(1, ln.length - 1)) } : undefined}>
+                  <span key={k} data-c-ch className="inline-block" style={{ ["--li" as string]: li, ["--ci" as string]: k, ...(li === 2 ? { color: gbTone(k / Math.max(1, ln.length - 1)) } : {}) }}>
                     {ch === " " ? " " : ch}
                   </span>
                 ))}
@@ -626,7 +633,7 @@ export function Collage({ tag, lines, text, cta, href, web, shots, mark, links }
             </span>
           ))}
 
-          <div data-gb-tilt className="relative z-10 px-1 py-4 sm:px-3" style={{ transformStyle: "preserve-3d" }}>
+          <div data-gb-tilt className="gb-tilt relative z-10 px-1 py-4 sm:px-3">
             <GobytDevices web={web} shots={shots} />
           </div>
 

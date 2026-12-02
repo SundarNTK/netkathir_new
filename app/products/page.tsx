@@ -1,6 +1,7 @@
 import Link from "next/link";
 import PageHero from "@/components/PageHero";
-import { AssembleStrip } from "@/components/PageStrips";
+import LiveProducts from "@/components/LiveProducts";
+import ProductStory from "@/components/ProductStory";
 import Ticker from "@/components/Ticker";
 import Demo from "@/components/Demo";
 import GobytStory from "@/components/GobytStory";
@@ -53,12 +54,13 @@ export default function Products() {
         sub="GoByt, Garage Bill and HRMS — software we design, run and stand behind ourselves."
       />
       <Ticker items={["GoByt", "Garage Bill", "HRMS", "Designed in-house", "Run and supported by Netkathir"]} />
-      <AssembleStrip from="Prototype" to="In production" note="Built in-house. Run by real teams" />
+      <LiveProducts />
 
       <div className="space-y-6 pb-16 md:space-y-10">
         {PRODUCTS.map((p, i) => {
           // GoByt has its own story section in its brand colours
           if (p.name === "GoByt") return <GobytStory key={p.name} />;
+          if (p.name === "Garage Bill" || p.name === "HRMS") return <ProductStory key={p.name} name={p.name} />;
           const site = "site" in p ? p.site : "";
           const play = "play" in p ? p.play : "";
           const logo = "logo" in p && p.logo;
