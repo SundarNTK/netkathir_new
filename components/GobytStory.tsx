@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { PRODUCTS } from "@/lib/data";
 import { contactHref } from "@/lib/contactLink";
-import { PlayStoreIcon } from "./Showcase";
+import { GobytDevices, PlayStoreIcon } from "./Showcase";
 
 const GOBYT = PRODUCTS.find((p) => p.name === "GoByt")!;
 
@@ -39,7 +39,7 @@ const Icon = ({ d, className = "h-5 w-5" }: { d: string; className?: string }) =
 
 /**
  * The GoByt story on /products, in GoByt's own colours (teal #15504f, navy #0a3a7a, lighthouse orange #ff6a00).
- * Motion: the lighthouse beam sweeps the panel; the app screens fan out in 3D; the features are stops on a route
+ * Motion: the lighthouse beam sweeps the panel; the website scrolls inside a laptop; the features are stops on a route
  * that draws itself with the scroll (each pin lights up as the route reaches it); the benefits are tilted postcards.
  * Content is server-rendered and readable without JS — the hidden "before" states only apply once .gbs-js is set.
  */
@@ -175,22 +175,15 @@ export default function GobytStory() {
             </div>
           </div>
 
-          {/* fanned phones */}
-          <div data-gbs className="gbs-fan group/fan relative mx-auto h-[24rem] w-full max-w-[34rem] sm:h-[30rem]">
-            <span aria-hidden className="gb-sun absolute left-1/2 top-1/2 aspect-square w-[95%] -translate-x-1/2 -translate-y-1/2 rounded-full" />
-            <span aria-hidden className="gb-spin absolute left-1/2 top-1/2 aspect-square w-[78%] rounded-full border border-dashed border-[#ff6a00]/30" />
-            {p.shots.map((src, i) => (
-              <span key={src} className="gbs-phone absolute left-1/2 top-1/2 w-[34%]" style={{ ["--i" as string]: i - 1 }}>
-                <span className="gb-float block rounded-[1.6rem] bg-[#0b1b2b] p-[5px] shadow-[0_34px_60px_-24px_rgba(10,58,122,0.6)]" style={{ ["--k" as string]: i }}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={src} alt={`${p.name} in use`} loading="lazy" className="block h-auto w-full rounded-[1.3rem]" />
-                </span>
-              </span>
-            ))}
+          {/* the website, scrolling inside a laptop */}
+          <div data-gbs className="gbs-fan relative mx-auto w-full max-w-[40rem]">
+            <span aria-hidden className="gb-sun absolute left-1/2 top-[42%] aspect-square w-[88%] -translate-x-1/2 -translate-y-1/2 rounded-full" />
+            <span aria-hidden className="gb-spin absolute left-1/2 top-[42%] aspect-square w-[72%] rounded-full border border-dashed border-[#ff6a00]/30" />
+            <GobytDevices web={p.web} shots={p.shots} />
             {[
-              { x: "8%", y: "22%", c: "#15504f", k: 0 },
-              { x: "92%", y: "30%", c: "#ff6a00", k: 1 },
-              { x: "84%", y: "88%", c: "#0a3a7a", k: 2 },
+              { x: "4%", y: "10%", c: "#15504f", k: 0 },
+              { x: "96%", y: "16%", c: "#ff6a00", k: 1 },
+              { x: "90%", y: "78%", c: "#0a3a7a", k: 2 },
             ].map((pin) => (
               <span key={pin.k} aria-hidden className="gbs-pin absolute z-20" style={{ left: pin.x, top: pin.y, ["--k" as string]: pin.k }}>
                 <svg viewBox="0 0 24 30" className="h-9 w-7 drop-shadow-[0_8px_8px_rgba(0,0,0,0.25)]">

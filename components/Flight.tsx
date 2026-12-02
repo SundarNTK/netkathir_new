@@ -322,8 +322,8 @@ export function FlyAnywhere({ lead, items, mark, caption }: { lead: string; item
         <div data-mark aria-hidden className="pointer-events-none absolute left-0 top-1/2 -translate-y-1/2 whitespace-nowrap font-display text-[clamp(9rem,26vw,24rem)] font-semibold leading-none text-white/[0.05]">
           {mark}
         </div>
-        <div className="relative mx-auto flex h-[72vh] max-h-[52rem] max-w-7xl md:h-screen flex-col items-center justify-center px-6">
-          <p className="mb-8 font-mono text-xs uppercase tracking-[0.3em] text-[#86efac]">{caption ?? "Our reach"}</p>
+        <div className="relative mx-auto flex h-[72vh] max-h-[52rem] max-w-7xl flex-col items-center justify-center px-6 pb-16 md:h-screen md:pb-0">
+          <p className="mb-5 font-mono text-xs uppercase tracking-[0.3em] text-[#86efac] md:mb-8">{caption ?? "Our reach"}</p>
           <div className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-8">
             <p className="text-right font-display text-[clamp(1.2rem,3.4vw,3rem)] leading-tight">{lead}</p>
             <div className="flex items-center gap-2">
@@ -331,15 +331,15 @@ export function FlyAnywhere({ lead, items, mark, caption }: { lead: string; item
               <PlaneIcon className="h-7 w-7 sm:h-10 sm:w-10" />
               <span className="hidden h-px w-12 bg-gradient-to-r from-[#86efac] to-transparent sm:block md:w-24" />
             </div>
-            <div className="relative h-[calc(var(--rows,7)*3.5rem)] overflow-hidden [--rows:7]" style={{ height: "24.5rem", maskImage: "linear-gradient(transparent, #000 30%, #000 70%, transparent)", WebkitMaskImage: "linear-gradient(transparent, #000 30%, #000 70%, transparent)" }}>
-              <ul data-list className="absolute inset-x-0 top-[10.5rem] will-change-transform">
+            <div className="relative h-[10.5rem] overflow-hidden sm:h-[17.5rem] md:h-[24.5rem]" style={{ maskImage: "linear-gradient(transparent, #000 22%, #000 78%, transparent)", WebkitMaskImage: "linear-gradient(transparent, #000 22%, #000 78%, transparent)" }}>
+              <ul data-list className="absolute inset-x-0 top-[3.5rem] will-change-transform sm:top-[7rem] md:top-[10.5rem]">
                 {items.map((it) => (
                   <li key={it} data-li className="flex h-14 items-center font-display text-[clamp(1.1rem,3vw,2.6rem)] leading-none will-change-transform">{it}</li>
                 ))}
               </ul>
             </div>
           </div>
-          <p data-now className="mt-10 font-mono text-xs tracking-[0.3em] text-white/50">01 / 01</p>
+          <p data-now className="mt-6 shrink-0 font-mono text-xs tracking-[0.3em] text-white/70 md:mt-10">01 / 01</p>
         </div>
       </section>
     </div>

@@ -234,8 +234,8 @@ export default function Home() {
         text="A city discovery and travel app for places, activities, events and food — starting with Pondicherry. Designed, run and supported by Netkathir."
         cta="See GoByt"
         href="/products#gobyt"
-        main="/images/gobyt/explore.jpg"
-        floats={["/images/gobyt/place.jpg", "/images/gobyt/itinerary.jpg"]}
+        web="/images/gobyt/gobyt_web_image.webp"
+        shots={["/images/gobyt/explore.jpg", "/images/gobyt/place.jpg", "/images/gobyt/itinerary.jpg"]}
         mark="/gobyt_logo_full_without_text.webp"
         links={[
           { label: "gobyt.in", href: "https://www.gobyt.in/", icon: "web" },

@@ -330,20 +330,106 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
   );
 }
 
-/* the categories GoByt covers (from its product description), floating round the phones */
+/* the categories GoByt covers, floating around the laptop */
 const GB_CHIPS = [
-  { label: "Places", d: "M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21zm0-9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z", c: "#15504f", pos: "left-[-4%] top-[14%]" },
-  { label: "Activities", d: "M13 2L4 14h7l-1 8 9-12h-7l1-8z", c: "#ff6a00", pos: "right-[-5%] top-[6%]" },
-  { label: "Events", d: "M4 6h16v14H4V6zm0 4h16M8 3v4m8-4v4", c: "#0a3a7a", pos: "right-[-7%] top-[58%]" },
-  { label: "Food", d: "M6 3v8a3 3 0 0 0 6 0V3M9 3v18M17 3c-2 2-2 6 0 8v10", c: "#15504f", pos: "left-[-7%] top-[64%]" },
+  { label: "Places", d: "M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21zm0-9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z", c: "#15504f", pos: "left-[-4%] top-[8%]" },
+  { label: "Activities", d: "M13 2L4 14h7l-1 8 9-12h-7l1-8z", c: "#ff6a00", pos: "right-[-4%] top-[4%]" },
+  { label: "Events", d: "M4 6h16v14H4V6zm0 4h16M8 3v4m8-4v4", c: "#0a3a7a", pos: "right-[-2%] bottom-[18%]" },
+  { label: "Food", d: "M6 3v8a3 3 0 0 0 6 0V3M9 3v18M17 3c-2 2-2 6 0 8v10", c: "#15504f", pos: "left-[-2%] bottom-[22%]" },
 ];
+
+/**
+ * GoByt's website inside a laptop. The capture is a full page (taller than any screen),
+ * so the display is a 16:10 window and the page scrolls through it.
+ */
+export function GobytLaptop({ src, alt }: { src: string; alt: string }) {
+  const frame = useRef<HTMLDivElement>(null);
+  const page = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const frameEl = frame.current;
+    const pageEl = page.current;
+    if (!frameEl || !pageEl) return;
+    const fit = () => {
+      const extra = pageEl.offsetHeight - frameEl.clientHeight;
+      if (extra > 8) frameEl.style.setProperty("--gb-scroll", `${extra}px`);
+    };
+    fit();
+    const img = pageEl.querySelector("img");
+    img?.addEventListener("load", fit);
+    const ro = new ResizeObserver(fit);
+    ro.observe(frameEl);
+    if (img) ro.observe(img);
+    return () => {
+      img?.removeEventListener("load", fit);
+      ro.disconnect();
+    };
+  }, []);
+
+  return (
+    <div className="gb-laptop-scene" data-gb-laptop>
+      <div className="gb-laptop">
+        <div className="gb-lid">
+          <div className="gb-bezel">
+            <span aria-hidden className="gb-cam" />
+            <div ref={frame} className="gb-screen">
+              <div ref={page} className="gb-page">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={src} alt={alt} draggable={false} decoding="async" />
+              </div>
+              <span aria-hidden className="gb-glass" />
+            </div>
+          </div>
+        </div>
+        <div aria-hidden className="gb-deck">
+          <span className="gb-track" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** The same phone frame the GoByt sections already used: dark bezel, notch, glass glare. */
+export function GobytPhone({ src, alt, k = 0 }: { src: string; alt: string; k?: number }) {
+  return (
+    <div className="gb-float relative rounded-[1.35rem] bg-[#0b1b2b] p-[4px] shadow-[0_28px_46px_-20px_rgba(10,58,122,0.6),0_0_0_1px_rgba(255,255,255,0.08)_inset] sm:rounded-[1.6rem] sm:p-[5px]" style={{ ["--k" as string]: k }}>
+      <span aria-hidden className="absolute left-1/2 top-[6px] z-10 h-[4px] w-[28%] -translate-x-1/2 rounded-full bg-black/70 sm:top-[7px] sm:h-[5px]" />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={src} alt={alt} className="block h-auto w-full rounded-[1.15rem] sm:rounded-[1.3rem]" loading="lazy" />
+      <span aria-hidden className="gb-glare pointer-events-none absolute inset-[4px] rounded-[1.15rem] sm:inset-[5px] sm:rounded-[1.3rem]" />
+    </div>
+  );
+}
+
+/** Laptop for the website, phones for the app, standing in front of the keyboard so both screens stay visible. */
+export function GobytDevices({ web, shots }: { web: string; shots: string[] }) {
+  const phones = [
+    { src: shots[2] || shots[0], alt: "GoByt itinerary", k: 0, w: "w-[30%]" },
+    { src: shots[0], alt: "GoByt explore", k: 1, w: "w-[36%]", hero: true },
+    { src: shots[1] || shots[0], alt: "GoByt place", k: 2, w: "w-[30%]" },
+  ];
+  return (
+    <div className="gb-devices relative">
+      <div className="relative z-10 mx-auto w-[94%]">
+        <GobytLaptop src={web} alt="GoByt website" />
+      </div>
+      <div className="relative z-20 -mt-2 flex items-end justify-center gap-2 px-1 sm:-mt-6 sm:gap-3">
+        {phones.map((ph) => (
+          <div key={ph.alt} data-gb-phone className={`${ph.w} ${ph.hero ? "z-10" : "mb-2 sm:mb-3"}`} style={{ ["--k" as string]: ph.k }}>
+            <GobytPhone src={ph.src} alt={ph.alt} k={ph.k} />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 /* ──────────────────────────────────────────────────────────────
    Collage — the GoByt product story, in GoByt's own colours (teal, navy, lighthouse orange).
    Signature motion: the lighthouse from the logo sweeps a soft beam across the section; a travel route draws itself
-   between map pins as you scroll; the phones float in 3D and lean toward the pointer; category chips orbit them.
+   between map pins as you scroll; the laptop opens and the website scrolls inside it; the phones rise in front; category chips orbit them.
    ────────────────────────────────────────────────────────────── */
-export function Collage({ tag, lines, text, cta, href, main, floats, mark, links }: { tag: string; lines: [string, string, string]; text: string; cta: string; href: string; main: string; floats: [string, string]; mark?: string; links?: { label: string; href: string; icon?: "play" | "web" }[] }) {
+export function Collage({ tag, lines, text, cta, href, web, shots, mark, links }: { tag: string; lines: [string, string, string]; text: string; cta: string; href: string; web: string; shots: [string, string, string]; mark?: string; links?: { label: string; href: string; icon?: "play" | "web" }[] }) {
   const sec = useRef<HTMLElement>(null);
   useEffect(() => {
     const root = sec.current;
@@ -388,10 +474,11 @@ export function Collage({ tag, lines, text, cta, href, main, floats, mark, links
         gsap.to(para.querySelectorAll("span"), { opacity: 1, stagger: 0.12, ease: "none", scrollTrigger: { trigger: para, start: "top 88%", end: "bottom 55%", scrub: true } });
       }
 
-      // phones: rise in, then drift at their own speeds (small, so a screen is never cut off)
-      const phones = Array.from(root.querySelectorAll<HTMLElement>("[data-gb-phone]"));
-      phones.forEach((el, i) => {
-        gsap.fromTo(el, { autoAlpha: 0, y: 60 }, { autoAlpha: 1, y: 0, ease: "none", scrollTrigger: enter(root, `top ${86 - i * 4}%`, `top ${52 - i * 4}%`) });
+      // laptop, then the phones in front of it
+      const laptop = q("[data-gb-laptop]");
+      if (laptop) gsap.fromTo(laptop, { autoAlpha: 0, y: 48 }, { autoAlpha: 1, y: 0, ease: "none", scrollTrigger: enter(root, "top 86%", "top 52%") });
+      root.querySelectorAll<HTMLElement>("[data-gb-phone]").forEach((el, i) => {
+        gsap.fromTo(el, { autoAlpha: 0, y: 56 }, { autoAlpha: 1, y: 0, ease: "none", scrollTrigger: enter(root, `top ${80 - i * 3}%`, `top ${46 - i * 3}%`) });
       });
       const stage = q("[data-gb-stage]");
       if (stage) gsap.fromTo(stage, { y: 30 }, { y: -30, ease: "none", scrollTrigger: st(root) });
@@ -508,8 +595,8 @@ export function Collage({ tag, lines, text, cta, href, main, floats, mark, links
           </div>
         </div>
 
-        {/* phones on a sunlit disc, with a route between map pins and the categories orbiting */}
-        <div data-gb-stage className="relative mx-auto w-full max-w-xl">
+        {/* laptop on a sunlit disc: the website scrolls inside the screen, chips orbit it */}
+        <div data-gb-stage className="relative mx-auto w-full max-w-2xl">
           <span aria-hidden className="gb-sun absolute left-1/2 top-1/2 aspect-square w-[92%] -translate-x-1/2 -translate-y-1/2 rounded-full" />
           <span aria-hidden className="absolute left-1/2 top-1/2 aspect-square w-[104%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#15504f]/10" />
           <span aria-hidden className="gb-spin absolute left-1/2 top-1/2 aspect-square w-[80%] rounded-full border border-dashed border-[#ff6a00]/30" />
@@ -536,21 +623,8 @@ export function Collage({ tag, lines, text, cta, href, main, floats, mark, links
             </span>
           ))}
 
-          <div data-gb-tilt className="relative z-10 flex items-end justify-center gap-4 py-6 sm:gap-5" style={{ transformStyle: "preserve-3d" }}>
-            {[
-              { src: floats[1], alt: "GoByt itinerary", w: "w-[30%]", glow: "rgba(21,80,79,0.55)", k: 0 },
-              { src: main, alt: "GoByt explore", w: "w-[37%]", glow: "rgba(255,106,0,0.5)", k: 1, hero: true },
-              { src: floats[0], alt: "GoByt place", w: "w-[30%]", glow: "rgba(10,58,122,0.5)", k: 2 },
-            ].map((ph) => (
-              <div key={ph.alt} data-gb-phone className={`${ph.w} ${ph.hero ? "z-10 -mb-2" : ""}`}>
-                <div className="gb-float relative rounded-[1.7rem] bg-[#0b1b2b] p-[5px] shadow-[0_34px_60px_-24px_var(--glow),0_0_0_1px_rgba(255,255,255,0.08)_inset]" style={{ ["--glow" as string]: ph.glow, ["--k" as string]: ph.k }}>
-                  <span aria-hidden className="absolute left-1/2 top-[7px] z-10 h-[5px] w-[26%] -translate-x-1/2 rounded-full bg-black/70" />
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={ph.src} alt={ph.alt} className="block h-auto w-full rounded-[1.35rem]" loading="lazy" />
-                  <span aria-hidden className="gb-glare pointer-events-none absolute inset-[5px] rounded-[1.35rem]" />
-                </div>
-              </div>
-            ))}
+          <div data-gb-tilt className="relative z-10 px-1 py-4 sm:px-3" style={{ transformStyle: "preserve-3d" }}>
+            <GobytDevices web={web} shots={shots} />
           </div>
 
           {GB_CHIPS.map((c, i) => (

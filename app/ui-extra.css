@@ -1237,6 +1237,100 @@ body:has(.nf404) nextjs-portal { display: none !important; }
 /* CTA */
 .gb-cta-shine { background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent); animation: gb-shine 4.5s ease-in-out 2s infinite; }
 
+/* laptop: a 16:10 window. The full-page capture scrolls through it (--gb-scroll is the overflow, in px). */
+@keyframes gb-open { from { transform: rotateX(-68deg); } to { transform: rotateX(-6deg); } }
+@keyframes gb-pagescroll {
+  0%, 14% { transform: translate3d(0, 0, 0); }
+  /* 44.58% is the overflow of a 1920×2165 page inside a 16:10 screen. JS replaces it with the measured px once the image has height. */
+  46%, 60% { transform: translate3d(0, calc(var(--gb-scroll, 44.58%) * -1), 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+.gb-laptop-scene { perspective: 1600px; }
+.gb-laptop { transform-style: preserve-3d; filter: drop-shadow(0 30px 24px rgba(10, 58, 122, 0.28)); }
+.gb-lid { transform-origin: 50% 100%; transform: rotateX(-68deg); }
+.gb.gb-in .gb-lid, .gbs-fan.is-in .gb-lid { animation: gb-open 1.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.gb-bezel {
+  position: relative;
+  border-radius: 1.15rem 1.15rem 0.7rem 0.7rem;
+  padding: 0.72rem 0.72rem 0.95rem;
+  background: linear-gradient(180deg, #2a3442 0%, #141b24 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 0 0 1px rgba(10, 16, 24, 0.6);
+}
+.gb-cam {
+  position: absolute;
+  left: 50%;
+  top: 0.28rem;
+  z-index: 2;
+  height: 0.38rem;
+  width: 0.38rem;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 35%, #6b7786, #121820 70%);
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.35);
+}
+.gb-screen {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 0.35rem;
+  background: #fff;
+}
+.gb-page { will-change: transform; animation: gb-pagescroll 18s ease-in-out infinite; }
+.gb-page img { display: block; width: 100%; height: auto; }
+.gb-glass {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0.16), transparent 36%);
+  overflow: hidden;
+}
+.gb-glass::after {
+  content: "";
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: 0;
+  width: 28%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  animation: gb-shine 7.5s ease-in-out 2.2s infinite;
+}
+.gb-deck {
+  position: relative;
+  z-index: 1;
+  margin: -1px 7% 0;
+  height: 0.7rem;
+  border-radius: 0 0 0.45rem 0.45rem;
+  background: linear-gradient(180deg, #3d4856, #1c242e);
+}
+.gb-deck::before {
+  content: "";
+  position: absolute;
+  left: -8%;
+  right: -8%;
+  top: 100%;
+  height: 0.95rem;
+  border-radius: 0 0 1.15rem 1.15rem;
+  background: linear-gradient(180deg, #e7edf3, #c5ced8 42%, #9aa6b4);
+  box-shadow: 0 16px 28px -18px rgba(10, 36, 70, 0.65);
+}
+.gb-track {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: calc(100% + 0.28rem);
+  height: 0.28rem;
+  width: 18%;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: #8e99a8;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+.gb.gb-in .gb-laptop-scene, .gbs-fan.is-in .gb-laptop-scene { animation: gb-float 7.5s ease-in-out 1.15s infinite; }
+/* phones on the product page rise in with the laptop; the home page drives the same frames with scroll */
+.gbs-js .gbs-fan:not(.is-in) [data-gb-phone] { opacity: 0; transform: translateY(36px); }
+.gbs-fan.is-in [data-gb-phone] { animation: gb-pop 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(0.4s + var(--k, 0) * 0.12s); }
+
 /* stage */
 .gb-sun { background: radial-gradient(circle, rgba(255, 176, 102, 0.32) 0%, rgba(255, 224, 178, 0.22) 40%, rgba(219, 234, 254, 0.25) 62%, transparent 72%); }
 .gb-spin { transform: translate(-50%, -50%); animation: gb-spin 50s linear infinite; }
@@ -1258,8 +1352,9 @@ body:has(.nf404) nextjs-portal { display: none !important; }
   .gb-chip { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .gb-beam, .gb-brand-ring, .gb-brand-shine, .gb-name, .gb-live, .gb-pinchip::after, .gb-cta-shine, .gb-spin, .gb-float, .gb-chip-in, .gb-pin-ripple { animation: none; }
+  .gb-beam, .gb-brand-ring, .gb-brand-shine, .gb-name, .gb-live, .gb-pinchip::after, .gb-cta-shine, .gb-spin, .gb-float, .gb-chip-in, .gb-pin-ripple, .gb-page, .gb-glass::after, .gb-laptop, .gb-laptop-scene { animation: none; }
   .gb .gb-brand, .gb .gb-pin, .gb .gb-chip { opacity: 1; animation: none !important; }
+  .gb-lid { transform: none; animation: none !important; }
   .gb-traveller { display: none; }
 }
 
@@ -1308,6 +1403,7 @@ body:has(.nf404) nextjs-portal { display: none !important; }
 @media (prefers-reduced-motion: reduce) {
   .gbs-rise, .gbs-phone, .gbs-card, .gbs-card-post, .gbs-dot, .gbs-card-bar { transition: none; }
   .gbs-fan.is-in .gbs-pin { animation: none; opacity: 1; }
+  .gbs-fan [data-gb-phone] { opacity: 1; transform: none; animation: none; }
 }
 
 /* LetterWall card (Projects): a gentle float, an occasional light sweep, the rule draws in on hover */

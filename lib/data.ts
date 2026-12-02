@@ -132,6 +132,7 @@ export const PRODUCTS = [
     logo: true,
     image: "/gobyt_logo_full_without_text.webp",
     icon: "",
+    web: "/images/gobyt/gobyt_web_image.webp",
     shots: ["/images/gobyt/explore.jpg", "/images/gobyt/place.jpg", "/images/gobyt/itinerary.jpg"],
     play: "https://play.google.com/store/apps/details?id=com.gobyt.app",
     meta: ["Web & Android", "Pondicherry", "Travel & tourism"],
