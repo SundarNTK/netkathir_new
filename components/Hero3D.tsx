@@ -49,20 +49,32 @@ async function stillFor(ms: number) {
   watchInput();
   while (performance.now() - lastInput < ms) await sleep(120);
 }
+/** pages whose own artwork replaces the shared 3D scene: nothing on them needs the 3D objects, so building them is pure background work */
+const NO_3D = ["/services", "/projects", "/products", "/blogs", "/about", "/home-v2", "/privacy-policy", "/terms-and-conditions"];
+const onNo3DPage = () => NO_3D.some((p) => location.pathname === p || location.pathname.startsWith(p + "/"));
+
 async function pumpWarm() {
   if (warm.running) return;
   watchInput();
   warm.running = true;
+  // On a page with no 3D of its own the visitor must not pay for the other pages' objects while reading or scrolling: the loader does not
+  // wait for them, the canvas does not draw, and they are built one at a time only after the visitor has been still for a few seconds.
+  const quiet = onNo3DPage();
+  if (quiet && warm.done === 0) {
+    (window as unknown as { __nkWarmFirst?: boolean }).__nkWarmFirst = true;
+    window.dispatchEvent(new Event("nk:scene-first"));
+    setWarmBusy(false);
+  }
   while (warm.queue.length) {
     const job = warm.queue.shift()!;
     // The first job is the visitor's own page, so the loader only waits for that one. The rest are built afterwards, one at a
     // time, in quiet moments: never while the intro plays or the robot makes its entrance, and never during a click.
-    if (warm.done > 0) {
+    if (warm.done > 0 || quiet) {
       setWarmBusy(false); // the canvas rests between jobs (nothing is drawn while the next one waits)
       while ((window as unknown as { __nkIntro?: string }).__nkIntro === "playing") await sleep(300);
-      await sleep(warm.done === 1 ? 4500 : 700);
+      await sleep(quiet ? 2500 : warm.done === 1 ? 4500 : 700);
       // never while the visitor is scrolling or touching the page: wait until it has been still for a moment
-      await stillFor(700);
+      await stillFor(quiet ? 4000 : 700);
       await new Promise<void>((r) => ((window as unknown as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 50)))(() => r(), { timeout: 1500 }));
     }
     setWarmBusy(true);

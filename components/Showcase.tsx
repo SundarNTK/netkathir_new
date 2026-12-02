@@ -44,10 +44,10 @@ export function TechChip({ name, ...rest }: { name: string } & React.HTMLAttribu
 
 /** one vivid gradient per discipline, chosen to stand out on that panel's own background */
 const AREA_PAL: [string, string][] = [
-  ["#7c3aed", "#d946ef"], // AI & GenAI: violet → magenta, on mint
+  ["#059669", "#14b8a6"], // AI & GenAI: emerald → teal, to sit in its own green panel
   ["#ea580c", "#f59e0b"], // Enterprise: orange → amber, on cream
   ["#0ea5e9", "#6366f1"], // Cloud & DevOps: sky → indigo, on aqua
-  ["#facc15", "#fb923c"], // Transformation: gold → orange, on deep green
+  ["#7c3aed", "#d946ef"], // Transformation: violet → magenta, on soft lilac
 ];
 /** the panel's own icon per discipline (different from the tab's): robot, server stack, DevOps loop, rocket */
 const AREA_HERO_ICONS = [

@@ -29,7 +29,7 @@ export default function ScrollBackdrop() {
       el.style.opacity = home ? String(Math.min(1, Math.max(0, (window.scrollY - vh * 0.45) / (vh * 0.5)))) : "1";
     };
     veil();
-    window.addEventListener("scroll", veil, { passive: true });
+    if (home) window.addEventListener("scroll", veil, { passive: true });
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return () => window.removeEventListener("scroll", veil);
     const blobs = Array.from(el.querySelectorAll<HTMLElement>("[data-b]"));
     const rings = Array.from(el.querySelectorAll<HTMLElement>("[data-r]"));

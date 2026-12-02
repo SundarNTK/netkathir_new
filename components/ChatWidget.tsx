@@ -255,13 +255,26 @@ export default function ChatWidget() {
         <p className="bg-white pb-2 text-center text-[0.65rem] text-[#6b8577]">NKT Nova is an AI assistant · for quotes, use the <a href="/contact" className="underline">contact form</a></p>
       </div>
 
-      {/* teaser bubble */}
+      {/* teaser bubble, with a close button */}
       {teaser && !open && (
-        <button onClick={() => setOpen(true)} className="chat-teaser pointer-events-auto hidden max-w-[16rem] sm:block rounded-2xl rounded-br-md border border-white bg-white px-4 py-3 text-left text-sm text-[#10231a] shadow-[0_20px_50px_-20px_rgba(10,60,30,0.5)]">
-          <span className="chat-teaser-line">Hi, I&apos;m NKT Nova!</span>
-          <span className="chat-teaser-line chat-teaser-line2">Questions about AI, software or our products?</span>
-          <span className="chat-teaser-ask">Ask me <span aria-hidden>→</span></span>
-        </button>
+        <div className="chat-teaser pointer-events-auto relative hidden max-w-[16rem] sm:block">
+          <button onClick={() => setOpen(true)} className="flex w-full flex-col items-start gap-[0.15rem] rounded-2xl rounded-br-md border border-white bg-white px-4 py-3 text-left text-sm text-[#10231a] shadow-[0_20px_50px_-20px_rgba(10,60,30,0.5)]">
+            <span className="chat-teaser-line">Hi, I&apos;m NKT Nova!</span>
+            <span className="chat-teaser-line chat-teaser-line2">Questions about AI, software or our products?</span>
+            <span className="chat-teaser-ask">Ask me <span aria-hidden>→</span></span>
+          </button>
+          <button
+            type="button"
+            aria-label="Dismiss"
+            onClick={(e) => {
+              e.stopPropagation();
+              setTeaser(false);
+            }}
+            className="absolute -right-2 -top-2 grid h-6 w-6 place-items-center rounded-full bg-white text-sm leading-none text-[#10231a] shadow-[0_6px_16px_-6px_rgba(10,60,30,0.6)] ring-1 ring-black/10 transition hover:bg-[#f0fdf4] hover:text-[#15803d]"
+          >
+            ×
+          </button>
+        </div>
       )}
 
       {/* launcher */}

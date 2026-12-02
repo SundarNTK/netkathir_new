@@ -28,13 +28,20 @@ function useScrub<T extends HTMLElement>(onFrame?: (p: number) => void, caps?: C
     let shown = 0;
     let target = 0;
     let raf = 0;
-    const measure = () => {
-      // The strip sticks while its scene scrolls past: progress runs from "the strip just stuck" (0) to "it is about
-      // to be released" (1). Nothing plays before the visitor scrolls, so the page always opens on an unplayed scene.
+    // The strip sticks while its scene scrolls past: progress runs from "the strip just stuck" (0) to "it is about
+    // to be released" (1). Nothing plays before the visitor scrolls, so the page always opens on an unplayed scene.
+    // The geometry is measured only when the layout changes; scrolling itself does no layout reads at all.
+    let top0 = 0;
+    let stick = 0;
+    let travel = 1;
+    const geom = () => {
       const r = scene.getBoundingClientRect();
-      const stick = parseFloat(getComputedStyle(el).top) || 0;
-      const travel = Math.max(1, r.height - el.offsetHeight);
-      target = Math.min(1, Math.max(0, (stick - r.top) / travel));
+      top0 = r.top + window.scrollY;
+      stick = parseFloat(getComputedStyle(el).top) || 0;
+      travel = Math.max(1, r.height - el.offsetHeight);
+    };
+    const measure = () => {
+      target = Math.min(1, Math.max(0, (stick - (top0 - window.scrollY)) / travel));
     };
     const frame = () => {
       raf = 0;
@@ -50,12 +57,20 @@ function useScrub<T extends HTMLElement>(onFrame?: (p: number) => void, caps?: C
       measure();
       if (!raf) raf = requestAnimationFrame(frame);
     };
-    kick();
+    const remeasure = () => {
+      geom();
+      kick();
+    };
+    const ro = new ResizeObserver(remeasure);
+    ro.observe(scene);
+    ro.observe(document.body);
+    remeasure();
     window.addEventListener("scroll", kick, { passive: true });
-    window.addEventListener("resize", kick);
+    window.addEventListener("resize", remeasure);
     return () => {
+      ro.disconnect();
       window.removeEventListener("scroll", kick);
-      window.removeEventListener("resize", kick);
+      window.removeEventListener("resize", remeasure);
       cancelAnimationFrame(raf);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- onFrame is a stable per-strip writer
