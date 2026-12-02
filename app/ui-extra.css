@@ -1789,3 +1789,5 @@ html.nk-eco-first .eco:not([data-reveal]) .eco-stage, .eco[data-reveal="wait"] .
   @media (prefers-reduced-motion: reduce) { .cb-panel, .cb-pill, .cb-w, .cb-card, .cb-orb, .cb-cta-row, .cb-glow { animation: none; } }
 }
 
+/* sections that are off screen stand still */
+[data-live="0"] *, [data-live="0"] *::before, [data-live="0"] *::after { animation-play-state: paused !important; }

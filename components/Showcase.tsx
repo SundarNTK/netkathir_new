@@ -426,7 +426,7 @@ export function GobytPhone({ src, alt, k = 0 }: { src: string; alt: string; k?: 
     <div className="gb-float relative rounded-[1.35rem] bg-[#0b1b2b] p-[4px] shadow-[0_28px_46px_-20px_rgba(10,58,122,0.6),0_0_0_1px_rgba(255,255,255,0.08)_inset] sm:rounded-[1.6rem] sm:p-[5px]" style={{ ["--k" as string]: k }}>
       <span aria-hidden className="absolute left-1/2 top-[6px] z-10 h-[4px] w-[28%] -translate-x-1/2 rounded-full bg-black/70 sm:top-[7px] sm:h-[5px]" />
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={src} alt={alt} width={540} height={960} decoding="async" className="block h-auto w-full rounded-[1.15rem] sm:rounded-[1.3rem]" loading="lazy" />
+      <img src={src} alt={alt} width={540} height={960} decoding="async" className="block h-auto w-full rounded-[1.15rem] sm:rounded-[1.3rem]" />
       <span aria-hidden className="gb-glare pointer-events-none absolute inset-[4px] rounded-[1.15rem] sm:inset-[5px] sm:rounded-[1.3rem]" />
     </div>
   );
@@ -523,6 +523,16 @@ export function Collage({ tag, lines, text, cta, href, web, shots, mark, links }
       root.removeEventListener("pointermove", move);
       root.removeEventListener("pointerleave", leave);
     };
+  }, []);
+
+
+  // sections that are off screen do not animate (every product section runs floating phones, orbiting rings and sweeping light all the time otherwise)
+  useEffect(() => {
+    const el = sec.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => { el.dataset.live = e.isIntersecting ? "1" : "0"; }, { rootMargin: "160px" });
+    io.observe(el);
+    return () => io.disconnect();
   }, []);
 
   const [kicker, name] = tag.includes(" · ") ? tag.split(" · ") : [tag, ""];

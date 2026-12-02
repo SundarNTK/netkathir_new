@@ -303,7 +303,10 @@ export function HoloPanels({ palette, en, cx }: { palette: RobotPalette; en: Ref
         const ctx = cv.getContext("2d")!;
         const tex = new THREE.CanvasTexture(cv);
         tex.colorSpace = THREE.SRGBColorSpace;
-        tex.anisotropy = 8;
+        // a texture that is rewritten several times a second must not rebuild its mipmap chain on every upload (that, three panels at a time, was
+        // the hitch when the cards appear); the cards face the camera, so plain linear filtering looks the same
+        tex.generateMipmaps = false;
+        tex.minFilter = THREE.LinearFilter;
         renderInterface(ctx, p.kind, i * 0.9);
         return { ctx, tex, last: -1 };
       }),
@@ -332,7 +335,8 @@ export function HoloPanels({ palette, en, cx }: { palette: RobotPalette; en: Ref
         m.opacity = base * appear;
       });
       const L = live[i];
-      if (g.visible && turn.current % PANELS.length === i && t - L.last > 0.09) {
+      // while a card is still flying in nothing is redrawn or uploaded: the entrance gets the whole frame budget
+      if (appear > 0.985 && turn.current % PANELS.length === i && t - L.last > 0.14) {
         L.last = t;
         renderInterface(L.ctx, p.kind, t);
         L.tex.needsUpdate = true;

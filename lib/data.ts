@@ -167,7 +167,7 @@ export const PRODUCTS = [
     icon: IMAGES.garage.icon,
     // real screens: the web admin panel, and the mobile app (bill list in the centre, a bill beside it, the login on the other side)
     web: "/images/garage-bill/GB_web_view.webp",
-    phones: ["/images/garage-bill/GB_mobile_view01.webp", "/images/garage-bill/GB_mobile_view03.webp", "/images/garage-bill/GB_mobile_view02.jpg"],
+    phones: ["/images/garage-bill/GB_mobile_view01-540.webp", "/images/garage-bill/GB_mobile_view03-540.webp", "/images/garage-bill/GB_mobile_view02-540.webp"],
     shots: [IMAGES.garage.owners, IMAGES.garage.mechanics],
     tone: { a: "#15803d", b: "#84cc16", c: "#0f3d22" },
     meta: ["Web & Android", "Garages & service centres", "Billing"],
@@ -198,9 +198,9 @@ export const PRODUCTS = [
     image: IMAGES.heroes.products,
     icon: "",
     // real screens: the web dashboard, and the mobile app (home in the centre, this month's attendance beside it)
-    web: "/images/HRMS/HRMS_web_view01.webp",
-    web2: "/images/HRMS/HRMS_web_view02.webp",
-    phones: ["/images/HRMS/HRMS_mobile01.webp", "/images/HRMS/HRMS_mobile02.webp"],
+    web: "/images/HRMS/HRMS_web_view01-1400.webp",
+    web2: "/images/HRMS/HRMS_web_view02-1400.webp",
+    phones: ["/images/HRMS/HRMS_mobile01-540.webp", "/images/HRMS/HRMS_mobile02-540.webp"],
     shots: [] as string[],
     tone: { a: "#16a34a", b: "#34d399", c: "#064e3b" },
     meta: ["Web & mobile", "Payroll · Leave · Attendance", "IoT enabled"],
