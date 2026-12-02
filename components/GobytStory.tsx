@@ -179,7 +179,7 @@ export default function GobytStory() {
           <div data-gbs className="gbs-fan relative mx-auto w-full max-w-[40rem]">
             <span aria-hidden className="gb-sun absolute left-1/2 top-[42%] aspect-square w-[88%] -translate-x-1/2 -translate-y-1/2 rounded-full" />
             <span aria-hidden className="gb-spin absolute left-1/2 top-[42%] aspect-square w-[72%] rounded-full border border-dashed border-[#ff6a00]/30" />
-            <GobytDevices web={p.web} shots={p.shots} />
+            <GobytDevices web={p.web ?? "/images/gobyt/gobyt_web_image.webp"} shots={p.shots} />
             {[
               { x: "4%", y: "10%", c: "#15504f", k: 0 },
               { x: "96%", y: "16%", c: "#ff6a00", k: 1 },
