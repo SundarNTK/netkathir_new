@@ -7,6 +7,10 @@ import ScrollBackdrop from "./ScrollBackdrop";
 
 const Scene = dynamic(() => import("./Scene"), { ssr: false });
 
+// Start downloading and parsing the 3D scene the moment this file loads, not after the page has hydrated: the loader waits on it, so every
+// hundred milliseconds saved here is a hundred milliseconds off the loading screen.
+if (typeof window !== "undefined" && typeof WebGLRenderingContext !== "undefined") void import("./Scene");
+
 /** Tells everything that waits on the 3D scene (loader, robot entrance) that there is nothing to wait for. */
 function releaseWithout3D() {
   const w = window as unknown as { __nkWarm?: boolean; __nkWarmFirst?: boolean; __nkSceneReady?: boolean };

@@ -348,7 +348,7 @@ export default function Effects() {
           lift(Math.max(0.05, minHold - (performance.now() - t0) / 1000));
         };
         // the dev server compiles the 3D chunk on demand and needs far longer than a production build: wait for it, so the robot is never missing when the curtain lifts
-        const cap = window.setTimeout(go, process.env.NODE_ENV === "production" ? 4500 : 14000);
+        const cap = window.setTimeout(go, process.env.NODE_ENV === "production" ? 9000 : 14000);
         window.addEventListener("nk:scene-first", go);
         loaderCleanup = () => {
           window.removeEventListener("nk:scene-first", go);
