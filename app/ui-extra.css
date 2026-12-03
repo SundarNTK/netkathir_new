@@ -1595,7 +1595,7 @@ body:has(.nf404) nextjs-portal { display: none !important; }
 .eco-desk { animation: eco-in 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both; }
 /* the pointer tilts the whole picture a hair; the overlay is inside it, so it always stays on its objects */
 .eco-tilt { transform: none; }
-.eco-float { position: relative; animation: eco-float 9s ease-in-out infinite; }
+.eco-float { position: relative; }
 /* the render's white studio floor melts into the page's own colour */
 .eco-stage { position: relative; mix-blend-mode: multiply; }
 .eco-dash-a { animation: eco-dash 26s linear infinite; }
@@ -1652,10 +1652,10 @@ body:has(.nf404) nextjs-portal { display: none !important; }
 .eco-sonar-s { animation-duration: 3.8s; }
 
 /* the cut-out objects: each one moves on its own, with its own light effects riding on it */
-@keyframes eco-o-cloud { 0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); } 25% { transform: translate3d(-0.7cqw, -1.8cqw, 0) rotate(2deg); } 50% { transform: translate3d(0.9cqw, -3.2cqw, 0) rotate(-2.2deg); } 75% { transform: translate3d(0.3cqw, -1.5cqw, 0) rotate(1.2deg); } }
-@keyframes eco-o-db { 0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); } 30% { transform: translate3d(-0.3cqw, -1.8cqw, 0) rotate(-1.2deg); } 60% { transform: translate3d(0.3cqw, -3cqw, 0) rotate(1.2deg); } }
-@keyframes eco-o-shield { 0%, 100% { transform: perspective(1100px) translate3d(0, 0, 0) rotateY(-18deg) rotate(-1deg); } 50% { transform: perspective(1100px) translate3d(0, -3.2cqw, 0) rotateY(18deg) rotate(1.2deg); } }
-@keyframes eco-o-mag { 0%, 100% { transform: translate3d(0, 0, 0) rotate(-8deg); } 50% { transform: translate3d(0.8cqw, -3cqw, 0) rotate(7deg); } }
+@keyframes eco-o-cloud { 0%, 100% { transform: translate3d(0, 0, 0); } 25% { transform: translate3d(-0.7cqw, -1.8cqw, 0); } 50% { transform: translate3d(0.9cqw, -3.2cqw, 0); } 75% { transform: translate3d(0.3cqw, -1.5cqw, 0); } }
+@keyframes eco-o-db { 0%, 100% { transform: translate3d(0, 0, 0); } 30% { transform: translate3d(-0.3cqw, -1.8cqw, 0); } 60% { transform: translate3d(0.3cqw, -3cqw, 0); } }
+@keyframes eco-o-shield { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -3.2cqw, 0); } }
+@keyframes eco-o-mag { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0.8cqw, -3cqw, 0); } }
 .eco-obj { position: absolute; inset: 0; pointer-events: none; will-change: transform; }
 .eco-obj-cloud { transform-origin: 16% 24%; animation: eco-o-cloud 6.2s ease-in-out infinite; }
 .eco-obj-db { transform-origin: 81% 27%; animation: eco-o-db 7s ease-in-out -2s infinite; }
@@ -1669,13 +1669,13 @@ body:has(.nf404) nextjs-portal { display: none !important; }
 .eco-g1 { animation: eco-gr1 26s linear infinite; }
 .eco-g2 { animation: eco-gr2 26s linear infinite; }
 .eco-g3 { animation: eco-gr3 19s linear infinite; }
-@keyframes eco-o-srv { 0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); } 50% { transform: translate3d(0, -2.6cqw, 0) rotate(-1.2deg); } }
-@keyframes eco-o-blk { 0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); } 50% { transform: translate3d(-0.4cqw, -3cqw, 0) rotate(1.5deg); } }
+@keyframes eco-o-srv { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -2.6cqw, 0); } }
+@keyframes eco-o-blk { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(-0.4cqw, -3cqw, 0); } }
 .eco-obj-srv { transform-origin: 12% 55%; animation: eco-o-srv 6.6s ease-in-out -1.5s infinite; }
 .eco-obj-blk { transform-origin: 74% 79%; animation: eco-o-blk 6s ease-in-out -4s infinite; }
 .eco-flow { stroke-dasharray: 60 940; stroke-opacity: 0.9; animation: eco-run 3.4s linear infinite; }
 .eco-flow-r { animation-direction: reverse; stroke-opacity: 0.75; }
-@keyframes eco-o-brain { 0%, 100% { transform: translate3d(0, 0, 0) scale(1.17, 1.17) rotate(-1.2deg); } 25% { transform: translate3d(0.4cqw, -1.1cqw, 0) scale(1.2, 1.19) rotate(0.4deg); } 50% { transform: translate3d(0, -2cqw, 0) scale(1.24, 1.21) rotate(1.4deg); } 75% { transform: translate3d(-0.4cqw, -1cqw, 0) scale(1.2, 1.2) rotate(0.2deg); } }
+@keyframes eco-o-brain { 0%, 100% { transform: translate3d(0, 0, 0) scale(1.17, 1.17); } 25% { transform: translate3d(0.4cqw, -1.1cqw, 0) scale(1.2, 1.19); } 50% { transform: translate3d(0, -2cqw, 0) scale(1.24, 1.21); } 75% { transform: translate3d(-0.4cqw, -1cqw, 0) scale(1.2, 1.2); } }
 .eco-obj-brain { transform-origin: 49.5% 35%; animation: eco-o-brain 6.4s ease-in-out -1s infinite; }
 /* contact shadows on the pads: they shrink and fade as each object rises, on the same clock as the float */
 @keyframes eco-sh { 0%, 100% { transform: scale(1); opacity: 0.34; } 50% { transform: scale(0.8); opacity: 0.16; } }
@@ -1738,7 +1738,7 @@ html.nk-eco-first .eco:not([data-reveal]) .eco-stage, .eco[data-reveal="wait"] .
 .rg-glow { width: min(34rem, 90%); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, rgba(52, 211, 153, 0.28), rgba(34, 211, 238, 0.12) 55%, transparent 72%); animation: rg-pulse 2.6s ease-in-out infinite; }
 
 /* ───── preview hero: the hub cube, the opening beam, and the richer text ───── */
-@keyframes eco-o-hub { 0%, 100% { transform: perspective(1000px) translate3d(0, 0, 0) rotateY(-16deg) rotate(-1.2deg); } 50% { transform: perspective(1000px) translate3d(0, -2.6cqw, 0) rotateY(16deg) rotate(1.4deg); } }
+@keyframes eco-o-hub { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -2.6cqw, 0); } }
 @keyframes eco-hub-ring { 0% { transform: scale(0.55); opacity: 0.85; } 100% { transform: scale(1.7); opacity: 0; } }
 .eco-obj-hub { transform-origin: 50% 24%; animation: eco-o-hub 6.4s ease-in-out -2.5s infinite; }
 .eco-hub-ring { transform-box: fill-box; transform-origin: center; animation: eco-hub-ring 2.8s ease-out infinite; }

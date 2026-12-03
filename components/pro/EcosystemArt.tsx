@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 import { startFlow } from "./ecoFlow";
 
 /**
@@ -136,7 +136,7 @@ function Rings() {
         <ellipse className="eco-arc-b" cx="820" cy="505" rx="300" ry="116" stroke="#ecfeff" strokeWidth="9" strokeLinecap="round" strokeOpacity=".28" pathLength={1000} />
         <ellipse className="eco-arc-b" cx="820" cy="505" rx="300" ry="116" stroke="#06b6d4" strokeWidth="3.4" strokeLinecap="round" pathLength={1000} />
       </g>
-      <ellipse className="eco-breathe" cx="818" cy="486" rx="214" ry="58" stroke="#22c55e" strokeWidth="5" strokeOpacity=".5" />
+      <ellipse className="eco-breathe" cx="820" cy="488" rx="255" ry="92" stroke="#22c55e" strokeWidth="5" strokeOpacity=".5" />
     </>
   );
 }
@@ -180,6 +180,7 @@ const HOT: { k: string; x: number; y: number; w: number; h: number; side: "top" 
 export default function EcosystemArt({ className = "" }: { className?: string }) {
   const root = useRef<HTMLDivElement>(null);
   const flowRef = useRef<HTMLCanvasElement>(null);
+  const uid = useId().replace(/:/g, ""); // the artwork is drawn twice (phone and desktop): ids must be unique
 
   useEffect(() => {
     const el = root.current;
@@ -281,6 +282,12 @@ export default function EcosystemArt({ className = "" }: { className?: string })
                 <clipPath id="eco-front-orbit"><rect x="0" y="336" width={W} height={H - 336} /></clipPath>
                 <clipPath id="eco-back-ring"><rect x="0" y="0" width={W} height="488" /></clipPath>
                 <clipPath id="eco-front-ring"><rect x="0" y="488" width={W} height={H - 488} /></clipPath>
+                {/* what stands in front of the back half of every ring: the upper disc and the glass column. Whatever is behind them is hidden, as it would be in life */}
+                <mask id={`eocc${uid}`} maskUnits="userSpaceOnUse" x="0" y="0" width={W} height={H}>
+                  <rect x="0" y="0" width={W} height={H} fill="#fff" />
+                  <path d="M605 440 a210 78 0 0 1 420 0 V472 a210 78 0 0 1 -420 0 Z" fill="#000" />
+                  <rect x="672" y="240" width="290" height="210" fill="#000" />
+                </mask>
                 <clipPath id="eco-out-platform"><path clipRule="evenodd" d={`M0 0H${W}V${H}H0Z M1150 470 a330 132 0 1 0 -660 0 a330 132 0 1 0 660 0Z`} /></clipPath>
               </defs>
               <defs>
@@ -297,7 +304,7 @@ export default function EcosystemArt({ className = "" }: { className?: string })
               </defs>
               <ellipse className="eco-glow-a" cx="820" cy="430" rx="400" ry="150" fill="url(#eco-glow-g)" />
               <ellipse className="eco-glow-b" cx="820" cy="510" rx="470" ry="165" fill="url(#eco-glow-c)" />
-              <g clipPath="url(#eco-back-ring)"><Rings /></g>
+              <g clipPath="url(#eco-back-ring)"><g mask={`url(#eocc${uid})`}><Rings /></g></g>
               <g clipPath="url(#eco-out-platform)">
 {/* sonar: soft rings spreading across the floor from the platform, like the AI thinking */}
 {[0, 1, 2].map((i) => (

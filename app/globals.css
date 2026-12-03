@@ -257,12 +257,13 @@ h3,
   width: max-content;
   animation: marquee 38s linear infinite;
   will-change: transform;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
   transform: translate3d(0, 0, 0);
 }
 /* soft fade at both edges, so items glide in and out instead of being cut. Two gradient strips laid over the band, not a mask: a mask
    on the parent makes the browser composite the moving track through an off-screen surface on every frame. */
+.bg-white > .marquee-track {
+  background: #fff; /* an opaque layer is cheaper for the GPU to move than one with transparency */
+}
 .marquee-track:not([data-mq]) {
   animation-play-state: paused;
 }

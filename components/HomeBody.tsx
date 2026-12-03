@@ -29,7 +29,7 @@ const AI_WORDS = ["Generative AI", "AI Agents", "LangGraph", "n8n", "RAG", "Chat
 
 /** Everything on the Home page below the hero. Shared by `/` and the professional-hero preview, so both always show the same content. */
 export default function HomeBody() {
-  const logos = [...CLIENTS, ...CLIENTS];
+  const logos = CLIENTS;
   const ai = SERVICE_GROUPS[0];
   return (
     <>
