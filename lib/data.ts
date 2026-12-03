@@ -51,29 +51,6 @@ export const NAV = [
   { href: "/contact", label: "Contact Us" },
 ];
 
-export const PILLARS = [
-  {
-    title: "AI & Generative AI Solutions",
-    text: "Machine learning, chatbots, RAG, AI agents, soil analysis and crop analysis, orchestrated with LangGraph and n8n workflows.",
-    image: IMAGES.heroes.services,
-  },
-  {
-    title: "Enterprise Software Solutions",
-    text: "SaaS, ERP/CRM, Java, web and mobile applications, plus IoT configured for HRMS and AWS IoT door access for HEB.",
-    image: IMAGES.heroes.products,
-  },
-  {
-    title: "Cloud & DevOps Solutions",
-    text: "Cloud migration on AWS, Azure and GCP, with Kubernetes, OKD and CI/CD. AWS IoT is configured for HEB door access.",
-    image: IMAGES.heroes.projects,
-  },
-  {
-    title: "Digital Transformation & Consulting",
-    text: "Strategy, architecture and legacy modernization that turn technology into advantage.",
-    image: IMAGES.heroes.about,
-  },
-];
-
 export const SERVICE_GROUPS = [
   {
     name: "AI & GenAI",
@@ -298,11 +275,6 @@ export const VALUES = [
   ["Collaboration", "We build with clients, not just for them."],
   ["Technology", "Right tools, modern engineering, no hype."],
   ["Growth", "Our growth is measured by yours."],
-];
-
-export const CONTACT_SERVICES = [
-  ...SERVICE_GROUPS.flatMap((g) => g.items),
-  "Other",
 ];
 
 /** the 960 px copy of a hero picture, for cards that are never shown full width (a 1920 px decode costs a visible hitch) */

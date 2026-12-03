@@ -241,19 +241,6 @@ h3,
   }
 }
 
-@keyframes blob {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  33% {
-    transform: translate3d(60px, -40px, 0) scale(1.1);
-  }
-  66% {
-    transform: translate3d(-50px, 50px, 0) scale(0.95);
-  }
-}
-
 /* Marquee */
 @keyframes marquee {
   from {
@@ -276,6 +263,9 @@ h3,
 }
 /* soft fade at both edges, so items glide in and out instead of being cut. Two gradient strips laid over the band, not a mask: a mask
    on the parent makes the browser composite the moving track through an off-screen surface on every frame. */
+.marquee-track:not([data-mq]) {
+  animation-play-state: paused;
+}
 .marquee-mask {
   position: relative;
   contain: layout paint style;
@@ -423,15 +413,6 @@ html.lenis body {
   height: auto;
 }
 
-@keyframes label-float {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    transform: translate3d(0, -14px, 0);
-  }
-}
 @keyframes scan {
   0% {
     top: -20%;
@@ -546,22 +527,6 @@ html.lenis body {
   .map-arc, .map-arc.is-on, .map-dot { animation: none; }
   .map-arc.is-on { stroke-dasharray: none; }
 }
-@keyframes ping-soft {
-  0% {
-    transform: scale(0.6);
-    opacity: 0.5;
-  }
-  100% {
-    transform: scale(2.4);
-    opacity: 0;
-  }
-}
-.map-ping {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: ping-soft 2.6s ease-out infinite;
-}
-
 @keyframes tag-shine {
   0%,
   55% {
@@ -594,18 +559,6 @@ main {
   animation: ld-in 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
-@keyframes ld-breathe {
-  0%,
-  100% {
-    transform: scale(1);
-    filter: drop-shadow(0 8px 14px rgba(34, 150, 80, 0.12));
-  }
-  50% {
-    transform: scale(1.025);
-    filter: drop-shadow(0 14px 22px rgba(34, 150, 80, 0.28));
-  }
-}
-
 /* soft light glare that follows the pointer on tilting cards */
 .glare {
   position: relative;
@@ -623,11 +576,6 @@ main {
 .glare:hover::after {
   opacity: 1;
 }
-
-@keyframes nk-spin { to { transform: rotate(360deg); } }
-@keyframes nk-twinkle { 0%, 100% { transform: scale(0.55) rotate(0deg); opacity: 0.45; } 50% { transform: scale(1.15) rotate(35deg); opacity: 1; } }
-
-@keyframes nk-sway { 0%, 100% { transform: rotate(-2.6deg); } 50% { transform: rotate(2.6deg); } }
 
 /* ── About: global presence ── */
 @property --fr-a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }

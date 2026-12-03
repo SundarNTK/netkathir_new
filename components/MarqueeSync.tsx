@@ -23,16 +23,19 @@ export default function MarqueeSync() {
       if (w < 50) return;
       if (!t.dataset.mqDur) t.dataset.mqDur = String(parseFloat(getComputedStyle(t).animationDuration) || 40);
       const base = parseFloat(t.dataset.mqDur);
-      const speed = Math.min(120, Math.max(60, Math.round(w / base / 60) * 60));
+      // 120 px/s and up: 2 px per frame at 60 Hz, 1 px at 120 Hz. Slower than that, a band advances less than a pixel per frame and reads as a stutter
+      const speed = Math.min(180, Math.max(120, Math.round(w / base / 60) * 60));
       t.style.setProperty("--mq-w", `${w}px`);
       t.style.animationDuration = `${(w / speed).toFixed(3)}s`;
+      t.dataset.mq = "1"; // measured: from now on the band may run (until then it waits, so its speed never changes while it moves)
     };
     const ro = new ResizeObserver((es) => es.forEach((e) => {
       const t = owner.get(e.target);
       if (t) apply(t);
     }));
     const io = new IntersectionObserver((es) => es.forEach((e) => {
-      (e.target as HTMLElement).style.animationPlayState = e.isIntersecting ? "running" : "paused";
+      const t = e.target as HTMLElement;
+      if (t.dataset.mq) t.style.animationPlayState = e.isIntersecting ? "running" : "paused";
     }), { rootMargin: "120px" });
     const scan = () => {
       document.querySelectorAll<HTMLElement>(".marquee-track").forEach((t) => {
@@ -48,6 +51,8 @@ export default function MarqueeSync() {
       });
     };
     const ids = [150, 700, 2000].map((ms) => window.setTimeout(scan, ms));
+    // a band that could not be measured still runs
+    ids.push(window.setTimeout(() => tracks.forEach((t) => { if (!t.dataset.mq) { t.dataset.mq = "1"; t.style.animationPlayState = "running"; } }), 2600));
     return () => {
       ids.forEach((id) => window.clearTimeout(id));
       ro.disconnect();

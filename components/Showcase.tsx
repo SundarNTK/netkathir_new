@@ -819,6 +819,8 @@ export function ClientReel({ clients }: { clients: Client[] }) {
       // Card positions are measured once (and again whenever ScrollTrigger refreshes), never during the scroll: reading
       // getBoundingClientRect for every card on every frame forced a layout each time, which is what made a long reel stutter.
       let centers: number[] = [];
+      const live: boolean[] = cards.map(() => false);
+      const st = cards.map(() => ({ rot: NaN, sc: NaN, f: NaN, px: NaN }));
       const measure = () => {
         centers = cards.map((c) => c.offsetLeft + c.offsetWidth / 2);
       };
@@ -835,11 +837,36 @@ export function ClientReel({ clients }: { clients: Client[] }) {
             bestD = a;
             best = i;
           }
-          if (a > 1.7) return; // far off screen: nothing to draw
-          gsap.set(c, { rotateY: off * -16, scale: 1 - Math.min(0.2, a * 0.2), opacity: 1 - Math.min(0.55, a * 0.6), transformPerspective: 1200 });
-          gsap.set(plates[i], { x: off * 70 });
-          c.style.setProperty("--f", Math.max(0, 1 - a * 2.4).toFixed(3));
-          c.style.setProperty("--o", off.toFixed(3));
+          if (a > 1.15) {
+            // far off screen: nothing to draw, and no layer kept for it
+            if (live[i]) {
+              live[i] = false;
+              c.style.willChange = "auto";
+            }
+            return;
+          }
+          if (!live[i]) {
+            live[i] = true;
+            c.style.willChange = "transform";
+          }
+          // plain style writes (no tween objects), and only when the value really moved: one frame of scroll should cost almost nothing
+          const rot = Math.round(off * -16 * 20) / 20;
+          const sc = Math.round((1 - Math.min(0.2, a * 0.2)) * 500) / 500;
+          const f = Math.round(Math.max(0, 1 - a * 2.4) * 40) / 40;
+          if (rot !== st[i].rot || sc !== st[i].sc) {
+            st[i].rot = rot;
+            st[i].sc = sc;
+            c.style.transform = `perspective(1200px) rotateY(${rot}deg) scale(${sc})`;
+          }
+          if (f !== st[i].f) {
+            st[i].f = f;
+            c.style.setProperty("--f", String(f));
+          }
+          const px = Math.round(off * 70);
+          if (px !== st[i].px) {
+            st[i].px = px;
+            plates[i].style.transform = `translate3d(${px}px,0,0)`;
+          }
         });
         if (best !== current) {
           current = best;
@@ -905,8 +932,7 @@ export function ClientReel({ clients }: { clients: Client[] }) {
             {clients.map((c, i) => {
               const t = REEL_TONES[i % REEL_TONES.length];
               return (
-                <article key={c.name} data-rl-card className="rl-card relative flex h-[clamp(26rem,calc(100vh-13rem),35rem)] w-[min(40rem,64vw)] shrink-0 flex-col overflow-hidden rounded-[2rem] border border-white/70 p-7 shadow-[0_40px_80px_-40px_rgba(20,83,45,0.55)] will-change-transform" style={{ background: `linear-gradient(145deg, #ffffff 0%, ${t[0]} 40%, ${t[1]} 100%)`, color: t[2] }}>
-                  <span aria-hidden className="rl-sheen pointer-events-none absolute inset-0" />
+                <article key={c.name} data-rl-card className="rl-card relative flex h-[clamp(26rem,calc(100vh-13rem),35rem)] w-[min(40rem,64vw)] shrink-0 flex-col overflow-hidden rounded-[2rem] border border-white/70 p-7 shadow-[0_40px_80px_-40px_rgba(20,83,45,0.55)]" style={{ background: `linear-gradient(145deg, #ffffff 0%, ${t[0]} 40%, ${t[1]} 100%)`, color: t[2] }}>
                   <span aria-hidden className="pointer-events-none absolute -bottom-16 -right-6 font-display text-[18rem] font-bold leading-none opacity-[0.1]">{String(i + 1).padStart(2, "0")}</span>
                   <span aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full border-2 border-current opacity-10" />
                   <span aria-hidden className="pointer-events-none absolute -right-8 -top-8 h-44 w-44 rounded-full border border-current opacity-10" />
