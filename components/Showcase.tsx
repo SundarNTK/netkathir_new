@@ -939,7 +939,7 @@ export function ClientReel({ clients }: { clients: Client[] }) {
                   <span className="absolute right-7 top-6 z-10 font-mono text-xs font-bold uppercase tracking-[0.25em] opacity-70">{String(i + 1).padStart(2, "0")} / {String(clients.length).padStart(2, "0")}</span>
                   {/* the client logo hangs on the wall like a framed picture */}
                   <div className="rl-logo relative flex min-h-0 flex-1 items-center justify-center pb-3 pt-11">
-                  <div data-rl-plate className="relative w-[min(17rem,52%,36vh)]">
+                  <div data-rl-plate className="relative w-[min(20rem,60%,42vh)]">
                     <LogoFrame src={c.logo} alt={c.name} />
                   </div>
                   </div>

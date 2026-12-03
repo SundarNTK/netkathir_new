@@ -102,16 +102,17 @@ function Gear({ name }: { name: string }) {
   return <img src={`/images/hero/eco/${name}.webp`} alt="" width={l.w} height={l.h} decoding="async" draggable={false} className={`eco-gear eco-${name} absolute block h-auto select-none`} style={sprite(name)} />;
 }
 
-function Cube({ x, y, s, d }: { x: number; y: number; s: number; d: number }) {
+function CubeFloat({ x, y, s, d }: { x: number; y: number; s: number; d: number }) {
+  const w = (24 * s * 1.7 * 100) / W;
   return (
-    <g transform={`translate(${x} ${y}) scale(${s * 1.7})`}>
-      <g className="eco-cube" style={{ animationDelay: `${-d}s` }}>
+    <div className="eco-cube" style={{ left: `${(x / W) * 100}%`, top: `${(y / H) * 100}%`, width: `${w}%`, animationDelay: `${-d}s` }}>
+      <svg viewBox="-12 -12 24 24" className="block h-auto w-full" fill="none">
         <path d="M0 -10 L10 -5 L0 0 L-10 -5Z" fill="#ffffff" stroke="#ffffff" strokeOpacity=".9" />
         <path d="M-10 -5 L0 0 L0 10 L-10 5Z" fill="#c9f7e3" fillOpacity=".92" stroke="#ffffff" strokeOpacity=".8" />
         <path d="M10 -5 L0 0 L0 10 L10 5Z" fill="#bff3f6" fillOpacity=".92" stroke="#ffffff" strokeOpacity=".8" />
-        <path className="eco-cedge" d="M0 -10 L10 -5 L0 0 L-10 -5Z M0 0 V10" fill="none" stroke="#10b981" strokeOpacity=".45" strokeWidth=".8" style={{ animationDelay: `${-d * 1.3}s` }} />
-      </g>
-    </g>
+        <path d="M0 -10 L10 -5 L0 0 L-10 -5Z M0 0 V10" stroke="#10b981" strokeOpacity=".45" strokeWidth=".8" />
+      </svg>
+    </div>
   );
 }
 
@@ -484,16 +485,16 @@ export default function EcosystemArt({ className = "" }: { className?: string })
             {/* gears: a soft glow that swells as they turn */}
             <ellipse className="eco-shield" cx="800" cy="788" rx="62" ry="46" fill="url(#eco-shield)" style={{ animationDelay: "-3s" }} />
 
-            {/* a few glass cubes, floating slowly */}
-            <g className="eco-cubes">
-              {CUBES.map(([x, y, s, d], i) => (
-                <Cube key={i} x={x} y={y} s={s} d={d} />
-              ))}
-            </g>
             {TWINKLE.map(([x, y], i) => (
               <circle key={i} className="eco-twinkle" cx={x} cy={y} r="3.2" fill="#ffffff" stroke="#6ee7b7" strokeWidth="1.2" style={{ animationDelay: `${-i * 0.7}s` }} />
             ))}
             </svg>
+            {/* a few glass cubes, floating slowly: each is its own small layer moved by the compositor, so the float is smooth (moving SVG parts are repainted every frame and shimmer) */}
+            <div className="eco-cubes pointer-events-none absolute inset-0">
+              {CUBES.map(([x, y, s, d], i) => (
+                <CubeFloat key={i} x={x} y={y} s={s} d={d} />
+              ))}
+            </div>
           </div>
         </div>
       </div>

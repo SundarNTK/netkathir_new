@@ -1589,7 +1589,7 @@ body:has(.nf404) nextjs-portal { display: none !important; }
 @keyframes eco-shield { 0%, 100% { opacity: 0.15; transform: scale(0.94); } 50% { opacity: 0.8; transform: scale(1.05); } }
 @keyframes eco-check { 0%, 55%, 100% { stroke-dasharray: 0 100; opacity: 0; } 62% { opacity: 1; } 78% { stroke-dasharray: 100 0; opacity: 1; } 92% { stroke-dasharray: 100 0; opacity: 0; } }
 @keyframes eco-node { 0%, 100% { opacity: 0.2; transform: scale(0.6); } 50% { opacity: 1; transform: scale(1.25); } }
-@keyframes eco-cube { 0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); } 50% { transform: translate3d(0, -14px, 0) rotate(7deg); } }
+@keyframes eco-cube { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -0.9cqw, 0); } }
 @keyframes eco-twinkle { 0%, 100% { opacity: 0; transform: scale(0.4); } 50% { opacity: 0.95; transform: scale(1); } }
 .eco { --px: 0; --py: 0; }
 .eco-desk { animation: eco-in 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both; }
@@ -1602,12 +1602,12 @@ body:has(.nf404) nextjs-portal { display: none !important; }
 .eco-dash-b { animation: eco-dash 20s linear infinite reverse; }
 .eco-arc-a { stroke-dasharray: 90 910; animation: eco-run 7s linear infinite; }
 .eco-arc-b { stroke-dasharray: 90 910; animation: eco-run 9s linear infinite reverse; }
-.eco-breathe, .eco-shield, .eco-node, .eco-twinkle, .eco-cube { transform-box: fill-box; transform-origin: center; }
+.eco-breathe, .eco-shield, .eco-node, .eco-twinkle { transform-box: fill-box; transform-origin: center; }
 .eco-breathe { animation: eco-breathe 4.6s ease-in-out infinite; }
 .eco-shield { animation: eco-shield 4.8s ease-in-out infinite 0.8s; }
 .eco-check { stroke-dasharray: 0 100; animation: eco-check 7s ease-in-out infinite; }
 .eco-node { animation: eco-node 3.6s ease-in-out infinite; }
-.eco-cube { animation: eco-cube 7s ease-in-out infinite; }
+.eco-cube { position: absolute; translate: -50% -50%; will-change: transform; animation: eco-cube 7s ease-in-out infinite; }
 .eco-twinkle { animation: eco-twinkle 4.4s ease-in-out infinite; }
 .eco[data-run="0"] * { animation-play-state: paused !important; }
 .eco[data-calm] * { animation: none !important; }
@@ -1642,13 +1642,11 @@ body:has(.nf404) nextjs-portal { display: none !important; }
 @keyframes eco-dbscan { 0% { transform: translate3d(0, 115px, 0); opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translate3d(0, 0, 0); opacity: 0; } }
 @keyframes eco-glint { 0%, 40% { transform: translate3d(0, 0, 0); opacity: 0; } 50% { opacity: 1; } 85%, 100% { transform: translate3d(190px, 0, 0); opacity: 0; } }
 @keyframes eco-lensglow { 0%, 62%, 100% { opacity: 0; } 76% { opacity: 0.7; } }
-@keyframes eco-cedge { 0%, 70%, 100% { stroke-opacity: 0.45; stroke-width: 0.8; } 80% { stroke-opacity: 1; stroke-width: 1.6; stroke: #34d399; } }
 .eco-scan { animation: eco-scan 6.5s ease-in-out infinite; }
 .eco-dbscan { animation: eco-dbscan 5.2s ease-in-out infinite; }
 .eco-glint { animation: eco-glint 6.5s ease-in-out infinite; }
 .eco-glint-s { animation-duration: 8s; animation-delay: -2.5s; }
 .eco-lensglow { animation: eco-lensglow 7s ease-in-out infinite; }
-.eco-cedge { animation: eco-cedge 6s ease-in-out infinite; }
 .eco-sonar-s { animation-duration: 3.8s; }
 
 /* the cut-out objects: each one moves on its own, with its own light effects riding on it */
