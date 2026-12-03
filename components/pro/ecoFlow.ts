@@ -87,7 +87,7 @@ export function startFlow(canvas: HTMLCanvasElement) {
   const pipes = document.createElement("canvas");
   const resize = () => {
     const r = canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     const w = Math.max(2, Math.round(r.width * dpr));
     const h = Math.round((w * H) / W);
     if (canvas.width !== w || canvas.height !== h) {

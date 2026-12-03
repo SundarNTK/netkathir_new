@@ -24,7 +24,8 @@ const JOURNEY = [
 
 const REACH = ["ERP systems", "CRM platforms", "AI chatbots", "AI agents", "RAG search", "Soil analysis", "Crop analysis", "n8n workflows", "LangGraph", "GoByt", "Garage Bill", "HRMS", "AWS IoT", "Cloud migration"];
 
-const AI_WORDS = ["Generative AI", "AI Agents", "LangGraph", "n8n", "RAG", "LLMs", "Chatbots", "Soil analysis", "Crop analysis", "ERP", "Java", "AWS IoT"];
+// eight words per half (still wider than any screen): a shorter strip is a much smaller layer to paint and move than the old twelve-word one
+const AI_WORDS = ["Generative AI", "AI Agents", "LangGraph", "n8n", "RAG", "Chatbots", "Soil analysis", "Crop analysis"];
 
 /** Everything on the Home page below the hero. Shared by `/` and the professional-hero preview, so both always show the same content. */
 export default function HomeBody() {

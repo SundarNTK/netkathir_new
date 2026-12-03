@@ -235,10 +235,10 @@ export default function EcosystemArt({ className = "" }: { className?: string })
     };
     const io = new IntersectionObserver(
       (es) => {
-        on = es.some((e) => e.isIntersecting);
+        on = es.some((e) => e.isIntersecting && e.intersectionRatio >= 0.25); // a mostly scrolled-away artwork stands still, so the band below it gets the whole frame
         sync();
       },
-      { rootMargin: "80px" }
+      { threshold: [0, 0.1, 0.25, 0.4] }
     );
     io.observe(el);
     document.addEventListener("visibilitychange", sync);

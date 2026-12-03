@@ -256,6 +256,9 @@ export const CLIENTS: Client[] = [
   { name: "HH Services", logo: `${L}hh-services.webp`, sector: "Cleaning · Australia", note: "A WordPress website presenting commercial and domestic cleaning solutions across Australia." },
   { name: "WhyScience", logo: `${L}why-science.webp`, sector: "Education", note: "An online education platform built to inspire curious learners worldwide." },
   { name: "Auroville Learning", logo: `${L}auroville-learning.webp`, sector: "Education" },
+  { name: "Bastion Data Solutions", logo: `${L}bastion-data-solutions.webp`, sector: "Cloud · Cybersecurity", note: "A professional WordPress website that presents Bastion's cloud computing, DevOps, cybersecurity, AI security and platform engineering services, with structured service pages and a consultation enquiry form." },
+  { name: "Aurodhan", logo: `${L}aurodhan.webp`, sector: "Art & Culture", note: "A WordPress website for Aurodhan Art Gallery that showcases contemporary, tribal and folk art and promotes music, dance, literature, yoga and cultural activities, alongside the gallery's vision and mission." },
+  { name: "Everest Engineering Group", logo: `${L}everest-engineering.webp`, sector: "Marine · Industrial", note: "A corporate WordPress website for a Singapore-based company in insulation, cladding, repair and maintenance for the marine and industrial sectors, presenting its technical expertise, services and industry experience." },
 ];
 
 export const TESTIMONIALS = [

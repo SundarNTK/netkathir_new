@@ -9,7 +9,7 @@ import EcosystemArt from "./EcosystemArt";
 export default function ProHero() {
   return (
     <section className="relative">
-      <div className="relative flex min-h-screen flex-col justify-start overflow-hidden pb-12 pt-28 lg:flex-row lg:items-center lg:justify-center lg:pb-14 lg:pt-36">
+      <div className="relative flex min-h-screen flex-col justify-start overflow-hidden pb-12 pt-20 lg:flex-row lg:items-center lg:justify-center lg:pb-14 lg:pt-28">
         {/* one symmetric container: the same margin on the left of the text and the right of the artwork */}
         <div className="relative mx-auto w-full max-w-[103rem] px-6 lg:grid lg:grid-cols-[minmax(0,35rem)_minmax(0,1fr)] lg:items-center lg:gap-10 lg:px-[clamp(2rem,6vw,6rem)]">
           <div className="relative z-10">
