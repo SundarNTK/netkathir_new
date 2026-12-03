@@ -1794,18 +1794,9 @@ html.nk-eco-first .eco:not([data-reveal]) .eco-stage, .eco[data-reveal="wait"] .
 
 /* ───── RobotGhost: a calm placeholder while the 3D robot is being built ───── */
 @keyframes rg-in { from { opacity: 0; } to { opacity: 1; } }
-@keyframes rg-float { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -10px, 0); } }
-@keyframes rg-ring { 0% { transform: scale(0.6); opacity: 0.7; } 100% { transform: scale(1.35); opacity: 0; } }
 @keyframes rg-pulse { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
 .rg { place-items: center; transition: opacity 0.3s ease; animation: rg-in 0.5s ease both; }
 .rg[data-state="out"] { opacity: 0; }
 .rg > * { grid-area: 1 / 1; }
 .rg-glow { width: min(34rem, 90%); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, rgba(52, 211, 153, 0.28), rgba(34, 211, 238, 0.12) 55%, transparent 72%); animation: rg-pulse 2.6s ease-in-out infinite; }
-.rg-disc { width: 46%; max-width: 15rem; aspect-ratio: 2.6; margin-top: 15rem; border-radius: 50%; background: radial-gradient(closest-side, #ffffff, #e6efe9 70%, transparent); box-shadow: 0 0 0 5px rgba(34, 211, 238, 0.55), 0 30px 50px -20px rgba(6, 78, 59, 0.45); }
-.rg-ring { width: 46%; max-width: 15rem; aspect-ratio: 2.6; margin-top: 15rem; border-radius: 50%; border: 2px solid rgba(34, 197, 94, 0.55); animation: rg-ring 2.4s ease-out infinite; }
-.rg-ring-b { animation-delay: 1.2s; }
-.rg-mark { width: 7.5rem; height: 7.5rem; margin-bottom: 6rem; object-fit: contain; filter: drop-shadow(0 18px 18px rgba(6, 78, 59, 0.25)); animation: rg-float 3.4s ease-in-out infinite; }
-.rg-label { margin-top: 24rem; font-family: var(--font-mono), monospace; font-size: 0.7rem; letter-spacing: 0.28em; text-transform: uppercase; color: rgba(6, 78, 59, 0.55); animation: rg-pulse 1.8s ease-in-out infinite; }
-@media (max-width: 1023px) { .rg-disc, .rg-ring { margin-top: 9rem; } .rg-mark { width: 5rem; height: 5rem; margin-bottom: 3.5rem; } .rg-label { margin-top: 14rem; } }
-@media (prefers-reduced-motion: reduce) { .rg *, .rg { animation: none !important; } }
 

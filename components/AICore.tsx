@@ -656,7 +656,7 @@ export default function AICore({ palette, mobile }: { palette: RobotPalette; mob
     const rev = E <= 0 ? 0 : clamp01((E - 1.55) / 0.7);
     const dropE = 1 - Math.pow(1 - rev, 3);
     robot.current.visible = rev > 0.001;
-    if (rev > 0.6 && !(window as unknown as { __nkRobotShown?: boolean }).__nkRobotShown) {
+    if (rev > 0.02 && !(window as unknown as { __nkRobotShown?: boolean }).__nkRobotShown) {
       (window as unknown as { __nkRobotShown?: boolean }).__nkRobotShown = true;
       window.dispatchEvent(new Event("nk:robot-shown"));
     }
