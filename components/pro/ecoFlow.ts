@@ -29,12 +29,12 @@ const parse = (d: string): P[] => {
   return out;
 };
 
-type Route = { pts: P[]; cum: number[]; len: number; rgb: string; kind: "link" | "top" | "topc" | "ingest"; i: number };
-function route(pts: P[], hex: string, kind: Route["kind"], i = 0): Route {
+type Route = { pts: P[]; cum: number[]; len: number; rgb: string; kind: "link" | "top" | "topc" | "ingest" | "side"; i: number; grow: "start" | "end" };
+function route(pts: P[], hex: string, kind: Route["kind"], i = 0, grow: Route["grow"] = "end"): Route {
   const cum = [0];
   for (let k = 1; k < pts.length; k++) cum.push(cum[k - 1] + Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]));
   const n = parseInt(hex.slice(1), 16);
-  return { pts, cum, len: cum[cum.length - 1], rgb: `${(n >> 16) & 255},${(n >> 8) & 255},${n & 255}`, kind, i };
+  return { pts, cum, len: cum[cum.length - 1], rgb: `${(n >> 16) & 255},${(n >> 8) & 255},${n & 255}`, kind, i, grow };
 }
 function at(r: Route, s: number): P {
   const t = Math.max(0, Math.min(r.len, s));
@@ -50,11 +50,14 @@ const BRAIN: P = [827, 332];
 const LINK_ROUTES = LINKS.map((l, i) => route(parse(l.d), l.c, "link", i));
 // the dashed roads that join the cube hub at the top to the cloud and the database, and the hub's feed down into the brain
 const TOPL = route([[395, 228], [480, 220], [560, 205], [640, 186], [700, 158], [770, 143], [805, 150]], "#22c55e", "top", 0);
-const TOPR = route([[895, 152], [940, 143], [985, 164], [1040, 190], [1085, 210], [1130, 224], [1180, 216], [1240, 250], [1285, 262]], "#06b6d4", "top", 1);
-const TOPC = route([[840, 192], [830, 240], [822, 290]], "#10b981", "topc");
+const TOPR = route([[895, 152], [940, 143], [985, 164], [1040, 190], [1085, 210], [1130, 224], [1180, 216], [1240, 250], [1285, 262]], "#06b6d4", "top", 1, "start");
+// the two pipes that join neighbouring pads directly: server to search, and gears to the software blocks
+const SRVMAG = route([[262, 552], [300, 578], [345, 603], [372, 619]], "#06b6d4", "side", 0, "start");
+const GEARBLK = route([[882, 830], [905, 847], [945, 876], [995, 887], [1045, 870], [1095, 843], [1125, 820], [1142, 816]], "#22c55e", "side", 1, "start");
+const TOPC = route([[840, 192], [830, 240], [822, 290]], "#10b981", "topc", 0, "start");
 
 type Packet = { r: Route; dir: 1 | -1; d: number; v: number; size: number; hot: boolean };
-type Ripple = { x: number; y: number; t: number; dur: number; r: number; rgb: string; flat: number };
+type Ripple = { x: number; y: number; t: number; dur: number; r: number; rgb: string; flat: number; lw?: number; al?: number; fill?: number; out?: boolean };
 type Mote = { x: number; y: number; vx: number; vy: number; s: number; ph: number; rgb: string };
 
 export function startFlow(canvas: HTMLCanvasElement) {
@@ -75,40 +78,50 @@ export function startFlow(canvas: HTMLCanvasElement) {
     sx = w / W;
     paintPipes();
   };
+  // one glass tube along the given points: a tinted wall, a clear bore, and a bright reflection along one edge
+  const tube = (g: CanvasRenderingContext2D, r: Route, pts: P[]) => {
+    const line = (dx = 0, dy = 0) => {
+      g.beginPath();
+      pts.forEach(([x, y], k) => (k ? g.lineTo(x + dx, y + dy) : g.moveTo(x + dx, y + dy)));
+    };
+    const top = r.kind === "top" || r.kind === "topc";
+    g.lineCap = "round";
+    g.lineJoin = "round";
+    g.strokeStyle = `rgba(${r.rgb},${top ? 0.2 : 0.14})`;
+    g.lineWidth = top ? 13 : 16;
+    line();
+    g.stroke();
+    g.strokeStyle = "rgba(255,255,255,0.5)";
+    g.lineWidth = top ? 8 : 10;
+    line();
+    g.stroke();
+    g.strokeStyle = "rgba(255,255,255,0.85)";
+    g.lineWidth = 1.8;
+    line(-2.2, -2.6);
+    g.stroke();
+    g.strokeStyle = `rgba(${r.rgb},0.25)`;
+    g.lineWidth = 1.2;
+    line(2.4, 3);
+    g.stroke();
+  };
+  const ALL = [...LINK_ROUTES, TOPL, TOPR, TOPC, SRVMAG, GEARBLK];
+  /** the part of a route between two distances, with every corner that lies between them */
+  const slice = (r: Route, a: number, b: number): P[] => {
+    const out: P[] = [at(r, a)];
+    r.pts.forEach((p, k) => {
+      if (r.cum[k] > a && r.cum[k] < b) out.push(p);
+    });
+    out.push(at(r, b));
+    return out;
+  };
   const paintPipes = () => {
     pipes.width = canvas.width;
     pipes.height = canvas.height;
     const p2 = pipes.getContext("2d");
     if (!p2) return;
     p2.setTransform(sx, 0, 0, sx, 0, 0);
-    p2.lineCap = "round";
-    p2.lineJoin = "round";
-    [...LINK_ROUTES, TOPL, TOPR, TOPC].forEach((r) => {
-      const trace = (dx = 0, dy = 0) => {
-        p2.beginPath();
-        r.pts.forEach(([x, y], k) => (k ? p2.lineTo(x + dx, y + dy) : p2.moveTo(x + dx, y + dy)));
-      };
-      const top = r.kind === "top" || r.kind === "topc";
-      // the glass tube: a tinted wall, a clear bore, and a bright reflection along the top edge
-      p2.strokeStyle = `rgba(${r.rgb},${top ? 0.2 : 0.14})`;
-      p2.lineWidth = top ? 13 : 16;
-      trace();
-      p2.stroke();
-      p2.strokeStyle = "rgba(255,255,255,0.5)";
-      p2.lineWidth = top ? 8 : 10;
-      trace();
-      p2.stroke();
-      p2.strokeStyle = "rgba(255,255,255,0.85)";
-      p2.lineWidth = 1.8;
-      trace(-2.2, -2.6);
-      p2.stroke();
-      p2.strokeStyle = `rgba(${r.rgb},0.25)`;
-      p2.lineWidth = 1.2;
-      trace(2.4, 3);
-      p2.stroke();
-    });
+    ALL.forEach((r) => tube(p2, r, r.pts));
   };
-
   const ro = new ResizeObserver(resize);
   ro.observe(canvas);
   resize();
@@ -127,9 +140,23 @@ export function startFlow(canvas: HTMLCanvasElement) {
   const spawn = (r: Route, dir: 1 | -1, hot = false) =>
     packets.push({ r, dir, d: 0, v: rnd(105, 150) * (hot ? 1.08 : 1), size: rnd(0.9, 1.2), hot });
   const ripple = (p: P, rgb: string, r = 34, flat = 0.5, dur = 1.1) => ripples.push({ x: p[0], y: p[1], t: 0, dur, r, rgb, flat });
+  // waves: soft rings that spread across the floor round every object, and a stronger set from the AI platform at the centre
+  const WAVE_SRC: { p: P; rgb: string; every: number }[] = [
+    { p: [300, 244], rgb: "52,211,153", every: 4.4 },
+    { p: [842, 196], rgb: "34,211,238", every: 4.9 },
+    { p: [1358, 268], rgb: "34,211,238", every: 4.2 },
+    { p: [1425, 594], rgb: "52,211,153", every: 4.7 },
+    { p: [1215, 788], rgb: "34,211,238", every: 4.5 },
+    { p: [800, 796], rgb: "52,211,153", every: 5 },
+    { p: [430, 758], rgb: "34,211,238", every: 4.3 },
+    { p: [220, 558], rgb: "52,211,153", every: 4.8 },
+  ];
+  const waveT = WAVE_SRC.map((w, i) => 0.6 + i * 0.55);
+  let centreT = 0.4;
+  const wave = (p: P, rgb: string, r: number, dur: number, lw: number, al: number, fill = 0, out = false) => ripples.push({ x: p[0], y: p[1], t: 0, dur, r, rgb, flat: 0.44, lw, al, fill, out });
 
   const fire = () => {
-    ripple([820, 478], "34,211,238", 190, 0.42, 1.8);
+    ripples.push({ x: 820, y: 478, t: 0, dur: 1.8, r: 190, rgb: "34,211,238", flat: 0.42, out: true });
     // results go back out along two or three pipes, and sometimes up to the hub
     const outs = [...LINK_ROUTES].sort(() => Math.random() - 0.5).slice(0, 2 + (Math.random() < 0.5 ? 1 : 0));
     outs.forEach((r, k) => window.setTimeout(() => spawn(r, -1, true), k * 160));
@@ -147,6 +174,8 @@ export function startFlow(canvas: HTMLCanvasElement) {
         const mid: P = [(head[0] + BRAIN[0]) / 2, Math.min(head[1], BRAIN[1] + 40) - 36];
         spawn(route([head, mid, [BRAIN[0], BRAIN[1] + 24]], "#38bdf8", "ingest"), 1);
       }
+    } else if (r.kind === "side") {
+      ripple(head, col, 26);
     } else if (r.kind === "top") {
       ripple(head, col, 28);
       if (p.dir === 1) spawn(TOPC, 1);
@@ -158,26 +187,49 @@ export function startFlow(canvas: HTMLCanvasElement) {
     }
   };
 
+  let tSide = 1.6;
   let tIn = 0.4;
   let tTop = 1.2;
   let lastLink = -1;
   const step = (dt: number) => {
     if (rv < 99) {
       rv += dt;
-      if (rv >= 2.2) rv = 99;
+      if (rv >= 4.8) rv = 99;
     }
-    const live = rv >= 99 || rv > 1.7;
+    const live = rv >= 99 || rv > 4.2;
     if (live) tIn -= dt;
     if (live && tIn <= 0) {
-      tIn = rnd(0.9, 1.7);
+      tIn = rnd(0.7, 1.3);
       let i = Math.floor(Math.random() * LINK_ROUTES.length);
       if (i === lastLink) i = (i + 1) % LINK_ROUTES.length;
       lastLink = i;
       spawn(LINK_ROUTES[i], 1);
     }
+    if (live) {
+      WAVE_SRC.forEach((w, i) => {
+        waveT[i] -= dt;
+        if (waveT[i] <= 0) {
+          waveT[i] = w.every + rnd(-0.5, 0.5);
+          wave(w.p, w.rgb, 118, 2.6, 2.4, 0.55);
+          window.setTimeout(() => wave(w.p, w.rgb, 82, 2.2, 1.6, 0.35), 380);
+        }
+      });
+      centreT -= dt;
+      if (centreT <= 0) {
+        centreT = 2.7;
+        wave([820, 484], "20,184,166", 430, 3.2, 4.2, 0.85, 0.1, true);
+        window.setTimeout(() => wave([820, 484], "34,211,238", 335, 2.8, 3, 0.65, 0, true), 420);
+        window.setTimeout(() => wave([820, 484], "52,211,153", 245, 2.4, 2.4, 0.5, 0, true), 840);
+      }
+    }
+    if (live) tSide -= dt;
+    if (live && tSide <= 0) {
+      tSide = rnd(1.3, 2.4);
+      spawn(pick([SRVMAG, GEARBLK]), Math.random() < 0.5 ? 1 : -1);
+    }
     if (live) tTop -= dt;
     if (live && tTop <= 0) {
-      tTop = rnd(2.2, 3.8);
+      tTop = rnd(1.3, 2.4);
       spawn(pick([TOPL, TOPR]), Math.random() < 0.62 ? 1 : -1);
     }
     for (let i = packets.length - 1; i >= 0; i--) {
@@ -210,22 +262,20 @@ export function startFlow(canvas: HTMLCanvasElement) {
     c2.setTransform(sx, 0, 0, sx, 0, 0);
 
     // the glass pipes (cached)
-    const k = rv >= 99 ? 1 : Math.max(0, Math.min(1, (rv - 0.2) / 1.5));
-    if (k < 1) {
-      c2.save();
-      c2.beginPath();
-      c2.ellipse(820, 480, 40 + k * 1300, 20 + k * 620, 0, 0, 6.283);
-      c2.clip();
+    if (rv >= 99) {
       c2.setTransform(1, 0, 0, 1, 0, 0);
       c2.drawImage(pipes, 0, 0);
-      c2.restore();
       c2.setTransform(sx, 0, 0, sx, 0, 0);
     } else {
-      c2.setTransform(1, 0, 0, 1, 0, 0);
-      c2.drawImage(pipes, 0, 0);
-      c2.setTransform(sx, 0, 0, sx, 0, 0);
+      // opening: every pipe grows out of the hub or platform, one after another, once the objects have landed
+      ALL.forEach((r, i) => {
+        const k = Math.max(0, Math.min(1, (rv - (1.7 + i * 0.22)) / 0.8));
+        if (k <= 0) return;
+        const e = 1 - Math.pow(1 - k, 3);
+        tube(c2, r, r.grow === "end" ? slice(r, r.len * (1 - e), r.len) : slice(r, 0, r.len * e));
+      });
     }
-    c2.globalAlpha = rv >= 99 ? 1 : Math.max(0, Math.min(1, (rv - 1) / 0.8));
+    c2.globalAlpha = rv >= 99 ? 1 : Math.max(0, Math.min(1, (rv - 3.4) / 0.8));
 
     // ambient motes drifting up through the scene
     motes.forEach((m) => {
@@ -245,13 +295,26 @@ export function startFlow(canvas: HTMLCanvasElement) {
 
     // ripples (flattened, as they lie on the floor)
     ripples.forEach((r) => {
+      c2.save();
+      if (r.out) {
+        // a floor wave leaves the platform's edge: nothing is drawn over the platform itself
+        c2.beginPath();
+        c2.rect(0, 0, W, H);
+        c2.ellipse(820, 470, 330, 132, 0, 0, 6.283);
+        c2.clip("evenodd");
+      }
       const k = r.t / r.dur;
       const e = 1 - Math.pow(1 - k, 2);
-      c2.strokeStyle = `rgba(${r.rgb},${(1 - k) * 0.8})`;
-      c2.lineWidth = 2.6 * (1 - k * 0.5);
+      c2.strokeStyle = `rgba(${r.rgb},${(1 - k) * 0.8 * (r.al ?? 1)})`;
+      c2.lineWidth = (r.lw ?? 2.6) * (1 - k * 0.5);
       c2.beginPath();
       c2.ellipse(r.x, r.y, 6 + r.r * e, (6 + r.r * e) * r.flat, 0, 0, 6.283);
+      if (r.fill) {
+        c2.fillStyle = `rgba(${r.rgb},${(1 - k) * (1 - k) * r.fill})`;
+        c2.fill();
+      }
       c2.stroke();
+      c2.restore();
     });
 
     // packets: a short, glowing segment of light that follows the pipe (a capsule, not a dot)

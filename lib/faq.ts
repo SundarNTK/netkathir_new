@@ -105,7 +105,7 @@ const TOPICS: Topic[] = [
   {
     id: "bot",
     keys: [["bot", 3], ["robot", 2], ["human", 3], ["real person", 3], ["who are you", 3], ["your name", 3]],
-    reply: `I'm NKT Nova, the ${SITE.name} AI website assistant. I answer from our company information instantly. For anything specific, a real person from our team will gladly help.`,
+    reply: `I'm NT Nova, the ${SITE.name} AI website assistant. I answer from our company information instantly. For anything specific, a real person from our team will gladly help.`,
     actions: [WHATSAPP, CALL, ENQUIRY],
   },
   {

@@ -233,16 +233,29 @@ export const PRODUCTS = [
   },
 ];
 
-export const CLIENTS = [
-  { name: "MedConnect AI", logo: "/images/clients/trim/medconnect-ai.webp" },
-  { name: "Nurtem", logo: "/images/clients/trim/nurtem.webp" },
-  { name: "HEB", logo: "/images/clients/trim/heb.webp" },
-  { name: "Golden Marine", logo: "/images/clients/trim/golden-marine.webp" },
-  { name: "HH Services", logo: "/images/clients/trim/hh-services.webp" },
-  { name: "Auroville Learning", logo: "/images/clients/trim/auroville-learning.webp" },
-  { name: "WhyScience", logo: "/images/clients/trim/why-science.webp" },
-  { name: "Meena Fiberglas Industries", logo: "/images/clients/trim/meena-fiberglas.webp" },
-  { name: "APPGM", logo: "/images/clients/trim/appgm.webp" },
+/** Selected client work: the first six get the large cards on the Projects page, and all of them ride in the pinned reel. */
+export type Client = { name: string; logo: string; sector: string; note?: string; status?: string };
+const L = "/images/clients/trim/";
+export const CLIENTS: Client[] = [
+  { name: "MedConnect AI", logo: `${L}medconnect-ai.webp`, sector: "Healthcare · AI", note: "An AI-powered clinical operating system that digitises patient visits and automates clinical workflows across Australia and India." },
+  { name: "Vigilnz", logo: `${L}vigilnz.svg`, sector: "Cybersecurity · AI", note: "A security platform that finds and reduces risk across code, containers, infrastructure and AI systems: SBOM, SCA, SAST, DAST, secrets, IaC and agent protection." },
+  { name: "HEB", logo: `${L}heb.webp`, sector: "Temple services · Bookings", note: "Online booking for temple and pooja services for the Hindu Endowments Board, with POS and self-service kiosks for Archana tickets and an admin module for bookings, payments and reports." },
+  { name: "Nurtem", logo: `${L}nurtem.webp`, sector: "Education · Marketplace", note: "A learning marketplace for classes, camps, bundles and competitions, including NEET and JEE coaching: booking, online assessments, attendance and payments for families, and tools for instructors to teach and grow." },
+  { name: "APPGM", logo: `${L}appgm.webp`, sector: "Portal · Malaysia", note: "A web-based project management system for solution-provider applications, reviews, approvals, MOUs, milestone payments and monthly reporting, with role-based access and automated notifications." },
+  { name: "Sri Siva Durga Temple", logo: `${L}sri-siva-durga.webp`, sector: "Temple management", note: "One system for the whole temple: item sales, service bookings, hall and meal reservations and online payments through NETS and PayNow, across Admin, POS and customer panels." },
+  { name: "Golden Marine Harvest", logo: `${L}golden-marine.webp`, sector: "HR & payroll", note: "A central HR and payroll system for employee administration, payroll, loans and HR transactions, with full reporting and far less manual work." },
+  { name: "Meena Fiberglas Industries", logo: `${L}meena-fiberglas.webp`, sector: "Manufacturing ERP", note: "An integrated ERP for enquiry and tender sales, suppliers, procurement, inventory and production, with central administration and master data for clearer operations." },
+  { name: "Azibo", logo: `${L}azibo.webp`, sector: "Apparel & textile ERP", note: "A workflow-driven, multi-tenant ERP for apparel and textile makers and exporters: orders, approvals, material planning, purchase indenting, inventory and cross-department operations." },
+  { name: "Shri Padhmam Industries", logo: `${L}shri-padhmam.webp`, sector: "HRMS & ERP", status: "In development", note: "An integrated HRMS and ERP for employee records, attendance, leave, payroll, contract workers and operations across branches, with role-based access and central reports." },
+  { name: "Aafiya PDOMS", logo: `${L}aafiya.webp`, sector: "Healthcare · Diet orders", note: "Patient diet planning and bed-wise meal ordering for hospitals, with diet changes, order tracking and reports that keep daily food service running smoothly." },
+  { name: "ExpressBazaar", logo: `${L}expressbazaar.webp`, sector: "eCommerce · UK", note: "A multi-vendor marketplace for Asian foods and spices, with Zoho POS integration, synced inventory, stock control, order processing and payments." },
+  { name: "SwiftGo", logo: `${L}swiftgo.webp`, sector: "Delivery platform", note: "An end-to-end delivery and driver management platform covering customers, vendors, drivers, admin, payments, orders and operations." },
+  { name: "Marsden Eye Care", logo: `${L}marsden-eye-care.webp`, sector: "Healthcare · Australia", note: "An integration with the external VIP.net system that moves patient, appointment, form and booking data across multiple clinics in Australia." },
+  { name: "Dressi", logo: `${L}dressi.webp`, sector: "Mobile app · AI fashion", note: "A mobile app that analyses outfit photos with AI to recognise styles and suggest looks, styling tips and personalised fashion recommendations." },
+  { name: "Hands Engineering", logo: `${L}hands-engineering.webp`, sector: "Corporate website", note: "A WordPress site that presents the company profile, engineering strengths, repair and maintenance services and machining solutions." },
+  { name: "HH Services", logo: `${L}hh-services.webp`, sector: "Cleaning · Australia", note: "A WordPress website presenting commercial and domestic cleaning solutions across Australia." },
+  { name: "WhyScience", logo: `${L}why-science.webp`, sector: "Education", note: "An online education platform built to inspire curious learners worldwide." },
+  { name: "Auroville Learning", logo: `${L}auroville-learning.webp`, sector: "Education" },
 ];
 
 export const TESTIMONIALS = [

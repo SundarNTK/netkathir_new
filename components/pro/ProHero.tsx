@@ -1,4 +1,4 @@
-import HomeHeroCopy from "@/components/HomeHeroCopy";
+import ProHeroCopy from "./ProHeroCopy";
 import EcosystemArt from "./EcosystemArt";
 
 /**
@@ -14,7 +14,7 @@ export default function ProHero() {
         <div className="relative mx-auto w-full max-w-[103rem] px-6 lg:grid lg:grid-cols-[minmax(0,35rem)_minmax(0,1fr)] lg:items-center lg:gap-10 lg:px-[clamp(2rem,6vw,6rem)]">
           <div className="relative z-10">
             {/* phones: the artwork stands under the title, where the robot used to */}
-            <HomeHeroCopy mobileSlot={<EcosystemArt className="mx-auto my-5 w-[min(100%,34rem)] lg:hidden" />} />
+            <ProHeroCopy mobileSlot={<EcosystemArt className="mx-auto my-5 w-[min(100%,34rem)] lg:hidden" />} />
           </div>
           {/* desktop: the artwork fills the right column and leans a little into the gap, so it is as big as the room allows */}
           <EcosystemArt className="eco-desk pointer-events-none relative hidden w-[117%] lg:-ml-[12%] lg:block" />

@@ -920,9 +920,9 @@
     0 18px 36px -14px rgba(21, 128, 61, 0.95),
     0 4px 10px -4px rgba(21, 128, 61, 0.6);
 }
-/* NKT Nova mascot: shown whole (transparent background); in the launcher it sits on the page like a sticker */
+/* NT Nova mascot: shown whole (transparent background); in the launcher it sits on the page like a sticker */
 .nk-nova { display: block; object-fit: contain; user-select: none; }
-/* inside the chat: the whole NKT Nova icon (square, transparent background) on white */
+/* inside the chat: the whole NT Nova icon (square, transparent background) on white */
 .nk-face {
   display: block;
   background-color: #fff;

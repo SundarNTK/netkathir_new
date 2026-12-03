@@ -8,7 +8,7 @@ type Msg = { role: "user" | "assistant"; content: string; actions?: Action[] };
 const KEY = "nk-chat";
 const GREETING: Msg = {
   role: "assistant",
-  content: "Hi! I'm NKT Nova, Netkathir's AI assistant. Ask me about our AI, software, cloud or product services — or how to start a project with us.",
+  content: "Hi! I'm NT Nova, Netkathir's AI assistant. Ask me about our AI, software, cloud or product services — or how to start a project with us.",
 };
 const SUGGESTIONS = ["What services do you offer?", "Tell me about GoByt", "How do I start a project?", "Where are your offices?"];
 
@@ -23,7 +23,7 @@ function linkify(text: string) {
   });
 }
 
-/** The NKT Nova mascot, shown whole on its transparent background. */
+/** The NT Nova mascot, shown whole on its transparent background. */
 function Nova({ className = "" }: { className?: string }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
@@ -141,7 +141,7 @@ export default function ChatWidget() {
       {/* panel */}
       <div
         role="dialog"
-        aria-label="Chat with NKT Nova"
+        aria-label="Chat with NT Nova"
         aria-hidden={!open}
         className={`chat-panel flex w-[min(24rem,calc(100vw-2.5rem))] flex-col overflow-hidden rounded-[1.5rem] border border-white/80 bg-white/95 shadow-[0_40px_90px_-30px_rgba(10,60,30,0.55)] backdrop-blur-xl ${
           open ? "is-open pointer-events-auto" : "pointer-events-none"
@@ -155,7 +155,7 @@ export default function ChatWidget() {
             <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-[#15803d] bg-[#86efac]" />
           </span>
           <div className="relative min-w-0 flex-1">
-            <p className="font-semibold leading-tight">NKT Nova</p>
+            <p className="font-semibold leading-tight">NT Nova</p>
             <p className="text-xs text-white/75">Online · replies instantly</p>
           </div>
           <button onClick={reset} title="New chat" className="relative grid h-8 w-8 place-items-center rounded-full hover:bg-white/15">
@@ -252,14 +252,14 @@ export default function ChatWidget() {
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z" /></svg>
           </button>
         </form>
-        <p className="bg-white pb-2 text-center text-[0.65rem] text-[#6b8577]">NKT Nova is an AI assistant · for quotes, use the <a href="/contact" className="underline">contact form</a></p>
+        <p className="bg-white pb-2 text-center text-[0.65rem] text-[#6b8577]">NT Nova is an AI assistant · for quotes, use the <a href="/contact" className="underline">contact form</a></p>
       </div>
 
       {/* teaser bubble, with a close button */}
       {teaser && !open && (
         <div className="chat-teaser pointer-events-auto relative hidden max-w-[16rem] sm:block">
           <button onClick={() => setOpen(true)} className="flex w-full flex-col items-start gap-[0.15rem] rounded-2xl rounded-br-md border border-white bg-white px-4 py-3 text-left text-sm text-[#10231a] shadow-[0_20px_50px_-20px_rgba(10,60,30,0.5)]">
-            <span className="chat-teaser-line">Hi, I&apos;m NKT Nova!</span>
+            <span className="chat-teaser-line">Hi, I&apos;m NT Nova!</span>
             <span className="chat-teaser-line chat-teaser-line2">Questions about AI, software or our products?</span>
             <span className="chat-teaser-ask">Ask me <span aria-hidden>→</span></span>
           </button>
@@ -280,7 +280,7 @@ export default function ChatWidget() {
       {/* launcher */}
       <button
         onClick={() => setOpen((o) => !o)}
-        aria-label={open ? "Close chat" : "Ask NKT Nova"}
+        aria-label={open ? "Close chat" : "Ask NT Nova"}
         aria-expanded={open}
         className="chat-launcher nk-launch pointer-events-auto group relative h-[3.75rem] w-[3.75rem]"
       >
@@ -288,7 +288,7 @@ export default function ChatWidget() {
           <span aria-hidden className="nk-label">
             <span className="nk-label-shine" />
             <span className="nk-label-text">
-              {"Ask NKT Nova".split("").map((ch, i) => (
+              {"Ask NT Nova".split("").map((ch, i) => (
                 <span key={i} className="nk-label-ch" style={{ animationDelay: `${0.85 + i * 0.045}s` }}>{ch === " " ? "\u00A0" : ch}</span>
               ))}
             </span>

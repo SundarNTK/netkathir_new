@@ -70,6 +70,7 @@ const LAYERS: Record<string, { x: number; y: number; w: number; h: number }> = {
   db: { x: 1276, y: 50, w: 165, h: 215 },
   shield: { x: 1358, y: 388, w: 149, h: 199 },
   mag: { x: 297, y: 598, w: 233, h: 169 },
+  hub: { x: 792, y: 98, w: 103, h: 99 },
   brain: { x: 709, y: 236, w: 237, h: 189 },
   srv: { x: 132, y: 369, w: 179, h: 192 },
   blk: { x: 1127, y: 637, w: 182, h: 157 },
@@ -114,6 +115,48 @@ function Cube({ x, y, s, d }: { x: number; y: number; s: number; d: number }) {
   );
 }
 
+
+/** the rings round the platform, drawn twice (back half under the objects, front half over them) so they pass behind the glass dome and the brain */
+function Rings() {
+  return (
+    <>
+      {/* the platform: rings turning in opposite directions, with a bright arc of light running round each */}
+      <g className="eco-rings">
+        <ellipse className="eco-dash-a" cx="820" cy="472" rx="326" ry="128" stroke="#34d399" strokeOpacity=".55" strokeWidth="2" strokeDasharray="8 16" />
+        <ellipse className="eco-dash-b" cx="820" cy="505" rx="300" ry="116" stroke="#22d3ee" strokeOpacity=".5" strokeWidth="2" strokeDasharray="4 12" />
+        <ellipse className="eco-arc-a" cx="820" cy="472" rx="326" ry="128" stroke="#ecfdf5" strokeWidth="9" strokeLinecap="round" strokeOpacity=".28" pathLength={1000} />
+        <ellipse className="eco-arc-a" cx="820" cy="472" rx="326" ry="128" stroke="#10b981" strokeWidth="3.4" strokeLinecap="round" pathLength={1000} />
+        <ellipse className="eco-arc-b" cx="820" cy="505" rx="300" ry="116" stroke="#ecfeff" strokeWidth="9" strokeLinecap="round" strokeOpacity=".28" pathLength={1000} />
+        <ellipse className="eco-arc-b" cx="820" cy="505" rx="300" ry="116" stroke="#06b6d4" strokeWidth="3.4" strokeLinecap="round" pathLength={1000} />
+      </g>
+      <ellipse className="eco-breathe" cx="818" cy="486" rx="214" ry="58" stroke="#22c55e" strokeWidth="5" strokeOpacity=".5" />
+    </>
+  );
+}
+
+/** comets and particles orbiting the brain: the half of each orbit that lies behind the brain is drawn under it */
+function Orbiters() {
+  return (
+    <>
+      {/* comets orbiting the brain */}
+      {[0, 1, 2].map((i) => (
+        <g key={i} className="eco-signal">
+          <circle r="11" fill="url(#eco-p)" opacity=".9" />
+          <circle r="3.4" fill="#10b981" />
+          <animateMotion dur={`${6.5 + i * 1.2}s`} begin={`${-i * 2.2}s`} repeatCount="indefinite" path="M680 340 a135 52 0 1 0 270 0 a135 52 0 1 0 -270 0" />
+        </g>
+      ))}
+      {/* tiny particles circling the brain */}
+      {[0, 1, 2, 3, 4].map((i) => (
+        <g key={i} className="eco-signal">
+          <circle r="3.2" fill="#ffffff" stroke="#2dd4bf" strokeWidth="1.2" />
+          <animateMotion dur={`${9 + i * 1.7}s`} begin={`${-i * 2.3}s`} repeatCount="indefinite" path={i % 2 ? "M690 330 a125 70 0 1 1 250 0 a125 70 0 1 1 -250 0" : "M700 325 a115 40 0 1 0 230 0 a115 40 0 1 0 -230 0"} />
+        </g>
+      ))}
+    </>
+  );
+}
+
 export default function EcosystemArt({ className = "" }: { className?: string }) {
   const root = useRef<HTMLDivElement>(null);
   const flowRef = useRef<HTMLCanvasElement>(null);
@@ -138,12 +181,13 @@ export default function EcosystemArt({ className = "" }: { className?: string })
         if (started) return;
         started = true;
         el.dataset.reveal = "play";
+        html.dataset.ecoReveal = "play"; // the preview hero's text enters on the same cue
         flow?.reveal();
         timers.push(
           window.setTimeout(() => {
             el.dataset.reveal = "done";
             html.classList.remove("nk-eco-first");
-          }, 4600)
+          }, 6000)
         );
       };
       // start the moment the page is actually on screen: after the welcome intro and once the "Now opening" curtain starts to lift
@@ -198,10 +242,45 @@ export default function EcosystemArt({ className = "" }: { className?: string })
                   <stop offset="1" stopColor="#06483a" stopOpacity="0" />
                 </radialGradient>
               </defs>
-              {([["cloud", 300, 238, 108, 24], ["db", 1358, 266, 88, 21], ["shield", 1425, 588, 74, 17], ["mag", 430, 752, 120, 24], ["srv", 220, 552, 88, 19], ["blk", 1215, 782, 96, 21]] as const).map(([n, x, y, rx, ry]) => (
+              {([["cloud", 300, 238, 108, 24], ["hub", 842, 190, 56, 12], ["db", 1358, 266, 88, 21], ["shield", 1425, 588, 74, 17], ["mag", 430, 752, 120, 24], ["srv", 220, 552, 88, 19], ["blk", 1215, 782, 96, 21]] as const).map(([n, x, y, rx, ry]) => (
                 <ellipse key={n} className={`eco-sh eco-sh-${n}`} cx={x} cy={y} rx={rx} ry={ry} fill="url(#eco-shd)" />
               ))}
             </svg>
+            <svg viewBox={`0 0 ${W} ${H}`} className="eco-land pointer-events-none absolute inset-0 h-full w-full" fill="none">
+              {([[300, 240, 0.0], [842, 192, 0.0], [1358, 266, 0.0], [1425, 590, 0.0], [1215, 784, 0.0], [800, 792, 0.0], [430, 754, 0.0], [220, 554, 0.0], [820, 446, 0.0]] as const).map(([x, y], i) => (
+                <ellipse key={i} cx={x} cy={y} rx="74" ry="20" stroke={i % 2 ? "#22d3ee" : "#34d399"} strokeWidth="3" style={{ ["--d" as string]: `${[1.55, 1.75, 1.95, 2.15, 2.35, 2.55, 2.75, 2.95, 1.2][i]}s` }} />
+              ))}
+            </svg>
+            <svg viewBox={`0 0 ${W} ${H}`} className="eco-over pointer-events-none absolute inset-0 h-full w-full" fill="none">
+              <defs>
+                <clipPath id="eco-back-orbit"><rect x="0" y="0" width={W} height="336" /></clipPath>
+                <clipPath id="eco-front-orbit"><rect x="0" y="336" width={W} height={H - 336} /></clipPath>
+                <clipPath id="eco-back-ring"><rect x="0" y="0" width={W} height="488" /></clipPath>
+                <clipPath id="eco-front-ring"><rect x="0" y="488" width={W} height={H - 488} /></clipPath>
+                <clipPath id="eco-out-platform"><path clipRule="evenodd" d={`M0 0H${W}V${H}H0Z M1150 470 a330 132 0 1 0 -660 0 a330 132 0 1 0 660 0Z`} /></clipPath>
+              </defs>
+              <g clipPath="url(#eco-back-ring)"><Rings /></g>
+              <g clipPath="url(#eco-out-platform)">
+{/* sonar: soft rings spreading across the floor from the platform, like the AI thinking */}
+{[0, 1, 2].map((i) => (
+  <ellipse key={i} className="eco-sonar" cx="820" cy="520" rx="350" ry="140" stroke="#34d399" strokeWidth="2.4" style={{ animationDelay: `${-i * 1.7}s` }} />
+))}
+              </g>
+              <g clipPath="url(#eco-back-orbit)"><Orbiters /></g>
+            </svg>
+            <canvas ref={flowRef} className="pointer-events-none absolute inset-0 h-full w-full" />
+            <Obj name="hub">
+              <ellipse className="eco-hub-ring" cx="842" cy="180" rx="58" ry="15" stroke="#34d399" strokeWidth="2.4" />
+              <ellipse className="eco-hub-ring" cx="842" cy="180" rx="58" ry="15" stroke="#22d3ee" strokeWidth="2" style={{ animationDelay: "-1.4s" }} />
+              <ellipse className="eco-dash-a" cx="842" cy="148" rx="64" ry="24" stroke="#22d3ee" strokeOpacity=".7" strokeWidth="1.8" strokeDasharray="4 10" />
+              {[0, 1].map((i) => (
+                <g key={i} className="eco-signal">
+                  <circle r="9" fill="url(#eco-p)" />
+                  <circle r="3.4" fill="#ffffff" stroke="#10b981" strokeWidth="1.4" />
+                  <animateMotion dur={`${5.5 + i * 1.6}s`} begin={`${-i * 2.8}s`} repeatCount="indefinite" path="M778 148 a64 24 0 1 0 128 0 a64 24 0 1 0 -128 0" />
+                </g>
+              ))}
+            </Obj>
             <Obj name="cloud">
       {/* cloud: its outline breathes */}
       <ellipse className="eco-shield" cx="330" cy="215" rx="125" ry="82" fill="url(#eco-shield)" style={{ animationDelay: "-2s" }} />
@@ -270,7 +349,6 @@ export default function EcosystemArt({ className = "" }: { className?: string })
               <Gear name="g2" />
               <Gear name="g3" />
             </div>
-            <canvas ref={flowRef} className="pointer-events-none absolute inset-0 h-full w-full" />
               <svg viewBox={`0 0 ${W} ${H}`} className="eco-over pointer-events-none absolute inset-0 h-full w-full" fill="none">
             <defs>
               <radialGradient id="eco-p">
@@ -311,21 +389,8 @@ export default function EcosystemArt({ className = "" }: { className?: string })
               <clipPath id="eco-shieldclip"><path d="M1424 415 L1490 440 L1485 520 Q1470 575 1424 598 Q1378 575 1363 520 L1358 440Z" /></clipPath>
             </defs>
 
-            {/* the opening: pulses that sweep out from the AI platform as the scene wakes up */}
-            {[0, 1, 2].map((i) => (
-              <ellipse key={i} className="eco-wave" cx="820" cy="500" rx="780" ry="340" stroke={i === 1 ? "#22d3ee" : "#34d399"} strokeWidth={4 - i} style={{ animationDelay: `${0.15 + i * 0.32}s` }} />
-            ))}
-            {/* the platform: rings turning in opposite directions, with a bright arc of light running round each */}
-            <g className="eco-rings">
-              <ellipse className="eco-dash-a" cx="820" cy="472" rx="326" ry="128" stroke="#34d399" strokeOpacity=".55" strokeWidth="2" strokeDasharray="8 16" />
-              <ellipse className="eco-dash-b" cx="820" cy="505" rx="300" ry="116" stroke="#22d3ee" strokeOpacity=".5" strokeWidth="2" strokeDasharray="4 12" />
-              <ellipse className="eco-arc-a" cx="820" cy="472" rx="326" ry="128" stroke="#ecfdf5" strokeWidth="9" strokeLinecap="round" strokeOpacity=".28" pathLength={1000} />
-              <ellipse className="eco-arc-a" cx="820" cy="472" rx="326" ry="128" stroke="#10b981" strokeWidth="3.4" strokeLinecap="round" pathLength={1000} />
-              <ellipse className="eco-arc-b" cx="820" cy="505" rx="300" ry="116" stroke="#ecfeff" strokeWidth="9" strokeLinecap="round" strokeOpacity=".28" pathLength={1000} />
-              <ellipse className="eco-arc-b" cx="820" cy="505" rx="300" ry="116" stroke="#06b6d4" strokeWidth="3.4" strokeLinecap="round" pathLength={1000} />
-            </g>
-            <ellipse className="eco-breathe" cx="818" cy="486" rx="214" ry="58" stroke="#22c55e" strokeWidth="5" strokeOpacity=".5" />
-
+            <g clipPath="url(#eco-front-ring)"><Rings /></g>
+            <g clipPath="url(#eco-front-orbit)"><Orbiters /></g>
             {/* the glass brain: a soft pulse of light inside the enclosure */}
 
             {/* nodes that pulse in turn */}
@@ -334,11 +399,6 @@ export default function EcosystemArt({ className = "" }: { className?: string })
                 <circle className="eco-node" r="19" fill="url(#eco-node)" style={{ animationDelay: `${-i * 0.55}s` }} />
                 <circle r="3.4" fill={c} fillOpacity=".9" />
               </g>
-            ))}
-
-            {/* sonar: soft rings spreading across the floor from the platform, like the AI thinking */}
-            {[0, 1, 2].map((i) => (
-              <ellipse key={i} className="eco-sonar" cx="820" cy="520" rx="430" ry="168" stroke="#34d399" strokeWidth="2.4" style={{ animationDelay: `${-i * 1.7}s` }} />
             ))}
 
             {/* the neural lattice inside the glass: it flickers like synapses firing */}
@@ -361,15 +421,6 @@ export default function EcosystemArt({ className = "" }: { className?: string })
               </g>
             ))}
             </g>
-            {/* comets orbiting the brain */}
-            {[0, 1, 2].map((i) => (
-              <g key={i} className="eco-signal">
-                <circle r="11" fill="url(#eco-p)" opacity=".9" />
-                <circle r="3.4" fill="#10b981" />
-                <animateMotion dur={`${6.5 + i * 1.2}s`} begin={`${-i * 2.2}s`} repeatCount="indefinite" path="M680 340 a135 52 0 1 0 270 0 a135 52 0 1 0 -270 0" />
-              </g>
-            ))}
-
             {/* data tokens rising out of the platform */}
             {TOKENS.map(([t, x, dur, d], i) => (
               <text key={i} className="eco-token" x={x} y="540" fontSize="22" fontWeight="700" fill="#059669" style={{ animationDuration: `${dur}s`, animationDelay: `${-d}s` }}>
@@ -384,13 +435,6 @@ export default function EcosystemArt({ className = "" }: { className?: string })
             <g clipPath="url(#eco-glass)">
               <rect className="eco-scan" x="720" y="250" width="200" height="26" fill="url(#eco-scanfill)" />
             </g>
-            {/* tiny particles circling the brain */}
-            {[0, 1, 2, 3, 4].map((i) => (
-              <g key={i} className="eco-signal">
-                <circle r="3.2" fill="#ffffff" stroke="#2dd4bf" strokeWidth="1.2" />
-                <animateMotion dur={`${9 + i * 1.7}s`} begin={`${-i * 2.3}s`} repeatCount="indefinite" path={i % 2 ? "M690 330 a125 70 0 1 1 250 0 a125 70 0 1 1 -250 0" : "M700 325 a115 40 0 1 0 230 0 a115 40 0 1 0 -230 0"} />
-              </g>
-            ))}
             <ellipse className="eco-sonar eco-sonar-s" cx="1424" cy="520" rx="110" ry="46" stroke="#22c55e" strokeWidth="2" />
             {/* gears: a soft glow that swells as they turn */}
             <ellipse className="eco-shield" cx="800" cy="788" rx="62" ry="46" fill="url(#eco-shield)" style={{ animationDelay: "-3s" }} />

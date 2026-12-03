@@ -6,6 +6,7 @@ import gsap from "gsap";
 import { AREA_SERVICE, contactHref } from "@/lib/contactLink";
 import { TECH_ICONS } from "@/lib/techIcons";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import type { Client } from "@/lib/data";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -774,14 +775,6 @@ const REEL_TONES: [string, string, string][] = [
   ["#e2f8f1", "#a7f3d0", "#064e3b"],
   ["#fdf6c8", "#fde047", "#713f12"],
 ];
-const SECTORS: Record<string, string> = {
-  "MedConnect AI": "Healthcare · AI",
-  HEB: "Bookings · AWS IoT door access",
-  "Auroville Learning": "Education",
-  WhyScience: "Education",
-  "Meena Fiberglas Industries": "Manufacturing",
-  APPGM: "Portal · Malaysia",
-};
 
 /** A client logo hanging on the wall: wire and nail, gold frame, cream mat, white picture area. */
 function LogoFrame({ src, alt }: { src: string; alt: string }) {
@@ -804,7 +797,7 @@ function LogoFrame({ src, alt }: { src: string; alt: string }) {
   );
 }
 
-export function ClientReel({ clients, notes }: { clients: { name: string; logo: string }[]; notes: Record<string, string> }) {
+export function ClientReel({ clients }: { clients: Client[] }) {
   const sec = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -823,20 +816,28 @@ export function ClientReel({ clients, notes }: { clients: { name: string; logo: 
       const bar = root.querySelector<HTMLElement>("[data-rl-bar]");
       const dist = () => Math.max(0, track.scrollWidth - window.innerWidth);
       let current = -1;
+      // Card positions are measured once (and again whenever ScrollTrigger refreshes), never during the scroll: reading
+      // getBoundingClientRect for every card on every frame forced a layout each time, which is what made a long reel stutter.
+      let centers: number[] = [];
+      const measure = () => {
+        centers = cards.map((c) => c.offsetLeft + c.offsetWidth / 2);
+      };
+      measure();
       const paint = () => {
         const vw = window.innerWidth;
+        const tx = Number(gsap.getProperty(track, "x")) || 0;
         let best = 0;
         let bestD = 1e9;
         cards.forEach((c, i) => {
-          const r = c.getBoundingClientRect();
-          const off = (r.left + r.width / 2 - vw / 2) / vw; // -1 .. 1, 0 = centred
+          const off = (centers[i] + tx - vw / 2) / vw; // -1 .. 1, 0 = centred
           const a = Math.abs(off);
-          gsap.set(c, { rotateY: off * -16, scale: 1 - Math.min(0.2, a * 0.2), opacity: 1 - Math.min(0.55, a * 0.6), transformPerspective: 1200 });
-          gsap.set(plates[i], { x: off * 70 });
           if (a < bestD) {
             bestD = a;
             best = i;
           }
+          if (a > 1.7) return; // far off screen: nothing to draw
+          gsap.set(c, { rotateY: off * -16, scale: 1 - Math.min(0.2, a * 0.2), opacity: 1 - Math.min(0.55, a * 0.6), transformPerspective: 1200 });
+          gsap.set(plates[i], { x: off * 70 });
         });
         if (best !== current) {
           current = best;
@@ -846,7 +847,10 @@ export function ClientReel({ clients, notes }: { clients: { name: string; logo: 
       };
       gsap.set(root, { backgroundColor: REEL_TONES[0][0] });
       const tween = gsap.to(track, {
-        x: () => -dist(),
+        x: () => {
+          measure();
+          return -dist();
+        },
         ease: "none",
         scrollTrigger: {
           trigger: root,
@@ -899,7 +903,7 @@ export function ClientReel({ clients, notes }: { clients: { name: string; logo: 
             {clients.map((c, i) => {
               const t = REEL_TONES[i % REEL_TONES.length];
               return (
-                <article key={c.name} data-rl-card className="relative flex h-[min(32rem,64vh)] w-[min(44rem,66vw)] shrink-0 flex-col justify-between overflow-hidden rounded-[2rem] border border-white/70 p-8 shadow-[0_40px_80px_-40px_rgba(20,83,45,0.55)] will-change-transform" style={{ background: `linear-gradient(145deg, #ffffff 0%, ${t[0]} 40%, ${t[1]} 100%)`, color: t[2] }}>
+                <article key={c.name} data-rl-card className="relative flex h-[min(32rem,64vh)] w-[min(40rem,64vw)] shrink-0 flex-col justify-between overflow-hidden rounded-[2rem] border border-white/70 p-8 shadow-[0_40px_80px_-40px_rgba(20,83,45,0.55)] will-change-transform" style={{ background: `linear-gradient(145deg, #ffffff 0%, ${t[0]} 40%, ${t[1]} 100%)`, color: t[2] }}>
                   <span aria-hidden className="pointer-events-none absolute -bottom-16 -right-6 font-display text-[18rem] font-bold leading-none opacity-[0.1]">{String(i + 1).padStart(2, "0")}</span>
                   <span aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full border-2 border-current opacity-10" />
                   <span aria-hidden className="pointer-events-none absolute -right-8 -top-8 h-44 w-44 rounded-full border border-current opacity-10" />
@@ -911,9 +915,12 @@ export function ClientReel({ clients, notes }: { clients: { name: string; logo: 
                   </div>
                   </div>
                   <div className="relative">
-                    {SECTORS[c.name] && <span className="mb-3 inline-block rounded-full bg-white/70 px-3 py-1 text-[0.7rem] font-bold uppercase tracking-[0.18em]">{SECTORS[c.name]}</span>}
-                    <h3 className="font-display text-[clamp(2rem,3.6vw,3.3rem)] leading-[1.02]">{c.name}</h3>
-                    <p className="mt-2 line-clamp-2 max-w-md text-[0.95rem] leading-snug opacity-80">{notes[c.name] ?? "Delivered by Netkathir."}</p>
+                    <div className="mb-3 flex flex-wrap items-center gap-2">
+                      <span className="inline-block rounded-full bg-white/70 px-3 py-1 text-[0.7rem] font-bold uppercase tracking-[0.18em]">{c.sector}</span>
+                      {c.status && <span className="inline-block rounded-full bg-[#14532d] px-3 py-1 text-[0.7rem] font-bold uppercase tracking-[0.18em] text-white">{c.status}</span>}
+                    </div>
+                    <h3 className="font-display text-[clamp(1.9rem,3.2vw,3rem)] leading-[1.02]">{c.name}</h3>
+                    <p className="mt-2 line-clamp-3 max-w-xl text-[0.95rem] leading-snug opacity-80">{c.note ?? "Delivered by Netkathir."}</p>
                   </div>
                 </article>
               );
@@ -932,8 +939,9 @@ export function ClientReel({ clients, notes }: { clients: { name: string; logo: 
                 <div className="mx-auto mb-2 mt-9 w-[min(15rem,78%)]">
                   <LogoFrame src={c.logo} alt={c.name} />
                 </div>
-                <h3 className="mt-5 font-display text-2xl">{c.name}</h3>
-                <p className="mt-1 text-sm opacity-80">{notes[c.name] ?? "Delivered by Netkathir."}</p>
+                <span className="mt-5 inline-block rounded-full bg-white/70 px-3 py-1 text-[0.68rem] font-bold uppercase tracking-[0.16em]">{c.sector}{c.status ? ` · ${c.status}` : ""}</span>
+                <h3 className="mt-2 font-display text-2xl">{c.name}</h3>
+                <p className="mt-1 text-sm opacity-80">{c.note ?? "Delivered by Netkathir."}</p>
               </div>
             );
           })}

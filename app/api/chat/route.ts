@@ -1,6 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { NextResponse, type NextRequest } from "next/server";
-import { COUNTRIES, PRODUCTS, SERVICE_GROUPS, SITE } from "@/lib/data";
+import { CLIENTS, COUNTRIES, PRODUCTS, SERVICE_GROUPS, SITE } from "@/lib/data";
 import { answer } from "@/lib/faq";
 import { cachedPosts } from "@/lib/blogData";
 
@@ -12,7 +12,7 @@ const MODEL = process.env.ANTHROPIC_CHAT_MODEL || "claude-opus-5-5";
 const FALLBACK = `Thanks for reaching out! Our AI assistant isn't available right now. Please use the Contact Us form (/contact), email ${SITE.email}, or call ${SITE.phones[1]} and our team will reply within 24 hours.`;
 
 // frozen system prompt (no dates or per-request values, so it stays cacheable)
-const SYSTEM = `You are NKT Nova, the AI website assistant for ${SITE.name}, an AI-first software company (since 2015, ISO 27001 certified, 50+ engineers, clients in ${COUNTRIES.length} countries).
+const SYSTEM = `You are NT Nova, the AI website assistant for ${SITE.name}, an AI-first software company (since 2015, ISO 27001 certified, 50+ engineers, clients in ${COUNTRIES.length} countries).
 
 Your job: answer visitors' questions about Netkathir's services, products and how to work with the team, and guide interested visitors to get in touch.
 
@@ -21,6 +21,7 @@ Company facts (only state facts from this list; if you don't know something, say
 ${SERVICE_GROUPS.map((g) => `  - ${g.name}: ${g.items.join("; ")}`).join("\n")}
 - Products: ${PRODUCTS.map((p) => `${p.name} (${p.tag}) – ${p.text}${"site" in p && p.site ? ` Website: ${p.site}` : ""}${"play" in p && p.play ? ` Google Play: ${p.play}` : ""}`).join(" | ")}
 - Delivered IoT: HRMS has IoT configured in the product. HEB door access is configured on AWS IoT. HEB also has a firewalking booking system that handled 1,000+ concurrent bookings.
+- Selected projects (you may name these, they are public): ${CLIENTS.map((c) => `${c.name} (${c.sector})`).join("; ")}
 - Offices: ${SITE.offices.map((o) => `${o.country}: ${o.address}`).join(" | ")}
 - Countries served: ${COUNTRIES.join(", ")}
 - Contact: email ${SITE.email}; phone ${SITE.phones.join(" / ")}; WhatsApp ${SITE.whatsapp}; contact form at /contact
