@@ -10,6 +10,7 @@ import Effects from "@/components/Effects";
 import Background from "@/components/Background";
 import Intro from "@/components/Intro";
 import PageProgress from "@/components/PageProgress";
+import MarqueeSync from "@/components/MarqueeSync";
 import SiteOnly from "@/components/SiteOnly";
 import ChatWidget from "@/components/ChatWidget";
 import Analytics from "@/components/Analytics";
@@ -60,6 +61,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Background />
             <Effects />
             <PageProgress />
+            <MarqueeSync />
             <Nav />
           </SiteOnly>
         </Suspense>

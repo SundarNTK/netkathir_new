@@ -260,7 +260,7 @@ h3,
     transform: translate3d(0, 0, 0);
   }
   to {
-    transform: translate3d(-50%, 0, 0);
+    transform: translate3d(calc(var(--mq-w, 50%) * -1), 0, 0);
   }
 }
 /* Two identical halves slide by exactly one half, so the loop is seamless. The track gets its own GPU layer and the
@@ -274,10 +274,29 @@ h3,
   -webkit-backface-visibility: hidden;
   transform: translate3d(0, 0, 0);
 }
-/* soft fade at both edges, so items glide in and out instead of being cut */
+/* soft fade at both edges, so items glide in and out instead of being cut. Two gradient strips laid over the band, not a mask: a mask
+   on the parent makes the browser composite the moving track through an off-screen surface on every frame. */
 .marquee-mask {
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  position: relative;
+  contain: layout paint style;
+}
+.marquee-mask::before,
+.marquee-mask::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 8%;
+  z-index: 2;
+  pointer-events: none;
+}
+.marquee-mask::before {
+  left: 0;
+  background: linear-gradient(90deg, var(--mq-fade, rgba(255, 255, 255, 0.97)), rgba(255, 255, 255, 0));
+}
+.marquee-mask::after {
+  right: 0;
+  background: linear-gradient(270deg, var(--mq-fade, rgba(255, 255, 255, 0.97)), rgba(255, 255, 255, 0));
 }
 .marquee-track.rev {
   animation-direction: reverse;

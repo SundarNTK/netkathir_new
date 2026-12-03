@@ -23,21 +23,22 @@ export default function ProHeroCopy({ mobileSlot }: { mobileSlot: ReactNode }) {
           <i key={t} className="pc-n" style={{ top: `${t}%`, ["--i" as string]: i } as CSSProperties} />
         ))}
       </span>
-      <div className="pc-r pc-pad mb-[clamp(0.9rem,3vh,2rem)]" style={d(0.05)}>
-        <span aria-hidden className="pc-pad-edge" />
-        <span className="pc-tile">
-          <span aria-hidden className="pc-orbit">
-            <i />
-            <i />
+      <div className="pc-r pc-since mb-[clamp(0.9rem,3vh,2rem)]" style={d(0.05)}>
+        <span className="pc-hex">
+          <span aria-hidden className="pc-hex-ring" />
+          <span className="pc-hex-in">
+            <b>11</b>
+            <i>YEARS</i>
           </span>
-          <span aria-hidden className="pc-tile-gloss" />
-          <span className="pc-tile-num">11</span>
         </span>
-        <span className="flex flex-col">
-          <span className="pc-pad-title font-display text-lg font-semibold leading-tight tracking-tight">Years of engineering excellence</span>
-          <span className="mt-0.5 flex items-center gap-2 text-sm text-[#2f5d52]">
-            <span className="pc-dot relative h-1.5 w-1.5 rounded-full bg-[#10b981]" />
-            Since 2015 · ISO 27001 Certified
+        <span className="pc-since-body">
+          <span className="pc-since-title font-display text-lg font-semibold leading-tight tracking-tight">Years of engineering excellence</span>
+          <span aria-hidden className="pc-years mb-0">
+            <em>2015</em>
+            {Array.from({ length: 12 }).map((_, i) => (
+              <i key={i} style={{ ["--y" as string]: i } as CSSProperties} />
+            ))}
+            <em>2026</em>
           </span>
         </span>
       </div>

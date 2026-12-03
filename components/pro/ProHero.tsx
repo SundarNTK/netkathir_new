@@ -9,7 +9,7 @@ import EcosystemArt from "./EcosystemArt";
 export default function ProHero() {
   return (
     <section className="relative">
-      <div className="relative flex min-h-screen flex-col justify-start overflow-hidden pb-12 pt-28 lg:h-screen lg:flex-row lg:items-center lg:justify-center lg:pb-10 lg:pt-24">
+      <div className="relative flex min-h-screen flex-col justify-start overflow-hidden pb-12 pt-28 lg:flex-row lg:items-center lg:justify-center lg:pb-14 lg:pt-36">
         {/* one symmetric container: the same margin on the left of the text and the right of the artwork */}
         <div className="relative mx-auto w-full max-w-[103rem] px-6 lg:grid lg:grid-cols-[minmax(0,35rem)_minmax(0,1fr)] lg:items-center lg:gap-10 lg:px-[clamp(2rem,6vw,6rem)]">
           <div className="relative z-10">
@@ -17,7 +17,7 @@ export default function ProHero() {
             <ProHeroCopy mobileSlot={<EcosystemArt className="mx-auto my-5 w-[min(100%,34rem)] lg:hidden" />} />
           </div>
           {/* desktop: the artwork fills the right column and leans a little into the gap, so it is as big as the room allows */}
-          <EcosystemArt className="eco-desk pointer-events-none relative hidden w-[117%] lg:-ml-[12%] lg:block" />
+          <EcosystemArt className="eco-desk pointer-events-none relative hidden w-[127%] lg:-ml-[15%] lg:-top-6 lg:block 2xl:-top-10" />
         </div>
 
         <div className="absolute bottom-8 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 font-mono text-[0.65rem] tracking-[0.3em] text-ink/40 lg:flex">

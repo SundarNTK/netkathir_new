@@ -19,7 +19,7 @@ export const LINKS: { d: string; c: string; dur: number; b: number }[] = [
   { d: "M1190 652 L1040 580", c: "#06b6d4", dur: 3.3, b: 0.4 },
   { d: "M1360 628 L1305 645", c: "#22c55e", dur: 1.8, b: 1.1 },
   { d: "M1130 388 L1330 487", c: "#06b6d4", dur: 3.4, b: 1.8 },
-  { d: "M505 800 L560 855 L650 862 L700 824", c: "#22c55e", dur: 3.2, b: 2.5 },
+  { d: "M504 799 L530 826 L561 852 L600 863 L650 862 L680 845 L700 824", c: "#22c55e", dur: 3.2, b: 2.5 },
 ];
 
 const parse = (d: string): P[] => {
@@ -30,7 +30,28 @@ const parse = (d: string): P[] => {
 };
 
 type Route = { pts: P[]; cum: number[]; len: number; rgb: string; kind: "link" | "top" | "topc" | "ingest" | "side"; i: number; grow: "start" | "end" };
-function route(pts: P[], hex: string, kind: Route["kind"], i = 0, grow: Route["grow"] = "end"): Route {
+/** a smooth curve through the points (Catmull-Rom), so light follows a bent pipe round its bend instead of cutting the corner */
+function curve(pts: P[], per = 12): P[] {
+  const out: P[] = [];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(0, i - 1)];
+    const p1 = pts[i];
+    const p2 = pts[i + 1];
+    const p3 = pts[Math.min(pts.length - 1, i + 2)];
+    for (let k = 0; k < per; k++) {
+      const t = k / per;
+      const t2 = t * t;
+      const t3 = t2 * t;
+      const f = (a: number, b: number, c: number, d: number) => 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3);
+      out.push([f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1])]);
+    }
+  }
+  out.push(pts[pts.length - 1]);
+  return out;
+}
+
+function route(pts: P[], hex: string, kind: Route["kind"], i = 0, grow: Route["grow"] = "end", smooth = false): Route {
+  if (smooth) pts = curve(pts);
   const cum = [0];
   for (let k = 1; k < pts.length; k++) cum.push(cum[k - 1] + Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]));
   const n = parseInt(hex.slice(1), 16);
@@ -46,15 +67,13 @@ function at(r: Route, s: number): P {
   return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u];
 }
 
-const BRAIN: P = [827, 332];
-const LINK_ROUTES = LINKS.map((l, i) => route(parse(l.d), l.c, "link", i));
+const LINK_ROUTES = LINKS.map((l, i) => route(parse(l.d), l.c, "link", i, "end", i === 7));
 // the dashed roads that join the cube hub at the top to the cloud and the database, and the hub's feed down into the brain
-const TOPL = route([[395, 228], [480, 220], [560, 205], [640, 186], [700, 158], [770, 143], [805, 150]], "#22c55e", "top", 0);
-const TOPR = route([[895, 152], [940, 143], [985, 164], [1040, 190], [1085, 210], [1130, 224], [1180, 216], [1240, 250], [1285, 262]], "#06b6d4", "top", 1, "start");
+const TOPL = route([[395, 228], [480, 220], [560, 205], [640, 186], [700, 158], [770, 143], [805, 150]], "#22c55e", "top", 0, "end", true);
+const TOPR = route([[895, 152], [940, 143], [985, 164], [1040, 190], [1085, 210], [1130, 224], [1180, 216], [1240, 250], [1285, 262]], "#06b6d4", "top", 1, "start", true);
 // the two pipes that join neighbouring pads directly: server to search, and gears to the software blocks
-const SRVMAG = route([[262, 552], [300, 578], [345, 603], [372, 619]], "#06b6d4", "side", 0, "start");
-const GEARBLK = route([[882, 830], [905, 847], [945, 876], [995, 887], [1045, 870], [1095, 843], [1125, 820], [1142, 816]], "#22c55e", "side", 1, "start");
-const TOPC = route([[840, 192], [830, 240], [822, 290]], "#10b981", "topc", 0, "start");
+const SRVMAG = route([[266, 554], [300, 576], [336, 596], [372, 616]], "#06b6d4", "side", 0, "start");
+const GEARBLK = route([[882, 829], [905, 848], [940, 866], [985, 879], [1035, 870], [1075, 852], [1105, 838], [1128, 820], [1146, 812]], "#22c55e", "side", 1, "start", true);
 
 type Packet = { r: Route; dir: 1 | -1; d: number; v: number; size: number; hot: boolean };
 type Ripple = { x: number; y: number; t: number; dur: number; r: number; rgb: string; flat: number; lw?: number; al?: number; fill?: number; out?: boolean };
@@ -104,7 +123,7 @@ export function startFlow(canvas: HTMLCanvasElement) {
     line(2.4, 3);
     g.stroke();
   };
-  const ALL = [...LINK_ROUTES, TOPL, TOPR, TOPC, SRVMAG, GEARBLK];
+  const ALL = [...LINK_ROUTES, TOPL, TOPR, SRVMAG, GEARBLK];
   /** the part of a route between two distances, with every corner that lies between them */
   const slice = (r: Route, a: number, b: number): P[] => {
     const out: P[] = [at(r, a)];
@@ -129,6 +148,7 @@ export function startFlow(canvas: HTMLCanvasElement) {
   // reveal clock: counts up from 0 while the opening animation plays, then rests at 99 (everything live)
   let rv = 99;
   const packets: Packet[] = [];
+  const sparks: { x: number; y: number; vx: number; vy: number; t: number; life: number; rgb: string }[] = [];
   const ripples: Ripple[] = [];
   const rnd = (a: number, b: number) => a + Math.random() * (b - a);
   const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
@@ -160,7 +180,6 @@ export function startFlow(canvas: HTMLCanvasElement) {
     // results go back out along two or three pipes, and sometimes up to the hub
     const outs = [...LINK_ROUTES].sort(() => Math.random() - 0.5).slice(0, 2 + (Math.random() < 0.5 ? 1 : 0));
     outs.forEach((r, k) => window.setTimeout(() => spawn(r, -1, true), k * 160));
-    if (Math.random() < 0.4) window.setTimeout(() => spawn(TOPC, -1, true), 200);
   };
 
   const arrive = (p: Packet) => {
@@ -169,16 +188,13 @@ export function startFlow(canvas: HTMLCanvasElement) {
     const col = r.rgb;
     if (r.kind === "link") {
       ripple(head, col, p.dir === 1 ? 30 : 34);
-      if (p.dir === 1) {
-        // data landed on the AI platform: lift it into the brain
-        const mid: P = [(head[0] + BRAIN[0]) / 2, Math.min(head[1], BRAIN[1] + 40) - 36];
-        spawn(route([head, mid, [BRAIN[0], BRAIN[1] + 24]], "#38bdf8", "ingest"), 1);
-      }
+      // data landed on the AI platform: the brain takes it in and answers (no light crosses open air, only the pipes carry it)
+      if (p.dir === 1) window.setTimeout(fire, 260);
     } else if (r.kind === "side") {
       ripple(head, col, 26);
     } else if (r.kind === "top") {
       ripple(head, col, 28);
-      if (p.dir === 1) spawn(TOPC, 1);
+      if (p.dir === 1) window.setTimeout(fire, 260);
     } else if (r.kind === "topc") {
       if (p.dir === 1) fire();
       else ripple(head, col, 26);
@@ -232,9 +248,20 @@ export function startFlow(canvas: HTMLCanvasElement) {
       tTop = rnd(1.3, 2.4);
       spawn(pick([TOPL, TOPR]), Math.random() < 0.62 ? 1 : -1);
     }
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const q = sparks[i];
+      q.t += dt;
+      q.x += q.vx * dt;
+      q.y += q.vy * dt;
+      if (q.t >= q.life) sparks.splice(i, 1);
+    }
     for (let i = packets.length - 1; i >= 0; i--) {
       const p = packets[i];
       p.d += p.v * dt;
+      if (sparks.length < 90 && Math.random() < 0.5) {
+        const h = at(p.r, p.dir === 1 ? p.d : p.r.len - p.d);
+        sparks.push({ x: h[0], y: h[1], vx: rnd(-3, 3), vy: rnd(-3, 3), t: 0, life: rnd(0.35, 0.7), rgb: p.hot ? "255,255,255" : p.r.rgb });
+      }
       if (p.d >= p.r.len) {
         packets.splice(i, 1);
         arrive(p);
@@ -317,6 +344,15 @@ export function startFlow(canvas: HTMLCanvasElement) {
       c2.restore();
     });
 
+    // sparks
+    sparks.forEach((q) => {
+      const k = q.t / q.life;
+      c2.fillStyle = `rgba(${q.rgb},${(1 - k) * 0.85})`;
+      c2.beginPath();
+      c2.arc(q.x, q.y, 1.9 * (1 - k * 0.6), 0, 6.283);
+      c2.fill();
+    });
+
     // packets: a short, glowing segment of light that follows the pipe (a capsule, not a dot)
     packets.forEach((p) => {
       const s = p.dir === 1 ? p.d : p.r.len - p.d;
@@ -336,18 +372,18 @@ export function startFlow(canvas: HTMLCanvasElement) {
       c2.lineJoin = "round";
       // soft glow, then a brighter band, then the hot core
       c2.strokeStyle = `rgba(${p.r.rgb},${0.16 * fade})`;
-      c2.lineWidth = 19 * p.size;
+      c2.lineWidth = 14 * p.size;
       trace();
       c2.stroke();
       c2.strokeStyle = `rgba(${p.r.rgb},${0.42 * fade})`;
-      c2.lineWidth = 10 * p.size;
+      c2.lineWidth = 8 * p.size;
       trace();
       c2.stroke();
       const g = c2.createLinearGradient(tail[0], tail[1], head[0], head[1]);
       g.addColorStop(0, `rgba(255,255,255,${0.15 * fade})`);
       g.addColorStop(1, `rgba(255,255,255,${0.98 * fade})`);
       c2.strokeStyle = g;
-      c2.lineWidth = 4.2 * p.size;
+      c2.lineWidth = 3.6 * p.size;
       trace();
       c2.stroke();
     });

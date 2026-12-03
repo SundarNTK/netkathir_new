@@ -838,6 +838,8 @@ export function ClientReel({ clients }: { clients: Client[] }) {
           if (a > 1.7) return; // far off screen: nothing to draw
           gsap.set(c, { rotateY: off * -16, scale: 1 - Math.min(0.2, a * 0.2), opacity: 1 - Math.min(0.55, a * 0.6), transformPerspective: 1200 });
           gsap.set(plates[i], { x: off * 70 });
+          c.style.setProperty("--f", Math.max(0, 1 - a * 2.4).toFixed(3));
+          c.style.setProperty("--o", off.toFixed(3));
         });
         if (best !== current) {
           current = best;
@@ -903,24 +905,25 @@ export function ClientReel({ clients }: { clients: Client[] }) {
             {clients.map((c, i) => {
               const t = REEL_TONES[i % REEL_TONES.length];
               return (
-                <article key={c.name} data-rl-card className="relative flex h-[min(32rem,64vh)] w-[min(40rem,64vw)] shrink-0 flex-col justify-between overflow-hidden rounded-[2rem] border border-white/70 p-8 shadow-[0_40px_80px_-40px_rgba(20,83,45,0.55)] will-change-transform" style={{ background: `linear-gradient(145deg, #ffffff 0%, ${t[0]} 40%, ${t[1]} 100%)`, color: t[2] }}>
+                <article key={c.name} data-rl-card className="rl-card relative flex h-[clamp(26rem,calc(100vh-13rem),35rem)] w-[min(40rem,64vw)] shrink-0 flex-col overflow-hidden rounded-[2rem] border border-white/70 p-7 shadow-[0_40px_80px_-40px_rgba(20,83,45,0.55)] will-change-transform" style={{ background: `linear-gradient(145deg, #ffffff 0%, ${t[0]} 40%, ${t[1]} 100%)`, color: t[2] }}>
+                  <span aria-hidden className="rl-sheen pointer-events-none absolute inset-0" />
                   <span aria-hidden className="pointer-events-none absolute -bottom-16 -right-6 font-display text-[18rem] font-bold leading-none opacity-[0.1]">{String(i + 1).padStart(2, "0")}</span>
                   <span aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full border-2 border-current opacity-10" />
                   <span aria-hidden className="pointer-events-none absolute -right-8 -top-8 h-44 w-44 rounded-full border border-current opacity-10" />
                   <span className="absolute right-7 top-6 z-10 font-mono text-xs font-bold uppercase tracking-[0.25em] opacity-70">{String(i + 1).padStart(2, "0")} / {String(clients.length).padStart(2, "0")}</span>
                   {/* the client logo hangs on the wall like a framed picture */}
-                  <div className="relative flex flex-1 items-center justify-center pb-4 pt-12">
-                  <div data-rl-plate className="relative w-[min(18rem,54%)]">
+                  <div className="rl-logo relative flex min-h-0 flex-1 items-center justify-center pb-3 pt-11">
+                  <div data-rl-plate className="relative w-[min(17rem,52%,36vh)]">
                     <LogoFrame src={c.logo} alt={c.name} />
                   </div>
                   </div>
-                  <div className="relative">
-                    <div className="mb-3 flex flex-wrap items-center gap-2">
-                      <span className="inline-block rounded-full bg-white/70 px-3 py-1 text-[0.7rem] font-bold uppercase tracking-[0.18em]">{c.sector}</span>
+                  <div className="rl-copy relative shrink-0">
+                    <div className="rl-det mb-2 flex flex-wrap items-center gap-2">
+                      <span className="inline-block rounded-full px-3 py-1 text-[0.7rem] font-bold uppercase tracking-[0.18em] " style={{ background: "rgba(255,255,255,0.7)" }}>{c.sector}</span>
                       {c.status && <span className="inline-block rounded-full bg-[#14532d] px-3 py-1 text-[0.7rem] font-bold uppercase tracking-[0.18em] text-white">{c.status}</span>}
                     </div>
-                    <h3 className="font-display text-[clamp(1.9rem,3.2vw,3rem)] leading-[1.02]">{c.name}</h3>
-                    <p className="mt-2 line-clamp-3 max-w-xl text-[0.95rem] leading-snug opacity-80">{c.note ?? "Delivered by Netkathir."}</p>
+                    <h3 className="rl-name font-display text-[clamp(1.7rem,2.8vw,2.6rem)] leading-[1.05]">{c.name}</h3>
+                    <p className="rl-det rl-note mt-2 line-clamp-3 max-w-xl text-[0.95rem] font-medium leading-relaxed">{c.note ?? "Delivered by Netkathir."}</p>
                   </div>
                 </article>
               );

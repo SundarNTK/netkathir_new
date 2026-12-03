@@ -52,12 +52,12 @@ export default function LiveProducts() {
 
   return (
     <div data-nolift ref={root} className="lp pg-in relative mx-auto my-6 w-full max-w-7xl px-4 sm:px-6" style={{ ["--d" as string]: "0.28s" }}>
-      <div className="relative overflow-hidden rounded-[2rem] border border-[#14532d]/10 bg-[linear-gradient(135deg,#ffffff_0%,#f3fbf6_55%,#fefce8_100%)] px-4 pb-5 pt-5 shadow-[0_40px_90px_-60px_rgba(20,83,45,0.7)] sm:px-8 sm:pb-7 sm:pt-7">
+      <div className="lp-panel relative overflow-hidden rounded-[2rem] border border-[#14532d]/10 bg-[linear-gradient(135deg,#ffffff_0%,#f3fbf6_55%,#fefce8_100%)] px-4 pb-5 pt-5 shadow-[0_40px_90px_-60px_rgba(20,83,45,0.7)] sm:px-8 sm:pb-7 sm:pt-7">
         <span aria-hidden className="pointer-events-none absolute inset-0 opacity-50 [background-image:radial-gradient(rgba(22,163,74,0.12)_1px,transparent_1.2px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_at_50%_40%,#000,transparent_75%)]" />
         <div className="relative flex flex-wrap items-center justify-between gap-3">
-          <span className="rounded-full bg-white px-3.5 py-1.5 text-xs font-bold uppercase tracking-widest text-[#14532d] shadow-sm ring-1 ring-[#14532d]/10">Our products</span>
-          <p className="order-last w-full text-center font-display text-lg text-[#14532d] sm:order-none sm:w-auto sm:text-2xl">Built in-house. Run by real teams</p>
-          <span className="lp-all relative inline-flex items-center gap-2 rounded-full bg-[#16a34a] px-3.5 py-1.5 text-xs font-bold uppercase tracking-widest text-white">
+          <span className="lp-hd rounded-full bg-white px-3.5 py-1.5 text-xs font-bold uppercase tracking-widest text-[#14532d] shadow-sm ring-1 ring-[#14532d]/10" style={{ ["--k" as string]: 0 }}>Our products</span>
+          <p className="lp-hd order-last w-full text-center font-display text-lg text-[#14532d] sm:order-none sm:w-auto sm:text-2xl" style={{ ["--k" as string]: 1 }}>Built in-house. Run by real teams</p>
+          <span className="lp-all lp-hd relative inline-flex items-center gap-2 rounded-full bg-[#16a34a] px-3.5 py-1.5 text-xs font-bold uppercase tracking-widest text-white">
             <span className="lp-dot relative h-2 w-2 rounded-full bg-white" />
             {live.length} live now
           </span>
@@ -104,7 +104,7 @@ export default function LiveProducts() {
         </div>
 
         {next.length > 0 && (
-          <p className="relative mt-4 text-center text-[0.82rem] font-semibold text-[#0a2417]/55">
+          <p className="lp-next relative mt-4 text-center text-[0.82rem] font-semibold text-[#0a2417]/55">
             Next up:{" "}
             {next.map((n) => (
               <span key={n.name} className="mx-1 inline-flex items-center gap-1.5 rounded-full border border-dashed border-[#64748b]/50 px-2.5 py-0.5 text-[#475569]">

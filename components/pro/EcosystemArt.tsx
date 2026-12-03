@@ -120,6 +120,13 @@ function Cube({ x, y, s, d }: { x: number; y: number; s: number; d: number }) {
 function Rings() {
   return (
     <>
+      {/* glassy glow on the rims: wide, soft bands of green and light blue under the crisp rings */}
+      <g className="eco-rimglow">
+        <ellipse cx="820" cy="472" rx="326" ry="128" stroke="#34d399" strokeOpacity=".1" strokeWidth="26" />
+        <ellipse cx="820" cy="472" rx="326" ry="128" stroke="#6ee7b7" strokeOpacity=".16" strokeWidth="12" />
+        <ellipse cx="820" cy="505" rx="300" ry="116" stroke="#22d3ee" strokeOpacity=".1" strokeWidth="26" />
+        <ellipse cx="820" cy="505" rx="300" ry="116" stroke="#67e8f9" strokeOpacity=".18" strokeWidth="12" />
+      </g>
       {/* the platform: rings turning in opposite directions, with a bright arc of light running round each */}
       <g className="eco-rings">
         <ellipse className="eco-dash-a" cx="820" cy="472" rx="326" ry="128" stroke="#34d399" strokeOpacity=".55" strokeWidth="2" strokeDasharray="8 16" />
@@ -157,6 +164,19 @@ function Orbiters() {
   );
 }
 
+/** the parts of the ecosystem, named from what Netkathir really builds (see the Services page); each gets a hover/focus label */
+const HOT: { k: string; x: number; y: number; w: number; h: number; side: "top" | "bottom" | "left" | "right"; t: string; d: string; tags: string[] }[] = [
+  { k: "brain", x: 827, y: 330, w: 240, h: 210, side: "top", t: "AI & GenAI", d: "Agents, RAG and LLMs wired into your own data.", tags: ["GenAI", "Agents", "RAG"] },
+  { k: "cloud", x: 275, y: 165, w: 250, h: 190, side: "right", t: "Cloud & DevOps", d: "AWS, Azure and GCP, shipped with Kubernetes and CI/CD.", tags: ["AWS", "Azure", "GCP"] },
+  { k: "db", x: 1358, y: 175, w: 190, h: 230, side: "left", t: "Data & Vector DB", d: "Your data made searchable and ready for AI.", tags: ["Vector DB", "RAG"] },
+  { k: "shield", x: 1428, y: 490, w: 180, h: 230, side: "left", t: "Security", d: "ISO 27001 certified practices, built into delivery.", tags: ["ISO 27001"] },
+  { k: "mag", x: 440, y: 665, w: 250, h: 200, side: "right", t: "AI Search & Analysis", d: "RAG search, soil and crop analysis over your data.", tags: ["RAG", "Soil", "Crop"] },
+  { k: "srv", x: 220, y: 470, w: 190, h: 200, side: "right", t: "Infrastructure", d: "Kubernetes, OKD, Docker and AWS IoT, run for you.", tags: ["Kubernetes", "OKD", "Docker"] },
+  { k: "blk", x: 1215, y: 735, w: 210, h: 160, side: "top", t: "Enterprise Software", d: ".NET, Java, React, Angular and Flutter products.", tags: ["HRMS", "ERP", "Mobile"] },
+  { k: "gears", x: 800, y: 790, w: 140, h: 100, side: "top", t: "Automation", d: "n8n and LangGraph workflows that run the routine work.", tags: ["n8n", "LangGraph"] },
+  { k: "hub", x: 842, y: 150, w: 130, h: 110, side: "bottom", t: "Integrations", d: "APIs that join your systems and tools end to end.", tags: ["APIs", "Systems"] },
+];
+
 export default function EcosystemArt({ className = "" }: { className?: string }) {
   const root = useRef<HTMLDivElement>(null);
   const flowRef = useRef<HTMLCanvasElement>(null);
@@ -177,6 +197,8 @@ export default function EcosystemArt({ className = "" }: { className?: string })
     if (html.classList.contains("nk-eco-first")) {
       el.dataset.reveal = "wait";
       let started = false;
+      // every picture is decoded before the scene opens, so no object pops in half-drawn
+      const decoded = Promise.all(Array.from(el.querySelectorAll("img")).map((i) => (i.decode ? i.decode() : Promise.resolve()).catch(() => {})));
       const go = () => {
         if (started) return;
         started = true;
@@ -195,11 +217,13 @@ export default function EcosystemArt({ className = "" }: { className?: string })
       const poll = window.setInterval(() => {
         if (ready()) {
           window.clearInterval(poll);
-          go();
+          html.dataset.ecoReveal = "play"; // the text never waits for the pictures
+          const cap = new Promise((r) => timers.push(window.setTimeout(r, 1800)));
+          Promise.race([decoded, cap]).then(go);
         }
       }, 60);
       timers.push(poll);
-      timers.push(window.setTimeout(go, 9000));
+      timers.push(window.setTimeout(go, 3200));
     }
     // run only while on screen and the tab is visible
     let on = true;
@@ -229,8 +253,8 @@ export default function EcosystemArt({ className = "" }: { className?: string })
   }, []);
 
   return (
-    <div ref={root} aria-hidden data-run="1" className={`eco ${className}`}>
-      <div className="eco-tilt">
+    <div ref={root} data-run="1" className={`eco relative ${className}`}>
+      <div className="eco-tilt" aria-hidden>
         <div className="eco-float">
           <div className="eco-stage">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -259,6 +283,20 @@ export default function EcosystemArt({ className = "" }: { className?: string })
                 <clipPath id="eco-front-ring"><rect x="0" y="488" width={W} height={H - 488} /></clipPath>
                 <clipPath id="eco-out-platform"><path clipRule="evenodd" d={`M0 0H${W}V${H}H0Z M1150 470 a330 132 0 1 0 -660 0 a330 132 0 1 0 660 0Z`} /></clipPath>
               </defs>
+              <defs>
+                <radialGradient id="eco-glow-g">
+                  <stop offset="0" stopColor="#34d399" stopOpacity="0.42" />
+                  <stop offset="0.6" stopColor="#6ee7b7" stopOpacity="0.16" />
+                  <stop offset="1" stopColor="#6ee7b7" stopOpacity="0" />
+                </radialGradient>
+                <radialGradient id="eco-glow-c">
+                  <stop offset="0" stopColor="#22d3ee" stopOpacity="0.4" />
+                  <stop offset="0.6" stopColor="#67e8f9" stopOpacity="0.15" />
+                  <stop offset="1" stopColor="#67e8f9" stopOpacity="0" />
+                </radialGradient>
+              </defs>
+              <ellipse className="eco-glow-a" cx="820" cy="430" rx="400" ry="150" fill="url(#eco-glow-g)" />
+              <ellipse className="eco-glow-b" cx="820" cy="510" rx="470" ry="165" fill="url(#eco-glow-c)" />
               <g clipPath="url(#eco-back-ring)"><Rings /></g>
               <g clipPath="url(#eco-out-platform)">
 {/* sonar: soft rings spreading across the floor from the platform, like the AI thinking */}
@@ -451,6 +489,29 @@ export default function EcosystemArt({ className = "" }: { className?: string })
             </svg>
           </div>
         </div>
+      </div>
+      <div className="eco-hot" role="group" aria-label="The Netkathir technology ecosystem">
+        {HOT.map((h) => (
+          <button
+            key={h.k}
+            type="button"
+            className="eco-hs"
+            data-side={h.side}
+            aria-label={`${h.t}: ${h.d}`}
+            style={{ left: `${((h.x - h.w / 2) / W) * 100}%`, top: `${((h.y - h.h / 2) / H) * 100}%`, width: `${(h.w / W) * 100}%`, height: `${(h.h / H) * 100}%` }}
+          >
+            <span aria-hidden className="eco-hs-ring" />
+            <span aria-hidden className="eco-tip">
+              <b>{h.t}</b>
+              <span>{h.d}</span>
+              <span className="eco-tip-tags">
+                {h.tags.map((t) => (
+                  <i key={t}>{t}</i>
+                ))}
+              </span>
+            </span>
+          </button>
+        ))}
       </div>
     </div>
   );

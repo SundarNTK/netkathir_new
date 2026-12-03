@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Capabilities from "@/components/Capabilities";
+import Live from "@/components/Live";
 import { FlightJourney, FlyAnywhere } from "@/components/Flight";
 import { Collage } from "@/components/Showcase";
 import CtaBand from "@/components/CtaBand";
@@ -33,7 +34,7 @@ export default function HomeBody() {
     <>
       {/* ───────────── WORD BAND ───────────── */}
       {/* no backdrop blur here: it sat over the live 3D canvas and was re-blurred on every frame of the scroll */}
-      <section className="marquee-mask py-6 overflow-hidden border-y border-ink/10 bg-white/75" aria-hidden>
+      <Live as="section" className="marquee-mask py-6 overflow-hidden border-y border-ink/10 bg-white" aria-hidden>
         {/* two identical halves (each wider than any screen); ~90px/s reads as a calm glide instead of a judder */}
         <div className="marquee-track items-center" style={{ animationDuration: "57s" }}>
           {[0, 1].map((half) => (
@@ -47,13 +48,13 @@ export default function HomeBody() {
             </div>
           ))}
         </div>
-      </section>
+      </Live>
 
       {/* ───────────── CLIENT LOGOS ───────────── */}
       <section className="py-10 md:py-12 overflow-hidden">
         <p className="mb-8 text-center font-mono text-xs uppercase tracking-[0.3em] text-ink/40">Trusted by teams across 8 countries</p>
         {/* py gives the hover lift and the card shadows room inside the fading mask */}
-        <div className="marquee-mask py-4">
+        <Live className="marquee-mask py-4">
           <div className="marquee-track items-center" style={{ animationDuration: "52s" }}>
             {[0, 1].map((half) => (
               <div key={half} className="flex shrink-0 items-center" aria-hidden={half === 1 || undefined}>
@@ -74,7 +75,7 @@ export default function HomeBody() {
               </div>
             ))}
           </div>
-        </div>
+        </Live>
       </section>
 
       {/* ───────────── 11 YEARS ───────────── */}
