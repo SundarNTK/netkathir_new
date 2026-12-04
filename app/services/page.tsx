@@ -31,6 +31,7 @@ export default function Services() {
     <div className="relative isolate">
       <PageHero
         kicker="Services"
+        accent
         title="Our Services"
         sub="Twenty-seven capabilities across five disciplines — one team to take you from idea to scale."
         art={<ServicesArt />}

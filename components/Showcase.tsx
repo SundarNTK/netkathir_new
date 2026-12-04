@@ -555,7 +555,7 @@ export function Collage({ tag, lines, text, cta, href, web, shots, mark, links }
   const [, name] = tag.includes(" · ") ? tag.split(" · ") : [tag, ""];
 
   return (
-    <section ref={sec} data-nolift className="gb relative z-10 -mt-10 overflow-hidden bg-[linear-gradient(160deg,#fff8ef_0%,#fbfaf5_45%,#eef5ff_100%)] pb-8 pt-10 md:pb-12 md:pt-14" style={{ borderRadius: "50% 50% 0 0 / 5rem 5rem 0 0" }}>
+    <section ref={sec} data-nolift className="gb relative z-10 -mt-10 overflow-hidden rounded-[50%_50%_0_0/2.25rem_2.25rem_0_0] bg-[linear-gradient(160deg,#fff8ef_0%,#fbfaf5_45%,#eef5ff_100%)] pb-8 pt-16 sm:rounded-[50%_50%_0_0/3.5rem_3.5rem_0_0] md:rounded-[50%_50%_0_0/5rem_5rem_0_0] md:pb-12 md:pt-14">
       {/* map contours */}
       <svg aria-hidden className="pointer-events-none absolute inset-0 h-[115%] w-full opacity-70" viewBox="0 0 1200 800" fill="none" preserveAspectRatio="none">
         {[0, 1, 2, 3, 4, 5].map((i) => (
@@ -571,15 +571,15 @@ export function Collage({ tag, lines, text, cta, href, web, shots, mark, links }
       <div className="relative mx-auto grid max-w-[88rem] grid-cols-[minmax(0,1fr)] items-center gap-8 px-5 sm:px-8 lg:grid-cols-[0.86fr_1.14fr] lg:gap-4 lg:px-10">
         <div className="relative z-10">
           {/* brand lockup: the GoByt logo, front and centre */}
-          <div className="gb-brand relative mb-5 inline-flex max-w-full items-center gap-4 rounded-[1.6rem] bg-white p-3 shadow-[0_24px_50px_-26px_rgba(10,58,122,0.55)] sm:gap-5">
+          <div className="gb-brand relative mb-6 inline-flex max-w-full items-center gap-4 rounded-[1.6rem] bg-white p-2.5 shadow-[0_24px_50px_-26px_rgba(10,58,122,0.55)] sm:gap-5">
             <span aria-hidden className="gb-brand-ring pointer-events-none absolute inset-0 rounded-[inherit]" />
             <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]"><span className="gb-brand-shine absolute inset-y-0 left-0 w-1/4" /></span>
-            <span aria-hidden className="gb-sonar pointer-events-none absolute inset-0 rounded-[inherit]" />
-            <span aria-hidden className="gb-sonar gb-sonar-b pointer-events-none absolute inset-0 rounded-[inherit]" />
+            <span aria-hidden className="gb-sonar pointer-events-none absolute inset-0 rounded-[inherit] max-sm:hidden" />
+            <span aria-hidden className="gb-sonar gb-sonar-b pointer-events-none absolute inset-0 rounded-[inherit] max-sm:hidden" />
             {mark && (
               <span className="gb-logo gb-beam-plate relative grid shrink-0 place-items-center overflow-hidden rounded-[1.1rem] bg-[#fff8ef] px-3 py-2">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={mark} alt={name || "GoByt"} width={160} height={65} className="h-12 w-auto sm:h-16" />
+                <img src={mark} alt={name || "GoByt"} width={160} height={65} className="h-10 w-auto sm:h-16" />
               </span>
             )}
           </div>

@@ -63,12 +63,16 @@ export function FlightJourney({ kicker, title, stops }: { kicker: string; title:
   const sec = useRef<HTMLElement>(null);
   const path = useRef<SVGPathElement>(null);
   const trail = useRef<SVGPathElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const inner = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const root = sec.current;
     const p = path.current;
     const tr = trail.current;
-    if (!root || !p || !tr) return;
+    const stageEl = stage.current;
+    const innerEl = inner.current;
+    if (!root || !p || !tr || !stageEl || !innerEl) return;
     const cards = Array.from(root.querySelectorAll<HTMLElement>("[data-stop]"));
     const dots = Array.from(root.querySelectorAll<HTMLElement>("[data-dot]"));
     const plane = root.querySelector<SVGGElement>("[data-plane]")!;
@@ -103,7 +107,26 @@ export function FlightJourney({ kicker, title, stops }: { kicker: string; title:
     };
     place();
 
-    return armWhenTop(() => {
+    // Cards keep their full size. The ones above the line grow up into the heading and the ones below it past the bottom of the section,
+    // so give the stage room for them: top margin for the upper cards, bottom padding for the lower ones. If that makes the section taller
+    // than the window (short screens), the pinned content is panned up with the scroll (see the timeline) so nothing is cut off.
+    const fit = () => {
+      const H = stageEl.clientHeight;
+      if (!H) return;
+      let up = 0, down = 0;
+      cards.forEach((c, i) => {
+        const y = (pts[i].y / 520) * H;
+        if (pts[i].y > 280) up = Math.max(up, c.offsetHeight + 22 - y);
+        else down = Math.max(down, y + 22 + c.offsetHeight - H);
+      });
+      stageEl.style.marginTop = `${Math.ceil(Math.max(0, up) + 12)}px`;
+      stageEl.style.marginBottom = `${Math.ceil(Math.max(0, down) + 24)}px`;
+    };
+    fit();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(fit) : null;
+    ro?.observe(stageEl);
+
+    const stopArm = armWhenTop(() => {
     const mm = gsap.matchMedia();
     mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
       root.style.setProperty("--fj-fg", "#0a2417");
@@ -142,6 +165,12 @@ export function FlightJourney({ kicker, title, stops }: { kicker: string; title:
           anticipatePin: 1,
           fastScrollEnd: true,
           invalidateOnRefresh: true,
+          // A refresh (resize, devtools, route warm-up) rewinds the timeline to 0 and, when you are already past the pin, never replays it,
+          // which left the plane at the start with no cards. Re-apply the real scroll progress once the refresh is done.
+          onRefresh: (self) => {
+            st.p = Math.min(1, self.progress / 0.82);
+            setP(st.p);
+          },
         },
       });
       tl.to(st, { p: 1, ease: "none", duration: 0.82, onUpdate: () => setP(st.p) }, 0);
@@ -149,6 +178,8 @@ export function FlightJourney({ kicker, title, stops }: { kicker: string; title:
       // stays light: white to a soft mint
       tl.fromTo(root, { backgroundColor: "#ffffff" }, { backgroundColor: "#eefaf1", ease: "none", duration: 0.82 }, 0);
       floats.forEach((f, i) => tl.fromTo(f, { x: 80 + i * 40 }, { x: -(260 + i * 140), ease: "none", duration: 1 }, 0));
+      // taller than the window: slide the content up as the plane flies so the last stages end fully in view
+      tl.fromTo(innerEl, { y: 0 }, { y: () => -Math.max(0, innerEl.offsetHeight - root.clientHeight), ease: "none", duration: 0.82 }, 0);
     });
     mm.add("(max-width: 767px), (prefers-reduced-motion: reduce)", () => {
       gsap.set(tr, { strokeDasharray: "none", strokeDashoffset: 0 });
@@ -157,12 +188,16 @@ export function FlightJourney({ kicker, title, stops }: { kicker: string; title:
     });
     return () => mm.revert();
     });
+    return () => {
+      ro?.disconnect();
+      stopArm();
+    };
   }, []);
 
   return (
     <div data-pin-wrap>
       {/* pinned below: React hides this wrapper when the page is kept in the background; GSAP's pin-spacer stays inside it */}
-      <section ref={sec} data-nolift className="relative overflow-hidden bg-white text-[color:var(--fj-fg,#0a2417)]" style={{ ["--fj-fg" as string]: "#0a2417" }}>
+      <section ref={sec} data-nolift className="relative overflow-hidden bg-white text-[color:var(--fj-fg,#0a2417)] md:h-screen" style={{ ["--fj-fg" as string]: "#0a2417" }}>
         {/* soft clouds / dust that drift past */}
         {[
           ["12%", "62%", "34rem", "9rem"],
@@ -172,7 +207,7 @@ export function FlightJourney({ kicker, title, stops }: { kicker: string; title:
           <span key={i} data-float aria-hidden className="pointer-events-none absolute rounded-[50%] bg-[radial-gradient(closest-side,rgba(255,255,255,.95),rgba(255,255,255,0))] opacity-70 mix-blend-soft-light md:opacity-100" style={{ left: l, top: t, width: w, height: h }} />
         ))}
 
-        <div className="mx-auto flex max-w-7xl flex-col justify-center px-6 py-8 md:min-h-screen md:py-10">
+        <div ref={inner} className="mx-auto flex max-w-7xl flex-col justify-center px-6 py-8 md:min-h-screen md:pb-8 md:pt-[8.5rem]">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-4 md:mb-2">
             <div>
               <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#14532d]/15 bg-white px-4 py-1.5 text-sm font-semibold text-[#15803d] shadow-sm">
@@ -192,7 +227,7 @@ export function FlightJourney({ kicker, title, stops }: { kicker: string; title:
           </div>
 
           {/* desktop: plane flies along the path */}
-          <div className="relative mx-auto hidden w-[min(100%,calc((100vh-14rem)*2.3))] md:block" style={{ aspectRatio: "1200 / 520" }}>
+          <div ref={stage} className="relative mx-auto hidden w-[min(100%,calc((100vh-19rem)*2.3))] md:block" style={{ aspectRatio: "1200 / 520" }}>
             <svg viewBox="0 0 1200 520" className="absolute inset-0 h-full w-full overflow-visible" fill="none">
               <defs>
                 <linearGradient id="fj-grad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1200" y2="0">

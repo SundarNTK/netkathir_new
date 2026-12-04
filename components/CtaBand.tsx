@@ -51,13 +51,14 @@ export default function CtaBand({ href }: { href: string }) {
         <span aria-hidden className="pointer-events-none absolute inset-0 opacity-50 [background-image:radial-gradient(rgba(22,163,74,0.14)_1px,transparent_1.2px)] [background-size:24px_24px] [mask-image:radial-gradient(ellipse_at_70%_40%,#000,transparent_75%)]" />
         <span aria-hidden className="cb-glow pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-[radial-gradient(circle,rgba(250,204,21,0.22),transparent_70%)]" />
 
-        <div className="relative grid items-center gap-10 px-5 py-10 sm:px-10 sm:py-14 lg:grid-cols-[1.2fr_0.8fr] lg:px-14">
-          <div>
+        <div className="relative grid items-center gap-x-10 gap-y-9 px-5 py-10 sm:px-10 sm:py-14 lg:grid-cols-[1.2fr_0.8fr] lg:px-14">
+          {/* the headline spans both columns so it fits on one line and the orbit starts level with the cards */}
+          <div className="lg:col-span-2">
             <p className="cb-r cb-pill inline-flex items-center gap-2 rounded-full border border-[#14532d]/10 bg-white px-4 py-1.5 text-sm font-semibold text-[#15803d] shadow-sm" style={{ ["--d" as string]: "0s" }}>
               <span className="h-1.5 w-1.5 rounded-full bg-[#eab308]" />
               Let&apos;s build
             </p>
-            <h2 className="cb-r mt-5 font-display text-[clamp(2.4rem,5.6vw,4.9rem)] leading-[0.98] tracking-[-0.02em] text-[#0a2417]" style={{ ["--d" as string]: "0.08s" }}>
+            <h2 className="cb-r mt-5 font-display text-[clamp(2.4rem,5.6vw,4.9rem)] leading-[0.98] tracking-[-0.02em] text-[#0a2417] lg:whitespace-nowrap lg:text-[clamp(2.4rem,4.1vw,4.4rem)]" style={{ ["--d" as string]: "0.08s" }}>
               {["We", "build", "your", "future", "with"].map((w, i) => (
                 <Fragment key={w}>
                   <span className="cb-w inline-block" style={{ ["--w" as string]: i }}>{w}</span>{" "}
@@ -65,8 +66,10 @@ export default function CtaBand({ href }: { href: string }) {
               ))}
               <span className="cb-w cb-grad inline-block whitespace-nowrap" style={{ ["--w" as string]: 5 }}>AI &amp; ERP</span>
             </h2>
+          </div>
 
-            <ul className="mt-9 grid gap-3.5 sm:grid-cols-2">
+          <div>
+            <ul className="grid gap-3.5 sm:grid-cols-2">
               {CARDS.map((c, i) => (
                 <li key={c.t} className="cb-r cb-card group relative overflow-hidden rounded-2xl border border-[#0a2417]/[0.07] bg-white p-4 shadow-[0_18px_40px_-30px_rgba(20,83,45,0.6)]" style={{ ["--d" as string]: `${0.2 + i * 0.1}s`, ["--i" as string]: i, ["--c" as string]: c.c, ["--c2" as string]: c.c2 }}>
                   <span aria-hidden className="cb-bar absolute inset-x-0 top-0 h-[3px]" />
@@ -99,7 +102,7 @@ export default function CtaBand({ href }: { href: string }) {
           </div>
 
           {/* what we build, in orbit */}
-          <div aria-hidden className="cb-r cb-orb relative mx-auto aspect-square w-full max-w-[24rem]" style={{ ["--d" as string]: "0.3s" }}>
+          <div aria-hidden className="cb-r cb-orb relative mx-auto aspect-square w-full max-w-[26rem]" style={{ ["--d" as string]: "0.3s" }}>
             <span className="absolute inset-[4%] rounded-full border border-[#16a34a]/15" />
             <span className="absolute inset-[22%] rounded-full border border-[#eab308]/25" />
             <span className="cb-orbit absolute inset-[12%] rounded-full border border-dashed border-[#16a34a]/30">

@@ -2007,3 +2007,17 @@ html.nk-eco-first .eco:not([data-reveal]) .eco-stage { animation: eco-fs 0.01s l
 html.nk-navigating::after { content: ""; position: fixed; left: 0; top: 0; z-index: 120; height: 3px; width: 100%; transform-origin: 0 50%; background: linear-gradient(90deg, #14532d, #22c55e, #eab308); animation: nk-nav 2.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; pointer-events: none; }
 @keyframes nk-nav { from { transform: scaleX(0.04); } to { transform: scaleX(0.9); } }
 @media (prefers-reduced-motion: reduce) { html.nk-navigating::after { animation: none; transform: scaleX(0.6); } }
+
+/* PageHero accent title: last word in the brand gradient, underline drawn after the words land */
+.pg-accent .pg-hl > span {
+  background-image: linear-gradient(100deg, #14532d 0%, #15803d 55%, #3f9a3f 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding-right: 0.04em;
+}
+.pg-ul path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+@keyframes pg-draw { to { stroke-dashoffset: 0; } }
+.pg-go .pg-ul path { animation: pg-draw 0.9s 0.55s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+@media (scripting: none) { .pg-ul path { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .pg-ul path { stroke-dashoffset: 0; animation: none; } }

@@ -52,6 +52,7 @@ export default function Products() {
     <div className="relative isolate">
       <PageHero
         kicker="Products"
+        accent
         title="Products Built by Netkathir"
         sub="GoByt, Garage Bill and HRMS — software we design, run and stand behind ourselves."
         art={<ProductsArt />}

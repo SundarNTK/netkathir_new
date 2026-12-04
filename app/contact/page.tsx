@@ -12,6 +12,7 @@ export default function Contact() {
     <>
       <PageHero
         kicker="Contact"
+        accent={2}
         title="Let's Build Your Next Intelligent Solution"
         image={IMAGES.heroes.contact}
         room

@@ -20,6 +20,7 @@ export default function Projects() {
     <div className="relative isolate">
       <PageHero
         kicker="Projects"
+        accent={2}
         title="Transforming Ideas into Intelligent Solutions"
         art={<ProjectsArt />}
       />
