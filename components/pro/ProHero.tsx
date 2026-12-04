@@ -9,7 +9,7 @@ import EcosystemArt from "./EcosystemArt";
 export default function ProHero() {
   return (
     <section className="relative">
-      <div className="relative flex min-h-screen flex-col justify-start overflow-hidden pb-12 pt-20 lg:flex-row lg:items-center lg:justify-center lg:pb-14 lg:pt-28">
+      <div className="relative flex min-h-screen flex-col lg:min-h-[calc(100vh-5rem)] justify-start overflow-hidden pb-6 pt-20 lg:flex-row lg:items-center lg:justify-center lg:pb-4 lg:pt-28">
         {/* one symmetric container: the same margin on the left of the text and the right of the artwork */}
         <div className="relative mx-auto w-full max-w-[103rem] px-6 lg:grid lg:grid-cols-[minmax(0,35rem)_minmax(0,1fr)] lg:items-center lg:gap-10 lg:px-[clamp(2rem,6vw,6rem)]">
           <div className="relative z-10">
@@ -20,7 +20,7 @@ export default function ProHero() {
           <EcosystemArt className="eco-desk pointer-events-none relative hidden w-[113%] lg:-ml-[5%] lg:-top-2 lg:block 2xl:-top-4" />
         </div>
 
-        <div className="absolute bottom-8 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 font-mono text-[0.65rem] tracking-[0.3em] text-ink/40 lg:flex">
+        <div className="absolute bottom-4 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 font-mono text-[0.65rem] tracking-[0.3em] text-ink/40 lg:flex">
           SCROLL
           <span className="float block h-12 w-px bg-gradient-to-b from-cyan via-violet to-transparent" />
         </div>
