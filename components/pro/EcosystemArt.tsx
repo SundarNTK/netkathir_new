@@ -178,6 +178,25 @@ const HOT: { k: string; x: number; y: number; w: number; h: number; side: "top" 
   { k: "hub", x: 842, y: 150, w: 130, h: 110, side: "bottom", t: "Integrations", d: "APIs that join your systems and tools end to end.", tags: ["APIs", "Systems"] },
 ];
 
+/** keeps a hover card inside the artwork: measures it against the artwork's box and nudges it (CSS vars --sx / --sy) when it would spill out */
+function fitTip(btn: HTMLElement, box: HTMLElement) {
+  const tip = btn.querySelector<HTMLElement>(".eco-tip");
+  if (!tip) return;
+  tip.style.setProperty("--sx", "0px");
+  tip.style.setProperty("--sy", "0px");
+  const t = tip.getBoundingClientRect();
+  const b = box.getBoundingClientRect();
+  const m = 6;
+  let dx = 0;
+  let dy = 0;
+  if (t.left < b.left + m) dx = b.left + m - t.left;
+  else if (t.right > b.right - m) dx = b.right - m - t.right;
+  if (t.top < b.top + m) dy = b.top + m - t.top;
+  else if (t.bottom > b.bottom - m) dy = b.bottom - m - t.bottom;
+  tip.style.setProperty("--sx", `${Math.round(dx)}px`);
+  tip.style.setProperty("--sy", `${Math.round(dy)}px`);
+}
+
 /** the order the intro tour visits the parts: the AI core first, then round the platform */
 const TOUR = ["brain", "cloud", "hub", "db", "shield", "blk", "gears", "mag", "srv"];
 const TOUR_MS = 1500; // how long each card stays up
@@ -276,6 +295,22 @@ export default function EcosystemArt({ className = "" }: { className?: string })
     };
   }, []);
 
+  // keep every hover card inside the picture (matters on phones, where the picture is narrow)
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const on = (e: Event) => {
+      const b = (e.target as Element | null)?.closest?.<HTMLElement>(".eco-hs");
+      if (b) fitTip(b, el);
+    };
+    el.addEventListener("pointerover", on, { passive: true });
+    el.addEventListener("focusin", on);
+    return () => {
+      el.removeEventListener("pointerover", on);
+      el.removeEventListener("focusin", on);
+    };
+  }, []);
+
   // Intro tour: right after the opening of a full page load, each part shows its hover card in turn (once). Any hover, tap or focus ends it.
   useEffect(() => {
     const el = root.current;
@@ -314,7 +349,9 @@ export default function EcosystemArt({ className = "" }: { className?: string })
         if (stopped) return;
         clear();
         if (i >= btns.length) return;
-        btns[i++].setAttribute("data-tour", "1");
+        const cur = btns[i++];
+        fitTip(cur, el);
+        cur.setAttribute("data-tour", "1");
         timers.push(window.setTimeout(step, TOUR_MS));
       };
       step();

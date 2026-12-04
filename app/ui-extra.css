@@ -2051,3 +2051,12 @@ html.nk-navigating::after { content: ""; position: fixed; left: 0; top: 0; z-ind
 [data-skip][data-hint="1"] button { border-color: #16a34a; color: #15803d; background: rgba(22, 163, 74, 0.1); opacity: 1; animation: skip-hint 1.3s ease-out 3; }
 [data-skip][data-dark][data-hint="1"] button { border-color: #86efac; color: #bbf7d0; background: rgba(134, 239, 172, 0.14); }
 @media (prefers-reduced-motion: reduce) { [data-skip][data-hint="1"] button { animation: none; } }
+
+/* hover cards keep inside the picture (--sx / --sy set by script); on phones they are bigger, more readable and narrower than the picture */
+.eco-hs[data-side="top"] .eco-tip, .eco-hs[data-side="bottom"] .eco-tip { translate: var(--sx, 0px) var(--sy, 0px); }
+.eco-hs[data-side="left"] .eco-tip, .eco-hs[data-side="right"] .eco-tip { translate: var(--sx, 0px) var(--sy, 0px); }
+@media (max-width: 1023px) {
+  .eco-tip { width: 62cqw; max-width: 62cqw; min-width: 0; font-size: 13px; line-height: 1.4; padding: 0.7em 0.85em 0.75em; z-index: 9; }
+  .eco-tip b { font-size: 1.1em; }
+  .eco-tip-tags i { font-size: 0.74em; }
+}
