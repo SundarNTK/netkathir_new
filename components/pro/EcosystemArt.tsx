@@ -180,7 +180,7 @@ const HOT: { k: string; x: number; y: number; w: number; h: number; side: "top" 
 
 /** the order the intro tour visits the parts: the AI core first, then round the platform */
 const TOUR = ["brain", "cloud", "hub", "db", "shield", "blk", "gears", "mag", "srv"];
-const TOUR_MS = 2600;
+const TOUR_MS = 1500; // how long each card stays up
 
 export default function EcosystemArt({ className = "" }: { className?: string }) {
   const root = useRef<HTMLDivElement>(null);
@@ -292,8 +292,19 @@ export default function EcosystemArt({ className = "" }: { className?: string })
       timers.forEach((id) => { window.clearTimeout(id); window.clearInterval(id); });
       clear();
     };
+    // A cursor resting over the artwork after a refresh makes the browser fire a synthetic "enter" with no real movement, so hover alone must
+    // not end the tour: it ends when the pointer really moves (more than a few px) over a part, or on a tap / keyboard focus.
+    let anchor: { x: number; y: number } | null = null;
+    const onMove = (e: PointerEvent) => {
+      if (stopped || !(e.target as Element | null)?.closest?.(".eco-hs")) return;
+      if (!anchor) {
+        anchor = { x: e.clientX, y: e.clientY };
+        return;
+      }
+      if (Math.hypot(e.clientX - anchor.x, e.clientY - anchor.y) > 8) stop();
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
     btns.forEach((b) => {
-      b.addEventListener("pointerenter", stop, { once: true });
       b.addEventListener("pointerdown", stop, { once: true });
       b.addEventListener("focus", stop, { once: true });
     });
@@ -311,21 +322,24 @@ export default function EcosystemArt({ className = "" }: { className?: string })
     // wait until this copy is on screen (the phone and desktop copies share the page) and the opening has finished
     const io = new IntersectionObserver(
       (es) => {
-        if (started || stopped || !es.some((e) => e.isIntersecting && e.intersectionRatio >= 0.4) || el.offsetParent === null) return;
+        if (started || stopped || !es.some((e) => e.isIntersecting && e.intersectionRatio >= 0.2) || el.offsetParent === null) return;
         started = true;
         io.disconnect();
+        // start as soon as the artwork's opening begins to play (not after it has fully finished): the scene is already waking up by then
         const wait = window.setInterval(() => {
-          if (html.classList.contains("nk-eco-first")) return;
+          const r = el.dataset.reveal;
+          if (!(r === "play" || r === "done" || !html.classList.contains("nk-eco-first"))) return;
           window.clearInterval(wait);
-          timers.push(window.setTimeout(run, 500));
-        }, 200);
+          timers.push(window.setTimeout(run, 900));
+        }, 100);
         timers.push(wait);
       },
-      { threshold: [0.4] }
+      { threshold: [0.2] }
     );
     io.observe(el);
     return () => {
       io.disconnect();
+      window.removeEventListener("pointermove", onMove);
       stop();
     };
   }, []);

@@ -6,7 +6,7 @@ import { Environment, Lightformer, Sparkles } from "@react-three/drei";
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 
-/** logo: reveal 0→1, burst: exit 0→1. year/turn/dive drive the 3D 2027 (appear, turn, dive-through). */
+/** logo: reveal 0→1, burst: exit 0→1. year/turn/dive drive the 3D 2026 (appear, turn, dive-through). */
 export type IntroState = { logo: number; burst: number; year: number; turn: number; dive: number; bump: number; pop: number; glow: number; tx: number; ty: number; tw: number; fin: number };
 
 const LOGO_URL = "/images/brand/netkathir-logo-hd.webp";

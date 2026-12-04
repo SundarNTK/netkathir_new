@@ -1,6 +1,6 @@
 /* Canvas effects for the opening.
-   - 2027 reveal: the calendar's year breaks into thousands of points of gold light that swirl across the screen and
-     rebuild a monumental "2027" (sampled from the real DOM text, so it lines up exactly), over drifting gold bokeh.
+   - 2026 reveal: the calendar's year breaks into thousands of points of gold light that swirl across the screen and
+     rebuild a monumental "2026" (sampled from the real DOM text, so it lines up exactly), over drifting gold bokeh.
    Plain 2D canvas, one shared ticker, nothing runs unless a flag is on. */
 
 export type FxFlags = {

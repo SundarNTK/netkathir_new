@@ -18,7 +18,7 @@ declare global {
 /** The whole anniversary note, shown in one go. `true` marks the phrases that get the gold highlight. */
 const NOTE: [string, boolean][] = [
   ["Eleven years", true],
-  [" of innovation, trust and technology — serving clients across ", false],
+  [" of building AI-powered software and digital solutions — serving clients across ", false],
   ["eight countries,", true],
   [" with heartfelt gratitude to every partner and team member on this journey.", false],
 ];
@@ -28,7 +28,7 @@ const NOTE_WORDS = NOTE.flatMap(([text, hl]) => text.split(" ").filter(Boolean).
 const hasSeenIntro = introSeen;
 const markIntroSeen = rememberIntro;
 const fxFlags = (): FxFlags => ({ bokeh: false, morph: 0, morphOut: 0 });
-const YEARS = Array.from({ length: 13 }, (_, i) => 2015 + i); // the last page torn is 2026, which reveals 2027
+const YEARS = Array.from({ length: 12 }, (_, i) => 2015 + i); // 2015 … 2026: the last page torn is 2025, which reveals 2026
 
 // a laurel wreath: each side is a curved stem with pairs of pointed leaves, bigger at the bottom, smaller at the tips
 const LEAVES = [-1, 1].flatMap((side) =>
@@ -213,8 +213,8 @@ export default function Intro() {
           .to(barEl.current, { width: `${(i / (YEARS.length - 1)) * 100}%`, duration: gap, ease: "none" }, at);
         at += gap;
       }
-      // 2027 lands on the calendar. Night falls, the year glows, then breaks into thousands of points of gold light
-      // that sweep across the screen and rebuild a monumental 2027, which hardens into solid gold.
+      // 2026 lands on the calendar. Night falls, the year glows, then breaks into thousands of points of gold light
+      // that sweep across the screen and rebuild a monumental 2026, which hardens into solid gold.
       const FL = at + 0.05;
       t.to(".i-night", { opacity: 1, duration: 1.2, ease: "power2.inOut" }, FL - 0.1)
         .call(() => { fl.bokeh = true; }, undefined, FL)
@@ -415,7 +415,7 @@ export default function Intro() {
         }}
       />
 
-      {/* night sky for the 2027 celebration: deep emerald to black, a faint haze low down */}
+      {/* night sky for the 2026 celebration: deep emerald to black, a faint haze low down */}
       <div
         className="i-night pointer-events-none absolute inset-0 opacity-0"
         style={{
@@ -462,11 +462,11 @@ export default function Intro() {
           <span className="relative h-[3px] flex-1 overflow-hidden rounded-full bg-[#14532d]/12">
             <span ref={barEl} className="absolute inset-y-0 left-0 w-0 rounded-full bg-gradient-to-r from-[#1f7a43] to-[#c9a24d]" />
           </span>
-          <span className="font-mono text-[0.62rem] tracking-[0.16em] text-[#c9a24d]">2027</span>
+          <span className="font-mono text-[0.62rem] tracking-[0.16em] text-[#c9a24d]">2026</span>
         </div>
       </div>
 
-      {/* the monumental 2027 the particles rebuild: solid metallic gold, a light sweep, an anamorphic flare */}
+      {/* the monumental 2026 the particles rebuild: solid metallic gold, a light sweep, an anamorphic flare */}
       <div className="i-big-wrap pointer-events-none absolute inset-0 z-[35] flex will-change-transform flex-col items-center justify-center px-4">
         <span aria-hidden className="i-big-halo absolute h-[min(46rem,120vw)] w-[min(46rem,120vw)] rounded-full opacity-0 bg-[radial-gradient(circle,rgba(250,204,21,0.22),rgba(34,150,80,0.12)_45%,transparent_70%)]" />
         <div className="relative -translate-y-[2vh]">
@@ -481,7 +481,7 @@ export default function Intro() {
               filter: "drop-shadow(0 0 30px rgba(250,204,21,0.35)) drop-shadow(0 20px 40px rgba(0,0,0,0.6))",
             }}
           >
-            2027
+            2026
           </span>
           {/* light sweeping across the metal */}
           <span
@@ -496,12 +496,12 @@ export default function Intro() {
               color: "transparent",
             }}
           >
-            2027
+            2026
           </span>
         </div>
         <div className="mt-[clamp(0.6rem,2vh,1.4rem)] flex items-center gap-4">
           <span className="i-cap-rule h-px w-10 origin-right scale-x-0 bg-gradient-to-l from-[#d4a944] to-transparent sm:w-20" />
-          <span className="i-cap whitespace-nowrap font-mono text-[0.68rem] uppercase text-[#f6dc8a] opacity-0 sm:text-[0.8rem]">A new chapter begins</span>
+          <span className="i-cap whitespace-nowrap font-mono text-[0.68rem] uppercase text-[#f6dc8a] opacity-0 sm:text-[0.8rem]">Eleven years and counting</span>
           <span className="i-cap-rule h-px w-10 origin-left scale-x-0 bg-gradient-to-r from-[#d4a944] to-transparent sm:w-20" />
         </div>
       </div>

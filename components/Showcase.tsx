@@ -278,14 +278,14 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
                     </span>
                     <span className="rounded-full px-3 py-1 font-mono text-[0.66rem] font-bold uppercase tracking-[0.25em]" style={{ background: hexA(AREA_PAL[gi][0], 0.14), color: a.ink === "#ecfdf5" ? "#fde68a" : AREA_PAL[gi][0] }}>{a.items.length} services</span>
                   </div>
-                  <h3 data-sr-a className="sr-title relative mt-4 font-display text-[clamp(1.7rem,min(3.9vw,6.2vh),3.6rem)] leading-[0.98]">{a.name}</h3>
-                  <span data-sr-a aria-hidden className="sr-rule relative mt-4 block h-[3px] w-16 rounded-full" style={{ background: `linear-gradient(90deg, ${a.accent}, transparent)` }} />
-                  <p data-sr-a className="sr-blurb relative mt-4 max-w-md text-[0.95rem] opacity-80">{a.blurb}</p>
+                  <h3 data-sr-a className="sr-title relative mt-[clamp(0.6rem,1.9vh,1.1rem)] font-display text-[clamp(1.7rem,min(3.9vw,6.2vh),3.6rem)] leading-[0.98]">{a.name}</h3>
+                  <span data-sr-a aria-hidden className="sr-rule relative mt-[clamp(0.5rem,1.6vh,1rem)] block h-[3px] w-16 rounded-full [@media(max-height:680px)]:hidden" style={{ background: `linear-gradient(90deg, ${a.accent}, transparent)` }} />
+                  <p data-sr-a className="sr-blurb relative mt-[clamp(0.5rem,1.6vh,1rem)] max-w-md text-[clamp(0.82rem,1.95vh,0.95rem)] leading-snug opacity-80">{a.blurb}</p>
 
                   {/* the services: tidy rows with a check disc in the area's accent */}
-                  <ul className="sr-list relative mt-5 grid max-w-2xl grid-cols-1 gap-2 xl:grid-cols-2">
+                  <ul className="sr-list relative mt-[clamp(0.75rem,2.6vh,1.4rem)] grid max-w-2xl grid-cols-1 gap-[clamp(0.3rem,1vh,0.5rem)] xl:grid-cols-2">
                     {a.items.map((s) => (
-                      <li key={s} data-sr-x className="sr-li flex items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-[0.84rem] font-medium leading-snug" style={{ background: hexA(a.ink, 0.05), boxShadow: `inset 0 0 0 1px ${hexA(a.ink, 0.08)}` }}>
+                      <li key={s} data-sr-x className="sr-li flex items-center gap-2.5 rounded-xl px-2.5 py-[clamp(0.2rem,0.85vh,0.4rem)] text-[clamp(0.76rem,1.8vh,0.84rem)] font-medium leading-snug" style={{ background: hexA(a.ink, 0.05), boxShadow: `inset 0 0 0 1px ${hexA(a.ink, 0.08)}` }}>
                         <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full text-white" style={{ background: a.accent }}>
                           <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 13l4 4L19 7" /></svg>
                         </span>
@@ -295,13 +295,13 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
                   </ul>
 
                   {/* tools and technologies, each with its mark */}
-                  <p data-sr-a className="sr-toolslabel relative mt-5 font-mono text-[0.6rem] font-bold uppercase tracking-[0.3em] opacity-55">Tools &amp; technologies</p>
-                  <div className="relative mt-2 flex flex-wrap gap-2">
+                  <p data-sr-a className="sr-toolslabel relative mt-[clamp(0.7rem,2.2vh,1.3rem)] font-mono text-[0.6rem] font-bold uppercase tracking-[0.3em] opacity-55">Tools &amp; technologies</p>
+                  <div className="relative mt-[clamp(0.3rem,1vh,0.5rem)] flex flex-wrap gap-[clamp(0.3rem,1vh,0.5rem)]">
                     {a.tags.map((t) => (
                       <TechChip key={t} name={t} data-sr-t="" />
                     ))}
                   </div>
-                  <Link data-sr-a href={contactHref({ service: AREA_SERVICE[a.name], message: `I'd like to discuss your ${a.name} services.` })} className="btn btn-solid relative mt-6 w-fit">Discuss this →</Link>
+                  <Link data-sr-a href={contactHref({ service: AREA_SERVICE[a.name], message: `I'd like to discuss your ${a.name} services.` })} className="btn btn-solid relative mt-[clamp(0.8rem,2.8vh,1.6rem)] w-fit [@media(max-height:680px)]:!py-2.5">Discuss this →</Link>
                   </div>
                 </div>
               ))}

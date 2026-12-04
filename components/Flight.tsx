@@ -30,6 +30,41 @@ function armWhenTop(build: () => () => void) {
   };
 }
 
+/** Scroll to a position through Lenis when it is running (the pinned sections are long, so the jump glides). */
+function glideTo(y: number) {
+  const lenis = (window as unknown as { __nkLenis?: { scrollTo: (y: number, o?: { duration?: number }) => void } }).__nkLenis;
+  if (lenis) lenis.scrollTo(Math.max(0, y), { duration: 1.2 });
+  else window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+}
+const pinOf = (root: HTMLElement) => ScrollTrigger.getAll().find((t) => t.trigger === root && t.pin);
+
+/** Draw the eye to a section's skip buttons for a few seconds (called when its scroll starts). */
+function hintSkip(root: HTMLElement) {
+  root.querySelectorAll<HTMLElement>("[data-skip]").forEach((el) => {
+    el.dataset.hint = "1";
+    window.setTimeout(() => delete el.dataset.hint, 4500);
+  });
+}
+
+/** Skip down: to just past a pinned section. */
+function skipPast(root: HTMLElement | null) {
+  if (!root) return;
+  const st = pinOf(root);
+  glideTo(st ? st.end + root.offsetHeight : root.getBoundingClientRect().bottom + window.scrollY);
+}
+/** Skip up: to the content just before a pinned section. */
+function skipBefore(root: HTMLElement | null) {
+  if (!root) return;
+  const st = pinOf(root);
+  glideTo((st ? st.start : root.getBoundingClientRect().top + window.scrollY) - window.innerHeight * 0.85);
+}
+
+const SKIP_CLASS =
+  "inline-flex shrink-0 items-center gap-2 rounded-full border border-current/25 bg-white/40 px-4 py-1.5 font-mono text-[0.7rem] uppercase tracking-[0.25em] opacity-80 transition hover:border-[#16a34a] hover:text-[#15803d] hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16a34a]";
+
+const SKIP_CLASS_DARK =
+  "inline-flex shrink-0 items-center gap-2 rounded-full border border-white/25 bg-white/5 px-4 py-1.5 font-mono text-[0.7rem] uppercase tracking-[0.25em] text-white/80 transition-colors hover:border-[#86efac] hover:text-[#86efac] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#86efac]";
+
 /* Scroll "flight" sections — a paper plane (our intro motif) that flies along a path as you scroll.
    FlightJourney: pinned, plane visits stations, background shifts day → night.
    FlyAnywhere:   pinned, "We automate ✈ …" destination list that cycles with the scroll.
@@ -165,6 +200,8 @@ export function FlightJourney({ kicker, title, stops }: { kicker: string; title:
           anticipatePin: 1,
           fastScrollEnd: true,
           invalidateOnRefresh: true,
+          onEnter: () => hintSkip(root),
+          onEnterBack: () => hintSkip(root),
           // A refresh (resize, devtools, route warm-up) rewinds the timeline to 0 and, when you are already past the pin, never replays it,
           // which left the plane at the start with no cards. Re-apply the real scroll progress once the refresh is done.
           onRefresh: (self) => {
@@ -293,6 +330,17 @@ export function FlightJourney({ kicker, title, stops }: { kicker: string; title:
             ))}
           </ol>
         </div>
+        {/* skip down sits at the top, skip up at the bottom: both fixed to the pinned section (outside the panned content), so they are always in view */}
+        <div data-skip className="absolute inset-x-0 top-[5.75rem] z-30 mx-auto hidden max-w-7xl justify-center px-6 min-[768px]:flex">
+          <button type="button" onClick={() => skipPast(sec.current)} className={SKIP_CLASS}>
+            Skip down <span aria-hidden>↓</span>
+          </button>
+        </div>
+        <div data-skip className="absolute inset-x-0 bottom-5 z-30 mx-auto hidden max-w-7xl justify-center px-6 min-[768px]:flex">
+          <button type="button" onClick={() => skipBefore(sec.current)} className={SKIP_CLASS}>
+            <span aria-hidden>↑</span> Skip up
+          </button>
+        </div>
       </section>
     </div>
   );
@@ -337,6 +385,8 @@ export function FlyAnywhere({ lead, items, mark, caption }: { lead: string; item
           anticipatePin: 1,
           fastScrollEnd: true,
           invalidateOnRefresh: true,
+          onEnter: () => hintSkip(root),
+          onEnterBack: () => hintSkip(root),
         },
       });
       tl.to(st, { p: 1, ease: "none", duration: 1, onUpdate: () => paint(st.p) }, 0);
@@ -348,16 +398,8 @@ export function FlyAnywhere({ lead, items, mark, caption }: { lead: string; item
     });
   }, []);
 
-  // Skip: jump to just past this pinned section (its scroll distance is long), through Lenis when it is running
-  const skip = () => {
-    const root = sec.current;
-    if (!root) return;
-    const st = ScrollTrigger.getAll().find((t) => t.trigger === root && t.pin);
-    const y = st ? st.end + root.offsetHeight : root.getBoundingClientRect().bottom + window.scrollY;
-    const lenis = (window as unknown as { __nkLenis?: { scrollTo: (y: number, o?: { duration?: number }) => void } }).__nkLenis;
-    if (lenis) lenis.scrollTo(y, { duration: 1.2 });
-    else window.scrollTo({ top: y, behavior: "smooth" });
-  };
+  const skip = () => skipPast(sec.current);
+  const skipUp = () => skipBefore(sec.current);
 
   return (
     <div data-pin-wrap>
@@ -392,12 +434,15 @@ export function FlyAnywhere({ lead, items, mark, caption }: { lead: string; item
             </div>
           </div>
           <p data-now className="mt-6 shrink-0 font-mono text-xs tracking-[0.3em] text-white/70 md:mt-10">01 / 01</p>
-          <button
-            type="button"
-            onClick={skip}
-            className="mt-4 inline-flex shrink-0 items-center gap-2 rounded-full border border-white/25 bg-white/5 px-4 py-1.5 font-mono text-[0.7rem] uppercase tracking-[0.25em] text-white/80 transition-colors hover:border-[#86efac] hover:text-[#86efac] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#86efac] md:mt-5"
-          >
-            Skip <span aria-hidden>↓</span>
+        </div>
+        <div data-skip data-dark className="absolute inset-x-0 top-[5.75rem] z-30 mx-auto flex max-w-7xl justify-end px-6">
+          <button type="button" onClick={skip} className={SKIP_CLASS_DARK}>
+            Skip down <span aria-hidden>↓</span>
+          </button>
+        </div>
+        <div data-skip data-dark className="absolute inset-x-0 bottom-5 z-30 mx-auto flex max-w-7xl justify-center px-6 md:bottom-6">
+          <button type="button" onClick={skipUp} className={SKIP_CLASS_DARK}>
+            <span aria-hidden>↑</span> Skip up
           </button>
         </div>
       </section>

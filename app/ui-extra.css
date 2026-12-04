@@ -2045,3 +2045,9 @@ html.nk-navigating::after { content: ""; position: fixed; left: 0; top: 0; z-ind
 .eco-hs[data-tour] .eco-tip { opacity: 1; }
 .eco-hs[data-side="top"][data-tour] .eco-tip, .eco-hs[data-side="bottom"][data-tour] .eco-tip { transform: translate3d(-50%, 0, 0); }
 .eco-hs[data-side="left"][data-tour] .eco-tip, .eco-hs[data-side="right"][data-tour] .eco-tip { transform: translate3d(0, -50%, 0); }
+
+/* skip buttons: highlighted for a few seconds when a pinned section starts to scroll, then they settle back */
+@keyframes skip-hint { 0% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.45); } 100% { box-shadow: 0 0 0 9px rgba(22, 163, 74, 0); } }
+[data-skip][data-hint="1"] button { border-color: #16a34a; color: #15803d; background: rgba(22, 163, 74, 0.1); opacity: 1; animation: skip-hint 1.3s ease-out 3; }
+[data-skip][data-dark][data-hint="1"] button { border-color: #86efac; color: #bbf7d0; background: rgba(134, 239, 172, 0.14); }
+@media (prefers-reduced-motion: reduce) { [data-skip][data-hint="1"] button { animation: none; } }

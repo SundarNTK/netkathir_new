@@ -103,11 +103,11 @@ export default function Nav() {
               : "bg-white/60 border-white shadow-[0_8px_30px_-14px_rgba(22,101,52,0.3)]"
           } backdrop-blur-md`}
         >
-          {/* one green pill that glides between tabs (hover, click and the current page all move the same pill) */}
+          {/* one underline that glides between tabs (hover, click and the current page all move the same line) */}
           <span
             aria-hidden
-            className="pointer-events-none absolute inset-y-1.5 rounded-full bg-gradient-to-r from-[#14532d] via-[#15803d] to-[#22a559] shadow-[0_8px_20px_-8px_rgba(21,128,61,0.8)] transition-[left,width,opacity] duration-[450ms] ease-[cubic-bezier(.2,.8,.2,1)]"
-            style={{ left: pill.x, width: pill.w, opacity: pill.o }}
+            className="pointer-events-none absolute bottom-2 h-[2.5px] rounded-full bg-gradient-to-r from-[#15803d] to-[#4ade80] transition-[left,width,opacity] duration-[450ms] ease-[cubic-bezier(.2,.8,.2,1)]"
+            style={{ left: pill.x + 20, width: Math.max(0, pill.w - 40), opacity: pill.o }}
           />
           {LINKS.map((n, i) => (
             <Link
@@ -121,8 +121,8 @@ export default function Nav() {
                 setPending(i);
                 setHover(null);
               }}
-              className={`relative z-10 rounded-full px-5 py-2 text-sm transition-colors duration-300 ${
-                i === (hover ?? pending ?? activeIndex) ? "font-semibold text-white" : "text-ink/65 hover:text-[#14532d]"
+              className={`relative z-10 rounded-full px-5 py-2 text-sm font-medium transition-colors duration-300 ${
+                i === (hover ?? pending ?? activeIndex) ? "text-[#14532d]" : "text-ink/65"
               }`}
             >
               {n.label}

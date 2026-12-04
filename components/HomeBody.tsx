@@ -2,7 +2,7 @@ import Link from "next/link";
 import Capabilities from "@/components/Capabilities";
 import Live from "@/components/Live";
 import { FlightJourney, FlyAnywhere } from "@/components/Flight";
-import { Collage } from "@/components/Showcase";
+import HomeProducts from "@/components/HomeProducts";
 import CtaBand from "@/components/CtaBand";
 import { CLIENTS, IMAGES, SERVICE_GROUPS, TESTIMONIALS, cardImg } from "@/lib/data";
 import { contactHref } from "@/lib/contactLink";
@@ -190,20 +190,7 @@ export default function HomeBody() {
 
       <FlyAnywhere caption="What we automate" lead="We build" items={REACH} mark="Technology" />
 
-      <Collage
-        tag="Our product · GoByt"
-        lines={["Discover", "more.", "Experience."]}
-        text="A city discovery and travel app for places, activities, events and food — starting with Pondicherry. Designed, run and supported by Netkathir."
-        cta="See GoByt"
-        href="/products#gobyt"
-        web="/images/gobyt/gobyt_web_1280.webp"
-        shots={["/images/gobyt/explore-540.webp", "/images/gobyt/place-540.webp", "/images/gobyt/itinerary-540.webp"]}
-        mark="/gobyt_logo_full_without_text-520.webp"
-        links={[
-          { label: "gobyt.in", href: "https://www.gobyt.in/", icon: "web" },
-          { label: "Google Play", href: "https://play.google.com/store/apps/details?id=com.gobyt.app", icon: "play" },
-        ]}
-      />
+      <HomeProducts />
 
       {/* ───────────── SERVICE GROUPS ───────────── */}
       <section className="py-10 md:py-12 overflow-hidden">
