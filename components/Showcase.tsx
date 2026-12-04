@@ -359,7 +359,7 @@ const GB_CHIPS = [
 ];
 
 /**
- * GoByt's website inside a laptop. The capture is a full page (taller than any screen),
+ * GoByt's website inside a desktop monitor. The capture is a full page (taller than any screen),
  * so the display is a 16:10 window and the page scrolls through it.
  */
 export function GobytLaptop({ src, alt, wide = false }: { src: string; alt: string; wide?: boolean }) {
@@ -371,12 +371,7 @@ export function GobytLaptop({ src, alt, wide = false }: { src: string; alt: stri
     const pageEl = page.current;
     if (!frameEl || !pageEl) return;
     const fit = () => {
-      if (wide) {
-        // a wide dashboard fills the screen's height and pans sideways to show the rest
-        const extra = pageEl.offsetWidth - frameEl.clientWidth;
-        if (extra > 8) frameEl.style.setProperty("--gb-pan", `${extra}px`);
-        return;
-      }
+      if (wide) return; // a wide dashboard fits the whole screen, nothing scrolls
       const extra = pageEl.offsetHeight - frameEl.clientHeight;
       if (extra > 8) frameEl.style.setProperty("--gb-scroll", `${extra}px`);
     };
@@ -406,7 +401,7 @@ export function GobytLaptop({ src, alt, wide = false }: { src: string; alt: stri
         <div className="gb-lid">
           <div className="gb-bezel">
             <span aria-hidden className="gb-cam" />
-            <div ref={frame} className="gb-screen">
+            <div ref={frame} className={`gb-screen${wide ? " gb-screen-wide" : ""}`}>
               <div ref={page} className={`gb-page${wide ? " gb-wide" : ""}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={src} alt={alt} draggable={false} decoding="async" />
@@ -416,7 +411,26 @@ export function GobytLaptop({ src, alt, wide = false }: { src: string; alt: stri
           </div>
         </div>
         <div aria-hidden className="gb-deck">
-          <span className="gb-track" />
+          <svg viewBox="0 0 220 74" className="block h-auto w-full" fill="none">
+            <defs>
+              <linearGradient id="gbs-neck" x1="0" x2="1">
+                <stop offset="0" stopColor="#4d5158" /><stop offset="0.22" stopColor="#8d9299" /><stop offset="0.5" stopColor="#b9bdc3" />
+                <stop offset="0.78" stopColor="#868b92" /><stop offset="1" stopColor="#474b52" />
+              </linearGradient>
+              <linearGradient id="gbs-foot" x1="0" x2="1">
+                <stop offset="0" stopColor="#3f4349" /><stop offset="0.3" stopColor="#7b8087" /><stop offset="0.55" stopColor="#9ca0a7" />
+                <stop offset="1" stopColor="#3b3f45" />
+              </linearGradient>
+              <linearGradient id="gbs-top" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#000" stopOpacity="0.45" /><stop offset="1" stopColor="#000" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+            <ellipse cx="110" cy="66" rx="92" ry="6" fill="#0a1424" opacity="0.28" />
+            <path d="M70 0H150C146 20 136 34 134 44C133 49 148 54 176 57C192 59 200 62 200 65C200 69 160 73 110 73C60 73 20 69 20 65C20 62 28 59 44 57C72 54 87 49 86 44C84 34 74 20 70 0Z" fill="url(#gbs-neck)" />
+            <path d="M70 0H150C146 20 136 34 134 44H86C84 34 74 20 70 0Z" fill="url(#gbs-top)" />
+            <path d="M20 65C20 69 60 73 110 73C160 73 200 69 200 65C200 62 192 59 176 57C150 60 70 60 44 57C28 59 20 62 20 65Z" fill="url(#gbs-foot)" />
+            <path d="M44 57C70 60 150 60 176 57" stroke="#d6d9de" strokeOpacity="0.7" strokeWidth="1" />
+          </svg>
         </div>
       </div>
     </div>
@@ -454,7 +468,7 @@ export function GobytDevices({ web, shots, name = "GoByt", wide = false }: { web
       <div className="relative z-10 mx-auto w-[94%]">
         <GobytLaptop src={web} alt={`${name} website`} wide={wide} />
       </div>
-      <div className="relative z-20 -mt-2 flex items-end justify-center gap-2 px-1 sm:-mt-6 sm:gap-3">
+      <div className="relative z-20 mt-5 flex items-end justify-center gap-2 px-1 sm:mt-8 sm:gap-3">
         {phones.map((ph) => (
           <div key={ph.src} data-gb-phone className={`${ph.w} ${ph.hero ? "z-10" : "mb-2 sm:mb-3"}`} style={{ ["--k" as string]: ph.k }}>
             <GobytPhone src={ph.src} alt={ph.alt} k={ph.k} />
@@ -538,7 +552,7 @@ export function Collage({ tag, lines, text, cta, href, web, shots, mark, links }
     return () => io.disconnect();
   }, []);
 
-  const [kicker, name] = tag.includes(" · ") ? tag.split(" · ") : [tag, ""];
+  const [, name] = tag.includes(" · ") ? tag.split(" · ") : [tag, ""];
 
   return (
     <section ref={sec} data-nolift className="gb relative z-10 -mt-10 overflow-hidden bg-[linear-gradient(160deg,#fff8ef_0%,#fbfaf5_45%,#eef5ff_100%)] pb-8 pt-10 md:pb-12 md:pt-14" style={{ borderRadius: "50% 50% 0 0 / 5rem 5rem 0 0" }}>
@@ -557,23 +571,17 @@ export function Collage({ tag, lines, text, cta, href, web, shots, mark, links }
       <div className="relative mx-auto grid max-w-[88rem] grid-cols-[minmax(0,1fr)] items-center gap-8 px-5 sm:px-8 lg:grid-cols-[0.86fr_1.14fr] lg:gap-4 lg:px-10">
         <div className="relative z-10">
           {/* brand lockup: the GoByt logo, front and centre */}
-          <div className="gb-brand relative mb-5 inline-flex max-w-full items-center gap-4 rounded-[1.6rem] bg-white p-3 pr-6 shadow-[0_24px_50px_-26px_rgba(10,58,122,0.55)] sm:gap-5">
+          <div className="gb-brand relative mb-5 inline-flex max-w-full items-center gap-4 rounded-[1.6rem] bg-white p-3 shadow-[0_24px_50px_-26px_rgba(10,58,122,0.55)] sm:gap-5">
             <span aria-hidden className="gb-brand-ring pointer-events-none absolute inset-0 rounded-[inherit]" />
-            <span aria-hidden className="gb-brand-shine pointer-events-none absolute inset-y-0 left-0 w-1/4 rounded-[inherit]" />
+            <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]"><span className="gb-brand-shine absolute inset-y-0 left-0 w-1/4" /></span>
+            <span aria-hidden className="gb-sonar pointer-events-none absolute inset-0 rounded-[inherit]" />
+            <span aria-hidden className="gb-sonar gb-sonar-b pointer-events-none absolute inset-0 rounded-[inherit]" />
             {mark && (
-              <span className="gb-logo relative grid shrink-0 place-items-center rounded-[1.1rem] bg-[#fff8ef] px-3 py-2">
+              <span className="gb-logo gb-beam-plate relative grid shrink-0 place-items-center overflow-hidden rounded-[1.1rem] bg-[#fff8ef] px-3 py-2">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={mark} alt={name || "GoByt"} width={160} height={65} className="h-12 w-auto sm:h-16" />
               </span>
             )}
-            <span className="relative min-w-0">
-              <span className="flex items-center gap-2 font-mono text-[0.66rem] font-bold uppercase tracking-[0.26em] text-[#ff6a00]">
-                <span className="gb-live relative h-2 w-2 rounded-full bg-[#22c55e]" />
-                {kicker}
-              </span>
-              <span className="gb-name mt-1 block font-display text-[clamp(1.7rem,3vw,2.3rem)] font-extrabold leading-none tracking-tight">{name || "GoByt"}</span>
-              <span className="mt-1.5 block text-[0.8rem] font-semibold text-[#15504f]/70">City discovery &amp; travel app</span>
-            </span>
           </div>
 
           <h2 className="font-display text-[clamp(2.8rem,6.2vw,5.8rem)] leading-[0.98] tracking-[-0.02em] text-[#0b2233]">

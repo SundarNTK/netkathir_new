@@ -23,7 +23,7 @@ export default function ScrollBackdrop() {
     const el = root.current;
     if (!el) return;
     // the home hero stays pure white; the colour fields fade in as the first section scrolls away
-    const home = path === "/";
+    const home = path === "/home-v2";
     const veil = () => {
       const vh = window.innerHeight;
       el.style.opacity = home ? String(Math.min(1, Math.max(0, (window.scrollY - vh * 0.45) / (vh * 0.5)))) : "1";

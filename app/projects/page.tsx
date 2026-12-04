@@ -1,4 +1,5 @@
 import PageHero from "@/components/PageHero";
+import { ProjectsArt } from "@/components/PageArts";
 import { CommitStrip } from "@/components/PageStrips";
 import { ClientReel, LetterWall } from "@/components/Showcase";
 import Ticker from "@/components/Ticker";
@@ -12,6 +13,7 @@ const TONES = [
   "from-[#fef3c7] via-[#fde68a] to-[#facc15] text-[#3a2a05]",
 ];
 
+
 export default function Projects() {
   const spotlight = CLIENTS.slice(0, 6);
   return (
@@ -19,6 +21,7 @@ export default function Projects() {
       <PageHero
         kicker="Projects"
         title="Transforming Ideas into Intelligent Solutions"
+        art={<ProjectsArt />}
       />
       <Ticker items={["Healthcare", "Education", "eCommerce", "Manufacturing", "HR", "Cybersecurity", "AWS IoT"]} />
       <CommitStrip from="Idea" to="Delivery" note="Selected client work, merged and delivered" />

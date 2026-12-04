@@ -14,13 +14,14 @@ type Stage = { x: number; y: number; s: number; pal: [string, string, string] };
 
 /** Per-route stage: the AI core slides, scales and re-colours as you navigate. */
 // pages whose hero leaves room for the 3D object on phones (PageHero `room`)
-const MOBILE_3D = new Set(["/", "/contact"]);
+const MOBILE_3D = new Set(["/home-v2", "/contact"]);
 
 /** sub-pages use their section's 3D stage (an article at /blogs/<slug> looks like /blogs) */
 const sectionOf = (p: string) => (p.startsWith("/blogs/") || p === "/privacy-policy" || p === "/terms-and-conditions" ? "/blogs" : p); // legal pages are plain reading pages: they borrow the calm blog stage (no 3D object)
 
 const STAGES: Record<string, Stage> = {
   "/": { x: 3.2, y: -0.05, s: 0.95, pal: ["#14532d", "#16a34a", "#eab308"] },
+  "/home-v2": { x: 3.2, y: -0.05, s: 0.95, pal: ["#14532d", "#16a34a", "#eab308"] },
   "/services": { x: 2.7, y: -0.1, s: 1.0, pal: ["#166534", "#22c55e", "#facc15"] },
   "/products": { x: 3.4, y: 0.0, s: 0.85, pal: ["#15803d", "#84cc16", "#ca8a04"] },
   "/projects": { x: 3.4, y: 0.1, s: 0.85, pal: ["#a16207", "#16a34a", "#84cc16"] },
@@ -30,13 +31,13 @@ const STAGES: Record<string, Stage> = {
 };
 
 const VARIANT: Record<string, "core" | "services" | "none" | "chip" | "globe" | "devices" | "work" | "articles" | "mail"> = {
-  "/": "core",
+  "/": "none", // Home now has the ecosystem artwork: the shared canvas stays idle there
+  "/home-v2": "core", // the previous Home (3D robot) is kept here
   "/services": "none",
   "/projects": "none",
   "/products": "none",
   "/blogs": "none",
   "/about": "none",
-  "/home-v2": "none", // the preview hero has its own artwork: the shared canvas stays idle there
   "/contact": "mail",
 };
 
@@ -480,9 +481,9 @@ export default function Scene() {
   useEffect(() => {
     // The home hero stays pinned for a little over one screen. After that the
     // model must be gone, or it paints through the sections underneath.
-    const limit = () => window.innerHeight * (path === "/" ? 1.15 : 0.95);
+    const limit = () => window.innerHeight * (path === "/home-v2" ? 1.15 : 0.95);
     const heroShown = () => {
-      if (path !== "/") return false;
+      if (path !== "/home-v2") return false;
       const h1 = document.querySelector("main h1");
       if (!h1) return false;
       const top = h1.getBoundingClientRect().top;

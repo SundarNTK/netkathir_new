@@ -139,35 +139,53 @@ export default function ProductStory({ name }: { name: "Garage Bill" | "HRMS" })
 
   const phones = (p.phones ?? []) as string[];
   const web = p.web ?? "";
-  const web2 = "web2" in p ? (p.web2 as string) : "";
 
   return (
     <section ref={root} id={spec.id} className="gbs pd relative scroll-mt-28 px-3 py-10 sm:px-6 md:py-16" style={{ ["--pa" as string]: spec.a, ["--pb" as string]: spec.b }}>
       <div className="pd-panel relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] border border-[color:var(--pa)]/15 shadow-[0_50px_100px_-60px_rgba(10,36,23,0.6)] sm:rounded-[2.75rem]">
         <span aria-hidden className="pointer-events-none absolute inset-0 opacity-50 [background-image:radial-gradient(rgba(10,36,23,0.1)_1px,transparent_1.2px)] [background-size:24px_24px] [mask-image:radial-gradient(ellipse_at_72%_40%,#000,transparent_72%)]" />
 
-        {/* ── intro ── */}
-        <div className="relative grid grid-cols-[minmax(0,1fr)] items-center gap-8 px-5 pb-6 pt-8 sm:px-10 sm:pt-14 lg:grid-cols-[1fr_1.05fr] lg:gap-12 lg:px-14 lg:pt-16">
-          <div data-gbs className="gbs-rise relative z-10 min-w-0">
-            <span className="pd-live flex w-fit items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-[color:var(--pa)] shadow-sm">
-              <span className="pd-dot relative h-2 w-2 rounded-full bg-[#22c55e]" />
-              Live now
-            </span>
+        {/* ── corner badge ── */}
+        <span className="gb-badge absolute left-4 top-4 z-20 inline-flex items-center gap-2 overflow-hidden rounded-full bg-[#16a34a] py-1.5 pl-2.5 pr-4 text-[0.7rem] font-extrabold uppercase tracking-[0.2em] text-white shadow-[0_12px_26px_-10px_rgba(22,163,74,0.8)] sm:left-6 sm:top-6">
+          <span aria-hidden className="relative grid h-2.5 w-2.5 place-items-center">
+            <span className="gb-badge-ping absolute inset-0 rounded-full bg-white" />
+            <span className="relative h-2 w-2 rounded-full bg-white" />
+          </span>
+          Live now
+          <span aria-hidden className="gb-badge-shine pointer-events-none absolute inset-y-0 left-0 w-1/3" />
+        </span>
 
+        {/* ── intro ── */}
+        <div className="relative grid grid-cols-[minmax(0,1fr)] items-center gap-6 px-5 pb-4 pt-16 sm:px-10 sm:pt-16 lg:grid-cols-[1fr_1.05fr] lg:items-start lg:gap-10 lg:px-14 lg:pt-14">
+          <div data-gbs className="gbs-rise relative z-10 min-w-0 lg:pt-6">
             <div className="pd-brand relative mt-5 flex w-fit max-w-full items-center gap-4 rounded-[1.6rem] bg-white p-3 pr-6 shadow-[0_24px_50px_-26px_rgba(10,36,23,0.5)]">
               <span aria-hidden className="pd-ring pointer-events-none absolute inset-0 rounded-[inherit]" />
-              <span className="relative grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-[1.1rem] bg-[color:var(--pa)]/10 sm:h-[4.5rem] sm:w-[4.5rem]">
-                {p.icon ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={p.icon} alt={`${name} logo`} className="h-full w-full object-cover" />
-                ) : (
-                  <span className="pd-mark grid h-full w-full place-items-center font-display text-2xl font-extrabold text-white sm:text-3xl">{name[0]}</span>
-                )}
-              </span>
-              <span className="relative">
-                <span className="pd-name block font-display text-[clamp(2rem,3.4vw,2.8rem)] font-extrabold leading-none tracking-tight">{name}</span>
-                <span className="mt-1.5 block text-[0.82rem] font-semibold text-[#0a2417]/60">{spec.line}</span>
-              </span>
+              {name === "HRMS" ? (
+                <span className="relative flex items-center gap-3 sm:gap-4">
+                  <span className="grid h-14 w-14 shrink-0 place-items-center rounded-[1.1rem] border border-[#0a2417]/10 bg-white p-2 shadow-sm sm:h-[4.5rem] sm:w-[4.5rem]">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src="/images/brand/netkathir-icon.webp" alt="Netkathir" className="h-full w-full object-contain" />
+                  </span>
+                  <span>
+                    <span className="flex items-center gap-2.5">
+                      <span className="font-display text-[clamp(1.7rem,3vw,2.4rem)] font-extrabold leading-none tracking-tight text-[#0a2417]">Netkathir</span>
+                      <span className="rounded-lg bg-[#16a34a] px-2.5 py-1 font-display text-sm font-extrabold uppercase tracking-wider text-white sm:text-base">HRMS</span>
+                    </span>
+                    <span className="mt-1.5 block text-[0.82rem] font-semibold text-[#0a2417]/60">{spec.line}</span>
+                  </span>
+                </span>
+              ) : (
+                <>
+                  <span className="relative grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-[1.1rem] bg-[color:var(--pa)]/10 sm:h-[4.5rem] sm:w-[4.5rem]">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={p.icon} alt={`${name} logo`} className="h-full w-full object-cover" />
+                  </span>
+                  <span className="relative">
+                    <span className="pd-name block font-display text-[clamp(2rem,3.4vw,2.8rem)] font-extrabold leading-none tracking-tight">{name}</span>
+                    <span className="mt-1.5 block text-[0.82rem] font-semibold text-[#0a2417]/60">{spec.line}</span>
+                  </span>
+                </>
+              )}
             </div>
 
             <h2 className="mt-7 font-display text-[clamp(2.1rem,4.6vw,3.8rem)] font-semibold leading-[1.02] tracking-[-0.02em] text-[#0a2417]">
@@ -199,6 +217,15 @@ export default function ProductStory({ name }: { name: "Garage Bill" | "HRMS" })
                 Talk to us
               </Link>
             </div>
+
+            <div className="gb-story relative mt-8 flex gap-4 overflow-hidden rounded-[1.4rem] border border-[color:var(--pa)]/15 bg-white/80 p-5 pl-6 shadow-[0_22px_44px_-30px_rgba(10,36,23,0.45)] sm:gap-5">
+              <span aria-hidden className="gb-story-bar absolute inset-y-4 left-0 w-[3px] origin-top rounded-full" style={{ background: "linear-gradient(to bottom, var(--pa), var(--pb))" }} />
+              <span aria-hidden className="gb-story-shine pointer-events-none absolute inset-y-0 left-0 w-1/3" />
+              <span className="gb-story-ico grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[color:var(--pa)]/10 text-[color:var(--pa)]">
+                <Icon d={I.globe} className="h-5 w-5" />
+              </span>
+              <p className="text-[0.95rem] leading-[1.75] text-[#0a2417]/75">{p.detail}</p>
+            </div>
           </div>
 
           {/* the real screens */}
@@ -208,31 +235,6 @@ export default function ProductStory({ name }: { name: "Garage Bill" | "HRMS" })
             <GobytDevices web={web} shots={phones} name={name} wide />
           </div>
         </div>
-
-        {/* ── story ── */}
-        <div data-gbs className="gbs-rise relative mx-5 mt-6 flex gap-4 rounded-[1.5rem] border border-[color:var(--pa)]/15 bg-white/80 p-5 sm:mx-10 sm:gap-5 sm:p-7 lg:mx-14">
-          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[color:var(--pa)]/10 text-[color:var(--pa)]">
-            <Icon d={I.globe} className="h-6 w-6" />
-          </span>
-          <p className="text-[1rem] leading-[1.8] text-[#0a2417]/75">{p.detail}</p>
-        </div>
-
-        {/* ── a second view of the product ── */}
-        {web2 && (
-          <div data-gbs className="gbs-rise relative mx-5 mt-8 sm:mx-10 lg:mx-14">
-            <div className="pd-browser overflow-hidden rounded-2xl border border-[#0a2417]/10 bg-white shadow-[0_34px_70px_-40px_rgba(10,36,23,0.6)]">
-              <div className="flex items-center gap-1.5 border-b border-[#0a2417]/[0.07] bg-[#f6f8f7] px-3 py-2.5">
-                {["#f87171", "#fbbf24", "#34d399"].map((c) => (
-                  <span key={c} className="h-2.5 w-2.5 rounded-full" style={{ background: c }} />
-                ))}
-                <span className="ml-3 hidden h-5 flex-1 max-w-sm rounded-full bg-[#0a2417]/[0.06] sm:block" />
-                <span className="ml-auto font-mono text-[0.6rem] font-bold uppercase tracking-[0.25em] text-[color:var(--pa)]">{name} · web</span>
-              </div>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={web2} alt={`${name} web dashboard`} loading="lazy" decoding="async" className="block h-auto w-full" />
-            </div>
-          </div>
-        )}
 
         {/* ── features: stops on a route ── */}
         <div className="relative px-5 pb-6 pt-14 sm:px-10 lg:px-14">

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Steps from "@/components/Steps";
 import PageHero from "@/components/PageHero";
+import { ServicesArt } from "@/components/PageArts";
 import { PipelineStrip } from "@/components/PageStrips";
 import { ServiceReveal } from "@/components/Showcase";
 import Ticker from "@/components/Ticker";
@@ -24,6 +25,7 @@ const AREAS = [
   { tags: ["SEO", "Social media", "Google Ads", "Meta Ads", "Analytics"], image: IMAGES.heroes.contact, focus: "62% center", bg: "#ffe4e6", ink: "#4c0519", accent: "#e11d48" },
 ].map((a, i) => ({ ...a, name: SERVICE_GROUPS[i].name, blurb: SERVICE_GROUPS[i].blurb, items: SERVICE_GROUPS[i].items }));
 
+
 export default function Services() {
   return (
     <div className="relative isolate">
@@ -31,6 +33,7 @@ export default function Services() {
         kicker="Services"
         title="Our Services"
         sub="Twenty-seven capabilities across five disciplines — one team to take you from idea to scale."
+        art={<ServicesArt />}
       />
       <Ticker items={["AI & GenAI", "Enterprise Software", "Cloud & DevOps", "Digital Transformation", "Digital Marketing"]} />
       <PipelineStrip from="Your idea" to="Live" note="Brief in. Working software out" />

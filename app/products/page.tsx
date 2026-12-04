@@ -1,5 +1,6 @@
 import Link from "next/link";
 import PageHero from "@/components/PageHero";
+import { ProductsArt } from "@/components/PageArts";
 import LiveProducts from "@/components/LiveProducts";
 import ProductStory from "@/components/ProductStory";
 import Ticker from "@/components/Ticker";
@@ -45,6 +46,7 @@ function ChatIcon() {
   );
 }
 
+
 export default function Products() {
   return (
     <div className="relative isolate">
@@ -52,6 +54,7 @@ export default function Products() {
         kicker="Products"
         title="Products Built by Netkathir"
         sub="GoByt, Garage Bill and HRMS — software we design, run and stand behind ourselves."
+        art={<ProductsArt />}
       />
       <Ticker items={["GoByt", "Garage Bill", "HRMS", "Designed in-house", "Run and supported by Netkathir"]} />
       <LiveProducts />

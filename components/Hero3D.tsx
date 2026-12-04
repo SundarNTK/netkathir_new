@@ -49,7 +49,7 @@ async function stillFor(ms: number) {
   while (performance.now() - lastInput < ms) await sleep(120);
 }
 /** pages whose own artwork replaces the shared 3D scene: nothing on them needs the 3D objects, so building them is pure background work */
-const NO_3D = ["/services", "/projects", "/products", "/blogs", "/about", "/home-v2", "/privacy-policy", "/terms-and-conditions"];
+const NO_3D = ["/", "/services", "/projects", "/products", "/blogs", "/about", "/privacy-policy", "/terms-and-conditions"];
 const onNo3DPage = () => NO_3D.some((p) => location.pathname === p || location.pathname.startsWith(p + "/"));
 
 async function pumpWarm() {

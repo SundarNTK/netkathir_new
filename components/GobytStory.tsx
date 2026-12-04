@@ -122,24 +122,27 @@ export default function GobytStory() {
           <span className="gb-beam absolute left-1/2 top-1/2 h-[150vmax] w-[150vmax] rounded-full" />
         </span>
 
-        {/* ── intro ── */}
-        <div className="relative grid grid-cols-[minmax(0,1fr)] items-center gap-8 px-5 pb-6 pt-8 sm:px-10 sm:pt-14 lg:grid-cols-[1fr_1fr] lg:gap-12 lg:px-14 lg:pt-16">
-          <div data-gbs className="gbs-rise relative z-10 min-w-0">
-            <span className="inline-flex items-center gap-2 rounded-full bg-[#dcfce7] px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-[#166534]">
-              <span className="gb-live relative h-2 w-2 rounded-full bg-[#22c55e]" />
-              {p.tag}
-            </span>
+        {/* ── corner badge ── */}
+        <span className="gb-badge absolute left-4 top-4 z-20 inline-flex items-center gap-2 overflow-hidden rounded-full bg-[#16a34a] py-1.5 pl-2.5 pr-4 text-[0.7rem] font-extrabold uppercase tracking-[0.2em] text-white shadow-[0_12px_26px_-10px_rgba(22,163,74,0.8)] sm:left-6 sm:top-6">
+          <span aria-hidden className="relative grid h-2.5 w-2.5 place-items-center">
+            <span className="gb-badge-ping absolute inset-0 rounded-full bg-white" />
+            <span className="relative h-2 w-2 rounded-full bg-white" />
+          </span>
+          {p.tag}
+          <span aria-hidden className="gb-badge-shine pointer-events-none absolute inset-y-0 left-0 w-1/3" />
+        </span>
 
-            <div className="gbs-brand relative mt-5 inline-flex max-w-full items-center gap-4 rounded-[1.6rem] bg-white p-3 pr-6 shadow-[0_24px_50px_-26px_rgba(10,58,122,0.55)]">
+        {/* ── intro ── */}
+        <div className="relative grid grid-cols-[minmax(0,1fr)] items-center gap-6 px-5 pb-4 pt-16 sm:px-10 sm:pt-16 lg:grid-cols-[1fr_1fr] lg:items-start lg:gap-10 lg:px-14 lg:pt-14">
+          <div data-gbs className="gbs-rise relative z-10 min-w-0 lg:pt-6">
+            <div className="gbs-brand relative mt-5 inline-flex max-w-full items-center gap-4 rounded-[1.6rem] bg-white p-3 shadow-[0_24px_50px_-26px_rgba(10,58,122,0.55)]">
               <span aria-hidden className="gb-brand-ring pointer-events-none absolute inset-0 rounded-[inherit]" />
-              <span aria-hidden className="gb-brand-shine pointer-events-none absolute inset-y-0 left-0 w-1/4 rounded-[inherit]" />
-              <span className="relative grid shrink-0 place-items-center rounded-[1.1rem] bg-[#fff8ef] px-3 py-2">
+              <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]"><span className="gb-brand-shine absolute inset-y-0 left-0 w-1/4" /></span>
+              <span aria-hidden className="gb-sonar pointer-events-none absolute inset-0 rounded-[inherit]" />
+              <span aria-hidden className="gb-sonar gb-sonar-b pointer-events-none absolute inset-0 rounded-[inherit]" />
+              <span className="gb-beam-plate relative grid shrink-0 place-items-center overflow-hidden rounded-[1.1rem] bg-[#fff8ef] px-3 py-2">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={p.image} alt={`${p.name} logo`} width={180} height={73} className="h-14 w-auto sm:h-[4.5rem]" />
-              </span>
-              <span className="relative">
-                <span className="gb-name block font-display text-[clamp(2rem,3.4vw,2.8rem)] font-extrabold leading-none tracking-tight">{p.name}</span>
-                <span className="mt-1.5 block text-[0.82rem] font-semibold text-[#15504f]/70">City discovery &amp; travel app</span>
               </span>
             </div>
 
@@ -183,6 +186,16 @@ export default function GobytStory() {
                 Talk to us
               </Link>
             </div>
+
+            {/* the story, in the space beside the phones */}
+            <div className="gb-story relative mt-8 flex gap-4 overflow-hidden rounded-[1.4rem] border border-[#ff6a00]/15 bg-white/80 p-5 pl-6 shadow-[0_22px_44px_-30px_rgba(10,58,122,0.45)] sm:gap-5">
+              <span aria-hidden className="gb-story-bar absolute inset-y-4 left-0 w-[3px] origin-top rounded-full bg-gradient-to-b from-[#ff6a00] to-[#0a3a7a]" />
+              <span aria-hidden className="gb-story-shine pointer-events-none absolute inset-y-0 left-0 w-1/3" />
+              <span className="gb-story-ico grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[#fff1e6] text-[#ff6a00]">
+                <Icon d={P.lighthouse} className="h-5 w-5" />
+              </span>
+              <p className="text-[0.95rem] leading-[1.75] text-[#0b2233]/75">{p.detail}</p>
+            </div>
           </div>
 
           {/* the website, scrolling inside a laptop */}
@@ -203,14 +216,6 @@ export default function GobytStory() {
               </span>
             ))}
           </div>
-        </div>
-
-        {/* ── story ── */}
-        <div data-gbs className="gbs-rise relative mx-5 mt-6 flex gap-4 rounded-[1.5rem] border border-[#ff6a00]/15 bg-white/80 p-5 sm:mx-10 sm:gap-5 sm:p-7 lg:mx-14">
-          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#fff1e6] text-[#ff6a00]">
-            <Icon d={P.lighthouse} className="h-6 w-6" />
-          </span>
-          <p className="text-[1rem] leading-[1.8] text-[#0b2233]/75">{p.detail}</p>
         </div>
 
         {/* ── features: a trip itinerary ── */}

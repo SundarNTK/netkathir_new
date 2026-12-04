@@ -1230,12 +1230,11 @@ body:has(.nf404) nextjs-portal { display: none !important; }
 }
 .gb-laptop-scene { perspective: 1600px; }
 .gb-laptop { transform-style: preserve-3d; }
-.gb-lid { transform-origin: 50% 100%; transform: rotateX(-68deg); }
-.gb.gb-in .gb-lid, .gbs-fan.is-in .gb-lid { animation: gb-open 1.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.gb-lid { transform: none; }
 .gb-bezel {
   position: relative;
-  border-radius: 1.15rem 1.15rem 0.7rem 0.7rem;
-  padding: 0.72rem 0.72rem 0.95rem;
+  border-radius: 1rem;
+  padding: 0.6rem 0.6rem 1.1rem;
   background: linear-gradient(180deg, #2a3442 0%, #141b24 100%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 0 0 1px rgba(10, 16, 24, 0.6), 0 28px 36px -22px rgba(10, 58, 122, 0.45);
 }
@@ -1279,37 +1278,7 @@ body:has(.nf404) nextjs-portal { display: none !important; }
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
   animation: gb-shine 7.5s ease-in-out 2.2s infinite;
 }
-.gb-deck {
-  position: relative;
-  z-index: 1;
-  margin: -1px 7% 0;
-  height: 0.7rem;
-  border-radius: 0 0 0.45rem 0.45rem;
-  background: linear-gradient(180deg, #3d4856, #1c242e);
-}
-.gb-deck::before {
-  content: "";
-  position: absolute;
-  left: -8%;
-  right: -8%;
-  top: 100%;
-  height: 0.95rem;
-  border-radius: 0 0 1.15rem 1.15rem;
-  background: linear-gradient(180deg, #e7edf3, #c5ced8 42%, #9aa6b4);
-  box-shadow: 0 16px 28px -18px rgba(10, 36, 70, 0.65);
-}
-.gb-track {
-  position: absolute;
-  z-index: 1;
-  left: 50%;
-  top: calc(100% + 0.28rem);
-  height: 0.28rem;
-  width: 18%;
-  transform: translateX(-50%);
-  border-radius: 999px;
-  background: #8e99a8;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
-}
+.gb-deck { position: relative; z-index: 1; margin: -1px auto 0; width: clamp(9rem, 34%, 15rem); filter: drop-shadow(0 12px 14px rgba(10, 36, 70, 0.35)); }
 /* phones on the product page rise in with the laptop; the home page drives the same frames with scroll */
 .gbs-js .gbs-fan:not(.is-in) [data-gb-phone] { opacity: 0; transform: translateY(36px); }
 .gbs-fan.is-in [data-gb-phone] { animation: gb-pop 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(0.4s + var(--k, 0) * 0.12s); }
@@ -1486,9 +1455,10 @@ body:has(.nf404) nextjs-portal { display: none !important; }
 .gb-tilt { transform: perspective(1200px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); will-change: transform; }
 /* wide dashboards (Garage Bill, HRMS) fill the laptop screen's height and pan sideways to show the rest */
 @keyframes gb-pan { 0%, 10% { transform: translate3d(0, 0, 0); } 48%, 62% { transform: translate3d(calc(var(--gb-pan, 0px) * -1), 0, 0); } 100% { transform: translate3d(0, 0, 0); } }
-.gb-page.gb-wide { height: 100%; width: max-content; }
-.gb-page.gb-wide img { height: 100%; width: auto; max-width: none; }
-.gb-laptop-scene.is-on .gb-page.gb-wide { animation: gb-pan 20s ease-in-out infinite; }
+.gb-screen.gb-screen-wide { aspect-ratio: 2.15 / 1; }
+.gb-page.gb-wide { height: 100%; width: 100%; }
+.gb-page.gb-wide img { height: 100%; width: 100%; object-fit: cover; object-position: left top; }
+.gb-laptop-scene.is-on .gb-page.gb-wide { animation: none; }
 @media (prefers-reduced-motion: reduce) {
   .gb-js:not(.gb-in) [data-c-ch], .gb-js:not(.gb-in) [data-c-p], .gb-js:not(.gb-in) [data-gb-laptop], .gb-js:not(.gb-in) [data-gb-phone], .gb-js:not(.gb-in) .gb-cta { opacity: 1; transform: none; }
   .gb-in [data-c-ch], .gb-in [data-c-p], .gb-in [data-gb-laptop], .gb-in [data-gb-phone], .gb-in .gb-cta { animation: none; }
@@ -1932,3 +1902,103 @@ html.nk-eco-first .eco:not([data-reveal]) .eco-stage { animation: eco-fs 0.01s l
 
 /* the whole scene opens at once: every object lands on the same beat */
 .eco[data-reveal="play"] .eco-land ellipse { animation-delay: 0.6s; }
+
+/* GoByt brand card: a lighthouse beam sweeps the logo plate and sonar rings ripple out of the card */
+.gb-beam-plate::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 220%;
+  aspect-ratio: 1;
+  margin: -110% 0 0 -110%;
+  background: conic-gradient(from 0deg, rgba(255, 150, 40, 0) 0deg, rgba(255, 150, 40, 0.38) 22deg, rgba(255, 150, 40, 0) 48deg, transparent 360deg);
+  will-change: transform;
+  animation: gb-beamspin 5.5s linear infinite;
+  pointer-events: none;
+}
+.gb-beam-plate > img { position: relative; }
+@keyframes gb-beamspin { to { transform: rotate(360deg); } }
+.gb-sonar { border: 2px solid rgba(255, 106, 0, 0.45); opacity: 0; will-change: transform, opacity; animation: gb-sonar 3.6s ease-out infinite; }
+.gb-sonar-b { animation-delay: 1.8s; }
+@keyframes gb-sonar { 0% { transform: scale(1); opacity: 0.7; } 100% { transform: scale(1.22, 1.5); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .gb-beam-plate::before, .gb-sonar { animation: none; } }
+
+/* corner badge */
+.gb-badge { animation: gb-badgein 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both, gb-badgebob 4s ease-in-out 1.2s infinite; will-change: transform; }
+.gb-badge-ping { animation: gb-badgeping 1.8s ease-out infinite; }
+.gb-badge-shine { background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.55), transparent); transform: translateX(-120%); animation: gb-badgeshine 3.8s ease-in-out 1.5s infinite; }
+@keyframes gb-badgein { from { opacity: 0; transform: translate3d(-18px, -10px, 0) scale(0.85); } to { opacity: 1; transform: none; } }
+@keyframes gb-badgebob { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -3px, 0); } }
+@keyframes gb-badgeping { 0% { transform: scale(1); opacity: 0.8; } 100% { transform: scale(3.2); opacity: 0; } }
+@keyframes gb-badgeshine { 0% { transform: translateX(-120%); } 45%, 100% { transform: translateX(420%); } }
+@media (prefers-reduced-motion: reduce) { .gb-badge, .gb-badge-ping, .gb-badge-shine { animation: none; } }
+
+/* GoByt story card */
+.gbs-js .gb-story-bar { transform: scaleY(0); }
+.is-in.gb-story .gb-story-bar, .is-in .gb-story .gb-story-bar, .gb-story.is-in .gb-story-bar { animation: gb-storybar 1s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both; }
+.gb-story-ico { animation: gb-storyico 4s ease-in-out infinite; will-change: transform; }
+.gb-story-shine { background: linear-gradient(100deg, transparent, rgba(255, 140, 40, 0.14), transparent); transform: translateX(-120%); animation: gb-storyshine 6s ease-in-out 1.5s infinite; }
+@keyframes gb-storybar { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes gb-storyico { 0%, 100% { transform: translate3d(0, 0, 0) rotate(0); } 50% { transform: translate3d(0, -3px, 0) rotate(-5deg); } }
+@keyframes gb-storyshine { 0% { transform: translateX(-120%); } 50%, 100% { transform: translateX(420%); } }
+@media (prefers-reduced-motion: reduce) { .gb-story-ico, .gb-story-shine { animation: none; } .gb-story-bar { transform: none; animation: none !important; } }
+
+/* page header arts (components/PageArts.tsx) */
+.pa-ping { animation: pa-ping 2.8s ease-out infinite; will-change: transform, opacity; }
+@keyframes pa-ping { 0% { transform: scale(1); opacity: 0.8; } 100% { transform: scale(1.9); opacity: 0; } }
+.pa-sun { animation: pa-sun 6s ease-in-out infinite; }
+@keyframes pa-sun { 0%, 100% { transform: translate(-50%, -50%) scale(1); } 50% { transform: translate(-50%, -50%) scale(1.07); } }
+.pa-float { position: relative; will-change: transform; animation: pa-float 5s ease-in-out infinite; }
+@keyframes pa-float { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -10px, 0); } }
+.pa-col { will-change: transform; animation-timing-function: linear; animation-iteration-count: infinite; }
+.pa-col-up { animation-name: pa-up; }
+.pa-col-down { animation-name: pa-down; }
+@keyframes pa-up { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, -50%, 0); } }
+@keyframes pa-down { from { transform: translate3d(0, -50%, 0); } to { transform: translate3d(0, 0, 0); } }
+.pa-conv { -webkit-mask-image: linear-gradient(180deg, transparent, #000 20%, #000 80%, transparent); mask-image: linear-gradient(180deg, transparent, #000 20%, #000 80%, transparent); }
+@media (prefers-reduced-motion: reduce) { .pa-line, .pa-caret, .pa-dot, .pa-bar, .pa-step, .pa-ping, .pa-sun, .pa-float, .pa-col { animation: none; } }
+
+.pa-line { will-change: transform; animation: pa-line 4.2s ease-in-out infinite; }
+@keyframes pa-line { 0%, 100% { transform: scaleX(0.35); } 45%, 70% { transform: scaleX(1); } }
+.pa-caret { animation: pa-blink 1s steps(2, jump-none) infinite; }
+@keyframes pa-blink { 50% { opacity: 0; } }
+.pa-dot { animation: pa-dot 1s ease-in-out infinite; will-change: transform; }
+@keyframes pa-dot { 0%, 100% { transform: translate3d(0, 0, 0); opacity: 0.45; } 50% { transform: translate3d(0, -3px, 0); opacity: 1; } }
+.pa-bar { will-change: transform; animation: pa-bar 3s ease-in-out infinite; }
+@keyframes pa-bar { 0%, 100% { transform: scaleY(0.45); } 50% { transform: scaleY(1); } }
+.pa-step { animation: pa-step 3.6s ease-in-out infinite; }
+@keyframes pa-step { 0%, 12% { opacity: 0.35; } 28%, 85% { opacity: 1; } 100% { opacity: 0.35; } }
+
+/* services card deck: 15s loop, 3s per step; the front card slides off, drops to the back and the others step forward */
+.pa-deck { position: absolute; inset: 0; will-change: transform, opacity; animation: pa-deck 15s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+@keyframes pa-deck {
+  0%, 14% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; z-index: 5; }
+  19% { transform: translate3d(14%, 4%, 0) scale(1.02) rotate(4deg); opacity: 0; z-index: 6; }
+  19.01% { transform: translate3d(6rem, -4rem, 0) scale(0.76); opacity: 0; z-index: 1; }
+  22%, 34% { transform: translate3d(4.8rem, -3.6rem, 0) scale(0.76); opacity: 0.4; z-index: 1; }
+  40%, 54% { transform: translate3d(3.6rem, -2.7rem, 0) scale(0.82); opacity: 0.55; z-index: 2; }
+  60%, 74% { transform: translate3d(2.4rem, -1.8rem, 0) scale(0.88); opacity: 0.7; z-index: 3; }
+  80%, 94% { transform: translate3d(1.2rem, -0.9rem, 0) scale(0.94); opacity: 0.85; z-index: 4; }
+  100% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; z-index: 5; }
+}
+@media (prefers-reduced-motion: reduce) { .pa-deck { animation: none; } }
+
+/* page title: words rise out of a mask, fast */
+@keyframes pg-word { from { transform: translate3d(0, 112%, 0) rotate(5deg); } to { transform: none; } }
+.pg-title .sw > span { animation: pg-word 0.8s cubic-bezier(0.16, 1, 0.3, 1) both paused; animation-delay: calc(var(--w, 0) * 0.08s); }
+.pg-go .pg-title .sw > span { animation-play-state: running; }
+@media (scripting: none) { .pg-title .sw > span { animation: none; } }
+.pg-gated { animation-play-state: paused; }
+.pg-go .pg-gated { animation-play-state: running; }
+@media (scripting: none) { .pg-gated { animation-play-state: running; } }
+@media (prefers-reduced-motion: reduce) { .pg-title .sw > span { animation: none; } }
+
+/* art entrance: starts with the page title (see PageGo), fast and smooth */
+@keyframes pa-enter { from { opacity: 0; transform: translate3d(44px, 0, 0) scale(0.94); } to { opacity: 1; transform: none; } }
+@keyframes pa-rise { from { opacity: 0; transform: translate3d(0, 46px, 0) scale(0.92); } to { opacity: 1; transform: none; } }
+.pa-enter { animation: pa-enter 0.8s cubic-bezier(0.16, 1, 0.3, 1) both paused; }
+.pa-rise { animation: pa-rise 0.75s cubic-bezier(0.16, 1, 0.3, 1) both paused; animation-delay: calc(0.12s + var(--k, 0) * 0.11s); }
+.pg-go .pa-enter, .pg-go .pa-rise { animation-play-state: running; }
+@media (scripting: none) { .pa-enter, .pa-rise { animation-play-state: running; } }
+@media (prefers-reduced-motion: reduce) { .pa-enter, .pa-rise { animation: none; } }
