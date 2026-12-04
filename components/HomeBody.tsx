@@ -3,9 +3,7 @@ import Capabilities from "@/components/Capabilities";
 import Live from "@/components/Live";
 import { FlightJourney } from "@/components/Flight";
 import HomeProducts from "@/components/HomeProducts";
-import CtaBand from "@/components/CtaBand";
 import { CLIENTS, IMAGES, SERVICE_GROUPS, TESTIMONIALS, cardImg } from "@/lib/data";
-import { contactHref } from "@/lib/contactLink";
 
 
 const JOURNEY = [
@@ -26,27 +24,6 @@ export default function HomeBody() {
   const ai = SERVICE_GROUPS[0];
   return (
     <>
-      {/* ───────────── WORD BAND ───────────── */}
-      <div className="bg-white pb-5 pt-10 text-center md:pt-12">
-        <p className="font-mono text-xs uppercase tracking-[0.3em] text-ink/40">What we build with AI</p>
-      </div>
-      {/* no backdrop blur here: it sat over the live 3D canvas and was re-blurred on every frame of the scroll */}
-      <Live as="section" className="marquee-mask py-6 overflow-hidden border-y border-ink/10 bg-white" aria-hidden>
-        {/* two identical halves (each wider than any screen); ~90px/s reads as a calm glide instead of a judder */}
-        <div className="marquee-track items-center" style={{ animationDuration: "57s" }}>
-          {[0, 1].map((half) => (
-            <div key={half} className="flex shrink-0 items-center">
-              {AI_WORDS.map((w, i) => (
-                <span key={i} className="flex items-center font-display text-[clamp(2.5rem,6vw,5rem)] leading-none whitespace-nowrap">
-                  <span className={i % 2 ? "text-outline" : "text-ink/90"}>{w}</span>
-                  <span className="mx-8 text-violet">✦</span>
-                </span>
-              ))}
-            </div>
-          ))}
-        </div>
-      </Live>
-
       {/* ───────────── CLIENT LOGOS ───────────── */}
       <section className="py-10 md:py-12 overflow-hidden">
         <p className="mb-8 text-center font-mono text-xs uppercase tracking-[0.3em] text-ink/40">Trusted by teams across 8 countries</p>
@@ -191,9 +168,6 @@ export default function HomeBody() {
           </h2>
         </div>
       </section>
-
-      {/* ───────────── CTA ───────────── */}
-      <CtaBand href={contactHref({ message: "I'd like to start a project with Netkathir." })} />
     </>
   );
 }
