@@ -2021,3 +2021,21 @@ html.nk-navigating::after { content: ""; position: fixed; left: 0; top: 0; z-ind
 .pg-go .pg-ul path { animation: pg-draw 0.9s 0.55s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
 @media (scripting: none) { .pg-ul path { stroke-dashoffset: 0; } }
 @media (prefers-reduced-motion: reduce) { .pg-ul path { stroke-dashoffset: 0; animation: none; } }
+
+/* Home hero, simple version: no looping shine on the trust pills */
+.pc-simple .pc-trust::after { display: none; }
+
+/* Home hero, simple version: plain flat buttons and pills (no gradient flow, shine, glow, lift or underline) */
+.pc-simple .pc-cta,
+.pc-simple .pc-ghost { animation: none !important; backdrop-filter: none; transition: background-color 0.2s, border-color 0.2s, color 0.2s; }
+.pc-simple .pc-cta::before,
+.pc-simple .pc-cta::after,
+.pc-simple .pc-ghost::before,
+.pc-simple .pc-ghost::after { display: none !important; }
+.pc-simple .pc-cta { background: #15803d !important; border: 1.5px solid #15803d !important; box-shadow: none !important; color: #fff; }
+.pc-simple .pc-cta:hover { background: #166534 !important; border-color: #166534 !important; transform: none; box-shadow: none !important; }
+.pc-simple .pc-ghost { background: #fff !important; border: 1.5px solid rgba(10, 36, 23, 0.18) !important; box-shadow: none !important; color: var(--ink); }
+.pc-simple .pc-ghost:hover { background: #f0fdf4 !important; border-color: #15803d !important; color: #14532d; transform: none; box-shadow: none !important; }
+.pc-simple .pc-trust { background: #fff; border: 1px solid rgba(10, 36, 23, 0.1); box-shadow: none; }
+.pc-simple .pc-trust:hover { transform: none; box-shadow: none; }
+.pc-simple .pc-trust .pc-check, .pc-simple .pc-trust svg { color: #15803d; }
