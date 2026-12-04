@@ -298,7 +298,7 @@ export function FlightJourney({ kicker, title, stops }: { kicker: string; title:
   );
 }
 
-export function FlyAnywhere({ lead, items, mark, caption }: { lead: string; items: string[]; mark: string; caption?: string }) {
+export function FlyAnywhere({ lead, items, mark, caption }: { lead: string; items: (string | { t: string; d?: string })[]; mark: string; caption?: string }) {
   const sec = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -348,6 +348,17 @@ export function FlyAnywhere({ lead, items, mark, caption }: { lead: string; item
     });
   }, []);
 
+  // Skip: jump to just past this pinned section (its scroll distance is long), through Lenis when it is running
+  const skip = () => {
+    const root = sec.current;
+    if (!root) return;
+    const st = ScrollTrigger.getAll().find((t) => t.trigger === root && t.pin);
+    const y = st ? st.end + root.offsetHeight : root.getBoundingClientRect().bottom + window.scrollY;
+    const lenis = (window as unknown as { __nkLenis?: { scrollTo: (y: number, o?: { duration?: number }) => void } }).__nkLenis;
+    if (lenis) lenis.scrollTo(y, { duration: 1.2 });
+    else window.scrollTo({ top: y, behavior: "smooth" });
+  };
+
   return (
     <div data-pin-wrap>
       {/* pinned below: React hides this wrapper when the page is kept in the background; GSAP's pin-spacer stays inside it */}
@@ -367,14 +378,27 @@ export function FlyAnywhere({ lead, items, mark, caption }: { lead: string; item
               <span className="hidden h-px w-12 bg-gradient-to-r from-[#86efac] to-transparent sm:block md:w-24" />
             </div>
             <div className="relative h-[10.5rem] overflow-hidden sm:h-[17.5rem] md:h-[24.5rem]" style={{ maskImage: "linear-gradient(transparent, #000 22%, #000 78%, transparent)", WebkitMaskImage: "linear-gradient(transparent, #000 22%, #000 78%, transparent)" }}>
-              <ul data-list className="absolute inset-x-0 top-[3.5rem] will-change-transform sm:top-[7rem] md:top-[10.5rem]">
-                {items.map((it) => (
-                  <li key={it} data-li className="flex h-14 items-center font-display text-[clamp(1.1rem,3vw,2.6rem)] leading-none will-change-transform">{it}</li>
-                ))}
+              <ul data-list className="absolute inset-x-0 top-[2.75rem] will-change-transform sm:top-[6.25rem] md:top-[9.75rem]">
+                {items.map((it) => {
+                  const { t, d } = typeof it === "string" ? { t: it, d: undefined } : it;
+                  return (
+                    <li key={t} data-li className="flex h-20 flex-col justify-center will-change-transform">
+                      <span className="font-display text-[clamp(1.1rem,3vw,2.6rem)] leading-none">{t}</span>
+                      {d && <span className="mt-1.5 line-clamp-2 max-w-[28rem] text-[clamp(0.72rem,1.15vw,1rem)] leading-snug text-white/60">{d}</span>}
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           </div>
           <p data-now className="mt-6 shrink-0 font-mono text-xs tracking-[0.3em] text-white/70 md:mt-10">01 / 01</p>
+          <button
+            type="button"
+            onClick={skip}
+            className="mt-4 inline-flex shrink-0 items-center gap-2 rounded-full border border-white/25 bg-white/5 px-4 py-1.5 font-mono text-[0.7rem] uppercase tracking-[0.25em] text-white/80 transition-colors hover:border-[#86efac] hover:text-[#86efac] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#86efac] md:mt-5"
+          >
+            Skip <span aria-hidden>↓</span>
+          </button>
         </div>
       </section>
     </div>

@@ -2039,3 +2039,9 @@ html.nk-navigating::after { content: ""; position: fixed; left: 0; top: 0; z-ind
 .pc-simple .pc-trust { background: #fff; border: 1px solid rgba(10, 36, 23, 0.1); box-shadow: none; }
 .pc-simple .pc-trust:hover { transform: none; box-shadow: none; }
 .pc-simple .pc-trust .pc-check, .pc-simple .pc-trust svg { color: #15803d; }
+
+/* intro tour: the same look as hover, driven by data-tour (set one part at a time by EcosystemArt) */
+.eco-hs[data-tour] .eco-hs-ring { opacity: 1; transform: scale(1); }
+.eco-hs[data-tour] .eco-tip { opacity: 1; }
+.eco-hs[data-side="top"][data-tour] .eco-tip, .eco-hs[data-side="bottom"][data-tour] .eco-tip { transform: translate3d(-50%, 0, 0); }
+.eco-hs[data-side="left"][data-tour] .eco-tip, .eco-hs[data-side="right"][data-tour] .eco-tip { transform: translate3d(0, -50%, 0); }

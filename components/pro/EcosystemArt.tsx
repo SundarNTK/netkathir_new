@@ -178,6 +178,10 @@ const HOT: { k: string; x: number; y: number; w: number; h: number; side: "top" 
   { k: "hub", x: 842, y: 150, w: 130, h: 110, side: "bottom", t: "Integrations", d: "APIs that join your systems and tools end to end.", tags: ["APIs", "Systems"] },
 ];
 
+/** the order the intro tour visits the parts: the AI core first, then round the platform */
+const TOUR = ["brain", "cloud", "hub", "db", "shield", "blk", "gears", "mag", "srv"];
+const TOUR_MS = 2600;
+
 export default function EcosystemArt({ className = "" }: { className?: string }) {
   const root = useRef<HTMLDivElement>(null);
   const flowRef = useRef<HTMLCanvasElement>(null);
@@ -269,6 +273,60 @@ export default function EcosystemArt({ className = "" }: { className?: string })
       window.removeEventListener("scroll", onScroll);
       window.clearTimeout(scrollEnd);
       document.removeEventListener("visibilitychange", sync);
+    };
+  }, []);
+
+  // Intro tour: right after the opening of a full page load, each part shows its hover card in turn (once). Any hover, tap or focus ends it.
+  useEffect(() => {
+    const el = root.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const html = document.documentElement;
+    if (!html.classList.contains("nk-eco-first")) return; // only on a fresh load, like the opening
+    const btns = TOUR.map((k) => el.querySelector<HTMLElement>(`.eco-hs[data-k="${k}"]`)).filter((b): b is HTMLElement => !!b);
+    const timers: number[] = [];
+    let stopped = false;
+    let started = false;
+    const clear = () => btns.forEach((b) => b.removeAttribute("data-tour"));
+    const stop = () => {
+      stopped = true;
+      timers.forEach((id) => { window.clearTimeout(id); window.clearInterval(id); });
+      clear();
+    };
+    btns.forEach((b) => {
+      b.addEventListener("pointerenter", stop, { once: true });
+      b.addEventListener("pointerdown", stop, { once: true });
+      b.addEventListener("focus", stop, { once: true });
+    });
+    const run = () => {
+      let i = 0;
+      const step = () => {
+        if (stopped) return;
+        clear();
+        if (i >= btns.length) return;
+        btns[i++].setAttribute("data-tour", "1");
+        timers.push(window.setTimeout(step, TOUR_MS));
+      };
+      step();
+    };
+    // wait until this copy is on screen (the phone and desktop copies share the page) and the opening has finished
+    const io = new IntersectionObserver(
+      (es) => {
+        if (started || stopped || !es.some((e) => e.isIntersecting && e.intersectionRatio >= 0.4) || el.offsetParent === null) return;
+        started = true;
+        io.disconnect();
+        const wait = window.setInterval(() => {
+          if (html.classList.contains("nk-eco-first")) return;
+          window.clearInterval(wait);
+          timers.push(window.setTimeout(run, 500));
+        }, 200);
+        timers.push(wait);
+      },
+      { threshold: [0.4] }
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      stop();
     };
   }, []);
 
@@ -534,6 +592,7 @@ export default function EcosystemArt({ className = "" }: { className?: string })
             type="button"
             className="eco-hs"
             data-side={h.side}
+            data-k={h.k}
             aria-label={`${h.t}: ${h.d}`}
             style={{ left: `${((h.x - h.w / 2) / W) * 100}%`, top: `${((h.y - h.h / 2) / H) * 100}%`, width: `${(h.w / W) * 100}%`, height: `${(h.h / H) * 100}%` }}
           >

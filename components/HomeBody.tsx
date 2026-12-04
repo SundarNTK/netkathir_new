@@ -22,7 +22,22 @@ const JOURNEY = [
   { k: "Support", image: cardImg(IMAGES.heroes.contact), t: "Run it, improve it", d: "Monitoring and a team that stays after launch. ISO 27001.", tags: ["24/7", "ISO 27001"] },
 ];
 
-const REACH = ["ERP systems", "CRM platforms", "AI chatbots", "AI agents", "RAG search", "Soil analysis", "Crop analysis", "n8n workflows", "LangGraph", "GoByt", "Garage Bill", "HRMS", "AWS IoT", "Cloud migration"];
+const REACH = [
+  { t: "ERP systems", d: "Procurement, inventory and production in one place." },
+  { t: "CRM platforms", d: "Leads, customers and follow-ups, organised." },
+  { t: "AI chatbots", d: "Assistants that answer from your own data." },
+  { t: "AI agents", d: "Routine work that runs itself, with people in the loop." },
+  { t: "RAG search", d: "Ask a question, get an answer from your documents." },
+  { t: "Soil analysis", d: "Soil readings turned into usable insight." },
+  { t: "Crop analysis", d: "Crop checks that run on your own data." },
+  { t: "n8n workflows", d: "Your tools connected, the busywork automated." },
+  { t: "LangGraph", d: "Multi-step AI agents built to be dependable." },
+  { t: "GoByt", d: "City discovery and travel app, starting in Pondicherry." },
+  { t: "Garage Bill", d: "Billing and customer records for workshops." },
+  { t: "HRMS", d: "Attendance, leave and payroll in one platform." },
+  { t: "AWS IoT", d: "Connected devices, like door access from a dashboard." },
+  { t: "Cloud migration", d: "Move to AWS, Azure or GCP, shipped with CI/CD." },
+];
 
 // eight words per half (still wider than any screen): a shorter strip is a much smaller layer to paint and move than the old twelve-word one
 const AI_WORDS = ["Generative AI", "AI Agents", "LangGraph", "n8n", "RAG", "Chatbots", "Soil analysis", "Crop analysis"];
@@ -34,6 +49,9 @@ export default function HomeBody() {
   return (
     <>
       {/* ───────────── WORD BAND ───────────── */}
+      <div className="bg-white pb-5 pt-10 text-center md:pt-12">
+        <p className="font-mono text-xs uppercase tracking-[0.3em] text-ink/40">What we build with AI</p>
+      </div>
       {/* no backdrop blur here: it sat over the live 3D canvas and was re-blurred on every frame of the scroll */}
       <Live as="section" className="marquee-mask py-6 overflow-hidden border-y border-ink/10 bg-white" aria-hidden>
         {/* two identical halves (each wider than any screen); ~90px/s reads as a calm glide instead of a judder */}
