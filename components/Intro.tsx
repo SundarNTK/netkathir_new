@@ -586,10 +586,10 @@ export default function Intro() {
           <span className="i-rule h-px w-6 shrink-0 origin-left scale-x-0 bg-gradient-to-r from-[#c9a24d] to-transparent sm:w-16" />
         </div>
         {/* the anniversary note: one short paragraph on a glass card, gold on the key phrases */}
-        <div className="i-msg relative mt-[clamp(0.9rem,3vh,1.9rem)] w-full max-w-[min(38rem,100%)] overflow-hidden rounded-[1.4rem] border border-white bg-white/75 px-5 pb-4 pt-5 opacity-0 shadow-[0_24px_60px_-30px_rgba(20,83,45,0.55),0_0_0_1px_rgba(201,162,77,0.22)] sm:px-8 sm:pb-5 sm:pt-6 [@media(max-height:700px)]:px-4 [@media(max-height:700px)]:pb-3 [@media(max-height:700px)]:pt-4">
+        <div className="i-msg relative mt-[clamp(0.9rem,3vh,1.9rem)] w-full max-w-[min(43rem,100%)] overflow-hidden rounded-[1.4rem] border border-white bg-white/75 px-5 pb-4 pt-5 opacity-0 shadow-[0_24px_60px_-30px_rgba(20,83,45,0.55),0_0_0_1px_rgba(201,162,77,0.22)] sm:px-8 sm:pb-5 sm:pt-6 [@media(max-height:700px)]:px-4 [@media(max-height:700px)]:pb-3 [@media(max-height:700px)]:pt-4">
           <span aria-hidden className="i-msg-bar absolute inset-x-8 top-0 h-[3px] origin-center rounded-b bg-gradient-to-r from-transparent via-[#d4a944] to-transparent" />
           <span aria-hidden className="i-msg-shine pointer-events-none absolute inset-y-0 left-0 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/80 to-transparent" />
-          <p className="relative text-balance font-display text-[clamp(0.98rem,min(2.5vh,3.9vw),1.4rem)] font-medium leading-[1.55] tracking-[-0.01em] text-[#14532d] [@media(max-height:700px)]:text-[0.86rem] [@media(max-height:700px)]:leading-[1.45]">
+          <p className="relative text-balance font-display text-[clamp(1.1rem,min(3vh,4.6vw),1.65rem)] font-medium leading-[1.55] tracking-[-0.01em] text-[#14532d] [@media(max-height:700px)]:text-[0.98rem] [@media(max-height:700px)]:leading-[1.45]">
             {NOTE_WORDS.map(({ w, hl }, k) => (
               <span
                 key={k}

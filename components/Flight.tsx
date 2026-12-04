@@ -60,7 +60,7 @@ function skipBefore(root: HTMLElement | null) {
 }
 
 const SKIP_CLASS =
-  "inline-flex shrink-0 items-center gap-2 rounded-full border border-current/25 bg-white/40 px-4 py-1.5 font-mono text-[0.7rem] uppercase tracking-[0.25em] opacity-80 transition hover:border-[#16a34a] hover:text-[#15803d] hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16a34a]";
+  "inline-flex shrink-0 items-center gap-2 rounded-full border border-[#16a34a]/40 bg-white px-4 py-1.5 font-mono text-[0.7rem] uppercase tracking-[0.25em] text-[#14532d] shadow-[0_6px_16px_-6px_rgba(20,83,45,0.45)] opacity-95 transition hover:border-[#16a34a] hover:text-[#15803d] hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16a34a]";
 
 const SKIP_CLASS_DARK =
   "inline-flex shrink-0 items-center gap-2 rounded-full border border-white/25 bg-white/5 px-4 py-1.5 font-mono text-[0.7rem] uppercase tracking-[0.25em] text-white/80 transition-colors hover:border-[#86efac] hover:text-[#86efac] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#86efac]";

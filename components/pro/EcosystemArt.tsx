@@ -329,8 +329,9 @@ export default function EcosystemArt({ className = "" }: { className?: string })
         const wait = window.setInterval(() => {
           const r = el.dataset.reveal;
           if (!(r === "play" || r === "done" || !html.classList.contains("nk-eco-first"))) return;
+          if (window.__nkIntro === "playing") return; // the welcome intro covers the page: the cards would play unseen
           window.clearInterval(wait);
-          timers.push(window.setTimeout(run, 900));
+          timers.push(window.setTimeout(run, 500));
         }, 100);
         timers.push(wait);
       },

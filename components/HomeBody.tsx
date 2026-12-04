@@ -1,18 +1,12 @@
 import Link from "next/link";
 import Capabilities from "@/components/Capabilities";
 import Live from "@/components/Live";
-import { FlightJourney, FlyAnywhere } from "@/components/Flight";
+import { FlightJourney } from "@/components/Flight";
 import HomeProducts from "@/components/HomeProducts";
 import CtaBand from "@/components/CtaBand";
 import { CLIENTS, IMAGES, SERVICE_GROUPS, TESTIMONIALS, cardImg } from "@/lib/data";
 import { contactHref } from "@/lib/contactLink";
 
-const SHOWCASE = [
-  { href: "/services", label: "Services", image: cardImg(IMAGES.heroes.services), desc: "AI agents, ERP, cloud and automation built around your workflow." },
-  { href: "/products", label: "Products", image: cardImg(IMAGES.heroes.products), desc: "GoByt, Garage Bill and HRMS — our own software, live with real teams." },
-  { href: "/projects", label: "Projects", image: cardImg(IMAGES.heroes.projects), desc: "Selected client work across retail, health, education and more." },
-  { href: "/about", label: "About", image: cardImg(IMAGES.heroes.about), desc: "Eleven years, 50+ people and a team across eight countries." },
-];
 
 const JOURNEY = [
   { k: "Discover", image: cardImg(IMAGES.heroes.about), t: "We map your workflow", d: "Sit with your team, find the slow, manual steps worth automating.", tags: ["Workshops", "Process maps"] },
@@ -22,22 +16,6 @@ const JOURNEY = [
   { k: "Support", image: cardImg(IMAGES.heroes.contact), t: "Run it, improve it", d: "Monitoring and a team that stays after launch. ISO 27001.", tags: ["24/7", "ISO 27001"] },
 ];
 
-const REACH = [
-  { t: "ERP systems", d: "Procurement, inventory and production in one place." },
-  { t: "CRM platforms", d: "Leads, customers and follow-ups, organised." },
-  { t: "AI chatbots", d: "Assistants that answer from your own data." },
-  { t: "AI agents", d: "Routine work that runs itself, with people in the loop." },
-  { t: "RAG search", d: "Ask a question, get an answer from your documents." },
-  { t: "Soil analysis", d: "Soil readings turned into usable insight." },
-  { t: "Crop analysis", d: "Crop checks that run on your own data." },
-  { t: "n8n workflows", d: "Your tools connected, the busywork automated." },
-  { t: "LangGraph", d: "Multi-step AI agents built to be dependable." },
-  { t: "GoByt", d: "City discovery and travel app, starting in Pondicherry." },
-  { t: "Garage Bill", d: "Billing and customer records for workshops." },
-  { t: "HRMS", d: "Attendance, leave and payroll in one platform." },
-  { t: "AWS IoT", d: "Connected devices, like door access from a dashboard." },
-  { t: "Cloud migration", d: "Move to AWS, Azure or GCP, shipped with CI/CD." },
-];
 
 // eight words per half (still wider than any screen): a shorter strip is a much smaller layer to paint and move than the old twelve-word one
 const AI_WORDS = ["Generative AI", "AI Agents", "LangGraph", "n8n", "RAG", "Chatbots", "Soil analysis", "Crop analysis"];
@@ -153,42 +131,6 @@ export default function HomeBody() {
       </section>
 
       <FlightJourney kicker="How we deliver" title="From idea to AI, in flight" stops={JOURNEY} />
-
-      {/* ───────────── SHOWCASE ───────────── */}
-      <section className="py-10 md:py-12">
-        <div className="mx-auto max-w-7xl px-6">
-          <p className="font-mono text-xs uppercase tracking-[0.3em] text-glow mb-4">Explore</p>
-          <h2 data-split className="font-display text-[clamp(2.2rem,5vw,4.5rem)] leading-none mb-8 md:mb-20">
-            The work, in color
-          </h2>
-          <div data-stagger className="grid gap-5 pb-10 sm:grid-cols-2 lg:grid-cols-4">
-            {SHOWCASE.map((s, i) => (
-              <div key={s.href}>
-                <Link href={s.href} data-rise={i % 2 ? "-1" : "1"} className="block">
-                  <div data-tilt className="group relative h-[26rem] overflow-hidden rounded-[1.75rem] border border-[#14532d]/10 bg-[#0a2417] shadow-[0_30px_70px_-38px_rgba(20,83,45,0.7)]">
-                    <div data-pimg className="absolute -inset-x-2 -inset-y-10">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={s.image} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700 group-hover:scale-110" />
-                    </div>
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#06190e]/95 via-[#06190e]/35 to-transparent" />
-                    <div className="absolute inset-0 bg-gradient-to-br from-[#22a559]/35 via-transparent to-[#eab308]/25 opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
-                    <span className="absolute left-5 top-5 rounded-full bg-white/90 px-3 py-1 font-mono text-[0.7rem] font-bold tracking-widest text-[#14532d]">0{i + 1}</span>
-                    <span className="absolute right-5 top-5 grid h-10 w-10 place-items-center rounded-full bg-white/25 text-white opacity-0 backdrop-blur-xl transition-all duration-500 -translate-y-2 group-hover:translate-y-0 group-hover:opacity-100">↗</span>
-                    <div className="absolute inset-x-0 bottom-0 p-6 text-white">
-                      <span className="mb-3 block h-[3px] w-10 origin-left rounded bg-gradient-to-r from-[#22c55e] to-[#eab308] transition-all duration-500 group-hover:w-24" />
-                      <h3 className="font-display text-3xl leading-none">{s.label}</h3>
-                      <p className="mt-2 text-sm leading-snug text-white/75">{s.desc}</p>
-                      <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#fde68a]">Explore <span className="transition-transform duration-300 group-hover:translate-x-1.5">→</span></span>
-                    </div>
-                  </div>
-                </Link>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <FlyAnywhere caption="What we automate" lead="We build" items={REACH} mark="Technology" />
 
       <HomeProducts />
 
