@@ -1,5 +1,6 @@
 /* eslint-disable react-hooks/immutability, react-hooks/purity -- imperative three.js animation: values are mutated per frame by design */
 "use client";
+import "@/lib/quietThree";
 
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
@@ -169,29 +170,29 @@ function drawPage(c: CanvasRenderingContext2D, kind: number, t: number) {
     c.fillText("Years of", 336, 196);
     c.fillText("excellence", 336, 226);
   } else if (kind === 1) {
-    // services: the four disciplines, one highlighted in turn
-    const colors = ["#16a34a", "#f59e0b", "#0d9488", "#22c55e"];
+    // services: the five disciplines, one highlighted in turn
+    const colors = ["#16a34a", "#f59e0b", "#0d9488", "#22c55e", "#e11d48"];
     const areas: [string, string, string][] = SERVICE_GROUPS.map((g, i) => [g.name, `${g.items.length} services`, colors[i]]);
-    const on = Math.floor(t * 0.6) % 4;
+    const on = Math.floor(t * 0.6) % 5;
     areas.forEach(([name, cnt, col], i) => {
-      const y = 78 + i * 58;
-      row(22, y, 468, 50, 25, on === i ? "rgba(245,158,11,0.22)" : "rgba(255,255,255,0.86)");
+      const y = 76 + i * 47;
+      row(22, y, 468, 41, 20, on === i ? "rgba(245,158,11,0.22)" : "rgba(255,255,255,0.86)");
       c.fillStyle = col;
       c.beginPath();
-      c.arc(50, y + 25, 18, 0, 7);
+      c.arc(50, y + 21, 15, 0, 7);
       c.fill();
       c.fillStyle = "#ffffff";
-      c.font = "800 17px Arial";
+      c.font = "800 15px Arial";
       c.textAlign = "center";
-      c.fillText("0" + (i + 1), 50, y + 31);
+      c.fillText("0" + (i + 1), 50, y + 26);
       c.textAlign = "left";
       c.fillStyle = "#12402a";
-      c.font = "800 24px Arial";
-      c.fillText(name, 80, y + 32);
+      c.font = "800 21px Arial";
+      c.fillText(name, 76, y + 28);
       c.fillStyle = on === i ? "#b45309" : "rgba(20,70,42,0.85)";
-      c.font = "700 19px Arial";
+      c.font = "700 17px Arial";
       c.textAlign = "right";
-      c.fillText(cnt, 474, y + 31);
+      c.fillText(cnt, 474, y + 27);
       c.textAlign = "left";
     });
   } else {

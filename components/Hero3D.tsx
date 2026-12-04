@@ -1,5 +1,6 @@
 /* eslint-disable react-hooks/immutability -- imperative three.js animation: values are mutated per frame by design */
 "use client";
+import "@/lib/quietThree";
 
 import { useFrame, useThree } from "@react-three/fiber";
 import { Edges, RoundedBox } from "@react-three/drei";

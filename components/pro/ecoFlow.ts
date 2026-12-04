@@ -210,9 +210,9 @@ export function startFlow(canvas: HTMLCanvasElement) {
   const step = (dt: number) => {
     if (rv < 99) {
       rv += dt;
-      if (rv >= 4.8) rv = 99;
+      if (rv >= 3.6) rv = 99;
     }
-    const live = rv >= 99 || rv > 4.2;
+    const live = rv >= 99 || rv > 3.0;
     if (live) tIn -= dt;
     if (live && tIn <= 0) {
       tIn = rnd(0.7, 1.3);
@@ -296,13 +296,13 @@ export function startFlow(canvas: HTMLCanvasElement) {
     } else {
       // opening: every pipe grows out of the hub or platform, one after another, once the objects have landed
       ALL.forEach((r, i) => {
-        const k = Math.max(0, Math.min(1, (rv - (1.7 + i * 0.22)) / 0.8));
+        const k = Math.max(0, Math.min(1, (rv - (1.5 + (i % 2) * 0.12)) / 0.8)); // every pipe grows together
         if (k <= 0) return;
         const e = 1 - Math.pow(1 - k, 3);
         tube(c2, r, r.grow === "end" ? slice(r, r.len * (1 - e), r.len) : slice(r, 0, r.len * e));
       });
     }
-    c2.globalAlpha = rv >= 99 ? 1 : Math.max(0, Math.min(1, (rv - 3.4) / 0.8));
+    c2.globalAlpha = rv >= 99 ? 1 : Math.max(0, Math.min(1, (rv - 2.2) / 0.8));
 
     // ambient motes drifting up through the scene
     motes.forEach((m) => {

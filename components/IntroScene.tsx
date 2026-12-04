@@ -1,4 +1,5 @@
 "use client";
+import "@/lib/quietThree";
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Lightformer, Sparkles } from "@react-three/drei";

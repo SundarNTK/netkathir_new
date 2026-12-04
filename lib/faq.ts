@@ -80,6 +80,7 @@ const groupKeys: Record<string, (string | [string, number])[]> = {
   "AI & GenAI": [["ai", 2], ["ml", 2], ["genai", 3], ["chatbot", 3], ["rag", 3], ["llm", 3], "gpt", ["agent", 2], ["langgraph", 3], ["n8n", 3], "assistant", "automation", "automate", "analytics", "intelligence", "predictive", "nlp", ["fine tuning", 2], ["soil", 4], ["soil analysis", 5], ["crop", 4], ["crop analysis", 5], ["agriculture", 3], ["farming", 3]],
   "Enterprise Software": [["saas", 3], ["erp", 3], ["crm", 3], ["website", 2], ["mobileapp", 3], ["web app", 2], "app", "flutter", "react", "angular", "dotnet", ["java", 3], ["iot", 3], ["aws iot", 4], ["door access", 4], ["software development", 2], "application", "portal", "ecommerce", "platform", "android", "ios"],
   "Cloud & DevOps": [["cloud", 3], ["aws", 2], ["azure", 2], ["gcp", 2], ["okd", 2], ["devops", 3], ["cicd", 3], ["docker", 2], ["kubernetes", 2], ["k8s", 2], ["jenkins", 2], "migration", "hosting", "server", "deployment", "pipeline", "infrastructure"],
+  "Digital Marketing": [["digital marketing", 4], ["marketing", 3], ["seo", 3], ["social media", 3], ["google ads", 3], ["meta ads", 3], ["facebook", 2], ["instagram", 2], ["campaign", 2], ["content", 2], ["email marketing", 3], "branding", "promotion", "leads", "advertising", "ads"],
   "Digital Transformation": [["digital transformation", 4], ["consulting", 3], "consultant", "architecture", ["legacy", 3], "modernization", "modernise", "modernize", "strategy", "transformation", "roadmap"],
 };
 
@@ -111,7 +112,7 @@ const TOPICS: Topic[] = [
   {
     id: "services",
     keys: [["services", 3], ["service", 2], ["offer", 2], ["what do you do", 4], ["solutions", 2], ["capabilities", 2], ["expertise", 2], ["specialise", 2], ["specialize", 2], ["provide", 1], ["help with", 1]],
-    reply: `We're an AI-first software company. Our services cover four areas:\n${list(SERVICE_GROUPS.map((g) => `${g.name}: ${g.blurb}`))}\n\nTell me which one interests you and I'll share more.`,
+    reply: `We're an AI-first software company. Our services cover five areas:\n${list(SERVICE_GROUPS.map((g) => `${g.name}: ${g.blurb}`))}\n\nTell me which one interests you and I'll share more.`,
     actions: [{ label: "See all services", href: "/services" }, ENQUIRY],
   },
   ...SERVICE_GROUPS.map((g) => ({

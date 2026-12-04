@@ -16,12 +16,13 @@ gsap.registerPlugin(ScrollTrigger);
    ────────────────────────────────────────────────────────────── */
 export type Area = { name: string; blurb: string; items: string[]; tags: string[]; image: string; bg: string; ink: string; accent: string; focus?: string };
 
-/** one icon per discipline, in SERVICE_GROUPS order: AI, Enterprise, Cloud, Digital transformation */
+/** one icon per discipline, in SERVICE_GROUPS order: AI, Enterprise, Cloud, Digital transformation, Digital marketing, Digital marketing */
 const AREA_ICONS = [
   "M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4L12 3zm6 11l.9 2.1L21 17l-2.1.9L18 20l-.9-2.1L15 17l2.1-.9L18 14zM6 15l.7 1.6L8.3 17l-1.6.7L6 19.3l-.7-1.6L3.7 17l1.6-.4L6 15z",
   "M4 21V7l8-4 8 4v14M9 21v-5h6v5M8 10h.01M12 10h.01M16 10h.01M8 13h.01M12 13h.01M16 13h.01",
   "M7 18a5 5 0 0 1-.5-9.98A6.5 6.5 0 0 1 19 9.5a4.25 4.25 0 0 1-.25 8.5H7zm5-9v6m-2.5-2.5L12 15l2.5-2.5",
   "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zm3.5-12.5-2 5-5 2 2-5 5-2z",
+  "M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1zm13.5-1.5a4.5 4.5 0 0 1 0 6m2.7-8.7a8.5 8.5 0 0 1 0 11.4",
 ];
 
 /** a technology / capability chip: brand mark (or a matching glyph) in its colour, on a white pill */
@@ -49,6 +50,7 @@ const AREA_PAL: [string, string][] = [
   ["#ea580c", "#f59e0b"], // Enterprise: orange → amber, on cream
   ["#0ea5e9", "#6366f1"], // Cloud & DevOps: sky → indigo, on aqua
   ["#7c3aed", "#d946ef"], // Transformation: violet → magenta, on soft lilac
+  ["#e11d48", "#f97316"], // Digital marketing: rose → orange, on blush
 ];
 /** the panel's own icon per discipline (different from the tab's): robot, server stack, DevOps loop, rocket */
 const AREA_HERO_ICONS = [
@@ -96,8 +98,8 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
         const h = hex.replace("#", "");
         return `rgba(${parseInt(h.slice(0, 2), 16)},${parseInt(h.slice(2, 4), 16)},${parseInt(h.slice(4, 6), 16)},${a})`;
       };
-      const ORB_X = [[0, 70, 25, 85], [0, -60, -20, -75]];
-      const ORB_Y = [[0, 35, 75, 15], [0, -40, -10, -60]];
+      const ORB_X = [[0, 70, 25, 85, 40], [0, -60, -20, -75, -35]];
+      const ORB_Y = [[0, 35, 75, 15, 55], [0, -40, -10, -60, -25]];
       void head;
 
       gsap.set(panel, { transformPerspective: 1500, transformOrigin: "50% 70%" });
@@ -211,8 +213,8 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
           <div data-sr-head className="pointer-events-none absolute inset-x-0 top-[12vh] z-10 text-center">
             <p data-sr-kick className="mb-3 font-mono text-xs uppercase tracking-[0.3em] text-[#15803d]">What we offer</p>
             <h2 className="font-display text-[clamp(2.4rem,5.6vw,5rem)] leading-[1] text-[#0a2417]">
-              <span data-sr-h1 className="block">Twenty-one capabilities.</span>
-              <span data-sr-h2 className="block">Four disciplines</span>
+              <span data-sr-h1 className="block">Twenty-seven capabilities.</span>
+              <span data-sr-h2 className="block">Five disciplines</span>
             </h2>
           </div>
           <div data-sr-panel className="relative mt-16 h-[calc(100vh-7rem)] w-full max-w-[84rem] overflow-hidden" style={{ backgroundColor: areas[0].bg, clipPath: "inset(36% 30% 8% 30% round 3rem)", ["--sr-ink" as string]: areas[0].ink, color: "var(--sr-ink)" }}>
@@ -309,7 +311,7 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
 
         {/* mobile / reduced motion: simple stacked cards */}
         <div className="space-y-5 px-4 py-14 md:hidden">
-          <h2 data-split className="font-display text-[clamp(2rem,8vw,3rem)] leading-none text-[#0a2417]">Twenty-one capabilities. Four disciplines</h2>
+          <h2 data-split className="font-display text-[clamp(2rem,8vw,3rem)] leading-none text-[#0a2417]">Twenty-seven capabilities. Five disciplines</h2>
           {areas.map((a, i) => (
             <div key={a.name} data-reveal className="overflow-hidden rounded-3xl border border-[#14532d]/10 shadow-sm" style={{ background: a.bg, color: a.ink }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}

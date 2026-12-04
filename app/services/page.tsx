@@ -21,6 +21,7 @@ const AREAS = [
   { tags: [".NET", "Java", "React", "Angular", "Flutter"], image: IMAGES.heroes.products, focus: "72% center", bg: "#fef3c7", ink: "#422006", accent: "#b45309" },
   { tags: ["AWS", "AWS IoT", "Azure", "GCP", "Kubernetes", "OKD", "Docker", "Jenkins"], image: IMAGES.heroes.projects, focus: "58% center", bg: "#d9f2f4", ink: "#083344", accent: "#0e7490" },
   { tags: ["Roadmaps", "Architecture", "Modernization"], image: IMAGES.heroes.about, focus: "66% center", bg: "#ede9fe", ink: "#2e1065", accent: "#7c3aed" },
+  { tags: ["SEO", "Social media", "Google Ads", "Meta Ads", "Analytics"], image: IMAGES.heroes.contact, focus: "62% center", bg: "#ffe4e6", ink: "#4c0519", accent: "#e11d48" },
 ].map((a, i) => ({ ...a, name: SERVICE_GROUPS[i].name, blurb: SERVICE_GROUPS[i].blurb, items: SERVICE_GROUPS[i].items }));
 
 export default function Services() {
@@ -29,9 +30,9 @@ export default function Services() {
       <PageHero
         kicker="Services"
         title="Our Services"
-        sub="Twenty-one capabilities across four disciplines — one team to take you from idea to scale."
+        sub="Twenty-seven capabilities across five disciplines — one team to take you from idea to scale."
       />
-      <Ticker items={["AI & GenAI", "Enterprise Software", "Cloud & DevOps", "Digital Transformation"]} />
+      <Ticker items={["AI & GenAI", "Enterprise Software", "Cloud & DevOps", "Digital Transformation", "Digital Marketing"]} />
       <PipelineStrip from="Your idea" to="Live" note="Brief in. Working software out" />
 
       <ServiceReveal areas={AREAS} />

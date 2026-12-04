@@ -197,7 +197,7 @@ export default function HomeBody() {
             <Link href="/services" className="btn">All services →</Link>
           </div>
           <Capabilities
-            groups={SERVICE_GROUPS.map((g, i) => ({ ...g, image: cardImg([IMAGES.heroes.services, IMAGES.heroes.products, IMAGES.heroes.projects, IMAGES.heroes.about][i % 4]) }))}
+            groups={SERVICE_GROUPS.map((g, i) => ({ ...g, image: cardImg([IMAGES.heroes.services, IMAGES.heroes.products, IMAGES.heroes.projects, IMAGES.heroes.about, IMAGES.heroes.contact][i % 5]) }))}
           />
         </div>
       </section>

@@ -94,6 +94,18 @@ export const SERVICE_GROUPS = [
       "Technology Strategy Consulting",
     ],
   },
+  {
+    name: "Digital Marketing",
+    blurb: "Campaigns that bring the right customers to the software we build with you.",
+    items: [
+      "Search Engine Optimization (SEO)",
+      "Social Media Marketing",
+      "Performance Marketing & Paid Ads",
+      "Content Marketing & Copywriting",
+      "Email & WhatsApp Marketing",
+      "Analytics & Conversion Optimization",
+    ],
+  },
 ];
 
 export const PRODUCTS = [

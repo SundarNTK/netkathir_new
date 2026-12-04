@@ -1,5 +1,6 @@
 /* eslint-disable react-hooks/purity, react-hooks/immutability -- imperative three.js scene: values are mutated per frame by design */
 "use client";
+import "@/lib/quietThree";
 
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Environment, Lightformer, PerformanceMonitor } from "@react-three/drei";
