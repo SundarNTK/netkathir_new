@@ -1,15 +1,15 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { usePathname } from "next/navigation";
 import { Component, useEffect, useState, type ReactNode } from "react";
 
 import ScrollBackdrop from "./ScrollBackdrop";
 
 const Scene = dynamic(() => import("./Scene"), { ssr: false });
 
-// Start downloading and parsing the 3D scene the moment this file loads, not after the page has hydrated: the loader waits on it, so every
-// hundred milliseconds saved here is a hundred milliseconds off the loading screen.
-if (typeof window !== "undefined" && typeof WebGLRenderingContext !== "undefined") void import("./Scene");
+// The shared canvas only draws on these routes. Everywhere else (including the home page) it stays unloaded so the first screen can paint.
+const SCENE_ROUTES = new Set(["/home-v2", "/contact"]);
 
 /** Tells everything that waits on the 3D scene (loader, robot entrance) that there is nothing to wait for. */
 function releaseWithout3D() {
@@ -45,7 +45,10 @@ function canCreateContext() {
 }
 
 export default function Background() {
+  const path = usePathname() || "/";
+  const wantsScene = SCENE_ROUTES.has(path);
   const [gl, setGl] = useState(false);
+  const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     let t = 0;
@@ -67,10 +70,27 @@ export default function Background() {
     setGl(ok);
     if (!ok) releaseWithout3D();
   }, []);
+  useEffect(() => {
+    if (!gl || !wantsScene) {
+      setShow(false);
+      // Nothing on this page draws the shared scene, so the loader and the curtain are not waiting on it.
+      if (!wantsScene) releaseWithout3D();
+      return;
+    }
+    // First paint, then the full-quality scene. dpr, antialias and the models are unchanged.
+    let inner = 0;
+    const outer = requestAnimationFrame(() => {
+      inner = requestAnimationFrame(() => setShow(true));
+    });
+    return () => {
+      cancelAnimationFrame(outer);
+      cancelAnimationFrame(inner);
+    };
+  }, [gl, wantsScene]);
   return (
     <div className="fixed inset-0 z-0 overflow-hidden bg-white" aria-hidden>
       <ScrollBackdrop />
-      {gl && (
+      {gl && show && (
         <SceneGuard>
           <Scene />
         </SceneGuard>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -56,9 +56,22 @@ export default function Effects() {
   const dot = useRef<HTMLDivElement>(null);
   const ring = useRef<HTMLDivElement>(null);
   const lenisRef = useRef<Lenis | null>(null);
+  // Let the first screen paint before Lenis and the scroll animations start. The motion itself is unchanged.
+  const [motionOn, setMotionOn] = useState(false);
+  useEffect(() => {
+    let inner = 0;
+    const outer = requestAnimationFrame(() => {
+      inner = requestAnimationFrame(() => setMotionOn(true));
+    });
+    return () => {
+      cancelAnimationFrame(outer);
+      cancelAnimationFrame(inner);
+    };
+  }, []);
 
   // Smooth scroll (held while the anniversary intro plays)
   useEffect(() => {
+    if (!motionOn) return;
     // Slightly softer wheel + lower lerp so pinned ScrollTriggers (FlyAnywhere, FlightJourney, …)
     // don't get overshot when Lenis is still coasting after the pin releases.
     // Wheel governor for pinned sections: a hard trackpad flick (or a spun wheel) used to carry the page straight through
@@ -127,7 +140,7 @@ export default function Effects() {
       delete (window as unknown as { __nkLenis?: Lenis }).__nkLenis;
       lenis.destroy();
     };
-  }, []);
+  }, [motionOn]);
 
   // Warm every route in the background so navigation never waits on the network
   useEffect(() => {
@@ -244,6 +257,7 @@ export default function Effects() {
 
   // Per-page animations + reveal
   useEffect(() => {
+    if (!motionOn) return;
     // A saved scroll position (the flight section) can land after the first paint. Hold the hero
     // in view until that settles. A wheel flick from the page we left does not count as reading
     // this one — only a gesture once the title is actually on screen.
@@ -701,7 +715,7 @@ export default function Effects() {
       ro?.disconnect();
       ctx?.revert();
     };
-  }, [path]);
+  }, [path, motionOn]);
 
   return (
     <>

@@ -69,6 +69,7 @@ export default function HomeBody() {
                       src={c.logo}
                       alt={half === 1 ? "" : c.name}
                       decoding="async"
+                      loading="lazy"
                       className="h-[4.5rem] w-auto max-w-[15rem] object-contain transition-transform duration-500 group-hover:scale-105"
                     />
                   </div>

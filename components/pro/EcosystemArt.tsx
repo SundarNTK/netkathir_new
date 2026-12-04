@@ -278,7 +278,18 @@ export default function EcosystemArt({ className = "" }: { className?: string })
         <div className="eco-float">
           <div className="eco-stage">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/images/hero/ai-ecosystem-base.webp" alt="" width={W} height={H} fetchPriority="high" decoding="async" className="eco-base block h-auto w-full select-none" draggable={false} />
+            <img
+              src="/images/hero/ai-ecosystem-base-1000.webp"
+              srcSet="/images/hero/ai-ecosystem-base-1000.webp 1000w, /images/hero/ai-ecosystem-base-1280.webp 1280w, /images/hero/ai-ecosystem-base.webp 1672w"
+              sizes="(min-width: 1024px) 60vw, min(100vw, 34rem)"
+              alt=""
+              width={W}
+              height={H}
+              fetchPriority="high"
+              decoding="async"
+              className="eco-base block h-auto w-full select-none"
+              draggable={false}
+            />
             <svg viewBox={`0 0 ${W} ${H}`} className="eco-shadows pointer-events-none absolute inset-0 h-full w-full" fill="none">
               <defs>
                 <radialGradient id="eco-shd">

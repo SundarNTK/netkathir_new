@@ -928,7 +928,7 @@
   background-color: #fff;
   /* pre-scaled, pre-cropped copies (public/nova-*.webp) so the browser never has to shrink the 1254px original: that is what made it blurry */
   background-image: url("/nova-256.webp");
-  background-image: image-set(url("/nova-128.webp") 1x, url("/nova-256.webp") 2x, url("/nova-512.webp") 3x);
+  background-image: image-set(url("/nova-128.webp") 1x, url("/nova-256.webp") 2x);
   background-repeat: no-repeat;
   background-position: center;
   background-size: 88%;

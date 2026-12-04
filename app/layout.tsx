@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   title: "Netkathir Technologies — AI-First Software Company",
   description:
     "AI-first software company delivering real-world solutions: AI & GenAI, enterprise software, cloud & DevOps, and digital transformation. ISO 27001 certified.",
-  icons: { icon: "/icon.webp", apple: "/apple-icon.png" },
+  icons: { icon: "/icon-192.webp", apple: "/apple-icon.png" },
   // Search Console / Bing Webmaster ownership tags (rendered only when the env values are set)
   verification: {
     google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,

@@ -404,7 +404,7 @@ export function GobytLaptop({ src, alt, wide = false }: { src: string; alt: stri
             <div ref={frame} className={`gb-screen${wide ? " gb-screen-wide" : ""}`}>
               <div ref={page} className={`gb-page${wide ? " gb-wide" : ""}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={src} alt={alt} draggable={false} decoding="async" />
+                <img src={src} alt={alt} draggable={false} decoding="async" loading="lazy" />
               </div>
               <span aria-hidden className="gb-glass" />
             </div>
@@ -443,7 +443,7 @@ export function GobytPhone({ src, alt, k = 0 }: { src: string; alt: string; k?: 
     <div className="gb-float relative rounded-[1.35rem] bg-[#0b1b2b] p-[4px] shadow-[0_28px_46px_-20px_rgba(10,58,122,0.6),0_0_0_1px_rgba(255,255,255,0.08)_inset] sm:rounded-[1.6rem] sm:p-[5px]" style={{ ["--k" as string]: k }}>
       <span aria-hidden className="absolute left-1/2 top-[6px] z-10 h-[4px] w-[28%] -translate-x-1/2 rounded-full bg-black/70 sm:top-[7px] sm:h-[5px]" />
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={src} alt={alt} width={540} height={960} decoding="async" className="block h-auto w-full rounded-[1.15rem] sm:rounded-[1.3rem]" />
+      <img src={src} alt={alt} width={540} height={960} decoding="async" loading="lazy" className="block h-auto w-full rounded-[1.15rem] sm:rounded-[1.3rem]" />
       <span aria-hidden className="gb-glare pointer-events-none absolute inset-[4px] rounded-[1.15rem] sm:inset-[5px] sm:rounded-[1.3rem]" />
     </div>
   );

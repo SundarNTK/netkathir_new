@@ -27,7 +27,7 @@ function linkify(text: string) {
 function Nova({ className = "" }: { className?: string }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src="/nova-256.webp" srcSet="/nova-256.webp 1x, /nova-512.webp 2x" alt="" aria-hidden draggable={false} decoding="async" className={`nk-nova ${className}`} />
+    <img src="/nova-128.webp" srcSet="/nova-128.webp 1x, /nova-256.webp 2x" alt="" aria-hidden draggable={false} decoding="async" className={`nk-nova ${className}`} />
   );
 }
 
