@@ -153,25 +153,42 @@ export default function Effects() {
       const dest = url.pathname + url.search + url.hash;
       window.clearTimeout(slowTimer.current);
       viaClick.current = false;
-      // Pin the view to the top before the next page paints. Killing pins here used to collapse
-      // the page we were leaving and flash a section from halfway down (the flight strip).
+      // The current page stays exactly where it is until the next one is ready: the new page is put at the top before its first paint
+      // (the layout effect on [path] below). Jumping to the top here showed the old page's title section for as long as the next
+      // route took to arrive. A thin progress line shows at once that the click was received.
       ScrollTrigger.clearScrollMemory();
       gsap.set("#main, footer", { clearProps: "opacity,transform" });
-      const l = lenisRef.current;
-      // A trackpad flick was still moving the window when Home mounted. The flight
-      // pin then locked that view in place, so the robot never came back.
-      if (l && !l.isStopped) l.stop();
-      if (!url.hash) forceTop(l);
-      // Inertia is already cleared. Leaving scroll stopped is the hitch the journal page never has.
-      if (l && window.__nkIntro !== "playing") l.start();
+      if (url.hash) forceTop(lenisRef.current);
+      document.documentElement.classList.add("nk-navigating");
       router.push(dest, { scroll: false });
       const tok = ++navTok.current;
       window.setTimeout(() => {
         if (navTok.current === tok) window.location.assign(dest);
       }, 8000);
     };
+    // start fetching the next page as soon as the pointer is over (or touches) a link, so the click itself is instant
+    const warmed = new Set<string>();
+    const warmLink = (e: Event) => {
+      const a = (e.target as HTMLElement | null)?.closest?.("a");
+      if (!a || a.target === "_blank") return;
+      try {
+        const u = new URL(a.href, location.href);
+        if (u.origin === location.origin && u.pathname !== pathRef.current && !warmed.has(u.pathname)) {
+          warmed.add(u.pathname);
+          router.prefetch(u.pathname);
+        }
+      } catch {
+        /* not a page link */
+      }
+    };
+    document.addEventListener("pointerover", warmLink, { passive: true });
+    document.addEventListener("touchstart", warmLink, { passive: true });
     document.addEventListener("click", onClick, true); // capture: runs before Next's own Link handler
-    return () => document.removeEventListener("click", onClick, true);
+    return () => {
+      document.removeEventListener("click", onClick, true);
+      document.removeEventListener("pointerover", warmLink);
+      document.removeEventListener("touchstart", warmLink);
+    };
   }, [router]);
 
   // Cursor
@@ -215,6 +232,7 @@ export default function Effects() {
       const el = t.trigger;
       if (el && !el.isConnected) t.kill();
     });
+    document.documentElement.classList.remove("nk-navigating");
     if (location.hash) return;
     // Before paint, so the first frame is the hero and not the flight section.
     const l = lenisRef.current;

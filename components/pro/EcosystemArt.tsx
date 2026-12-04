@@ -229,8 +229,10 @@ export default function EcosystemArt({ className = "" }: { className?: string })
     }
     // run only while on screen and the tab is visible
     let on = true;
+    let scrolling = false;
+    let scrollEnd = 0;
     const sync = () => {
-      const run = on && !document.hidden;
+      const run = on && !document.hidden && !scrolling;
       el.dataset.run = run ? "1" : "0";
       flow?.setActive(run);
       el.querySelectorAll("svg").forEach((v) => (run ? v.unpauseAnimations() : v.pauseAnimations()));
@@ -244,12 +246,28 @@ export default function EcosystemArt({ className = "" }: { className?: string })
     );
     io.observe(el);
     document.addEventListener("visibilitychange", sync);
+    // while the page is being scrolled the artwork holds still (its canvas and SVG would otherwise compete with the scroll for every frame)
+    const onScroll = () => {
+      if (!on) return;
+      if (!scrolling) {
+        scrolling = true;
+        sync();
+      }
+      window.clearTimeout(scrollEnd);
+      scrollEnd = window.setTimeout(() => {
+        scrolling = false;
+        sync();
+      }, 180);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
     sync();
 
     return () => {
       flow?.destroy();
       timers.forEach((id) => { window.clearTimeout(id); window.clearInterval(id); });
       io.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      window.clearTimeout(scrollEnd);
       document.removeEventListener("visibilitychange", sync);
     };
   }, []);

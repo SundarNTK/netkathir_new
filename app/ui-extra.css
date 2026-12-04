@@ -2002,3 +2002,8 @@ html.nk-eco-first .eco:not([data-reveal]) .eco-stage { animation: eco-fs 0.01s l
 .pg-go .pa-enter, .pg-go .pa-rise { animation-play-state: running; }
 @media (scripting: none) { .pa-enter, .pa-rise { animation-play-state: running; } }
 @media (prefers-reduced-motion: reduce) { .pa-enter, .pa-rise { animation: none; } }
+
+/* navigation feedback: a thin progress line at the top from the click until the next page is on screen */
+html.nk-navigating::after { content: ""; position: fixed; left: 0; top: 0; z-index: 120; height: 3px; width: 100%; transform-origin: 0 50%; background: linear-gradient(90deg, #14532d, #22c55e, #eab308); animation: nk-nav 2.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; pointer-events: none; }
+@keyframes nk-nav { from { transform: scaleX(0.04); } to { transform: scaleX(0.9); } }
+@media (prefers-reduced-motion: reduce) { html.nk-navigating::after { animation: none; transform: scaleX(0.6); } }
