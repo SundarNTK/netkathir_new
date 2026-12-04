@@ -14,8 +14,6 @@ const JOURNEY = [
   { k: "Support", image: cardImg(IMAGES.heroes.contact), t: "Run it, improve it", d: "Monitoring and a team that stays after launch. ISO 27001.", tags: ["24/7", "ISO 27001"] },
 ];
 
-const AI_WORDS = ["Generative AI", "AI Agents", "LangGraph", "n8n", "RAG", "Chatbots", "Soil analysis", "Crop analysis"];
-
 /** Everything on the Home page below the hero. Shared by `/` and the professional-hero preview, so both always show the same content. */
 export default function HomeBody() {
   const logos = CLIENTS;
