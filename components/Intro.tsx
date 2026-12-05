@@ -518,7 +518,7 @@ export default function Intro() {
       <div className="i-content pointer-events-none absolute inset-x-0 top-[46.5%] flex flex-col items-center px-6 text-center max-sm:top-[41%] [@media(max-height:700px)]:top-[41%] [@media(max-height:700px)_and_(max-width:639px)]:top-[37%]">
         <div className="i-eleven relative grid h-[clamp(7.4rem,min(25vh,46vw),13.4rem)] w-[clamp(7.4rem,min(25vh,46vw),13.4rem)] place-items-center opacity-0 [@media(max-height:700px)]:h-[7.4rem] [@media(max-height:700px)]:w-[7.4rem]">
           {/* slow rotating light rays */}
-          <span aria-hidden className="absolute -inset-[70%] rounded-full opacity-80 [animation:nk-spin_32s_linear_infinite]" style={{ background: "repeating-conic-gradient(from 0deg, rgba(234,179,8,0.34) 0deg 3.5deg, transparent 3.5deg 15deg)", WebkitMaskImage: "radial-gradient(circle, #000 14%, transparent 62%)", maskImage: "radial-gradient(circle, #000 14%, transparent 62%)" }} />
+          <span aria-hidden className="absolute -inset-[70%] rounded-full opacity-80" style={{ background: "repeating-conic-gradient(from 0deg, rgba(234,179,8,0.34) 0deg 3.5deg, transparent 3.5deg 15deg)", WebkitMaskImage: "radial-gradient(circle, #000 14%, transparent 62%)", maskImage: "radial-gradient(circle, #000 14%, transparent 62%)" }} />
           <span aria-hidden className="absolute -inset-[18%] rounded-full bg-[radial-gradient(circle,rgba(250,204,21,0.34),rgba(34,150,80,0.14)_55%,transparent_72%)]" />
           {/* gold rings, laurel wreath and a ring of lettering that turns */}
           <svg viewBox="0 0 200 200" className="absolute inset-0 h-full w-full overflow-visible" aria-hidden>
@@ -542,7 +542,7 @@ export default function Intro() {
             </defs>
             <circle cx="100" cy="100" r="70" fill="rgba(255,255,255,0.78)" stroke="url(#in-gold)" strokeWidth="3" />
             <circle cx="100" cy="100" r="64" fill="none" stroke="url(#in-gold)" strokeWidth="0.9" strokeDasharray="1.5 3.2" />
-            <g className="origin-center [animation:nk-spin_38s_linear_infinite]" style={{ transformOrigin: "100px 100px" }}>
+            <g className="origin-center [animation:nk-spin_38s_linear_infinite] [will-change:transform]" style={{ transformOrigin: "100px 100px" }}>
               <text fontSize="8.2" fontWeight="700" letterSpacing="3.2" fill="#9a6f12" fontFamily="var(--font-display), sans-serif">
                 <textPath href="#in-ring">ELEVEN YEARS · ONE TEAM · ELEVEN YEARS · ONE TEAM · ELEVEN YEARS ·</textPath>
               </text>
@@ -553,7 +553,7 @@ export default function Intro() {
             {LEAVES.map((l) => (
               <g key={l.key} transform={`translate(${l.x.toFixed(2)} ${l.y.toFixed(2)}) rotate(${l.rot.toFixed(1)}) scale(${l.size.toFixed(3)})`}>
                 <g className="i-wl">
-                  <g className="[transform-box:fill-box] [transform-origin:50%_100%] [animation:nk-sway_4.2s_ease-in-out_infinite]" style={{ animationDelay: `${(l.n * 0.18 + l.tone * 0.5).toFixed(2)}s` }}>
+                  <g>
                     <path d="M0 0 C5 -5 8.4 -13 0 -25 C-8.4 -13 -5 -5 0 0Z" fill={l.tone ? "url(#in-leaf2)" : "url(#in-leaf)"} stroke="#14532d" strokeWidth="0.35" strokeOpacity="0.55" />
                     <path d="M0 -1 L0 -21" stroke="rgba(255,255,255,0.5)" strokeWidth="0.55" strokeLinecap="round" />
                     <path d="M0 -6 L3 -10 M0 -6 L-3 -10 M0 -11 L2.6 -15 M0 -11 L-2.6 -15 M0 -16 L1.7 -19 M0 -16 L-1.7 -19" stroke="rgba(255,255,255,0.28)" strokeWidth="0.35" fill="none" />
@@ -573,7 +573,7 @@ export default function Intro() {
           </svg>
           {STARS.map(([x, y, sz], k) => (
             <span key={k} aria-hidden className="i-star absolute text-[#e6b422]" style={{ left: `${x}%`, top: `${y}%`, width: sz, height: sz }}>
-              <svg viewBox="0 0 20 20" className="h-full w-full [animation:nk-twinkle_2.2s_ease-in-out_infinite]" style={{ animationDelay: `${k * 0.27}s` }} fill="currentColor"><path d="M10 0l2.2 7.8L20 10l-7.8 2.2L10 20l-2.2-7.8L0 10l7.8-2.2z" /></svg>
+              <svg viewBox="0 0 20 20" className="h-full w-full" fill="currentColor"><path d="M10 0l2.2 7.8L20 10l-7.8 2.2L10 20l-2.2-7.8L0 10l7.8-2.2z" /></svg>
             </span>
           ))}
           <span className="relative block overflow-hidden px-1">
