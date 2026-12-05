@@ -59,6 +59,13 @@ export default function ChatWidget() {
     return () => clearTimeout(t);
   }, []);
 
+  // the teaser hides itself after 5 seconds; nobody has to close it
+  useEffect(() => {
+    if (!teaser) return;
+    const t = setTimeout(() => setTeaser(false), 5000);
+    return () => clearTimeout(t);
+  }, [teaser]);
+
   useEffect(() => {
     sessionStorage.setItem(KEY, JSON.stringify(msgs.slice(-30)));
     list.current?.scrollTo({ top: list.current.scrollHeight, behavior: "smooth" });

@@ -2088,3 +2088,27 @@ html.nk-navigating::after { content: ""; position: fixed; left: 0; top: 0; z-ind
 .hp-card:hover .hp-arrow { animation: hp-slide 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
 @keyframes hp-slide { 0% { transform: translateX(0); } 45% { transform: translateX(150%); opacity: 0; } 46% { transform: translateX(-150%); opacity: 0; } 100% { transform: translateX(0); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .hp-in, .hp-card, .hp-shot, .hp-win, .hp-arrow { animation: none !important; transition: none !important; } }
+
+/* hover cards: an arrow points from the card to the part it describes (no ring) */
+.eco-hs-ring { display: none; }
+.eco-tip::after { content: ""; position: absolute; width: 14px; height: 14px; background: #f0fdff; border: 0 solid rgba(34, 211, 238, 0.6); }
+.eco-hs[data-side="top"] .eco-tip { bottom: calc(100% + 6px); }
+.eco-hs[data-side="bottom"] .eco-tip { top: calc(100% + 6px); }
+.eco-hs[data-side="left"] .eco-tip { right: calc(100% + 6px); }
+.eco-hs[data-side="right"] .eco-tip { left: calc(100% + 6px); }
+.eco-hs[data-side="top"] .eco-tip::after { bottom: -8px; left: calc(50% - 7px - var(--sx, 0px)); border-width: 0 1px 1px 0; transform: rotate(45deg); }
+.eco-hs[data-side="bottom"] .eco-tip::after { top: -8px; left: calc(50% - 7px - var(--sx, 0px)); border-width: 1px 0 0 1px; transform: rotate(45deg); }
+.eco-hs[data-side="left"] .eco-tip::after { right: -8px; top: calc(50% - 7px - var(--sy, 0px)); border-width: 1px 1px 0 0; transform: rotate(45deg); }
+.eco-hs[data-side="right"] .eco-tip::after { left: -8px; top: calc(50% - 7px - var(--sy, 0px)); border-width: 0 0 1px 1px; transform: rotate(45deg); }
+/* the pointer's tip lands just short of the part's centre, so it clearly names the part it describes */
+.eco-hs[data-side="top"] .eco-tip { bottom: calc(50% + 15px); }
+.eco-hs[data-side="bottom"] .eco-tip { top: calc(50% + 15px); }
+.eco-hs[data-side="left"] .eco-tip { right: calc(50% + 15px); }
+.eco-hs[data-side="right"] .eco-tip { left: calc(50% + 15px); }
+@media (max-width: 1023px) {
+  .eco-tip::after { width: 18px; height: 18px; }
+  .eco-hs[data-side="top"] .eco-tip::after { bottom: -10px; left: calc(50% - 9px - var(--sx, 0px)); }
+  .eco-hs[data-side="bottom"] .eco-tip::after { top: -10px; left: calc(50% - 9px - var(--sx, 0px)); }
+  .eco-hs[data-side="left"] .eco-tip::after { right: -10px; top: calc(50% - 9px - var(--sy, 0px)); }
+  .eco-hs[data-side="right"] .eco-tip::after { left: -10px; top: calc(50% - 9px - var(--sy, 0px)); }
+}

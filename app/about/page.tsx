@@ -16,7 +16,6 @@ export default function About() {
         kicker="About Us"
         accent
         title="The People and Purpose Behind Netkathir"
-        sub="Founded 2015 · Trusted by clients worldwide."
         image={IMAGES.heroes.about}
         room
         art={<AboutArt />}

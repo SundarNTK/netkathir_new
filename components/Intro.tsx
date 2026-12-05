@@ -243,7 +243,7 @@ export default function Intro() {
         .to(fl, { morphOut: 1, duration: 1.6, ease: "power1.in" }, M + 0.2)
         .fromTo(".i-big-shine", { backgroundPosition: "160% 0" }, { backgroundPosition: "-60% 0", duration: 1.6, ease: "power2.inOut" }, M + 0.6)
         .fromTo(".i-big-halo", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 1.4, ease: "power2.out" }, M)
-        .fromTo(".i-cap", { opacity: 0, letterSpacing: "1.2em", y: 8 }, { opacity: 1, letterSpacing: compact ? "0.32em" : "0.6em", y: 0, duration: 1.3, ease: "power3.out" }, M + 0.7)
+        .fromTo(".i-cap", { opacity: 0, letterSpacing: "1.2em", y: 8 }, { opacity: 1, letterSpacing: compact ? "0.22em" : "0.42em", y: 0, duration: 1.3, ease: "power3.out" }, M + 0.7)
         .fromTo(".i-cap-rule", { scaleX: 0 }, { scaleX: 1, duration: 1.1, ease: "power3.inOut" }, M + 0.8)
         .to(".i-big-wrap", { scale: 1.03, duration: 3, ease: "none" }, M);
 
@@ -501,7 +501,7 @@ export default function Intro() {
         </div>
         <div className="mt-[clamp(0.6rem,2vh,1.4rem)] flex items-center gap-4">
           <span className="i-cap-rule h-px w-10 origin-right scale-x-0 bg-gradient-to-l from-[#d4a944] to-transparent sm:w-20" />
-          <span className="i-cap whitespace-nowrap font-mono text-[0.68rem] uppercase text-[#f6dc8a] opacity-0 sm:text-[0.8rem]">Eleven years and counting</span>
+          <span className="i-cap whitespace-nowrap font-mono text-[0.85rem] font-semibold uppercase text-[#f6dc8a] opacity-0 sm:text-[1.15rem]">Eleven years and counting</span>
           <span className="i-cap-rule h-px w-10 origin-left scale-x-0 bg-gradient-to-r from-[#d4a944] to-transparent sm:w-20" />
         </div>
       </div>

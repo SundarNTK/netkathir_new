@@ -1148,3 +1148,7 @@ body:has(.nk-chat :is(button, [role="dialog"]):hover) .cursor-ring {
     color: var(--c);
   }
 }
+/* phones: the photo only peeks out above each card, so keep that strip slim */
+@media (max-width: 1023px) {
+  .xp-body { margin-top: 0.5rem; padding-top: 0.5rem; }
+}
