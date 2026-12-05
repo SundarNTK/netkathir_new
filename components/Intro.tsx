@@ -515,7 +515,7 @@ export default function Intro() {
         <img src="/images/brand/netkathir-logo-hd-1100.webp" alt="Netkathir Technologies" width={1100} height={451} className="i-fallback absolute left-1/2 top-[28%] w-[min(34rem,78vw)] -translate-x-1/2 -translate-y-1/2 opacity-0 drop-shadow-[0_18px_30px_rgba(20,83,45,0.25)]" />
       )}
 
-      <div className="i-content pointer-events-none absolute inset-x-0 top-[44%] flex flex-col items-center px-6 text-center max-sm:top-[41%] [@media(max-height:700px)]:top-[41%] [@media(max-height:700px)_and_(max-width:639px)]:top-[37%]">
+      <div className="i-content pointer-events-none absolute inset-x-0 top-[46.5%] flex flex-col items-center px-6 text-center max-sm:top-[41%] [@media(max-height:700px)]:top-[41%] [@media(max-height:700px)_and_(max-width:639px)]:top-[37%]">
         <div className="i-eleven relative grid h-[clamp(7.4rem,min(25vh,46vw),13.4rem)] w-[clamp(7.4rem,min(25vh,46vw),13.4rem)] place-items-center opacity-0 [@media(max-height:700px)]:h-[7.4rem] [@media(max-height:700px)]:w-[7.4rem]">
           {/* slow rotating light rays */}
           <span aria-hidden className="absolute -inset-[70%] rounded-full opacity-80 [animation:nk-spin_32s_linear_infinite]" style={{ background: "repeating-conic-gradient(from 0deg, rgba(234,179,8,0.34) 0deg 3.5deg, transparent 3.5deg 15deg)", WebkitMaskImage: "radial-gradient(circle, #000 14%, transparent 62%)", maskImage: "radial-gradient(circle, #000 14%, transparent 62%)" }} />
@@ -580,16 +580,16 @@ export default function Intro() {
             <span className="block bg-[linear-gradient(180deg,#14532d_0%,#1f7a43_44%,#c9a24d_100%)] bg-clip-text font-display text-[clamp(3.4rem,min(11.5vh,10vw),6.6rem)] font-semibold leading-[0.95] tracking-[-0.05em] text-transparent [filter:drop-shadow(0_1px_0_rgba(255,255,255,0.9))_drop-shadow(0_8px_12px_rgba(20,83,45,0.25))]">11</span>
           </span>
         </div>
-        <div className="mt-[clamp(0.6rem,1.8vh,1.2rem)] flex w-full max-w-[calc(100vw-3rem)] items-center justify-center gap-3 sm:gap-6">
+        <div className="mt-[clamp(0.9rem,2.8vh,1.8rem)] flex w-full max-w-[calc(100vw-3rem)] items-center justify-center gap-3 sm:gap-6">
           <span className="i-rule h-px w-6 shrink-0 origin-right scale-x-0 bg-gradient-to-l from-[#c9a24d] to-transparent sm:w-16" />
           <span className="i-label whitespace-nowrap rounded-full bg-[linear-gradient(100deg,#f3dc8f,#d9b254_50%,#f3dc8f)] px-4 py-1.5 font-display text-[0.62rem] font-bold uppercase text-[#3a2a05] opacity-0 shadow-[0_8px_18px_-8px_rgba(154,111,18,0.7)] sm:text-[0.78rem]">Years of Excellence</span>
           <span className="i-rule h-px w-6 shrink-0 origin-left scale-x-0 bg-gradient-to-r from-[#c9a24d] to-transparent sm:w-16" />
         </div>
         {/* the anniversary note: one short paragraph on a glass card, gold on the key phrases */}
-        <div className="i-msg relative mt-[clamp(0.9rem,3vh,1.9rem)] w-full max-w-[min(43rem,100%)] overflow-hidden rounded-[1.4rem] border border-white bg-white/75 px-5 pb-4 pt-5 opacity-0 shadow-[0_24px_60px_-30px_rgba(20,83,45,0.55),0_0_0_1px_rgba(201,162,77,0.22)] sm:px-8 sm:pb-5 sm:pt-6 [@media(max-height:700px)]:px-4 [@media(max-height:700px)]:pb-3 [@media(max-height:700px)]:pt-4">
+        <div className="i-msg relative mt-[clamp(1.2rem,3.8vh,2.4rem)] w-full max-w-[min(54rem,100%)] overflow-hidden rounded-[1.4rem] border border-white bg-white/75 px-5 pb-4 pt-5 opacity-0 shadow-[0_24px_60px_-30px_rgba(20,83,45,0.55),0_0_0_1px_rgba(201,162,77,0.22)] sm:px-8 sm:pb-5 sm:pt-6 [@media(max-height:700px)]:px-4 [@media(max-height:700px)]:pb-3 [@media(max-height:700px)]:pt-4">
           <span aria-hidden className="i-msg-bar absolute inset-x-8 top-0 h-[3px] origin-center rounded-b bg-gradient-to-r from-transparent via-[#d4a944] to-transparent" />
           <span aria-hidden className="i-msg-shine pointer-events-none absolute inset-y-0 left-0 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/80 to-transparent" />
-          <p className="relative text-balance font-display text-[clamp(1.1rem,min(3vh,4.6vw),1.65rem)] font-medium leading-[1.55] tracking-[-0.01em] text-[#14532d] [@media(max-height:700px)]:text-[0.98rem] [@media(max-height:700px)]:leading-[1.45]">
+          <p className="relative text-balance font-display text-[clamp(1rem,min(2.5vh,4vw),1.3rem)] font-medium leading-[1.55] tracking-[-0.01em] text-[#14532d] [@media(max-height:700px)]:text-[0.98rem] [@media(max-height:700px)]:leading-[1.45]">
             {NOTE_WORDS.map(({ w, hl }, k) => (
               <span
                 key={k}

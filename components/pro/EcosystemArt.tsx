@@ -167,7 +167,7 @@ function Orbiters() {
 
 /** the parts of the ecosystem, named from what Netkathir really builds (see the Services page); each gets a hover/focus label */
 const HOT: { k: string; x: number; y: number; w: number; h: number; side: "top" | "bottom" | "left" | "right"; t: string; d: string; tags: string[] }[] = [
-  { k: "brain", x: 827, y: 330, w: 240, h: 210, side: "top", t: "AI & GenAI", d: "Agents, RAG and LLMs wired into your own data.", tags: ["GenAI", "Agents", "RAG"] },
+  { k: "brain", x: 827, y: 310, w: 240, h: 200, side: "bottom", t: "AI & GenAI", d: "Agents, RAG and LLMs wired into your own data.", tags: ["GenAI", "Agents", "RAG"] },
   { k: "cloud", x: 275, y: 165, w: 250, h: 190, side: "right", t: "Cloud & DevOps", d: "AWS, Azure and GCP, shipped with Kubernetes and CI/CD.", tags: ["AWS", "Azure", "GCP"] },
   { k: "db", x: 1358, y: 175, w: 190, h: 230, side: "left", t: "Data & Vector DB", d: "Your data made searchable and ready for AI.", tags: ["Vector DB", "RAG"] },
   { k: "shield", x: 1428, y: 490, w: 180, h: 230, side: "left", t: "Security", d: "ISO 27001 certified practices, built into delivery.", tags: ["ISO 27001"] },
