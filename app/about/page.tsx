@@ -3,7 +3,6 @@ import AboutArt from "@/components/AboutArt";
 import Story from "@/components/Story";
 import StatCards from "@/components/StatCards";
 import ValueRows from "@/components/ValueRows";
-import Ticker from "@/components/Ticker";
 import Founder from "@/components/Founder";
 import WorldMap from "@/components/WorldMap";
 import { IMAGES, VALUES } from "@/lib/data";
@@ -43,7 +42,7 @@ export default function About() {
           <div data-reveal>
             <Story
               photos={[
-                { src: "/images/contact/puducherry.jpg", year: "2015", cap: "Founded in Puducherry, India" },
+                { src: "/images/contact/puducherry-arch.png", year: "2015", cap: "Founded in Puducherry, India", pos: "50% 40%" },
                 { src: "/images/contact/dubai.jpg", year: "2019", cap: "Incorporated, reaching the Gulf" },
                 { src: IMAGES.heroes.about, year: "TODAY", cap: "50+ people, eight countries", pos: "70% 50%" },
               ]}
@@ -71,7 +70,7 @@ export default function About() {
             </div>
             <p data-reveal className="basis-full text-[0.98rem] leading-[1.9] text-muted xl:whitespace-nowrap">
               Headquartered in{" "}
-              <span className="hq-pill relative inline-flex items-center gap-1.5 overflow-hidden rounded-full bg-gradient-to-r from-[#14532d] via-[#16a34a] to-[#ca8a04] py-0.5 pl-1 pr-3 align-middle font-semibold text-white shadow-[0_8px_18px_-8px_rgba(20,83,45,0.75)]">
+              <span className="hq-pill relative inline-flex items-center gap-1.5 overflow-hidden rounded-full bg-gradient-to-r from-[#14532d] via-[#16a34a] to-[#ca8a04] py-0.5 pl-1 pr-3 align-middle font-semibold text-white">
                 <span className="grid h-5 w-5 place-items-center rounded-full bg-white/20">
                   <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.2" /></svg>
                 </span>
@@ -92,7 +91,6 @@ export default function About() {
           </div>
         </div>
       </section>
-      <Ticker items={VALUES.map((v) => v[0])} />
       <section className="py-10 md:py-12">
         <div className="mx-auto max-w-7xl px-6">
           <h2 data-split className="font-display text-[clamp(2.2rem,5vw,4.5rem)] leading-none mb-8">What we stand for</h2>

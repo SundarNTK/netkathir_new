@@ -2060,3 +2060,31 @@ html.nk-navigating::after { content: ""; position: fixed; left: 0; top: 0; z-ind
   .eco-tip b { font-size: 1.1em; }
   .eco-tip-tags i { font-size: 0.74em; }
 }
+
+/* ===== calm pass: content is for reading, so decorative loops stop. Only real motion stays (logo marquee, spinners, the live status dot). ===== */
+:where(main) :is(*, *::before, *::after):not(.marquee-track, .marquee-track *, [class*="spin"], [class*="spin"] *, .cb-live, [data-keep-anim], [data-keep-anim] *) {
+  animation-iteration-count: 1 !important;
+}
+.sr-hero, .sr-herosvg, .sr-orbit, [data-sr-i][data-on="1"] .sr-tabring, [data-sr-i][data-on="1"] .sr-tabsvg { animation: none !important; }
+[data-sr-i][data-on="1"] .sr-tabico { transform: none; }
+[data-sr-i]:hover .sr-tabico { transform: none; }
+
+/* Home product cards: one soft entrance, then motion only on hover (the screen scrolls, the accent bar draws, the arrow slides) */
+@keyframes hp-up { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
+.hp-in { animation: hp-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(var(--i) * 0.12s); }
+.hp-card { transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease; box-shadow: 0 18px 36px -30px rgba(10, 36, 23, 0.5); }
+.hp-card:hover, .hp-card:focus-visible { transform: translateY(-8px); box-shadow: 0 34px 56px -30px color-mix(in srgb, var(--ac) 65%, transparent); }
+.hp-bar { background: linear-gradient(90deg, var(--ac), color-mix(in srgb, var(--ac) 40%, #facc15)); transform: scaleX(0); transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+.hp-card:hover .hp-bar, .hp-card:focus-visible .hp-bar { transform: scaleX(1); }
+.hp-shot { transition: transform 1.6s cubic-bezier(0.45, 0, 0.2, 1); }
+.hp-card:hover .hp-shot, .hp-card:focus-visible .hp-shot { transform: translateY(-24%); }
+.hp-win { transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+.hp-card:hover .hp-win { transform: translateY(-4px); }
+.hp-tag { background: #f3f6f4; color: rgba(10, 36, 23, 0.7); box-shadow: inset 0 0 0 1px rgba(10, 36, 23, 0.08); transition: background-color 0.3s, color 0.3s, box-shadow 0.3s; }
+.hp-card:hover .hp-tag { background: color-mix(in srgb, var(--ac) 10%, white); color: var(--ac); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ac) 35%, transparent); }
+.hp-go { background: #f3f6f4; color: var(--ac); box-shadow: inset 0 0 0 1px rgba(10, 36, 23, 0.1); transition: background-color 0.35s, color 0.35s, box-shadow 0.35s; }
+.hp-card:hover .hp-go { background: var(--ac); color: #fff; box-shadow: 0 12px 22px -10px var(--ac); }
+.hp-arrow { display: block; transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+.hp-card:hover .hp-arrow { animation: hp-slide 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes hp-slide { 0% { transform: translateX(0); } 45% { transform: translateX(150%); opacity: 0; } 46% { transform: translateX(-150%); opacity: 0; } 100% { transform: translateX(0); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .hp-in, .hp-card, .hp-shot, .hp-win, .hp-arrow { animation: none !important; transition: none !important; } }

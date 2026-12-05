@@ -2,7 +2,6 @@ import PageHero from "@/components/PageHero";
 import { ProjectsArt } from "@/components/PageArts";
 import { CommitStrip } from "@/components/PageStrips";
 import { ClientReel, LetterWall } from "@/components/Showcase";
-import Ticker from "@/components/Ticker";
 import { CLIENTS } from "@/lib/data";
 
 export const metadata = { title: "Projects — Netkathir Technologies" };
@@ -24,7 +23,6 @@ export default function Projects() {
         title="Transforming Ideas into Intelligent Solutions"
         art={<ProjectsArt />}
       />
-      <Ticker items={["Healthcare", "Education", "eCommerce", "Manufacturing", "HR", "Cybersecurity", "AWS IoT"]} />
       <CommitStrip from="Idea" to="Delivery" note="Selected client work, merged and delivered" />
 
       <section className="py-10">

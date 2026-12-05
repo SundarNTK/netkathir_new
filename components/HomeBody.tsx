@@ -49,24 +49,6 @@ export default function HomeBody() {
         </Live>
       </section>
 
-      {/* ───────────── 11 YEARS ───────────── */}
-      <section className="py-10 md:py-14">
-        <div className="mx-auto max-w-7xl px-6 grid md:grid-cols-2 gap-16 items-end">
-          <div>
-            <p className="font-mono text-xs uppercase tracking-[0.3em] text-ice mb-4">Why Netkathir</p>
-            <h2 data-split className="font-display text-[clamp(2.4rem,6vw,5.5rem)] leading-[0.95]">
-              Building software that ships
-            </h2>
-          </div>
-          <div className="flex items-end gap-6">
-            <span data-count="11" data-suffix="+" className="font-display text-[clamp(6rem,16vw,14rem)] leading-none text-grad">
-              11+
-            </span>
-            <p className="pb-6 text-muted max-w-[14rem]">Years of shipping software — founded 2015, now AI-first.</p>
-          </div>
-        </div>
-      </section>
-
       {/* ───────────── AI CAPABILITIES ───────────── */}
       <section className="py-10 md:py-12">
         <div className="mx-auto max-w-7xl px-6 grid lg:grid-cols-[0.9fr_1.1fr] gap-16">
@@ -140,28 +122,6 @@ export default function HomeBody() {
               </figure>
             ))}
           </div>
-        </div>
-      </section>
-
-      {/* ───────────── ISO ───────────── */}
-      <section className="py-10 md:py-14">
-        <div className="mx-auto max-w-5xl px-6 text-center">
-          <div className="relative mx-auto w-56 h-56 mb-6 flex items-center justify-center">
-            {[0, 1, 2].map((i) => (
-              <span
-                key={i}
-                className="absolute inset-0 rounded-full border border-violet/60"
-                style={{ animation: `pulse-ring 3.6s ease-out ${i * 1.2}s infinite` }}
-              />
-            ))}
-            <span aria-hidden className="absolute h-40 w-40 rounded-full bg-white shadow-[0_10px_28px_-16px_rgba(20,83,45,0.45)]" />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={IMAGES.iso} alt="ISO 27001 Certified" className="relative z-10 w-40 h-40 object-contain" />
-          </div>
-          <p className="font-mono text-xs uppercase tracking-[0.3em] text-ice mb-4">Security &amp; Trust</p>
-          <h2 data-split className="font-display text-[clamp(2.2rem,5vw,4.5rem)] leading-none">
-            Proven security with ISO 27001 certification
-          </h2>
         </div>
       </section>
     </>

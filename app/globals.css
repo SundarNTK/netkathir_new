@@ -625,7 +625,7 @@ main {
   .wm .wm-pin { opacity: 1 !important; animation: none !important; }
 }
 /* the highlighted "Puducherry, India" in the About text: a light sweep passes over it now and then */
-.hq-pill::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 30%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent); animation: tag-shine 4.5s ease-in-out 1s infinite; }
+.hq-pill::after { display: none; content: ""; position: absolute; inset: 0 auto 0 0; width: 30%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent); animation: tag-shine 4.5s ease-in-out 1s infinite; }
 
 /* founder card extras */
 @keyframes founder-arch2 { 0%, 100% { transform: scale(1); opacity: 0.9; } 50% { transform: scale(1.025); opacity: 0.35; } }

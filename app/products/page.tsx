@@ -3,10 +3,8 @@ import PageHero from "@/components/PageHero";
 import { ProductsArt } from "@/components/PageArts";
 import LiveProducts from "@/components/LiveProducts";
 import ProductStory from "@/components/ProductStory";
-import Ticker from "@/components/Ticker";
-import Demo from "@/components/Demo";
 import GobytStory from "@/components/GobytStory";
-import { IMAGES, PRODUCTS } from "@/lib/data";
+import { PRODUCTS } from "@/lib/data";
 import { contactHref } from "@/lib/contactLink";
 
 export const metadata = { title: "Products — Netkathir Technologies" };
@@ -57,7 +55,6 @@ export default function Products() {
         sub="GoByt, Garage Bill and HRMS — software we design, run and stand behind ourselves."
         art={<ProductsArt />}
       />
-      <Ticker items={["GoByt", "Garage Bill", "HRMS", "Designed in-house", "Run and supported by Netkathir"]} />
       <LiveProducts />
 
       <div className="space-y-6 pb-16 md:space-y-10">
@@ -159,12 +156,6 @@ export default function Products() {
           );
         })}
       </div>
-
-      <section className="px-3 pb-12 sm:px-6 md:pb-16">
-        <div className="mx-auto max-w-7xl">
-          <Demo photos={[IMAGES.garage.invoicing, IMAGES.garage.owners, IMAGES.garage.mechanics]} />
-        </div>
-      </section>
     </div>
   );
 }

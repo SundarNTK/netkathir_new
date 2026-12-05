@@ -1,10 +1,10 @@
 import { SITE } from "@/lib/data";
 
 /* Office photos: CC0 (public domain) images from Wikimedia Commons
-   - puducherry.jpg: "OLD LIGHT HOUSE, PONDICHERRY"
+   - puducherry-arch.png: the Puducherry welcome arch
    - dubai.jpg: "Dubai skyline unsplash" */
 const OFFICE_META = [
-  { city: "Puducherry", tz: "IST · UTC+5:30", image: "/images/contact/puducherry.jpg", pos: "center 35%" },
+  { city: "Puducherry", tz: "IST · UTC+5:30", image: "/images/contact/puducherry-arch.png", pos: "center 40%" },
   { city: "UAE", tz: "GST · UTC+4", image: "/images/contact/dubai.jpg", pos: "center 45%" },
 ];
 

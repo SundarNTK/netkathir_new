@@ -39,7 +39,7 @@ function glideTo(y: number) {
 const pinOf = (root: HTMLElement) => ScrollTrigger.getAll().find((t) => t.trigger === root && t.pin);
 
 /** Draw the eye to a section's skip buttons for a few seconds (called when its scroll starts). */
-function hintSkip(root: HTMLElement) {
+export function hintSkip(root: HTMLElement) {
   root.querySelectorAll<HTMLElement>("[data-skip]").forEach((el) => {
     el.dataset.hint = "1";
     window.setTimeout(() => delete el.dataset.hint, 4500);
@@ -61,6 +61,25 @@ function skipBefore(root: HTMLElement | null) {
 
 const SKIP_CLASS =
   "inline-flex shrink-0 items-center gap-2 rounded-full border border-[#16a34a]/40 bg-white px-4 py-1.5 font-mono text-[0.7rem] uppercase tracking-[0.25em] text-[#14532d] shadow-[0_6px_16px_-6px_rgba(20,83,45,0.45)] opacity-95 transition hover:border-[#16a34a] hover:text-[#15803d] hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16a34a]";
+
+/** Skip down (top) and Skip up (bottom) for any pinned scroll section; both stay fixed to the pinned frame, in view the whole time. */
+export function SkipBars({ target, align = "center", topClass = "" }: { target: React.RefObject<HTMLElement | null>; align?: "center" | "end"; topClass?: string }) {
+  const pos = align === "end" ? "justify-end" : "justify-center";
+  return (
+    <>
+      <div data-skip className={`pointer-events-none absolute inset-x-0 top-[5.75rem] z-40 hidden px-6 min-[768px]:flex ${pos} ${topClass}`}>
+        <button type="button" onClick={() => skipPast(target.current)} className={`pointer-events-auto ${SKIP_CLASS}`}>
+          Skip down <span aria-hidden>↓</span>
+        </button>
+      </div>
+      <div data-skip className={`pointer-events-none absolute inset-x-0 bottom-3 z-40 hidden justify-center px-6 min-[768px]:flex`}>
+        <button type="button" onClick={() => skipBefore(target.current)} className={`pointer-events-auto ${SKIP_CLASS}`}>
+          <span aria-hidden>↑</span> Skip up
+        </button>
+      </div>
+    </>
+  );
+}
 
 const SKIP_CLASS_DARK =
   "inline-flex shrink-0 items-center gap-2 rounded-full border border-white/25 bg-white/5 px-4 py-1.5 font-mono text-[0.7rem] uppercase tracking-[0.25em] text-white/80 transition-colors hover:border-[#86efac] hover:text-[#86efac] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#86efac]";
@@ -214,6 +233,8 @@ export function FlightJourney({ kicker, title, stops }: { kicker: string; title:
       tl.to({}, { duration: 0.18 }, 0.82); // hold at the end so every stage can be read
       // stays light: white to a soft mint
       tl.fromTo(root, { backgroundColor: "#ffffff" }, { backgroundColor: "#eefaf1", ease: "none", duration: 0.82 }, 0);
+      const band = root.querySelector<HTMLElement>("[data-fj-band]");
+      if (band) tl.fromTo(band, { backgroundColor: "#ffffff" }, { backgroundColor: "#eefaf1", ease: "none", duration: 0.82 }, 0);
       floats.forEach((f, i) => tl.fromTo(f, { x: 80 + i * 40 }, { x: -(260 + i * 140), ease: "none", duration: 1 }, 0));
       // taller than the window: slide the content up as the plane flies so the last stages end fully in view
       tl.fromTo(innerEl, { y: 0 }, { y: () => -Math.max(0, innerEl.offsetHeight - root.clientHeight), ease: "none", duration: 0.82 }, 0);
@@ -331,6 +352,8 @@ export function FlightJourney({ kicker, title, stops }: { kicker: string; title:
           </ol>
         </div>
         {/* skip down sits at the top, skip up at the bottom: both fixed to the pinned section (outside the panned content), so they are always in view */}
+        {/* a band in the section's own colour sits behind the top skip button: cards that pan up slide under it instead of behind the button */}
+        <span data-fj-band aria-hidden className="pointer-events-none absolute inset-x-0 top-0 z-[25] hidden h-[8.4rem] [mask-image:linear-gradient(to_bottom,#000_calc(100%-0.8rem),transparent)] min-[768px]:block" style={{ backgroundColor: "#ffffff" }} />
         <div data-skip className="absolute inset-x-0 top-[5.75rem] z-30 mx-auto hidden max-w-7xl justify-center px-6 min-[768px]:flex">
           <button type="button" onClick={() => skipPast(sec.current)} className={SKIP_CLASS}>
             Skip down <span aria-hidden>↓</span>

@@ -6,6 +6,7 @@ import gsap from "gsap";
 import { AREA_SERVICE, contactHref } from "@/lib/contactLink";
 import { TECH_ICONS } from "@/lib/techIcons";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { SkipBars, hintSkip } from "@/components/Flight";
 import type { Client } from "@/lib/data";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -58,6 +59,7 @@ const AREA_HERO_ICONS = [
   "M4 5h16v5H4zM4 14h16v5H4zM7.5 7.5h.01M7.5 16.5h.01M11 7.5h6M11 16.5h6",
   "M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4zm0 0c2 2.67 4 4 6 4a4 4 0 1 0 0-8c-2 0-4 1.33-6 4z",
   "M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09zM12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2zM9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5",
+  "M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1zm13.5-1.5a4.5 4.5 0 0 1 0 6m2.7-8.7a8.5 8.5 0 0 1 0 11.4",
 ];
 
 const hexA = (hex: string, a: number) => `${hex}${Math.round(a * 255).toString(16).padStart(2, "0")}`;
@@ -84,7 +86,6 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
       const imgs = q("[data-sr-img]");
       const chips = q("[data-sr-chip]");
       const wipes = q("[data-sr-wipe]");
-      const orbs = q("[data-sr-orb]");
       const rows = q("[data-sr-row]");
       const head = one("[data-sr-head]");
       const h1 = one("[data-sr-h1]");
@@ -94,26 +95,18 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
       const E = 0.17; // opening: the small tile grows into the full panel
       const F = 0.05; // closing: the panel settles away
       const seg = (1 - E - F) / n;
-      const rgba = (hex: string, a: number) => {
-        const h = hex.replace("#", "");
-        return `rgba(${parseInt(h.slice(0, 2), 16)},${parseInt(h.slice(2, 4), 16)},${parseInt(h.slice(4, 6), 16)},${a})`;
-      };
-      const ORB_X = [[0, 70, 25, 85, 40], [0, -60, -20, -75, -35]];
-      const ORB_Y = [[0, 35, 75, 15, 55], [0, -40, -10, -60, -25]];
       void head;
 
       gsap.set(panel, { transformPerspective: 1500, transformOrigin: "50% 70%" });
       gsap.set(groups, { autoAlpha: 0 });
       gsap.set(imgs, { clipPath: "inset(100% 0% 0% 0%)", scale: 1, x: 0, y: 0, xPercent: 0, yPercent: 0, transformOrigin: "50% 50%" });
-      gsap.set(chips, { autoAlpha: 0, y: 40, scale: 0.9 });
+      gsap.set(chips, { autoAlpha: 0, y: 14 });
       gsap.set(fills, { scaleX: 0 });
       gsap.set(wipes, { clipPath: "circle(0% at 78% 55%)" });
-      gsap.set(orbs[0], { "--orb": rgba(areas[0].accent, 0.34) });
-      gsap.set(orbs[1], { "--orb": rgba(areas[0].accent, 0.22) });
       groups.forEach((g) => {
-        gsap.set(g.querySelectorAll("[data-sr-a]"), { y: 40, autoAlpha: 0 });
-        gsap.set(g.querySelectorAll("[data-sr-x]"), { x: -34, autoAlpha: 0 });
-        gsap.set(g.querySelectorAll("[data-sr-t]"), { scale: 0.7, autoAlpha: 0 });
+        gsap.set(g.querySelectorAll("[data-sr-a]"), { y: 14, autoAlpha: 0 });
+        gsap.set(g.querySelectorAll("[data-sr-x]"), { y: 10, autoAlpha: 0 });
+        gsap.set(g.querySelectorAll("[data-sr-t]"), { autoAlpha: 0 });
       });
 
       const tl = gsap.timeline({
@@ -126,6 +119,8 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
           anticipatePin: 1,
           fastScrollEnd: true,
           invalidateOnRefresh: true,
+          onEnter: () => hintSkip(root),
+          onEnterBack: () => hintSkip(root),
         },
       });
       tl.to({}, { duration: 1 }, 0); // fixes total length at 1
@@ -147,30 +142,40 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
         tl.to(panel, { "--sr-ink": areas[i].ink, duration: 0.03, ease: "none" }, s);
         // the next colour ripples out from the picture and floods the panel
         if (i > 0) tl.to(wipes[i - 1], { clipPath: "circle(150% at 78% 55%)", duration: 0.075, ease: "power2.inOut" }, s - 0.012);
-        // two soft lights drift to new corners and take the step's accent colour
-        tl.to(orbs[0], { "--orb": rgba(areas[i].accent, 0.34), xPercent: ORB_X[0][i], yPercent: ORB_Y[0][i], duration: 0.09, ease: "power2.inOut" }, s - 0.01);
-        tl.to(orbs[1], { "--orb": rgba(areas[i].accent, 0.22), xPercent: ORB_X[1][i], yPercent: ORB_Y[1][i], duration: 0.09, ease: "power2.inOut" }, s - 0.01);
         // picture wipes up over the previous one and stays framed on the subject
         tl.to(imgs[i], { clipPath: "inset(0% 0% 0% 0%)", duration: 0.055, ease: "power2.inOut" }, s);
-        tl.to(chips[i], { autoAlpha: 1, y: 0, scale: 1, duration: 0.05, ease: "back.out(1.6)" }, s + 0.03);
+        tl.to(chips[i], { autoAlpha: 1, y: 0, duration: 0.04, ease: "power2.out" }, s + 0.03);
         // text arrives piece by piece; the giant ghost number slides through behind it
         tl.to(g, { autoAlpha: 1, duration: 0.01 }, s);
-        tl.to(a, { y: 0, autoAlpha: 1, stagger: 0.012, duration: 0.05, ease: "power3.out" }, s + 0.012);
-        tl.to(xs, { x: 0, autoAlpha: 1, stagger: 0.01, duration: 0.05, ease: "power3.out" }, s + 0.03);
-        tl.to(ts, { scale: 1, autoAlpha: 1, stagger: 0.008, duration: 0.04, ease: "back.out(2)" }, s + 0.06);
+        tl.to(a, { y: 0, autoAlpha: 1, stagger: 0.006, duration: 0.04, ease: "power2.out" }, s + 0.012);
+        tl.to(xs, { y: 0, autoAlpha: 1, stagger: 0.004, duration: 0.04, ease: "power2.out" }, s + 0.03);
+        tl.to(ts, { autoAlpha: 1, stagger: 0.003, duration: 0.03, ease: "power2.out" }, s + 0.05);
         tl.to(fills[i], { scaleX: 1, duration: seg, ease: "none" }, s);
         if (i < n - 1) {
           const o = s + seg - 0.045;
-          tl.to(xs, { x: 30, autoAlpha: 0, stagger: 0.004, duration: 0.03, ease: "power2.in" }, o);
-          tl.to(a, { y: -30, autoAlpha: 0, stagger: 0.004, duration: 0.035, ease: "power2.in" }, o);
-          tl.to(ts, { scale: 0.7, autoAlpha: 0, duration: 0.03 }, o);
-          tl.to(chips[i], { autoAlpha: 0, y: -30, duration: 0.03 }, o);
+          tl.to(xs, { autoAlpha: 0, duration: 0.025, ease: "none" }, o);
+          tl.to(a, { autoAlpha: 0, duration: 0.025, ease: "none" }, o);
+          tl.to(ts, { autoAlpha: 0, duration: 0.025 }, o);
+          tl.to(chips[i], { autoAlpha: 0, duration: 0.025 }, o);
           tl.to(g, { autoAlpha: 0, duration: 0.005 }, s + seg - 0.006);
         }
       });
 
       // closing: the panel eases back into a rounded card before the page carries on
       tl.to(panel, { scale: 0.94, clipPath: "inset(3% 5% 3% 5% round 3rem)", ease: "power2.in", duration: F }, 1 - F);
+
+      // safety net: on short windows, scale a step's content down just enough that nothing is cut off at the bottom
+      const fit = () => {
+        q("[data-sr-fit]").forEach((el) => {
+          el.style.transform = "";
+          const box = el.parentElement as HTMLElement;
+          const need = el.offsetHeight;
+          const have = box.clientHeight - 12;
+          if (need > have && need > 0) el.style.transform = `scale(${Math.max(0.6, have / need)})`;
+        });
+      };
+      fit();
+      ScrollTrigger.addEventListener("refreshInit", fit);
 
       // clicking a tab scrolls to that step (the timeline is scroll-driven, so we aim at its progress)
       goTo.current = (i: number) => {
@@ -190,6 +195,7 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
         last = k;
         tabs.forEach((el, j) => el.setAttribute("data-on", j === k ? "1" : "0"));
       });
+      return () => ScrollTrigger.removeEventListener("refreshInit", fit);
     });
     }, 220);
     return () => {
@@ -205,6 +211,7 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
       <section ref={sec} data-nolift className="relative bg-white">
         {/* desktop: pinned expanding panel */}
         <div className="relative hidden h-screen items-center justify-center overflow-hidden px-3 md:flex">
+          <SkipBars target={sec} align="end" />
           {/* giant outlined words that slide past behind the small tile */}
           <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-[6vh] z-0 flex flex-col gap-3 overflow-hidden">
             <div data-sr-row className="whitespace-nowrap font-display text-[clamp(6rem,15vw,14rem)] leading-[0.9] text-transparent [-webkit-text-stroke:2px_rgba(21,128,61,0.2)]">AI &amp; GenAI · Enterprise · Cloud · DevOps · Transformation · AI &amp; GenAI · Enterprise</div>
@@ -222,8 +229,6 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
             {areas.slice(1).map((a) => (
               <div key={a.name} data-sr-wipe aria-hidden className="absolute inset-0" style={{ background: a.bg }} />
             ))}
-            <div data-sr-orb aria-hidden className="pointer-events-none absolute -left-[10%] -top-[28%] h-[34rem] w-[34rem] rounded-full" style={{ background: "radial-gradient(circle, var(--orb), transparent 66%)" }} />
-            <div data-sr-orb aria-hidden className="pointer-events-none absolute -bottom-[34%] left-[34%] h-[30rem] w-[30rem] rounded-full" style={{ background: "radial-gradient(circle, var(--orb), transparent 66%)" }} />
             {/* right: pictures wipe over each other */}
             <div className="absolute inset-y-0 right-0 w-[40%] overflow-hidden">
               {areas.map((a) => (
@@ -243,7 +248,7 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
             {/* step tabs with progress lines */}
             <ol className="absolute left-0 top-0 z-30 flex w-[60%] gap-3 px-8 pt-7 lg:px-12">
               {areas.map((a, i) => (
-                <li key={a.name} data-sr-i data-on="0" className="group min-w-0 flex-1 opacity-50 transition-opacity duration-500 hover:opacity-90 data-[on='1']:opacity-100" style={{ ["--acc" as string]: AREA_PAL[i][0], ["--acc2" as string]: AREA_PAL[i][1] }}>
+                <li key={a.name} data-sr-i data-on="0" className="group min-w-0 flex-1 opacity-65 transition-opacity duration-300 hover:opacity-90 data-[on='1']:opacity-100" style={{ ["--acc" as string]: AREA_PAL[i][0], ["--acc2" as string]: AREA_PAL[i][1] }}>
                   <button type="button" onClick={() => goTo.current(i)} aria-label={`Go to ${a.name}`} className="block w-full cursor-pointer pointer-events-auto text-left">
                     <span className="flex min-w-0 items-center gap-2">
                       <span className="sr-tabico relative grid h-8 w-8 shrink-0 place-items-center rounded-xl">
@@ -267,25 +272,22 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
             <div className="absolute bottom-0 left-0 top-[5.4rem] w-[60%]">
               {areas.map((a, gi) => (
                 <div key={a.name} data-sr-g className="sr-g absolute inset-0 flex flex-col px-8 pt-1 lg:px-12" style={{ color: a.ink }}>
-                  {/* oversized ghost number behind the content */}
-                  <span data-sr-a aria-hidden className="pointer-events-none absolute right-6 top-6 select-none font-display text-[clamp(8rem,15vw,13rem)] font-bold leading-none text-transparent lg:right-10" style={{ WebkitTextStroke: `2px ${hexA(a.accent, 0.22)}` }}>0{gi + 1}</span>
-
-                  <div className="my-auto">
-                  <div data-sr-a className="relative flex items-center gap-3">
-                    <span className="sr-ico sr-hero relative grid h-[3.1rem] w-[3.1rem] place-items-center rounded-2xl text-white" style={{ ["--acc" as string]: AREA_PAL[gi][0], ["--acc2" as string]: AREA_PAL[gi][1] }}>
-                      <span aria-hidden className="sr-orbit absolute -inset-[7px] rounded-[1.2rem]"><span className="absolute left-1/2 top-0 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: AREA_PAL[gi][1], boxShadow: `0 0 10px ${AREA_PAL[gi][1]}` }} /></span>
-                      <svg viewBox="0 0 24 24" className="sr-herosvg relative h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={AREA_HERO_ICONS[gi]} /></svg>
+                  <div data-sr-fit className="my-auto origin-left">
+                  <div data-sr-a className="relative flex items-center gap-4">
+                    <span className="sr-ico relative grid h-[3.1rem] w-[3.1rem] shrink-0 place-items-center rounded-2xl text-white" style={{ ["--acc" as string]: AREA_PAL[gi][0], ["--acc2" as string]: AREA_PAL[gi][1] }}>
+                      <svg viewBox="0 0 24 24" className="relative h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={AREA_HERO_ICONS[gi]} /></svg>
                     </span>
-                    <span className="rounded-full px-3 py-1 font-mono text-[0.66rem] font-bold uppercase tracking-[0.25em]" style={{ background: hexA(AREA_PAL[gi][0], 0.14), color: a.ink === "#ecfdf5" ? "#fde68a" : AREA_PAL[gi][0] }}>{a.items.length} services</span>
+                    <div>
+                      <span className="inline-block rounded-full px-3 py-0.5 font-mono text-[0.66rem] font-bold uppercase tracking-[0.2em]" style={{ background: hexA(a.accent, 0.16), color: a.accent }}>{a.items.length} services</span>
+                      <h3 className="sr-title relative mt-1 font-display text-[clamp(1.7rem,min(3.6vw,5.6vh),3.2rem)] leading-[1]">{a.name}</h3>
+                    </div>
                   </div>
-                  <h3 data-sr-a className="sr-title relative mt-[clamp(0.6rem,1.9vh,1.1rem)] font-display text-[clamp(1.7rem,min(3.9vw,6.2vh),3.6rem)] leading-[0.98]">{a.name}</h3>
-                  <span data-sr-a aria-hidden className="sr-rule relative mt-[clamp(0.5rem,1.6vh,1rem)] block h-[3px] w-16 rounded-full [@media(max-height:680px)]:hidden" style={{ background: `linear-gradient(90deg, ${a.accent}, transparent)` }} />
-                  <p data-sr-a className="sr-blurb relative mt-[clamp(0.5rem,1.6vh,1rem)] max-w-md text-[clamp(0.82rem,1.95vh,0.95rem)] leading-snug opacity-80">{a.blurb}</p>
+                  <p data-sr-a className="sr-blurb relative mt-[clamp(0.5rem,1.6vh,1rem)] max-w-xl text-[clamp(0.84rem,1.95vh,0.98rem)] leading-snug opacity-90">{a.blurb}</p>
 
                   {/* the services: tidy rows with a check disc in the area's accent */}
-                  <ul className="sr-list relative mt-[clamp(0.75rem,2.6vh,1.4rem)] grid max-w-2xl grid-cols-1 gap-[clamp(0.3rem,1vh,0.5rem)] xl:grid-cols-2">
+                  <ul className="sr-list relative mt-[clamp(0.7rem,2.2vh,1.2rem)] grid max-w-2xl grid-cols-1 gap-[clamp(0.25rem,0.8vh,0.45rem)] min-[1100px]:grid-cols-2">
                     {a.items.map((s) => (
-                      <li key={s} data-sr-x className="sr-li flex items-center gap-2.5 rounded-xl px-2.5 py-[clamp(0.2rem,0.85vh,0.4rem)] text-[clamp(0.76rem,1.8vh,0.84rem)] font-medium leading-snug" style={{ background: hexA(a.ink, 0.05), boxShadow: `inset 0 0 0 1px ${hexA(a.ink, 0.08)}` }}>
+                      <li key={s} data-sr-x className="sr-li flex items-center gap-2.5 rounded-xl px-2.5 py-[clamp(0.2rem,0.85vh,0.4rem)] text-[clamp(0.78rem,1.85vh,0.88rem)] font-semibold leading-snug" style={{ background: "rgba(255,255,255,0.72)", boxShadow: `inset 0 0 0 1px ${hexA(a.accent, 0.28)}` }}>
                         <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full text-white" style={{ background: a.accent }}>
                           <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 13l4 4L19 7" /></svg>
                         </span>
@@ -295,13 +297,13 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
                   </ul>
 
                   {/* tools and technologies, each with its mark */}
-                  <p data-sr-a className="sr-toolslabel relative mt-[clamp(0.7rem,2.2vh,1.3rem)] font-mono text-[0.6rem] font-bold uppercase tracking-[0.3em] opacity-55">Tools &amp; technologies</p>
+                  <p data-sr-a className="sr-toolslabel relative mt-[clamp(0.6rem,1.8vh,1.1rem)] font-mono text-[0.62rem] font-bold uppercase tracking-[0.28em] opacity-70">Tools &amp; technologies</p>
                   <div className="relative mt-[clamp(0.3rem,1vh,0.5rem)] flex flex-wrap gap-[clamp(0.3rem,1vh,0.5rem)]">
                     {a.tags.map((t) => (
                       <TechChip key={t} name={t} data-sr-t="" />
                     ))}
                   </div>
-                  <Link data-sr-a href={contactHref({ service: AREA_SERVICE[a.name], message: `I'd like to discuss your ${a.name} services.` })} className="btn btn-solid relative mt-[clamp(0.8rem,2.8vh,1.6rem)] w-fit [@media(max-height:680px)]:!py-2.5">Discuss this →</Link>
+                  <Link data-sr-a href={contactHref({ service: AREA_SERVICE[a.name], message: `I'd like to discuss your ${a.name} services.` })} className="btn btn-solid relative mt-[clamp(0.7rem,2.2vh,1.3rem)] w-fit [@media(max-height:680px)]:!py-2.5">Discuss this →</Link>
                   </div>
                 </div>
               ))}
@@ -900,6 +902,8 @@ export function ClientReel({ clients }: { clients: Client[] }) {
           anticipatePin: 1,
           fastScrollEnd: true,
           invalidateOnRefresh: true,
+          onEnter: () => hintSkip(root),
+          onEnterBack: () => hintSkip(root),
           onUpdate: (self) => {
             if (bar) bar.style.transform = `scaleX(${self.progress.toFixed(3)})`;
             paint();
@@ -925,6 +929,7 @@ export function ClientReel({ clients }: { clients: Client[] }) {
       {/* pinned below: React hides this wrapper when the page is kept in the background; GSAP's pin-spacer stays inside it */}
       <section ref={sec} data-nolift className="relative overflow-hidden bg-[#e3f8ec]">
         {/* desktop: pinned reel */}
+        <SkipBars target={sec} topClass="min-[768px]:pl-[46%]" />
         <div className="hidden h-screen flex-col justify-center md:flex">
           <div className="mx-auto mb-8 flex w-full max-w-7xl items-end justify-between gap-6 px-6 pt-20">
             <div>
