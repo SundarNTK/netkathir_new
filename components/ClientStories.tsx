@@ -45,10 +45,10 @@ function Row({ s, i }: { s: Story; i: number }) {
   }, []);
 
   return (
-    <div ref={ref} data-seen={seen ? "1" : "0"} className="cs-row grid grid-cols-[3.5rem_minmax(0,1fr)] items-center gap-x-4 md:grid-cols-[minmax(0,1fr)_5.5rem_minmax(0,1fr)] md:gap-x-6">
+    <div ref={ref} data-seen={seen ? "1" : "0"} className="cs-row grid grid-cols-[5rem_minmax(0,1fr)] items-center gap-x-4 md:grid-cols-[minmax(0,1fr)_9rem_minmax(0,1fr)] md:gap-x-6">
       {/* the result, shown large on the open side of the spine (inside the card on phones) */}
       <div className={`cs-metric hidden md:block ${left ? "cs-from-l text-right md:order-1" : "cs-from-r text-left md:order-3"}`}>
-        <p className="font-display text-[clamp(3.4rem,6.4vw,5.6rem)] leading-[0.95] tracking-tight text-[#15803d]">
+        <p className="font-display text-[clamp(1.8rem,3vw,2.4rem)] leading-[0.95] tracking-tight text-[#15803d]">
           <Metric value={s.metric.value} />
         </p>
         <span aria-hidden className={`cs-bar mt-3 block h-[3px] w-16 rounded bg-gradient-to-r from-[#22c55e] to-[#fde047] ${left ? "ml-auto origin-right" : "origin-left"}`} />
@@ -57,10 +57,10 @@ function Row({ s, i }: { s: Story; i: number }) {
 
       {/* the node on the spine: the client's logo */}
       <div className="relative z-10 flex justify-center md:order-2">
-        <span className="cs-node relative block h-14 w-14 overflow-hidden rounded-full bg-white shadow-[0_10px_26px_-10px_rgba(10,36,23,0.55)] ring-4 ring-[#e7f5ec] md:h-[4.5rem] md:w-[4.5rem]">
+        <span className="cs-node relative block h-[5rem] w-[5rem] overflow-hidden rounded-full bg-white shadow-[0_10px_26px_-10px_rgba(10,36,23,0.55)] ring-4 ring-[#e7f5ec] md:h-[8rem] md:w-[8rem]">
           {s.logo ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={s.logo} alt={s.org} loading="lazy" className="absolute inset-0 m-auto max-h-full max-w-full object-contain p-2.5" />
+            <img src={s.logo} alt={s.org} loading="lazy" className="absolute inset-0 m-auto max-h-full max-w-full object-contain p-3.5" />
           ) : (
             <span className="absolute inset-0 grid place-items-center font-display text-lg font-bold text-[#14532d]">{s.org[0]}</span>
           )}
@@ -129,7 +129,7 @@ export default function ClientStories({ stories }: { stories: Story[] }) {
     <div>
       <div ref={wrap} className="relative">
         {/* the spine: a faint track with a green fill that follows the scroll */}
-        <span aria-hidden className="absolute bottom-6 top-6 left-7 w-[3px] -translate-x-1/2 rounded bg-[#14532d]/10 md:left-1/2">
+        <span aria-hidden className="absolute bottom-6 top-6 left-10 w-[3px] -translate-x-1/2 rounded bg-[#14532d]/10 md:left-1/2">
           <span className="cs-spine absolute inset-x-0 top-0 block origin-top rounded bg-gradient-to-b from-[#22c55e] to-[#15803d]" />
         </span>
         <div className="relative flex flex-col gap-10 md:gap-14">

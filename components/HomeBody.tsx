@@ -110,7 +110,7 @@ export default function HomeBody() {
       <section className="py-10 md:py-12">
         <div className="mx-auto max-w-7xl px-6">
           <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#14532d]/10 bg-white px-4 py-1.5 text-sm font-semibold text-[#15803d] shadow-sm"><span className="h-1.5 w-1.5 rounded-full bg-[#eab308]" />Client stories</p>
-          <h2 data-split className="mb-8 max-w-4xl font-display text-[clamp(2.2rem,5vw,4.2rem)] leading-[1.02]">Built for them, proven in production</h2>
+          <h2 data-split className="mb-8 font-display text-[clamp(1.9rem,4.4vw,3.8rem)] leading-[1.05]">Built for them, proven in production</h2>
           <ClientStories
             stories={TESTIMONIALS.map((t) => {
               const c = CLIENTS.find((x) => x.name === t.client);
