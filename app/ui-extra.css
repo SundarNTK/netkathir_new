@@ -2048,8 +2048,8 @@ html.nk-navigating::after { content: ""; position: fixed; left: 0; top: 0; z-ind
 
 /* skip buttons: highlighted for a few seconds when a pinned section starts to scroll, then they settle back */
 @keyframes skip-hint { 0% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.45); } 100% { box-shadow: 0 0 0 9px rgba(22, 163, 74, 0); } }
-[data-skip][data-hint="1"] button { border-color: #16a34a; color: #15803d; background: rgba(22, 163, 74, 0.1); opacity: 1; animation: skip-hint 1.3s ease-out 3; }
-[data-skip][data-dark][data-hint="1"] button { border-color: #86efac; color: #bbf7d0; background: rgba(134, 239, 172, 0.14); }
+[data-skip][data-hint="1"] button { border-color: #16a34a; background: #fff; animation: skip-hint 1.3s ease-out 3; }
+[data-skip][data-dark][data-hint="1"] button { border-color: #86efac; }
 @media (prefers-reduced-motion: reduce) { [data-skip][data-hint="1"] button { animation: none; } }
 
 /* hover cards keep inside the picture (--sx / --sy set by script); on phones they are bigger, more readable and narrower than the picture */
@@ -2062,7 +2062,7 @@ html.nk-navigating::after { content: ""; position: fixed; left: 0; top: 0; z-ind
 }
 
 /* ===== calm pass: content is for reading, so decorative loops stop. Only real motion stays (logo marquee, spinners, the live status dot). ===== */
-:where(main) :is(*, *::before, *::after):not(.marquee-track, .marquee-track *, [class*="spin"], [class*="spin"] *, .cb-live, [data-keep-anim], [data-keep-anim] *) {
+:where(main) :is(*, *::before, *::after):not(.marquee-track, .marquee-track *, [class*="spin"], [class*="spin"] *, .cb-live, [data-keep-anim], [data-keep-anim] *, [class*="pa-"], [class*="pa-"] *, [class*="ps-"], [class*="ps-"] *, [class*="pc-"], [class*="pc-"] *, [class*="gb-"], [class*="gb-"] *, [class*="lgx-"], [class*="lgx-"] *, [class*="eco-"], [class*="eco-"] *, [class*="nf-"], [class*="nf-"] *, [class*="wm-"], [class*="wm-"] *, [class*="map-"], [class*="map-"] *) {
   animation-iteration-count: 1 !important;
 }
 .sr-hero, .sr-herosvg, .sr-orbit, [data-sr-i][data-on="1"] .sr-tabring, [data-sr-i][data-on="1"] .sr-tabsvg { animation: none !important; }
@@ -2112,3 +2112,51 @@ html.nk-navigating::after { content: ""; position: fixed; left: 0; top: 0; z-ind
   .eco-hs[data-side="left"] .eco-tip::after { right: -10px; top: calc(50% - 9px - var(--sy, 0px)); }
   .eco-hs[data-side="right"] .eco-tip::after { left: -10px; top: calc(50% - 9px - var(--sy, 0px)); }
 }
+
+/* services card deck on phones: same loop as on desktop, but the stacked cards stay solid (no ghost text showing through) and step by small, width-safe offsets */
+@keyframes pa-deck-m {
+  0%, 14% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; z-index: 5; }
+  19% { transform: translate3d(12%, 3%, 0) scale(1.01) rotate(3deg); opacity: 0; z-index: 6; }
+  19.01% { transform: translate3d(1.6rem, -1.2rem, 0) scale(0.84); opacity: 0; z-index: 1; }
+  22%, 34% { transform: translate3d(1.6rem, -1.2rem, 0) scale(0.84); opacity: 1; z-index: 1; }
+  40%, 54% { transform: translate3d(1.2rem, -0.9rem, 0) scale(0.88); opacity: 1; z-index: 2; }
+  60%, 74% { transform: translate3d(0.8rem, -0.6rem, 0) scale(0.92); opacity: 1; z-index: 3; }
+  80%, 94% { transform: translate3d(0.4rem, -0.3rem, 0) scale(0.96); opacity: 1; z-index: 4; }
+  100% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; z-index: 5; }
+}
+@media (max-width: 639px) {
+  .pa-deck { animation-name: pa-deck-m; }
+}
+
+/* Home products: stacked cards (see HomeProducts). The card underneath settles back as the next slides over it. */
+.hp-face { transform-origin: 50% 0; transition: box-shadow 0.35s ease; }
+.hp-cta { background: linear-gradient(110deg, var(--ac), color-mix(in srgb, var(--ac) 70%, #000)); box-shadow: 0 16px 28px -16px var(--ac); transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s; }
+.hp-go { color: var(--ac); }
+.hp-face:hover .hp-cta { transform: translateY(-2px); box-shadow: 0 20px 32px -14px var(--ac); }
+@supports (animation-timeline: view()) {
+  .hp-stack { timeline-scope: --hp1, --hp2; }
+  .hp-s1 { view-timeline: --hp1 block; }
+  .hp-s2 { view-timeline: --hp2 block; }
+  @keyframes hp-back { to { transform: scale(0.94); } }
+  .hp-s0 .hp-face, .hp-s1 .hp-face { animation: hp-back linear both; animation-range: entry 10% entry 100%; }
+  .hp-s0 .hp-face { animation-timeline: --hp1; }
+  .hp-s1 .hp-face { animation-timeline: --hp2; }
+}
+@media (max-width: 767px) { .hp-s0, .hp-s1, .hp-s2 { position: static; } .hp-s0 .hp-face, .hp-s1 .hp-face { animation: none; } }
+
+/* client stories: timeline */
+.cs-spine { height: 100%; transform: scaleY(var(--p, 0)); }
+.cs-row .cs-card, .cs-row .cs-metric, .cs-row .cs-node { opacity: 0; transition: opacity 0.7s ease, transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.5s; }
+.cs-row .cs-from-l { transform: translateX(-44px); }
+.cs-row .cs-from-r { transform: translateX(44px); }
+.cs-row .cs-node { transform: scale(0.4); transition-delay: 0.05s; }
+.cs-row .cs-metric { transition-delay: 0.18s; }
+.cs-row .cs-card { transition-delay: 0.1s; }
+.cs-row[data-seen="1"] .cs-card, .cs-row[data-seen="1"] .cs-metric, .cs-row[data-seen="1"] .cs-node { opacity: 1; transform: none; }
+.cs-row[data-seen="1"] .cs-card:hover { transform: translateY(-4px); transition-delay: 0s; }
+@media (max-width: 767px) { .cs-row .cs-from-l, .cs-row .cs-from-r { transform: translateY(28px); } }
+@media (prefers-reduced-motion: reduce) { .cs-row .cs-card, .cs-row .cs-metric, .cs-row .cs-node { opacity: 1; transform: none; transition: none; } .cs-spine { transform: none; } }
+.cs-fig-in { transform: translateY(105%); transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.3s; }
+.cs-bar { transform: scaleX(0); transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 0.9s; }
+.cs-row[data-seen="1"] .cs-fig-in, .cs-row[data-seen="1"] .cs-bar { transform: none; }
+@media (prefers-reduced-motion: reduce) { .cs-fig-in, .cs-bar { transform: none; transition: none; } }

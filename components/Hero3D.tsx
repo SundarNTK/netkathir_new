@@ -203,11 +203,13 @@ function useMouse() {
 
 /* ------------------------------ canvas textures ------------------------------ */
 
-function canvasTex(w: number, h: number, draw: (c: CanvasRenderingContext2D) => void) {
+function canvasTex(w: number, h: number, draw: (c: CanvasRenderingContext2D) => void, sc = 1) {
   const cv = document.createElement("canvas");
-  cv.width = w;
-  cv.height = h;
-  draw(cv.getContext("2d")!);
+  cv.width = w * sc; // drawn in w × h units, stored at sc× the pixels so close-up textures stay crisp
+  cv.height = h * sc;
+  const ctx = cv.getContext("2d")!;
+  ctx.scale(sc, sc);
+  draw(ctx);
   const t = new THREE.CanvasTexture(cv);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;
@@ -813,7 +815,7 @@ function drawEnvelopeFace(c: CanvasRenderingContext2D, emblem: HTMLImageElement 
 }
 
 function envelopeTexture() {
-  return canvasTex(1024, 640, (c) => drawEnvelopeFace(c, null));
+  return canvasTex(1024, 640, (c) => drawEnvelopeFace(c, null), 2);
 }
 
 /** the wax seal face: green wax with the Netkathir emblem pressed into it */
@@ -871,7 +873,7 @@ function contactLetterTexture() {
     c.fillStyle = "#8a6414";
     c.font = "italic 600 36px Georgia, serif";
     c.fillText("— Team Netkathir", 60, 490);
-  });
+  }, 2);
 }
 
 // WhatsApp mark (phone in a speech bubble) and a phone handset, on a 24x24 grid
@@ -926,7 +928,7 @@ function badgeTexture(glyph: string, label: string, a: string, b: string) {
     c.fillStyle = "#0f3d22";
     c.font = "700 30px Arial";
     c.fillText(label, 128, 274);
-  });
+  }, 2);
 }
 
 const BADGES = [
@@ -989,7 +991,7 @@ function chipCard(lines: [string, string], accent: string, icon: string, tail: "
       c.font = "600 32px Arial, 'Segoe UI Emoji'";
       c.fillText(lines[1], x, 142);
     }
-  });
+  }, 2);
 }
 const TRAIL = 46;
 const sstep = (a: number, b: number, x: number) => {
@@ -1036,7 +1038,7 @@ export function ContactScene({ palette, mobile = false }: { palette: RobotPalett
   const halo = useRef<THREE.Mesh>(null!);
   const mouse = useMouse();
   const envTex = useMemo(() => envelopeTexture(), []);
-  const sealTex = useMemo(() => canvasTex(256, 256, (c) => drawSeal(c, null)), []);
+  const sealTex = useMemo(() => canvasTex(256, 256, (c) => drawSeal(c, null), 2), []);
   useEffect(() => {
     const emblem = new Image();
     emblem.onload = () => {

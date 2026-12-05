@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { areaSlug } from "@/lib/areaSlug";
 
 const ACCENTS = ["#16a34a", "#f59e0b", "#0ea5e9", "#8b5cf6"];
 
@@ -18,7 +19,7 @@ export default function Capabilities({ groups }: { groups: Group[] }) {
       {groups.map((g, i) => (
         <Link
           key={g.name}
-          href="/services"
+          href={`/services#${areaSlug(g.name)}`}
           className="xp-item group"
           data-on={on === i ? "1" : "0"}
           style={{ ["--c" as string]: ACCENTS[i % ACCENTS.length] }}

@@ -677,3 +677,13 @@ html.nk-first .pt-spin-rev { animation: pt-spin 9s linear infinite reverse; }
 @keyframes pg-in { from { opacity: 0; transform: translate3d(0, 22px, 0); } to { opacity: 1; transform: none; } }
 .pg-in { animation: pg-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: var(--d, 0s); }
 @media (prefers-reduced-motion: reduce) { .pg-in { animation: none; } }
+
+/* world map on phones: a small map cannot hold eight name tags, so only the lit country shows its name (the route line above says the same) */
+@media (max-width: 639px) {
+  .map-hit { width: 1.9rem; height: 1.9rem; }
+  .map-hit:not(.is-on) .map-name { display: none; }
+  .map-hit .map-name { --ox: 0rem !important; font-size: 0.68rem; padding: 0.2rem 0.55rem; }
+  .map-dot { width: 0.6rem; height: 0.6rem; border-width: 1.5px; }
+  .map-hit.is-hq .map-dot { width: 0.78rem; height: 0.78rem; }
+  .map-hit.is-on .map-name { transform: translate(-50%, calc(-50% + var(--oy))) scale(1); }
+}

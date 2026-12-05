@@ -287,18 +287,18 @@ export function CommitStrip({ from, to, note }: { from: string; to: string; note
       {/* phones: the same stations as a grid that fills in */}
       <div className="grid grid-cols-2 gap-2.5 sm:hidden">
         {SECTORS.map((s, i) => (
-          <div key={s.k} className="ps-t pr-card flex items-center gap-2.5 rounded-2xl bg-white p-2.5" style={{ ...win(hit(i), hit(i) + 0.1), ["--tc" as string]: s.c }}>
-            <span className="ps-node relative grid h-9 w-9 shrink-0 place-items-center rounded-xl">
+          <div key={s.k} className="ps-t pr-card flex min-w-0 items-center gap-2 rounded-2xl bg-white p-2" style={{ ...win(hit(i), hit(i) + 0.1), ["--tc" as string]: s.c }}>
+            <span className="ps-node relative grid h-8 w-8 shrink-0 place-items-center rounded-xl">
               <span aria-hidden className="ps-node-fill absolute inset-0 rounded-xl" />
               <svg viewBox="0 0 24 24" className="relative h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={s.d} /></svg>
             </span>
-            <span className="text-[0.82rem] font-bold leading-tight text-[#0a2417]">{s.k}</span>
+            <span className="min-w-0 flex-1 break-words text-[clamp(0.68rem,3.1vw,0.82rem)] font-bold leading-tight text-[#0a2417] [overflow-wrap:anywhere]">{s.k}</span>
           </div>
         ))}
       </div>
 
       {/* the counter */}
-      <div className="mt-3 flex items-baseline justify-center gap-3 sm:mt-1">
+      <div className="mt-6 flex items-baseline justify-center gap-3 sm:mt-1">
         <span className="font-display text-[clamp(2.2rem,4.4vw,3.4rem)] font-semibold leading-none text-[#0a2417]">
           <span ref={count}>0</span>
           <span className="text-[#16a34a]">+</span>

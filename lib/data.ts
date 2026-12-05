@@ -253,16 +253,28 @@ export const CLIENTS: Client[] = [
 export const TESTIMONIALS = [
   {
     org: "Buvna · APPGM",
+    client: "APPGM",
+    title: "A programme portal, delivered end to end",
+    place: "Malaysia",
+    metric: { value: "End to end", label: "from first workshop to live portal" },
     text: "A web-based project management app for Malaysia's social-impact programmes, delivered end to end.",
     who: "Buvna, APPGM",
   },
   {
     org: "HEB",
+    client: "HEB",
+    title: "Bookings that held up under load",
+    place: "Singapore",
+    metric: { value: "1,000+", label: "concurrent bookings handled without a hitch" },
     text: "A firewalking booking system that handled 1,000+ concurrent bookings without a hitch.",
     who: "Tirupura Sundaram Shanmugam, HEB",
   },
   {
     org: "WhyScience",
+    client: "WhyScience",
+    title: "A learning platform for curious minds",
+    place: "Worldwide",
+    metric: { value: "Global", label: "online platform for curious learners" },
     text: "An online education platform built to inspire curious learners worldwide.",
     who: "Yvonne Kielhorn, Ph.D., WhyScience",
   },

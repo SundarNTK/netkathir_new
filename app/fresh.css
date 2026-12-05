@@ -1152,3 +1152,13 @@ body:has(.nk-chat :is(button, [role="dialog"]):hover) .cursor-ring {
 @media (max-width: 1023px) {
   .xp-body { margin-top: 0.5rem; padding-top: 0.5rem; }
 }
+
+/* value rows on phones: the number, the text and the arrow all fit inside the row (the text column may shrink) */
+@media (max-width: 767px) {
+  .vr-row { grid-template-columns: 1.6rem minmax(0, 1fr) auto; gap: 0.7rem; padding: 1.4rem 0.25rem; }
+  .vr-no { font-size: 0.72rem; letter-spacing: 0.12em; }
+  .vr-word { font-size: clamp(1.7rem, 8.6vw, 2.4rem); overflow-wrap: anywhere; }
+  .vr-desc { margin-top: 0.4rem; font-size: 0.92rem; }
+  .vr-mark { width: 2.4rem; height: 2.4rem; }
+  .vr-mark svg { width: 1.05rem; height: 1.05rem; }
+}

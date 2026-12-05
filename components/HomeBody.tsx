@@ -3,6 +3,7 @@ import Capabilities from "@/components/Capabilities";
 import Live from "@/components/Live";
 import { FlightJourney } from "@/components/Flight";
 import HomeProducts from "@/components/HomeProducts";
+import ClientStories from "@/components/ClientStories";
 import { CLIENTS, IMAGES, SERVICE_GROUPS, TESTIMONIALS, cardImg } from "@/lib/data";
 
 
@@ -108,20 +109,14 @@ export default function HomeBody() {
       {/* ───────────── TESTIMONIALS ───────────── */}
       <section className="py-10 md:py-12">
         <div className="mx-auto max-w-7xl px-6">
-          <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#14532d]/10 bg-white px-4 py-1.5 text-sm font-semibold text-[#15803d] shadow-sm"><span className="h-1.5 w-1.5 rounded-full bg-[#eab308]" />Testimonials</p>
-          <h2 data-split className="mb-8 font-display text-[clamp(2.2rem,5vw,4.5rem)] leading-[1.02]">Trusted by teams worldwide</h2>
-          <div data-stagger className="grid gap-5 md:grid-cols-3">
-            {TESTIMONIALS.map((t, i) => (
-              <figure key={t.org} className={`relative flex min-h-[19rem] flex-col justify-between overflow-hidden rounded-[1.75rem] border p-8 ${i === 1 ? "border-transparent bg-gradient-to-br from-[#14532d] via-[#166534] to-[#15803d] text-white shadow-[0_34px_70px_-30px_rgba(20,83,45,0.8)]" : "border-[#14532d]/10 bg-white shadow-[0_24px_60px_-34px_rgba(20,83,45,0.4)]"}`}>
-                <svg viewBox="0 0 48 48" className={`h-10 w-10 ${i === 1 ? "text-[#fde68a]" : "text-[#22a559]"}`} fill="currentColor" aria-hidden><path d="M10 28c0-8 4-14 12-16l1.5 3C19 17 17 20 17 23h6v13H10V28zm18 0c0-8 4-14 12-16l1.5 3C37 17 35 20 35 23h6v13H28V28z" /></svg>
-                <blockquote className={`mt-5 text-[1.12rem] font-medium leading-relaxed ${i === 1 ? "text-white" : "text-ink"}`}>{t.text}</blockquote>
-                <figcaption className="mt-8 flex items-center gap-3">
-                  <span className={`grid h-10 w-10 place-items-center rounded-full font-display text-sm font-bold ${i === 1 ? "bg-[#fde68a] text-[#14532d]" : "bg-[#e7f5ec] text-[#14532d]"}`}>{t.who.trim().charAt(0)}</span>
-                  <span className={`text-sm font-medium ${i === 1 ? "text-white/85" : "text-muted"}`}>{t.who}</span>
-                </figcaption>
-              </figure>
-            ))}
-          </div>
+          <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#14532d]/10 bg-white px-4 py-1.5 text-sm font-semibold text-[#15803d] shadow-sm"><span className="h-1.5 w-1.5 rounded-full bg-[#eab308]" />Client stories</p>
+          <h2 data-split className="mb-8 max-w-4xl font-display text-[clamp(2.2rem,5vw,4.2rem)] leading-[1.02]">Built for them, proven in production</h2>
+          <ClientStories
+            stories={TESTIMONIALS.map((t) => {
+              const c = CLIENTS.find((x) => x.name === t.client);
+              return { org: t.org, title: t.title, place: t.place, metric: t.metric, text: t.text, who: t.who, logo: c?.logo, sector: c?.sector };
+            })}
+          />
         </div>
       </section>
     </>

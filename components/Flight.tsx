@@ -60,7 +60,8 @@ function skipBefore(root: HTMLElement | null) {
 }
 
 const SKIP_CLASS =
-  "inline-flex shrink-0 items-center gap-2 rounded-full border border-[#16a34a]/40 bg-white px-4 py-1.5 font-mono text-[0.7rem] uppercase tracking-[0.25em] text-[#14532d] shadow-[0_6px_16px_-6px_rgba(20,83,45,0.45)] opacity-95 transition hover:border-[#16a34a] hover:text-[#15803d] hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16a34a]";
+  "group inline-flex shrink-0 items-center gap-2 rounded-full border border-[#16a34a]/25 bg-white/85 py-1 pl-3.5 pr-1 font-sans text-[0.72rem] font-semibold tracking-wide text-[#14532d] shadow-[0_8px_20px_-10px_rgba(20,83,45,0.5)] backdrop-blur-md transition hover:border-[#16a34a]/60 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16a34a]";
+const SKIP_ICON = "grid h-6 w-6 place-items-center rounded-full bg-[#16a34a] text-[0.8rem] leading-none text-white transition-transform";
 
 /** Skip down (top) and Skip up (bottom) for any pinned scroll section; both stay fixed to the pinned frame, in view the whole time. */
 export function SkipBars({ target, align = "center", topClass = "" }: { target: React.RefObject<HTMLElement | null>; align?: "center" | "end"; topClass?: string }) {
@@ -69,12 +70,12 @@ export function SkipBars({ target, align = "center", topClass = "" }: { target: 
     <>
       <div data-skip className={`pointer-events-none absolute inset-x-0 top-[5.75rem] z-40 hidden px-6 min-[768px]:flex ${pos} ${topClass}`}>
         <button type="button" onClick={() => skipPast(target.current)} className={`pointer-events-auto ${SKIP_CLASS}`}>
-          Skip down <span aria-hidden>↓</span>
+          Skip section <span aria-hidden className={`${SKIP_ICON} group-hover:translate-y-0.5`}>↓</span>
         </button>
       </div>
       <div data-skip className={`pointer-events-none absolute inset-x-0 bottom-3 z-40 hidden justify-center px-6 min-[768px]:flex`}>
         <button type="button" onClick={() => skipBefore(target.current)} className={`pointer-events-auto ${SKIP_CLASS}`}>
-          <span aria-hidden>↑</span> Skip up
+          Back up <span aria-hidden className={`${SKIP_ICON} group-hover:-translate-y-0.5`}>↑</span>
         </button>
       </div>
     </>
@@ -356,12 +357,12 @@ export function FlightJourney({ kicker, title, stops }: { kicker: string; title:
         <span data-fj-band aria-hidden className="pointer-events-none absolute inset-x-0 top-0 z-[25] hidden h-[8.4rem] [mask-image:linear-gradient(to_bottom,#000_calc(100%-0.8rem),transparent)] min-[768px]:block" style={{ backgroundColor: "#ffffff" }} />
         <div data-skip className="absolute inset-x-0 top-[5.75rem] z-30 mx-auto hidden max-w-7xl justify-center px-6 min-[768px]:flex">
           <button type="button" onClick={() => skipPast(sec.current)} className={SKIP_CLASS}>
-            Skip down <span aria-hidden>↓</span>
+            Skip section <span aria-hidden className={`${SKIP_ICON} group-hover:translate-y-0.5`}>↓</span>
           </button>
         </div>
         <div data-skip className="absolute inset-x-0 bottom-5 z-30 mx-auto hidden max-w-7xl justify-center px-6 min-[768px]:flex">
           <button type="button" onClick={() => skipBefore(sec.current)} className={SKIP_CLASS}>
-            <span aria-hidden>↑</span> Skip up
+            Back up <span aria-hidden className={`${SKIP_ICON} group-hover:-translate-y-0.5`}>↑</span>
           </button>
         </div>
       </section>
@@ -460,12 +461,12 @@ export function FlyAnywhere({ lead, items, mark, caption }: { lead: string; item
         </div>
         <div data-skip data-dark className="absolute inset-x-0 top-[5.75rem] z-30 mx-auto flex max-w-7xl justify-end px-6">
           <button type="button" onClick={skip} className={SKIP_CLASS_DARK}>
-            Skip down <span aria-hidden>↓</span>
+            Skip section <span aria-hidden className={`${SKIP_ICON} group-hover:translate-y-0.5`}>↓</span>
           </button>
         </div>
         <div data-skip data-dark className="absolute inset-x-0 bottom-5 z-30 mx-auto flex max-w-7xl justify-center px-6 md:bottom-6">
           <button type="button" onClick={skipUp} className={SKIP_CLASS_DARK}>
-            <span aria-hidden>↑</span> Skip up
+            Back up <span aria-hidden className={`${SKIP_ICON} group-hover:-translate-y-0.5`}>↑</span>
           </button>
         </div>
       </section>

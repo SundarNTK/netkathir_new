@@ -7,6 +7,7 @@ import { AREA_SERVICE, contactHref } from "@/lib/contactLink";
 import { TECH_ICONS } from "@/lib/techIcons";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SkipBars, hintSkip } from "@/components/Flight";
+import { areaSlug } from "@/lib/areaSlug";
 import type { Client } from "@/lib/data";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -195,7 +196,18 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
         last = k;
         tabs.forEach((el, j) => el.setAttribute("data-on", j === k ? "1" : "0"));
       });
-      return () => ScrollTrigger.removeEventListener("refreshInit", fit);
+      // /services#<discipline>: open straight on that discipline's step (also when the hash changes while already on the page)
+      const toHash = () => {
+        const i = areas.findIndex((x) => areaSlug(x.name) === decodeURIComponent(window.location.hash.slice(1)));
+        if (i >= 0) goTo.current(i);
+      };
+      const hashTimer = window.setTimeout(toHash, 600);
+      window.addEventListener("hashchange", toHash);
+      return () => {
+        window.clearTimeout(hashTimer);
+        window.removeEventListener("hashchange", toHash);
+        ScrollTrigger.removeEventListener("refreshInit", fit);
+      };
     });
     }, 220);
     return () => {
@@ -278,8 +290,8 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
                       <svg viewBox="0 0 24 24" className="relative h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={AREA_HERO_ICONS[gi]} /></svg>
                     </span>
                     <div>
-                      <span className="inline-block rounded-full px-3 py-0.5 font-mono text-[0.66rem] font-bold uppercase tracking-[0.2em]" style={{ background: hexA(a.accent, 0.16), color: a.accent }}>{a.items.length} services</span>
-                      <h3 className="sr-title relative mt-1 font-display text-[clamp(1.7rem,min(3.6vw,5.6vh),3.2rem)] leading-[1]">{a.name}</h3>
+                      <span className="inline-flex items-center rounded-full px-4 py-1.5 font-mono text-[0.7rem] font-bold uppercase leading-none tracking-[0.18em]" style={{ background: hexA(a.accent, 0.16), color: a.accent }}>{a.items.length} services</span>
+                      <h3 className="sr-title relative mt-2.5 font-display text-[clamp(1.7rem,min(3.6vw,5.6vh),3.2rem)] leading-[1]">{a.name}</h3>
                     </div>
                   </div>
                   <p data-sr-a className="sr-blurb relative mt-[clamp(0.5rem,1.6vh,1rem)] max-w-xl text-[clamp(0.84rem,1.95vh,0.98rem)] leading-snug opacity-90">{a.blurb}</p>
@@ -287,7 +299,7 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
                   {/* the services: tidy rows with a check disc in the area's accent */}
                   <ul className="sr-list relative mt-[clamp(0.7rem,2.2vh,1.2rem)] grid max-w-2xl grid-cols-1 gap-[clamp(0.25rem,0.8vh,0.45rem)] min-[1100px]:grid-cols-2">
                     {a.items.map((s) => (
-                      <li key={s} data-sr-x className="sr-li flex items-center gap-2.5 rounded-xl px-2.5 py-[clamp(0.2rem,0.85vh,0.4rem)] text-[clamp(0.78rem,1.85vh,0.88rem)] font-semibold leading-snug" style={{ background: "rgba(255,255,255,0.72)", boxShadow: `inset 0 0 0 1px ${hexA(a.accent, 0.28)}` }}>
+                      <li key={s} data-sr-x className="sr-li flex items-center gap-2.5 rounded-xl px-2.5 py-[clamp(0.2rem,0.85vh,0.4rem)] text-[clamp(0.78rem,1.85vh,0.88rem)] font-medium leading-snug" style={{ background: "rgba(255,255,255,0.72)", boxShadow: `inset 0 0 0 1px ${hexA(a.accent, 0.28)}` }}>
                         <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full text-white" style={{ background: a.accent }}>
                           <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 13l4 4L19 7" /></svg>
                         </span>
@@ -315,7 +327,7 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
         <div className="space-y-5 px-4 py-14 md:hidden">
           <h2 data-split className="font-display text-[clamp(2rem,8vw,3rem)] leading-none text-[#0a2417]">Twenty-seven capabilities. Five disciplines</h2>
           {areas.map((a, i) => (
-            <div key={a.name} data-reveal className="overflow-hidden rounded-3xl border border-[#14532d]/10 shadow-sm" style={{ background: a.bg, color: a.ink }}>
+            <div key={a.name} id={areaSlug(a.name)} data-reveal className="scroll-mt-24 overflow-hidden rounded-3xl border border-[#14532d]/10 shadow-sm" style={{ background: a.bg, color: a.ink }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={a.image} alt="" className="h-40 w-full object-cover object-center" />
               <div className="p-5">

@@ -516,8 +516,8 @@ export default function Scene() {
   const webkit = typeof document !== "undefined" && document.documentElement.classList.contains("nk-webkit");
   // Adaptive resolution: the scene renders at full sharpness, and only if the device can't hold a smooth frame rate does
   // it step the pixel ratio down (and back up again once it recovers), so quality is never traded away on a fast machine.
-  const maxDpr = Math.min(typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1, mobile ? 1.25 : 1.5);
-  const [dpr, setDpr] = useState(maxDpr);
+  const maxDpr = Math.min(typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1, mobile ? 2 : 2);
+  const [dpr, setDpr] = useState(Math.min(maxDpr, 1.75)); // starts sharp; the performance monitor trims it only if frames drop
   return (
     <Canvas
       frameloop={(!warmed && busy) || (active && !asleep && !hidden) ? "always" : "never"}

@@ -105,8 +105,8 @@ export default function ValueRows({ rows }: { rows: { t: string; d: string; kind
             <Art kind={r.kind} />
           </span>
           <span className="vr-mark" aria-hidden>
-            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor">
-              <path d="M12 2.2l2.1 6.2H21l-5.4 3.9 2.1 6.3L12 14.8 6.3 18.6l2.1-6.3L3 8.4h6.9z" />
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M7 17L17 7M9 7h8v8" />
             </svg>
           </span>
         </li>
