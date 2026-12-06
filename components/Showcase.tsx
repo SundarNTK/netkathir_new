@@ -92,6 +92,11 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
       const h1 = one("[data-sr-h1]");
       const h2 = one("[data-sr-h2]");
       const kicker = one("[data-sr-kick]");
+      const ring = one("[data-sr-ring]");
+      const ringIn = one("[data-sr-ringin]");
+      const hero = one("[data-sr-hero]");
+      const heroLabels = q("[data-sr-herolabel]");
+      const imgBox = one("[data-sr-imgbox]");
       const n = groups.length;
       const E = 0.17; // opening: the small tile grows into the full panel
       const F = 0.05; // closing: the panel settles away
@@ -128,15 +133,43 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
 
       // opening: the headline splits apart, the giant outlined words slide, and the tile swings up into the panel
       tl.to(kicker, { autoAlpha: 0, y: -30, duration: E * 0.5, ease: "none" }, 0);
-      tl.to(h1, { xPercent: -32, scale: 1.12, autoAlpha: 0, ease: "power2.in", duration: E * 0.85 }, 0.005);
-      tl.to(h2, { xPercent: 32, scale: 1.12, autoAlpha: 0, ease: "power2.in", duration: E * 0.85 }, 0.005);
+      tl.to(h1, { xPercent: -32, scale: 1.12, autoAlpha: 0, ease: "power2.in", duration: E * 0.5 }, 0.005);
+      tl.to(h2, { xPercent: 32, scale: 1.12, autoAlpha: 0, ease: "power2.in", duration: E * 0.5 }, 0.005);
       tl.fromTo(rows[0], { xPercent: 6 }, { xPercent: -30, ease: "none", duration: E }, 0);
       tl.fromTo(rows[1], { xPercent: -30 }, { xPercent: 6, ease: "none", duration: E }, 0);
       tl.to(rows, { autoAlpha: 0, duration: E * 0.5, ease: "none" }, E * 0.5);
-      tl.fromTo(panel, { clipPath: "inset(36% 30% 8% 30% round 3rem)", scale: 0.9, rotateX: 14 }, { clipPath: "inset(0% 0% 0% 0% round 1.75rem)", scale: 1, rotateX: 0, ease: "power2.inOut", duration: E }, 0);
+      // The ring turns one full circle with the scroll (ending with AI & GenAI at the front). That front card then becomes the first
+      // panel's picture: one element flies from the ring to the exact frame of the picture in the panel, while the panel opens around it.
+      const heroRects = () => {
+        const par = ring.parentElement as HTMLElement;
+        const pr = par.getBoundingClientRect();
+        const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+        const k = 1500 / (1500 - 400); // how much the 3D perspective enlarges the card at the front of the ring
+        const w0 = 17 * rem * k;
+        const h0 = ringIn.offsetHeight * k;
+        const ib = imgBox.getBoundingClientRect();
+        return {
+          from: { x: par.clientWidth / 2 - w0 / 2, y: ring.offsetTop + ring.offsetHeight / 2 - h0 / 2, w: w0, h: h0 },
+          to: { x: ib.left - pr.left, y: ib.top - pr.top, w: ib.width, h: ib.height },
+        };
+      };
+      gsap.set(ring, { autoAlpha: 0, scale: 0.55, y: 40 });
+      gsap.set(ringIn, { rotateY: 0, rotateX: -6 });
+      gsap.set(hero, { autoAlpha: 0 });
+      const T = E * 0.62; // the ring has finished turning, and the hand-over begins
+      tl.to(ring, { autoAlpha: 1, scale: 1, y: 0, ease: "power2.out", duration: E * 0.28 }, 0);
+      tl.to(ringIn, { rotateY: -360, rotateX: 0, ease: "none", duration: T }, 0);
+      tl.set(hero, { autoAlpha: 1, x: () => heroRects().from.x, y: () => heroRects().from.y, width: () => heroRects().from.w, height: () => heroRects().from.h, borderRadius: 22 }, T);
+      tl.to(ring, { autoAlpha: 0, duration: E * 0.1, ease: "none" }, T + E * 0.02);
+      tl.to(hero, { x: () => heroRects().to.x, y: () => heroRects().to.y, width: () => heroRects().to.w, height: () => heroRects().to.h, borderRadius: 0, ease: "power3.inOut", duration: E * 0.35 }, T);
+      tl.to(heroLabels, { autoAlpha: 0, duration: E * 0.15, ease: "none" }, T);
+      tl.to(hero, { autoAlpha: 0, duration: 0.004, ease: "none" }, T + E * 0.37);
+      // the panel opens from the middle while the picture lands in it
+      tl.fromTo(panel, { clipPath: "inset(50% 0% 50% 0% round 1.75rem)", scale: 1, rotateX: 0 }, { clipPath: "inset(0% 0% 0% 0% round 1.75rem)", scale: 1, rotateX: 0, ease: "power3.inOut", duration: E * 0.35 }, T);
 
       groups.forEach((g, i) => {
         const s = E + i * seg;
+        const si = i === 0 ? E * 0.62 : s; // the first step's content arrives as the hand-over starts // the first step's content arrives while the panel is still opening
         const a = g.querySelectorAll("[data-sr-a]");
         const xs = g.querySelectorAll("[data-sr-x]");
         const ts = g.querySelectorAll("[data-sr-t]");
@@ -144,13 +177,13 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
         // the next colour ripples out from the picture and floods the panel
         if (i > 0) tl.to(wipes[i - 1], { clipPath: "circle(150% at 78% 55%)", duration: 0.075, ease: "power2.inOut" }, s - 0.012);
         // picture wipes up over the previous one and stays framed on the subject
-        tl.to(imgs[i], { clipPath: "inset(0% 0% 0% 0%)", duration: 0.055, ease: "power2.inOut" }, s);
-        tl.to(chips[i], { autoAlpha: 1, y: 0, duration: 0.04, ease: "power2.out" }, s + 0.03);
+        tl.to(imgs[i], { clipPath: "inset(0% 0% 0% 0%)", duration: 0.055, ease: "power2.inOut" }, si);
+        tl.to(chips[i], { autoAlpha: 1, y: 0, duration: 0.04, ease: "power2.out" }, si + 0.03);
         // text arrives piece by piece; the giant ghost number slides through behind it
-        tl.to(g, { autoAlpha: 1, duration: 0.01 }, s);
-        tl.to(a, { y: 0, autoAlpha: 1, stagger: 0.006, duration: 0.04, ease: "power2.out" }, s + 0.012);
-        tl.to(xs, { y: 0, autoAlpha: 1, stagger: 0.004, duration: 0.04, ease: "power2.out" }, s + 0.03);
-        tl.to(ts, { autoAlpha: 1, stagger: 0.003, duration: 0.03, ease: "power2.out" }, s + 0.05);
+        tl.to(g, { autoAlpha: 1, duration: 0.01 }, si);
+        tl.to(a, { y: 0, autoAlpha: 1, stagger: 0.006, duration: 0.04, ease: "power2.out" }, si + 0.012);
+        tl.to(xs, { y: 0, autoAlpha: 1, stagger: 0.004, duration: 0.04, ease: "power2.out" }, si + 0.03);
+        tl.to(ts, { autoAlpha: 1, stagger: 0.003, duration: 0.03, ease: "power2.out" }, si + 0.05);
         tl.to(fills[i], { scaleX: 1, duration: seg, ease: "none" }, s);
         if (i < n - 1) {
           const o = s + seg - 0.045;
@@ -236,13 +269,43 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
               <span data-sr-h2 className="block">Five disciplines</span>
             </h2>
           </div>
+          {/* the opening: a ring of the five disciplines turns in 3D as you scroll, then the camera flies through it into the first panel */}
+          <div data-sr-ring aria-hidden className="pointer-events-none absolute inset-x-0 top-[36vh] z-20 flex h-[46vh] items-center justify-center opacity-0" style={{ perspective: "1500px" }}>
+            <div data-sr-ringin className="relative h-[80%] w-[17rem]" style={{ transformStyle: "preserve-3d" }}>
+              {areas.map((a, i) => (
+                <div
+                  key={a.name}
+                  className="absolute inset-0 overflow-hidden rounded-[1.4rem] shadow-[0_30px_60px_-24px_rgba(10,36,23,0.55)] ring-1 ring-white/40"
+                  style={{ transform: `rotateY(${i * (360 / areas.length)}deg) translateZ(400px)`, backfaceVisibility: "hidden", background: a.bg }}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={a.image} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: a.focus ?? "center" }} />
+                  <span className="absolute inset-0" style={{ background: `linear-gradient(to top, ${a.accent}ee 0%, ${a.accent}55 38%, transparent 70%)` }} />
+                  <div className="absolute inset-x-0 bottom-0 p-4 text-white">
+                    <p className="font-mono text-[0.65rem] font-bold tracking-[0.25em] opacity-80">0{i + 1}</p>
+                    <p className="mt-1 font-display text-xl leading-tight">{a.name}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+          {/* the ring's front card becomes the first panel's picture: this one element flies from the ring to that exact frame */}
+          <div data-sr-hero aria-hidden className="pointer-events-none absolute left-0 top-0 z-30 overflow-hidden opacity-0 shadow-[0_30px_60px_-24px_rgba(10,36,23,0.55)]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={areas[0].image} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: areas[0].focus ?? "center" }} />
+            <span data-sr-herolabel className="absolute inset-0" style={{ background: `linear-gradient(to top, ${areas[0].accent}ee 0%, ${areas[0].accent}55 38%, transparent 70%)` }} />
+            <div data-sr-herolabel className="absolute inset-x-0 bottom-0 p-4 text-white">
+              <p className="font-mono text-[0.65rem] font-bold tracking-[0.25em] opacity-80">01</p>
+              <p className="mt-1 font-display text-xl leading-tight">{areas[0].name}</p>
+            </div>
+          </div>
           <div data-sr-panel className="relative mt-16 h-[calc(100vh-7rem)] w-full max-w-[84rem] overflow-hidden" style={{ backgroundColor: areas[0].bg, clipPath: "inset(36% 30% 8% 30% round 3rem)", ["--sr-ink" as string]: areas[0].ink, color: "var(--sr-ink)" }}>
             {/* colour ripples (one per step after the first) and two drifting lights */}
             {areas.slice(1).map((a) => (
               <div key={a.name} data-sr-wipe aria-hidden className="absolute inset-0" style={{ background: a.bg }} />
             ))}
             {/* right: pictures wipe over each other */}
-            <div className="absolute inset-y-0 right-0 w-[40%] overflow-hidden">
+            <div data-sr-imgbox className="absolute inset-y-0 right-0 w-[40%] overflow-hidden">
               {areas.map((a) => (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img key={a.name} data-sr-img src={a.image} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: a.focus ?? "center" }} />
