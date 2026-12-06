@@ -48,11 +48,11 @@ export function TechChip({ name, ...rest }: { name: string } & React.HTMLAttribu
 
 /** one vivid gradient per discipline, chosen to stand out on that panel's own background */
 const AREA_PAL: [string, string][] = [
-  ["#059669", "#14b8a6"], // AI & GenAI: emerald → teal, to sit in its own green panel
-  ["#ea580c", "#f59e0b"], // Enterprise: orange → amber, on cream
-  ["#0ea5e9", "#6366f1"], // Cloud & DevOps: sky → indigo, on aqua
-  ["#7c3aed", "#d946ef"], // Transformation: violet → magenta, on soft lilac
-  ["#e11d48", "#f97316"], // Digital marketing: rose → orange, on blush
+  ["#0e8f9c", "#22d3ee"], // AI & GenAI: glowing teal-cyan, from the brain
+  ["#0284c7", "#38bdf8"], // Enterprise: azure, from the holographic software map
+  ["#4f46e5", "#6366f1"], // Cloud & DevOps: deep indigo-blue
+  ["#0f766e", "#14b8a6"], // Transformation: glass-and-teal boardroom
+  ["#7c3aed", "#3b82f6"], // Digital marketing: violet → blue, from the holo charts
 ];
 /** the panel's own icon per discipline (different from the tab's): robot, server stack, DevOps loop, rocket */
 const AREA_HERO_ICONS = [
@@ -262,14 +262,14 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
               {areas.map((a, i) => (
                 <li key={a.name} data-sr-i data-on="0" className="group min-w-0 flex-1 opacity-65 transition-opacity duration-300 hover:opacity-90 data-[on='1']:opacity-100" style={{ ["--acc" as string]: AREA_PAL[i][0], ["--acc2" as string]: AREA_PAL[i][1] }}>
                   <button type="button" onClick={() => goTo.current(i)} aria-label={`Go to ${a.name}`} className="block w-full cursor-pointer pointer-events-auto text-left">
-                    <span className="flex min-w-0 items-center gap-2">
+                    <span className="flex min-h-[2.9rem] min-w-0 items-center gap-2">
                       <span className="sr-tabico relative grid h-8 w-8 shrink-0 place-items-center rounded-xl">
                         <span aria-hidden className="sr-tabring absolute -inset-[3px] rounded-[0.9rem]" />
                         <svg viewBox="0 0 24 24" className="sr-tabsvg relative h-[1.1rem] w-[1.1rem]" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={AREA_ICONS[i]} /></svg>
                       </span>
                       <span className="min-w-0 leading-tight">
                         <span className="block font-mono text-[0.58rem] font-bold uppercase tracking-widest opacity-60">0{i + 1}</span>
-                        <span className="block truncate text-[0.78rem] font-semibold">{a.name}</span>
+                        <span className="block text-[0.76rem] font-semibold leading-[1.15]">{a.name}</span>
                       </span>
                     </span>
                     <span className="relative mt-2.5 block h-[3px] overflow-hidden rounded bg-current/20 transition-all group-hover:h-[5px]">

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { areaSlug } from "@/lib/areaSlug";
 
-const ACCENTS = ["#16a34a", "#f59e0b", "#0ea5e9", "#8b5cf6"];
+const ACCENTS = ["#0e8f9c", "#0284c7", "#4f46e5", "#0f766e", "#7c3aed"]; // one per service, taken from its picture
 
 type Group = { name: string; blurb: string; items: string[]; image: string };
 

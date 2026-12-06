@@ -146,13 +146,31 @@ export function FlightJourney({ kicker, title, stops }: { kicker: string; title:
       return lo / len;
     });
     const pts = FRACS.map((f) => p.getPointAtLength(f * len));
+    // The curve between two stages rises and falls underneath a card, so a card placed straight off its own dot can sit on the line.
+    // Sample the path once, and park each lower card clear of the curve over its whole width.
+    const samples: { x: number; y: number }[] = [];
+    for (let k = 0; k <= 160; k++) {
+      const q = p.getPointAtLength((k / 160) * len);
+      samples.push({ x: q.x, y: q.y });
+    }
+    const anchors = pts.map((q) => q.y); // y (in path units) each card hangs from
+    const GAP = 26;
     const place = () => {
+      const unit = 1200 / (stageEl.clientWidth || 1200); // path units per pixel
       cards.forEach((c, i) => {
         const above = pts[i].y > 280;
+        const half = (c.offsetWidth / 2) * unit + 10;
+        let hi = pts[i].y;
+        samples.forEach((q) => {
+          if (Math.abs(q.x - pts[i].x) <= half) {
+            hi = Math.max(hi, q.y);
+          }
+        });
+        anchors[i] = above ? pts[i].y : hi; // cards above the line keep their own point (so they stay inside the view); cards below clear the curve
         c.style.left = `${(pts[i].x / 1200) * 100}%`;
-        c.style.top = `${(pts[i].y / 520) * 100}%`;
+        c.style.top = `${(anchors[i] / 520) * 100}%`;
         c.dataset.side = above ? "up" : "down";
-        c.style.marginTop = above ? "-22px" : "22px";
+        c.style.marginTop = above ? `-${GAP}px` : `${GAP}px`;
         gsap.set(c, { xPercent: -50, yPercent: above ? -100 : 0 });
       });
       dots.forEach((d, i) => {
@@ -170,15 +188,15 @@ export function FlightJourney({ kicker, title, stops }: { kicker: string; title:
       if (!H) return;
       let up = 0, down = 0;
       cards.forEach((c, i) => {
-        const y = (pts[i].y / 520) * H;
-        if (pts[i].y > 280) up = Math.max(up, c.offsetHeight + 22 - y);
-        else down = Math.max(down, y + 22 + c.offsetHeight - H);
+        const y = (anchors[i] / 520) * H;
+        if (pts[i].y > 280) up = Math.max(up, c.offsetHeight + 26 - y);
+        else down = Math.max(down, y + 26 + c.offsetHeight - H);
       });
       stageEl.style.marginTop = `${Math.ceil(Math.max(0, up) + 12)}px`;
       stageEl.style.marginBottom = `${Math.ceil(Math.max(0, down) + 24)}px`;
     };
     fit();
-    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(fit) : null;
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => { place(); fit(); }) : null;
     ro?.observe(stageEl);
 
     const stopArm = armWhenTop(() => {
@@ -237,8 +255,8 @@ export function FlightJourney({ kicker, title, stops }: { kicker: string; title:
       const band = root.querySelector<HTMLElement>("[data-fj-band]");
       if (band) tl.fromTo(band, { backgroundColor: "#ffffff" }, { backgroundColor: "#eefaf1", ease: "none", duration: 0.82 }, 0);
       floats.forEach((f, i) => tl.fromTo(f, { x: 80 + i * 40 }, { x: -(260 + i * 140), ease: "none", duration: 1 }, 0));
-      // taller than the window: slide the content up as the plane flies so the last stages end fully in view
-      tl.fromTo(innerEl, { y: 0 }, { y: () => -Math.max(0, innerEl.offsetHeight - root.clientHeight), ease: "none", duration: 0.82 }, 0);
+      // taller than the window: slide the content up once the plane is past the middle so the last stages end fully in view
+      tl.fromTo(innerEl, { y: 0 }, { y: () => -Math.max(0, innerEl.offsetHeight - root.clientHeight), ease: "power2.inOut", duration: 0.2 }, 0.5); // wait until the stage 3 card has been read, then bring up the lower cards
     });
     mm.add("(max-width: 767px), (prefers-reduced-motion: reduce)", () => {
       gsap.set(tr, { strokeDasharray: "none", strokeDashoffset: 0 });
@@ -304,7 +322,7 @@ export function FlightJourney({ kicker, title, stops }: { kicker: string; title:
             {stops.map((s, i) => (
               <article key={s.k} data-stop className="absolute z-20 w-[13.75rem] rounded-2xl border border-[#14532d]/10 bg-white p-4 text-[#0a2417] shadow-[0_26px_60px_-30px_rgba(0,0,0,0.5)]">
                 {s.image && (
-                  <div className="relative -mx-1 -mt-1 mb-3 h-24 overflow-hidden rounded-xl">
+                  <div className="relative -mx-1 -mt-1 mb-3 h-20 overflow-hidden rounded-xl">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={s.image} alt="" decoding="async" className="h-full w-full object-cover" />
                     <span className="absolute left-2 top-2 rounded-full bg-gradient-to-r from-[#14532d] to-[#22a559] px-2.5 py-0.5 font-mono text-[0.65rem] font-bold tracking-widest text-white">0{i + 1}</span>

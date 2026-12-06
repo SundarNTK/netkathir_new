@@ -3,17 +3,17 @@ import PageHero from "@/components/PageHero";
 import { ServicesArt } from "@/components/PageArts";
 import { PipelineStrip } from "@/components/PageStrips";
 import { ServiceReveal } from "@/components/Showcase";
-import { IMAGES, SERVICE_GROUPS } from "@/lib/data";
+import { SERVICE_GROUPS } from "@/lib/data";
 import { contactHref } from "@/lib/contactLink";
 
 export const metadata = { title: "Services — Netkathir Technologies" };
 
 const AREAS = [
-  { tags: ["OpenAI", "n8n", "LangGraph", "Python", "Vector DB", "Soil analysis", "Crop analysis"], image: IMAGES.heroes.services, focus: "72% center", bg: "#dcfce7", ink: "#052e16", accent: "#15803d" },
-  { tags: [".NET", "Java", "React", "Angular", "Flutter"], image: IMAGES.heroes.products, focus: "72% center", bg: "#fef3c7", ink: "#422006", accent: "#b45309" },
-  { tags: ["AWS", "AWS IoT", "Azure", "GCP", "Kubernetes", "OKD", "Docker", "Jenkins"], image: IMAGES.heroes.projects, focus: "58% center", bg: "#d9f2f4", ink: "#083344", accent: "#0e7490" },
-  { tags: ["Roadmaps", "Architecture", "Modernization"], image: IMAGES.heroes.about, focus: "66% center", bg: "#ede9fe", ink: "#2e1065", accent: "#7c3aed" },
-  { tags: ["SEO", "Social media", "Google Ads", "Meta Ads", "Analytics"], image: IMAGES.heroes.contact, focus: "62% center", bg: "#ffe4e6", ink: "#4c0519", accent: "#e11d48" },
+  { tags: ["OpenAI", "n8n", "LangGraph", "Python", "Vector DB", "Soil analysis", "Crop analysis"], image: "/images/hero/ai%26genAI.webp", focus: "50% center", bg: "#d3f3f1", ink: "#052b2e", accent: "#0e8f9c" },
+  { tags: [".NET", "Java", "React", "Angular", "Flutter"], image: "/images/hero/EnterpriseSoftware.webp", focus: "50% center", bg: "#d9eef9", ink: "#0a2a3d", accent: "#0284c7" },
+  { tags: ["AWS", "AWS IoT", "Azure", "GCP", "Kubernetes", "OKD", "Docker", "Jenkins"], image: "/images/hero/Cloud%26DevOps.webp", focus: "50% center", bg: "#dde4fa", ink: "#12163d", accent: "#4f46e5" },
+  { tags: ["Roadmaps", "Architecture", "Modernization"], image: "/images/hero/DigitalTransformation.webp", focus: "50% center", bg: "#dfe9ec", ink: "#12262e", accent: "#0f766e" },
+  { tags: ["SEO", "Social media", "Google Ads", "Meta Ads", "Analytics"], image: "/images/hero/Futuristic%20Digital%20Marketing%20Teamwork.webp", focus: "50% center", bg: "#e6e3fb", ink: "#1e1b4b", accent: "#7c3aed" },
 ].map((a, i) => ({ ...a, name: SERVICE_GROUPS[i].name, blurb: SERVICE_GROUPS[i].blurb, items: SERVICE_GROUPS[i].items }));
 
 

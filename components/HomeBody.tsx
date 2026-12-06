@@ -4,15 +4,23 @@ import Live from "@/components/Live";
 import { FlightJourney } from "@/components/Flight";
 import HomeProducts from "@/components/HomeProducts";
 import ClientStories from "@/components/ClientStories";
-import { CLIENTS, IMAGES, SERVICE_GROUPS, TESTIMONIALS, cardImg } from "@/lib/data";
+import { CLIENTS, SERVICE_GROUPS, TESTIMONIALS } from "@/lib/data";
 
+
+const SERVICE_IMG = [
+  "/images/hero/ai%26genAI.webp",
+  "/images/hero/EnterpriseSoftware.webp",
+  "/images/hero/Cloud%26DevOps.webp",
+  "/images/hero/DigitalTransformation.webp",
+  "/images/hero/Futuristic%20Digital%20Marketing%20Teamwork.webp",
+];
 
 const JOURNEY = [
-  { k: "Discover", image: cardImg(IMAGES.heroes.about), t: "We map your workflow", d: "Sit with your team, find the slow, manual steps worth automating.", tags: ["Workshops", "Process maps"] },
-  { k: "Design", image: cardImg(IMAGES.heroes.products), t: "Architecture & UX", d: "Clear screens and a system that fits how you already work.", tags: ["Next.js", "Figma"] },
-  { k: "Build AI", image: cardImg(IMAGES.heroes.services), t: "Agents, RAG & LLMs", d: "Chatbots, soil analysis and crop analysis wired into your own data, with LangGraph and n8n workflows.", tags: ["LLMs", "RAG", "LangGraph", "n8n", "Soil analysis", "Crop analysis"] },
-  { k: "Deploy", image: cardImg(IMAGES.heroes.projects), t: "Cloud & DevOps", d: "Secure releases on AWS, Azure and GCP, with Kubernetes, OKD and AWS IoT.", tags: ["AWS", "AWS IoT", "GCP", "Kubernetes", "OKD"] },
-  { k: "Support", image: cardImg(IMAGES.heroes.contact), t: "Run it, improve it", d: "Monitoring and a team that stays after launch. ISO 27001.", tags: ["24/7", "ISO 27001"] },
+  { k: "Discover", image: "/images/hero/DigitalTransformation.webp", t: "We map your workflow", d: "Sit with your team, find the slow, manual steps worth automating.", tags: ["Workshops", "Process maps"] },
+  { k: "Design", image: "/images/hero/EnterpriseSoftware.webp", t: "Architecture & UX", d: "Clear screens and a system that fits how you already work.", tags: ["Next.js", "Figma"] },
+  { k: "Build AI", image: "/images/hero/ai%26genAI.webp", t: "Agents, RAG & LLMs", d: "Chatbots, soil analysis and crop analysis wired into your own data, with LangGraph and n8n workflows.", tags: ["LLMs", "RAG", "LangGraph", "n8n", "Soil analysis", "Crop analysis"] },
+  { k: "Deploy", image: "/images/hero/Cloud%26DevOps.webp", t: "Cloud & DevOps", d: "Secure releases on AWS, Azure and GCP, with Kubernetes, OKD and AWS IoT.", tags: ["AWS", "AWS IoT", "GCP", "Kubernetes", "OKD"] },
+  { k: "Support", image: "/images/hero/Futuristic%20Digital%20Marketing%20Teamwork.webp", t: "Run it, improve it", d: "Monitoring and a team that stays after launch. ISO 27001.", tags: ["24/7", "ISO 27001"] },
 ];
 
 /** Everything on the Home page below the hero. Shared by `/` and the professional-hero preview, so both always show the same content. */
@@ -101,7 +109,7 @@ export default function HomeBody() {
             <Link href="/services" className="btn">All services →</Link>
           </div>
           <Capabilities
-            groups={SERVICE_GROUPS.map((g, i) => ({ ...g, image: cardImg([IMAGES.heroes.services, IMAGES.heroes.products, IMAGES.heroes.projects, IMAGES.heroes.about, IMAGES.heroes.contact][i % 5]) }))}
+            groups={SERVICE_GROUPS.map((g, i) => ({ ...g, image: SERVICE_IMG[i % 5] }))}
           />
         </div>
       </section>
