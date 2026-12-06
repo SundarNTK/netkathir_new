@@ -84,8 +84,8 @@ export default function Effects() {
     // Dropped ticks are what made Firefox (big line-sized deltas) and the pinned pages in Chrome stutter.
     const MAX_LEAD = 560;
     const lenis: Lenis = new Lenis({
-      lerp: 0.1,
-      wheelMultiplier: 0.9,
+      lerp: 0.14,
+      wheelMultiplier: 1,
       touchMultiplier: 1,
       // Touch screens keep the browser's own momentum scrolling. Lenis' synced touch fights iOS Safari's address bar and
       // rubber-band, which is where the phone stutter / freezes came from; native touch scrolling is the smoothest there.

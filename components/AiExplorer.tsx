@@ -15,71 +15,145 @@ const NOTES: Record<string, string> = {
   "Crop Analysis": "Crop images and data turned into health and yield insight.",
 };
 
+const STEP = 9; // rem of scrolling per capability
+const STAGE = 35; // rem: height of the pinned stage
+const HUES: [string, string][] = [
+  ["#0e8f9c", "#064e5a"],
+  ["#0284c7", "#0b3b66"],
+  ["#4f46e5", "#262a7a"],
+  ["#0f766e", "#063f3a"],
+  ["#7c3aed", "#3b1a80"],
+  ["#16a34a", "#0b4a26"],
+  ["#0891b2", "#0a3d52"],
+  ["#65a30d", "#2c4a08"],
+  ["#d97706", "#6b3a05"],
+];
+
 /**
- * The AI capability list as an explorer: a progress line runs down the side, and as you scroll the row at the middle of the screen
- * lights up and opens to say what it is (hovering or focusing any row does the same). Each row opens the AI part of Services.
+ * The AI capabilities as a deck of 3D cards. The deck sticks in view while you scroll past it: each next card swings up from below and
+ * lands on top of the stack, and the cards it covers sink back into the depth, dimmed. A counter and a progress ring follow along.
+ * Drawing is one requestAnimationFrame loop that eases towards the scroll position, so it stays smooth and quick.
  */
 export default function AiExplorer({ items, href }: { items: string[]; href: string }) {
+  const wrap = useRef<HTMLDivElement>(null);
+  const cards = useRef<(HTMLDivElement | null)[]>([]);
+  const dims = useRef<(HTMLSpanElement | null)[]>([]);
+  const ring = useRef<SVGCircleElement>(null);
   const [act, setAct] = useState(0);
-  const rows = useRef<(HTMLLIElement | null)[]>([]);
-  const pinned = useRef(false); // while the pointer is on a row, scrolling does not take over
+  const n = items.length;
 
   useEffect(() => {
-    const io = new IntersectionObserver(
-      (es) => {
-        if (pinned.current) return;
-        es.forEach((e) => {
-          if (e.isIntersecting) setAct(Number((e.target as HTMLElement).dataset.i));
-        });
-      },
-      { rootMargin: "-46% 0px -46% 0px", threshold: 0 },
-    );
-    rows.current.forEach((r) => r && io.observe(r));
-    return () => io.disconnect();
-  }, [items.length]);
+    const el = wrap.current;
+    if (!el) return;
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    let target = 0;
+    let cur = 0;
+    let raf = 0;
+    let last = -1;
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const draw = () => {
+      cards.current.forEach((c, i) => {
+        if (!c) return;
+        const d = cur - i; // >0: already covered by later cards, <=0: still to arrive
+        let t: string;
+        let o = 1;
+        let dim = 0;
+        if (d > 0) {
+          const j = Math.min(d, 3);
+          t = `translate3d(0, ${(-j * 16).toFixed(1)}px, ${(-j * 60).toFixed(0)}px) scale(${(1 - j * 0.05).toFixed(3)})`;
+          dim = j * 0.16;
+          o = d > 3 ? Math.max(0, 1 - (d - 3) * 1.5) : 1;
+        } else {
+          const e = Math.min(1, -d); // 1 = waiting below, 0 = in place
+          t = `translate3d(0, ${(e * 118).toFixed(1)}%, 0) rotateX(${(-e * 16).toFixed(1)}deg)`;
+          o = e >= 1 ? 0 : 1;
+        }
+        c.style.transform = t;
+        c.style.opacity = String(o.toFixed(3));
+        c.style.zIndex = String(i);
+        c.style.pointerEvents = Math.abs(d) < 0.5 ? "auto" : "none";
+        const dm = dims.current[i];
+        if (dm) dm.style.opacity = dim.toFixed(3);
+      });
+      ring.current?.setAttribute("stroke-dashoffset", String((100 - (cur / (n - 1)) * 100).toFixed(2)));
+      const k = Math.round(cur);
+      if (k !== last) {
+        last = k;
+        setAct(k);
+      }
+    };
+    const tick = () => {
+      const r = el.getBoundingClientRect();
+      const travel = Math.max(1, r.height - STAGE * rem);
+      const p = Math.min(1, Math.max(0, (rem * 8 - r.top) / travel)); // the stage sticks 8rem from the top
+      target = p * (n - 1);
+      cur += (target - cur) * (calm ? 1 : 0.22);
+      if (Math.abs(target - cur) < 0.002) cur = target;
+      draw();
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [n]);
+
+  const turnTo = (i: number) => {
+    const el = wrap.current;
+    if (!el) return;
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    const top = el.getBoundingClientRect().top + window.scrollY;
+    const travel = el.offsetHeight - STAGE * rem;
+    window.scrollTo({ top: top - rem * 8 + (travel * i) / (n - 1), behavior: "smooth" });
+  };
 
   return (
-    <div className="relative pl-7 md:pl-9" onMouseLeave={() => (pinned.current = false)}>
-      {/* progress line */}
-      <span aria-hidden className="absolute bottom-3 left-[7px] top-3 w-[2px] rounded bg-ink/10">
-        <span className="absolute inset-x-0 top-0 block rounded bg-gradient-to-b from-[#22c55e] to-[#0e8f9c] transition-[height] duration-500 ease-out" style={{ height: `${((act + 1) / items.length) * 100}%` }} />
-      </span>
-      <ol className="space-y-1.5">
-        {items.map((it, i) => {
-          const on = act === i;
-          const done = i < act;
-          return (
-            <li key={it} ref={(el) => { rows.current[i] = el; }} data-i={i} className="relative">
-              {/* node on the line */}
-              <span aria-hidden className={`absolute -left-[28px] top-[1.65rem] grid h-4 w-4 place-items-center rounded-full border-2 bg-white transition-all duration-500 md:-left-[36px] ${on ? "scale-125 border-[#16a34a]" : done ? "border-[#16a34a]/60" : "border-ink/20"}`}>
-                <span className={`h-1.5 w-1.5 rounded-full transition-colors duration-500 ${on || done ? "bg-[#16a34a]" : "bg-transparent"}`} />
-              </span>
-              <Link
-                href={href}
-                onMouseEnter={() => {
-                  pinned.current = true;
-                  setAct(i);
+    <div ref={wrap} className="relative" style={{ height: `${STAGE + (n - 1) * STEP}rem` }}>
+      <div className="sticky top-32" style={{ height: `${STAGE}rem` }}>
+        <div className="flex items-center justify-between px-1 pb-4">
+          <span className="font-mono text-xs tracking-[0.25em] text-ink/50">
+            <b className="text-base text-ink">0{act + 1}</b> / 0{n}
+          </span>
+          <div className="flex items-center gap-1.5" role="tablist" aria-label="Capabilities">
+            {items.map((it, i) => (
+              <button key={it} type="button" role="tab" aria-selected={i === act} aria-label={it} onClick={() => turnTo(i)} className={`h-1.5 rounded-full transition-all duration-300 ${i === act ? "w-7 bg-[#16a34a]" : "w-1.5 bg-ink/20 hover:bg-ink/40"}`} />
+            ))}
+          </div>
+          <svg viewBox="0 0 40 40" className="h-8 w-8 -rotate-90" aria-hidden>
+            <circle cx="20" cy="20" r="16" fill="none" stroke="currentColor" strokeOpacity="0.12" strokeWidth="3" />
+            <circle ref={ring} cx="20" cy="20" r="16" fill="none" stroke="#16a34a" strokeWidth="3" strokeLinecap="round" pathLength="100" strokeDasharray="100" strokeDashoffset="100" />
+          </svg>
+        </div>
+
+        <div className="relative h-[26rem] overflow-hidden pt-12" style={{ perspective: "1400px", perspectiveOrigin: "50% 0%" }}>
+          {items.map((it, i) => {
+            const [a, b] = HUES[i % HUES.length];
+            return (
+              <div
+                key={it}
+                ref={(el) => {
+                  cards.current[i] = el;
                 }}
-                onFocus={() => setAct(i)}
-                className={`group relative block overflow-hidden rounded-2xl border px-5 py-4 transition-all duration-500 md:px-6 ${on ? "border-[#16a34a]/20 bg-white shadow-[0_26px_50px_-30px_rgba(20,83,45,0.55)]" : "border-transparent hover:bg-white/60"}`}
+                className="absolute inset-x-0 bottom-0 top-12 overflow-hidden rounded-[2rem] p-7 text-white shadow-[0_40px_70px_-34px_rgba(10,36,23,0.7)] will-change-transform md:p-10"
+                style={{ background: `linear-gradient(150deg, ${a}, ${b})`, transformOrigin: "50% 0%", backfaceVisibility: "hidden" }}
               >
-                <span aria-hidden className={`absolute inset-y-0 left-0 w-[3px] origin-top bg-gradient-to-b from-[#22c55e] to-[#0e8f9c] transition-transform duration-500 ${on ? "scale-y-100" : "scale-y-0"}`} />
-                <span className="flex items-center gap-4">
-                  <span className={`font-mono text-xs transition-colors duration-500 ${on ? "text-[#16a34a]" : "text-ink/30"}`}>0{i + 1}</span>
-                  <span className={`flex-1 font-display leading-tight transition-all duration-500 ${on ? "text-[clamp(1.4rem,2.4vw,2rem)] text-ink" : "text-[clamp(1.15rem,1.9vw,1.55rem)] text-ink/55"}`}>{it}</span>
-                  <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-full border text-sm transition-all duration-500 ${on ? "rotate-[-45deg] border-transparent bg-gradient-to-br from-[#16a34a] to-[#0e8f9c] text-white" : "border-ink/15 text-ink/40"}`}>→</span>
-                </span>
-                {/* the note opens under the active row */}
-                <span className={`grid transition-[grid-template-rows,opacity] duration-500 ease-out ${on ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
-                  <span className="overflow-hidden">
-                    <span className="block max-w-xl pb-1 pl-8 pt-2 text-[0.95rem] leading-relaxed text-ink/65">{NOTES[it] ?? ""}</span>
-                  </span>
-                </span>
-              </Link>
-            </li>
-          );
-        })}
-      </ol>
+                <span aria-hidden className="pointer-events-none absolute -right-4 -top-10 select-none font-display text-[13rem] leading-none text-white/[0.09]">0{i + 1}</span>
+                <span aria-hidden ref={(el) => { dims.current[i] = el; }} className="pointer-events-none absolute inset-0 z-20 bg-[#04180d] opacity-0" />
+                <span aria-hidden className="pointer-events-none absolute -bottom-20 -left-16 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
+                <div className="relative flex h-full flex-col justify-between">
+                  <p className="font-mono text-xs uppercase tracking-[0.3em] text-white/70">Capability 0{i + 1}</p>
+                  <div>
+                    <h3 className="max-w-lg font-display text-[clamp(1.7rem,3.2vw,2.7rem)] leading-[1.05]">{it}</h3>
+                    <p className="mt-4 max-w-md text-[1rem] leading-relaxed text-white/80">{NOTES[it] ?? ""}</p>
+                  </div>
+                  <Link href={href} className="inline-flex w-fit items-center gap-2 rounded-full bg-white/15 px-5 py-2.5 text-sm font-semibold text-white ring-1 ring-white/25 transition hover:bg-white hover:text-[#0a2417]">
+                    Explore this service <span aria-hidden>→</span>
+                  </Link>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
     </div>
   );
 }

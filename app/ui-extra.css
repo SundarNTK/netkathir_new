@@ -2160,3 +2160,8 @@ html.nk-navigating::after { content: ""; position: fixed; left: 0; top: 0; z-ind
 .cs-bar { transform: scaleX(0); transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 0.9s; }
 .cs-row[data-seen="1"] .cs-fig-in, .cs-row[data-seen="1"] .cs-bar { transform: none; }
 @media (prefers-reduced-motion: reduce) { .cs-fig-in, .cs-bar { transform: none; transition: none; } }
+
+/* AI wheel: the note swaps with a short rise */
+@keyframes ai-note { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.ai-note { animation: ai-note 0.4s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .ai-note { animation: none; } }

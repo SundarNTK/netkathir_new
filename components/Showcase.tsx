@@ -98,12 +98,12 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
       const heroLabels = q("[data-sr-herolabel]");
       const imgBox = one("[data-sr-imgbox]");
       const n = groups.length;
-      const E = 0.17; // opening: the small tile grows into the full panel
+      const E = 0.13; // opening: the small tile grows into the full panel
       const F = 0.05; // closing: the panel settles away
       const seg = (1 - E - F) / n;
       void head;
 
-      gsap.set(panel, { transformPerspective: 1500, transformOrigin: "50% 70%" });
+      gsap.set(panel, { transformOrigin: "50% 70%", force3D: true });
       gsap.set(groups, { autoAlpha: 0 });
       gsap.set(imgs, { clipPath: "inset(100% 0% 0% 0%)", scale: 1, x: 0, y: 0, xPercent: 0, yPercent: 0, transformOrigin: "50% 50%" });
       gsap.set(chips, { autoAlpha: 0, y: 14 });
@@ -121,7 +121,7 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
           start: "top top",
           end: () => `+=${n * 1700 + 900}`,
           pin: true,
-          scrub: true,
+          scrub: 0.4, // a little catch-up so the opening glides instead of stepping with the wheel
           anticipatePin: 1,
           fastScrollEnd: true,
           invalidateOnRefresh: true,
@@ -155,7 +155,8 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
       };
       gsap.set(ring, { autoAlpha: 0, scale: 0.55, y: 40 });
       gsap.set(ringIn, { rotateY: 0, rotateX: -6 });
-      gsap.set(hero, { autoAlpha: 0 });
+      gsap.set(hero, { autoAlpha: 0, force3D: true });
+      gsap.set([ring, ringIn], { force3D: true });
       const T = E * 0.62; // the ring has finished turning, and the hand-over begins
       tl.to(ring, { autoAlpha: 1, scale: 1, y: 0, ease: "power2.out", duration: E * 0.28 }, 0);
       tl.to(ringIn, { rotateY: -360, rotateX: 0, ease: "none", duration: T }, 0);
@@ -165,7 +166,7 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
       tl.to(heroLabels, { autoAlpha: 0, duration: E * 0.15, ease: "none" }, T);
       tl.to(hero, { autoAlpha: 0, duration: 0.004, ease: "none" }, T + E * 0.37);
       // the panel opens from the middle while the picture lands in it
-      tl.fromTo(panel, { clipPath: "inset(50% 0% 50% 0% round 1.75rem)", scale: 1, rotateX: 0 }, { clipPath: "inset(0% 0% 0% 0% round 1.75rem)", scale: 1, rotateX: 0, ease: "power3.inOut", duration: E * 0.35 }, T);
+      tl.fromTo(panel, { clipPath: "inset(50% 0% 50% 0% round 1.75rem)" }, { clipPath: "inset(0% 0% 0% 0% round 1.75rem)", ease: "power3.inOut", duration: E * 0.35 }, T);
 
       groups.forEach((g, i) => {
         const s = E + i * seg;
@@ -259,27 +260,27 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
           <SkipBars target={sec} align="end" />
           {/* giant outlined words that slide past behind the small tile */}
           <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-[6vh] z-0 flex flex-col gap-3 overflow-hidden">
-            <div data-sr-row className="whitespace-nowrap font-display text-[clamp(6rem,15vw,14rem)] leading-[0.9] text-transparent [-webkit-text-stroke:2px_rgba(21,128,61,0.2)]">AI &amp; GenAI · Enterprise · Cloud · DevOps · Transformation · AI &amp; GenAI · Enterprise</div>
-            <div data-sr-row className="whitespace-nowrap font-display text-[clamp(6rem,15vw,14rem)] leading-[0.9] text-[rgba(21,128,61,0.1)]">Strategy · Build · Automate · Scale · Secure · Support · Strategy · Build · Automate</div>
+            <div data-sr-row className="whitespace-nowrap will-change-transform font-display text-[clamp(6rem,15vw,14rem)] leading-[0.9] text-transparent [-webkit-text-stroke:2px_rgba(21,128,61,0.2)]">AI &amp; GenAI · Enterprise · Cloud · DevOps · Transformation · AI &amp; GenAI · Enterprise</div>
+            <div data-sr-row className="whitespace-nowrap will-change-transform font-display text-[clamp(6rem,15vw,14rem)] leading-[0.9] text-[rgba(21,128,61,0.1)]">Strategy · Build · Automate · Scale · Secure · Support · Strategy · Build · Automate</div>
           </div>
           <div data-sr-head className="pointer-events-none absolute inset-x-0 top-[12vh] z-10 text-center">
             <p data-sr-kick className="mb-3 font-mono text-xs uppercase tracking-[0.3em] text-[#15803d]">What we offer</p>
             <h2 className="font-display text-[clamp(2.4rem,5.6vw,5rem)] leading-[1] text-[#0a2417]">
-              <span data-sr-h1 className="block">Twenty-seven capabilities.</span>
-              <span data-sr-h2 className="block">Five disciplines</span>
+              <span data-sr-h1 className="block will-change-transform">Twenty-seven capabilities.</span>
+              <span data-sr-h2 className="block will-change-transform">Five disciplines</span>
             </h2>
           </div>
           {/* the opening: a ring of the five disciplines turns in 3D as you scroll, then the camera flies through it into the first panel */}
-          <div data-sr-ring aria-hidden className="pointer-events-none absolute inset-x-0 top-[36vh] z-20 flex h-[46vh] items-center justify-center opacity-0" style={{ perspective: "1500px" }}>
-            <div data-sr-ringin className="relative h-[80%] w-[17rem]" style={{ transformStyle: "preserve-3d" }}>
+          <div data-sr-ring aria-hidden className="pointer-events-none absolute inset-x-0 top-[36vh] z-20 flex h-[46vh] items-center justify-center opacity-0 will-change-transform" style={{ perspective: "1500px" }}>
+            <div data-sr-ringin className="relative h-[80%] w-[17rem] will-change-transform" style={{ transformStyle: "preserve-3d" }}>
               {areas.map((a, i) => (
                 <div
                   key={a.name}
-                  className="absolute inset-0 overflow-hidden rounded-[1.4rem] shadow-[0_30px_60px_-24px_rgba(10,36,23,0.55)] ring-1 ring-white/40"
+                  className="absolute inset-0 overflow-hidden rounded-[1.4rem] will-change-transform"
                   style={{ transform: `rotateY(${i * (360 / areas.length)}deg) translateZ(400px)`, backfaceVisibility: "hidden", background: a.bg }}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={a.image} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: a.focus ?? "center" }} />
+                  <img src={a.image} alt="" decoding="async" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: a.focus ?? "center" }} />
                   <span className="absolute inset-0" style={{ background: `linear-gradient(to top, ${a.accent}ee 0%, ${a.accent}55 38%, transparent 70%)` }} />
                   <div className="absolute inset-x-0 bottom-0 p-4 text-white">
                     <p className="font-mono text-[0.65rem] font-bold tracking-[0.25em] opacity-80">0{i + 1}</p>
@@ -290,7 +291,7 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
             </div>
           </div>
           {/* the ring's front card becomes the first panel's picture: this one element flies from the ring to that exact frame */}
-          <div data-sr-hero aria-hidden className="pointer-events-none absolute left-0 top-0 z-30 overflow-hidden opacity-0 shadow-[0_30px_60px_-24px_rgba(10,36,23,0.55)]">
+          <div data-sr-hero aria-hidden className="pointer-events-none absolute left-0 top-0 z-30 overflow-hidden opacity-0 will-change-transform [contain:layout_paint]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={areas[0].image} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: areas[0].focus ?? "center" }} />
             <span data-sr-herolabel className="absolute inset-0" style={{ background: `linear-gradient(to top, ${areas[0].accent}ee 0%, ${areas[0].accent}55 38%, transparent 70%)` }} />

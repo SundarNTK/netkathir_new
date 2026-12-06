@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -60,7 +60,7 @@ function skipBefore(root: HTMLElement | null) {
 }
 
 const SKIP_CLASS =
-  "group inline-flex shrink-0 items-center gap-2 rounded-full border border-[#16a34a]/25 bg-white/85 py-1 pl-3.5 pr-1 font-sans text-[0.72rem] font-semibold tracking-wide text-[#14532d] shadow-[0_8px_20px_-10px_rgba(20,83,45,0.5)] backdrop-blur-md transition hover:border-[#16a34a]/60 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16a34a]";
+  "group inline-flex shrink-0 items-center gap-2 rounded-full border border-[#16a34a]/25 bg-white/95 py-1 pl-3.5 pr-1 font-sans text-[0.72rem] font-semibold tracking-wide text-[#14532d] shadow-[0_8px_20px_-10px_rgba(20,83,45,0.5)] transition hover:border-[#16a34a]/60 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16a34a]";
 const SKIP_ICON = "grid h-6 w-6 place-items-center rounded-full bg-[#16a34a] text-[0.8rem] leading-none text-white transition-transform";
 
 /** Skip down (top) and Skip up (bottom) for any pinned scroll section; both stay fixed to the pinned frame, in view the whole time. */
@@ -114,6 +114,78 @@ const STOP_X = [0.1, 0.3, 0.5, 0.7, 0.9]; // stages sit at even spacing across t
 
 export type Stop = { k: string; t: string; d: string; tags: string[]; image?: string };
 
+/** Phones: the journey as a sideways swipe. A plane slides along a track as the cards pass; dots and tapping the track jump to a stage. */
+function MobileFlight({ stops }: { stops: Stop[] }) {
+  const rail = useRef<HTMLUListElement>(null);
+  const [p, setP] = useState(0); // 0..1 across the rail
+  const [cur, setCur] = useState(0);
+  const n = stops.length;
+
+  const onScroll = () => {
+    const el = rail.current;
+    if (!el) return;
+    const max = el.scrollWidth - el.clientWidth;
+    const v = max > 0 ? el.scrollLeft / max : 0;
+    setP(v);
+    setCur(Math.min(n - 1, Math.round(v * (n - 1))));
+  };
+  const go = (i: number) => {
+    const el = rail.current;
+    if (!el) return;
+    const card = el.children[i] as HTMLElement | undefined;
+    if (card) el.scrollTo({ left: card.offsetLeft - (el.clientWidth - card.clientWidth) / 2, behavior: "smooth" });
+  };
+
+  return (
+    <div className="mt-2 md:hidden">
+      {/* track with the plane */}
+      <div className="relative mx-1 mb-5 mt-3 h-10">
+        <span aria-hidden className="absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 rounded bg-[#14532d]/10" />
+        <span aria-hidden className="absolute left-0 top-1/2 h-[3px] -translate-y-1/2 rounded bg-gradient-to-r from-[#22c55e] to-[#eab308]" style={{ width: `${p * 100}%` }} />
+        {stops.map((s, i) => (
+          <button
+            key={s.k}
+            type="button"
+            onClick={() => go(i)}
+            aria-label={`Stage ${i + 1}: ${s.k}`}
+            className={`absolute top-1/2 grid h-6 w-6 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 bg-white text-[0.6rem] font-bold transition-all duration-300 ${i <= cur ? "border-[#16a34a] text-[#15803d]" : "border-[#14532d]/20 text-[#14532d]/40"}`}
+            style={{ left: `${(i / (n - 1)) * 100}%` }}
+          >
+            {i + 1}
+          </button>
+        ))}
+        <span aria-hidden className="pointer-events-none absolute top-1/2 -translate-x-1/2 -translate-y-[130%]" style={{ left: `${p * 100}%` }}>
+          <PlaneIcon className="h-7 w-7 rotate-[-8deg] drop-shadow-md" />
+        </span>
+      </div>
+
+      <ul ref={rail} onScroll={onScroll} className="-mx-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {stops.map((s, i) => (
+          <li key={s.k} className={`w-[80%] shrink-0 snap-center overflow-hidden rounded-[1.5rem] border bg-white text-[#0a2417] shadow-[0_24px_50px_-30px_rgba(10,36,23,0.5)] transition-all duration-300 ${i === cur ? "border-[#16a34a]/30" : "border-[#14532d]/10 opacity-80"}`}>
+            {s.image && (
+              <div className="relative h-36 overflow-hidden">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={s.image} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
+                <span className="absolute left-3 top-3 rounded-full bg-gradient-to-r from-[#14532d] to-[#22a559] px-3 py-1 font-mono text-[0.68rem] font-bold tracking-widest text-white">0{i + 1}</span>
+              </div>
+            )}
+            <div className="p-5">
+              <p className="text-[0.7rem] font-semibold uppercase tracking-widest text-[#15803d]">{s.k}</p>
+              <h3 className="mt-1 font-display text-xl leading-tight">{s.t}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-[#3f5a4a]">{s.d}</p>
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                {s.tags.map((t) => (
+                  <span key={t} className="rounded-full bg-[#ecfccb] px-2.5 py-0.5 text-[0.68rem] font-semibold text-[#14532d]">{t}</span>
+                ))}
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 export function FlightJourney({ kicker, title, stops }: { kicker: string; title: string; stops: Stop[] }) {
   const sec = useRef<HTMLElement>(null);
   const path = useRef<SVGPathElement>(null);
@@ -155,7 +227,10 @@ export function FlightJourney({ kicker, title, stops }: { kicker: string; title:
     }
     const anchors = pts.map((q) => q.y); // y (in path units) each card hangs from
     const GAP = 26;
+    const on = cards.map(() => 0);
+    let k = 1; // cards shrink a little on short windows, so the whole route still fits
     const place = () => {
+      k = Math.min(1, Math.max(0.66, (window.innerHeight - 60) / 850));
       const unit = 1200 / (stageEl.clientWidth || 1200); // path units per pixel
       cards.forEach((c, i) => {
         const above = pts[i].y > 280;
@@ -171,7 +246,7 @@ export function FlightJourney({ kicker, title, stops }: { kicker: string; title:
         c.style.top = `${(anchors[i] / 520) * 100}%`;
         c.dataset.side = above ? "up" : "down";
         c.style.marginTop = above ? `-${GAP}px` : `${GAP}px`;
-        gsap.set(c, { xPercent: -50, yPercent: above ? -100 : 0 });
+        gsap.set(c, { xPercent: -50, yPercent: above ? -100 : 0, transformOrigin: above ? "50% 100%" : "50% 0%", scale: (on[i] ? 1 : 0.92) * k });
       });
       dots.forEach((d, i) => {
         d.style.left = `${(pts[i].x / 1200) * 100}%`;
@@ -189,15 +264,43 @@ export function FlightJourney({ kicker, title, stops }: { kicker: string; title:
       let up = 0, down = 0;
       cards.forEach((c, i) => {
         const y = (anchors[i] / 520) * H;
-        if (pts[i].y > 280) up = Math.max(up, c.offsetHeight + 26 - y);
-        else down = Math.max(down, y + 26 + c.offsetHeight - H);
+        if (pts[i].y > 280) up = Math.max(up, c.offsetHeight * k + 26 - y);
+        else down = Math.max(down, y + 26 + c.offsetHeight * k - H);
       });
       stageEl.style.marginTop = `${Math.ceil(Math.max(0, up) + 12)}px`;
       stageEl.style.marginBottom = `${Math.ceil(Math.max(0, down) + 24)}px`;
     };
     fit();
-    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => { place(); fit(); }) : null;
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => { place(); fit(); calc(); }) : null;
     ro?.observe(stageEl);
+
+    // How far the pinned content must be panned up so every card reached so far is fully in view: down cards need room at the
+    // bottom (above the "Back up" button), up cards must stay clear of the heading band. Eased in just before each stage appears.
+    let shifts: number[] = cards.map(() => 0);
+    const calc = () => {
+      const base = innerEl.getBoundingClientRect().top;
+      const H = root.clientHeight;
+      let need = 0, topMin = Infinity;
+      shifts = cards.map((c) => {
+        const r = c.getBoundingClientRect();
+        need = Math.max(need, r.bottom - base - H + 76);
+        topMin = Math.min(topMin, r.top - base);
+        return Math.max(0, Math.min(need, topMin - 140));
+      });
+    };
+    calc();
+    const shiftAt = (v: number) => {
+      let s = 0;
+      for (let i = 0; i < FRACS.length; i++) {
+        const a = FRACS[i] - 0.12;
+        const b = FRACS[i] - 0.03;
+        let t = Math.min(1, Math.max(0, (v - a) / (b - a)));
+        t = t * t * (3 - 2 * t);
+        const prev = i ? shifts[i - 1] : 0;
+        s = prev + (shifts[i] - prev) * t;
+      }
+      return s;
+    };
 
     const stopArm = armWhenTop(() => {
     const mm = gsap.matchMedia();
@@ -205,9 +308,8 @@ export function FlightJourney({ kicker, title, stops }: { kicker: string; title:
       root.style.setProperty("--fj-fg", "#0a2417");
       gsap.set([p, tr], { strokeDasharray: len, strokeDashoffset: len });
       gsap.set(p, { strokeDasharray: "6 12", strokeDashoffset: 0 });
-      gsap.set(cards, { autoAlpha: 0, scale: 0.92, y: 26 });
+      gsap.set(cards, { autoAlpha: 0, scale: 0.92 * k, y: 26 });
       gsap.set(dots, { scale: 0.4, opacity: 0.4 });
-      const on = cards.map(() => 0);
       const st = { p: 0 };
       const setP = (v: number) => {
         // plane is drawn inside the same SVG as the path, so it can never drift off the line
@@ -221,12 +323,13 @@ export function FlightJourney({ kicker, title, stops }: { kicker: string; title:
           const now = i < reached ? 1 : 0; // a stage stays fully visible once the plane has reached it
           if (now === on[i]) return;
           on[i] = now;
-          gsap.to(cards[i], { autoAlpha: now, scale: now ? 1 : 0.92, y: now ? 0 : 26, duration: 0.6, ease: "power3.out", overwrite: "auto" });
+          gsap.to(cards[i], { autoAlpha: now, scale: (now ? 1 : 0.92) * k, y: now ? 0 : 26, duration: 0.6, ease: "power3.out", overwrite: "auto" });
           gsap.to(dots[i], { scale: now ? 1 : 0.4, opacity: now ? 1 : 0.4, duration: 0.4, overwrite: "auto" });
         });
         const n = Math.max(1, reached);
         if (count) count.textContent = `0${n}`;
         if (bar) bar.style.transform = `scaleX(${v.toFixed(3)})`;
+        gsap.set(innerEl, { y: -shiftAt(v), force3D: true });
       };
       setP(0);
       const tl = gsap.timeline({ scrollTrigger: {
@@ -243,6 +346,8 @@ export function FlightJourney({ kicker, title, stops }: { kicker: string; title:
           // A refresh (resize, devtools, route warm-up) rewinds the timeline to 0 and, when you are already past the pin, never replays it,
           // which left the plane at the start with no cards. Re-apply the real scroll progress once the refresh is done.
           onRefresh: (self) => {
+            gsap.set(innerEl, { y: 0 });
+            calc();
             st.p = Math.min(1, self.progress / 0.82);
             setP(st.p);
           },
@@ -255,8 +360,6 @@ export function FlightJourney({ kicker, title, stops }: { kicker: string; title:
       const band = root.querySelector<HTMLElement>("[data-fj-band]");
       if (band) tl.fromTo(band, { backgroundColor: "#ffffff" }, { backgroundColor: "#eefaf1", ease: "none", duration: 0.82 }, 0);
       floats.forEach((f, i) => tl.fromTo(f, { x: 80 + i * 40 }, { x: -(260 + i * 140), ease: "none", duration: 1 }, 0));
-      // taller than the window: slide the content up once the plane is past the middle so the last stages end fully in view
-      tl.fromTo(innerEl, { y: 0 }, { y: () => -Math.max(0, innerEl.offsetHeight - root.clientHeight), ease: "power2.inOut", duration: 0.2 }, 0.5); // wait until the stage 3 card has been read, then bring up the lower cards
     });
     mm.add("(max-width: 767px), (prefers-reduced-motion: reduce)", () => {
       gsap.set(tr, { strokeDasharray: "none", strokeDashoffset: 0 });
@@ -317,23 +420,23 @@ export function FlightJourney({ kicker, title, stops }: { kicker: string; title:
               <path ref={trail} d={PATH} stroke="url(#fj-grad)" strokeWidth="5" strokeLinecap="round" />
             </svg>
             {stops.map((s, i) => (
-              <span key={`d${i}`} data-dot aria-hidden className="absolute z-10 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-white bg-[#16a34a] shadow-[0_0_0_6px_rgba(34,197,94,0.25)]" />
+              <span key={`d${i}`} data-dot aria-hidden className="absolute z-10 grid h-6 w-6 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-[3px] border-white bg-[#16a34a] font-mono text-[0.62rem] font-bold leading-none text-white shadow-[0_0_0_6px_rgba(34,197,94,0.25)]">{i + 1}</span>
             ))}
             {stops.map((s, i) => (
               <article key={s.k} data-stop className="absolute z-20 w-[13.75rem] rounded-2xl border border-[#14532d]/10 bg-white p-4 text-[#0a2417] shadow-[0_26px_60px_-30px_rgba(0,0,0,0.5)]">
                 {s.image && (
-                  <div className="relative -mx-1 -mt-1 mb-3 h-20 overflow-hidden rounded-xl">
+                  <div className="relative -mx-1 -mt-1 mb-3 h-20 overflow-hidden rounded-xl [@media(max-height:560px)]:hidden">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={s.image} alt="" decoding="async" className="h-full w-full object-cover" />
                     <span className="absolute left-2 top-2 rounded-full bg-gradient-to-r from-[#14532d] to-[#22a559] px-2.5 py-0.5 font-mono text-[0.65rem] font-bold tracking-widest text-white">0{i + 1}</span>
                   </div>
                 )}
                 <div className="mb-2 flex items-center justify-between">
-                  <span className={`rounded-full bg-gradient-to-r from-[#14532d] to-[#22a559] px-2.5 py-0.5 font-mono text-[0.65rem] font-bold tracking-widest text-white ${s.image ? "hidden" : ""}`}>0{i + 1}</span>
+                  <span className={`rounded-full bg-gradient-to-r from-[#14532d] to-[#22a559] px-2.5 py-0.5 font-mono text-[0.65rem] font-bold tracking-widest text-white ${s.image ? "hidden [@media(max-height:560px)]:inline-block" : ""}`}>0{i + 1}</span>
                   <span className="text-[0.7rem] font-semibold uppercase tracking-widest text-[#15803d]">{s.k}</span>
                 </div>
                 <h3 className="font-display text-lg leading-tight">{s.t}</h3>
-                <p className="mt-1 text-[0.8rem] leading-snug text-[#3f5a4a]">{s.d}</p>
+                <p className="mt-1 text-[0.8rem] leading-snug text-[#3f5a4a] [@media(max-height:600px)]:hidden">{s.d}</p>
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   {s.tags.map((t) => (
                     <span key={t} className="rounded-full bg-[#ecfccb] px-2 py-0.5 text-[0.65rem] font-semibold text-[#14532d]">{t}</span>
@@ -358,17 +461,8 @@ export function FlightJourney({ kicker, title, stops }: { kicker: string; title:
             </svg>
           </div>
 
-          {/* mobile: simple vertical flight log */}
-          <ol className="relative mt-4 space-y-4 border-l-2 border-dashed border-[#16a34a]/40 pl-6 md:hidden">
-            {stops.map((s, i) => (
-              <li key={s.k} data-reveal className="relative rounded-2xl border border-[#14532d]/10 bg-white p-4 text-[#0a2417] shadow-sm">
-                <span className="absolute -left-[2.15rem] top-5 h-3.5 w-3.5 rounded-full border-2 border-white bg-[#16a34a]" />
-                <p className="text-[0.7rem] font-semibold uppercase tracking-widest text-[#15803d]">0{i + 1} · {s.k}</p>
-                <h3 className="font-display text-lg">{s.t}</h3>
-                <p className="text-sm text-[#3f5a4a]">{s.d}</p>
-              </li>
-            ))}
-          </ol>
+          {/* mobile: a swipeable flight, one stage card at a time, with the plane riding a progress track above */}
+          <MobileFlight stops={stops} />
         </div>
         {/* skip down sits at the top, skip up at the bottom: both fixed to the pinned section (outside the panned content), so they are always in view */}
         {/* a band in the section's own colour sits behind the top skip button: cards that pan up slide under it instead of behind the button */}

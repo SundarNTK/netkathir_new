@@ -104,6 +104,7 @@ h3,
    turned into the Safari stalls and tab crashes. The panels are already 70–90% opaque white over soft colour fields,
    so dropping the frosting there is visually near-identical; the backgrounds are nudged up a little to compensate.
    Same idea for the hero title: the blur in the entrance animation is replaced by a pure fade + rise (GPU-only). */
+main [class*="backdrop-blur"],
 .nk-webkit [class*="backdrop-blur"],
 .nk-webkit .btn,
 .nk-webkit .xp-card,
@@ -112,6 +113,7 @@ h3,
   backdrop-filter: none !important;
 }
 /* only the light frosted panels get the compensation; dark-section glass (bg-white/10 … /40) keeps its tint */
+main [class*="backdrop-blur"]:is(.bg-white\/70, .bg-white\/75, .bg-white\/80, .bg-white\/85),
 .nk-webkit [class*="backdrop-blur"]:is(.bg-white\/70, .bg-white\/75, .bg-white\/80, .bg-white\/85) {
   background-color: rgba(255, 255, 255, 0.9);
 }
