@@ -159,7 +159,7 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
       gsap.set([ring, ringIn], { force3D: true });
       const T = E * 0.62; // the ring has finished turning, and the hand-over begins
       tl.to(ring, { autoAlpha: 1, scale: 1, y: 0, ease: "power2.out", duration: E * 0.28 }, 0);
-      tl.to(ringIn, { rotateY: -360, rotateX: 0, ease: "none", duration: T }, 0);
+      tl.to(ringIn, { rotateY: -360, rotateX: 0, ease: "power2.inOut", duration: T * 0.86 }, 0); // lands exactly square-on, then holds there until the hand-over, so it never rests off-centre
       tl.set(hero, { autoAlpha: 1, x: () => heroRects().from.x, y: () => heroRects().from.y, width: () => heroRects().from.w, height: () => heroRects().from.h, borderRadius: 22 }, T);
       tl.to(ring, { autoAlpha: 0, duration: E * 0.1, ease: "none" }, T + E * 0.02);
       tl.to(hero, { x: () => heroRects().to.x, y: () => heroRects().to.y, width: () => heroRects().to.w, height: () => heroRects().to.h, borderRadius: 0, ease: "power3.inOut", duration: E * 0.35 }, T);

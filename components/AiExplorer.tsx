@@ -93,8 +93,19 @@ export default function AiExplorer({ items, href }: { items: string[]; href: str
       draw();
       raf = requestAnimationFrame(tick);
     };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    // only run the loop while the deck is on (or near) the screen
+    const io = new IntersectionObserver(
+      ([e]) => {
+        cancelAnimationFrame(raf);
+        if (e.isIntersecting) raf = requestAnimationFrame(tick);
+      },
+      { rootMargin: "200px 0px 200px 0px" },
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      cancelAnimationFrame(raf);
+    };
   }, [n]);
 
   const turnTo = (i: number) => {

@@ -689,3 +689,10 @@ html.nk-first .pt-spin-rev { animation: pt-spin 9s linear infinite reverse; }
   .map-hit.is-hq .map-dot { width: 0.78rem; height: 0.78rem; }
   .map-hit.is-on .map-name { transform: translate(-50%, calc(-50% + var(--oy))) scale(1); }
 }
+
+/* off-screen sections do not animate (see Effects.tsx) */
+[data-offscreen] *,
+[data-offscreen] *::before,
+[data-offscreen] *::after {
+  animation-play-state: paused !important;
+}

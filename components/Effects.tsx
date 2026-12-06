@@ -142,6 +142,36 @@ export default function Effects() {
     };
   }, [motionOn]);
 
+  // Sections that are off screen stop running their looping CSS animations (hundreds of them on the site). Nothing is lost:
+  // they resume the moment the section comes back into view, and the browser stops painting and styling them in between.
+  useEffect(() => {
+    if (typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) e.target.removeAttribute("data-offscreen");
+          else e.target.setAttribute("data-offscreen", "");
+        });
+      },
+      { rootMargin: "300px 0px 300px 0px" },
+    );
+    const seen = new WeakSet<Element>();
+    const scan = () => {
+      document.querySelectorAll("main section, main > div > section").forEach((el) => {
+        if (seen.has(el)) return;
+        seen.add(el);
+        io.observe(el);
+      });
+    };
+    scan();
+    const t = window.setInterval(scan, 1500); // sections that mount late (lazy / after the intro)
+    return () => {
+      window.clearInterval(t);
+      io.disconnect();
+      document.querySelectorAll("[data-offscreen]").forEach((el) => el.removeAttribute("data-offscreen"));
+    };
+  }, [path]);
+
   // Warm every route in the background so navigation never waits on the network
   useEffect(() => {
     const idle = (window as unknown as { requestIdleCallback?: (cb: () => void) => number }).requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 1200));
