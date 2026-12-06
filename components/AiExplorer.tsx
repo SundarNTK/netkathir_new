@@ -15,8 +15,8 @@ const NOTES: Record<string, string> = {
   "Crop Analysis": "Crop images and data turned into health and yield insight.",
 };
 
-const STEP = 5; // rem of scrolling per capability
-const STAGE = 32; // rem: height of the pinned stage
+const STEP = 12; // rem of scrolling per capability
+const STAGE = 30; // rem: height of the pinned stage
 const HUES: [string, string][] = [
   ["#0e8f9c", "#064e5a"],
   ["#0284c7", "#0b3b66"],
@@ -30,12 +30,14 @@ const HUES: [string, string][] = [
 ];
 
 /**
- * The AI capabilities as a deck of 3D cards. The deck sticks in view while you scroll past it: each next card swings up from below and
- * lands on top of the stack, and the cards it covers sink back into the depth, dimmed. A counter and a progress ring follow along.
+ * The AI capabilities as a 3D cover-flow. The strip sticks in view while you scroll past it: the cards glide sideways, the one in the middle
+ * faces you and the others turn away into the depth, dimmed. Any card can be clicked to bring it forward. A counter and a progress ring follow along.
  * Drawing is one requestAnimationFrame loop that eases towards the scroll position, so it stays smooth and quick.
  */
 export default function AiExplorer({ items, href }: { items: string[]; href: string }) {
   const wrap = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const curRef = useRef(0);
   const cards = useRef<(HTMLDivElement | null)[]>([]);
   const dims = useRef<(HTMLSpanElement | null)[]>([]);
   const ring = useRef<SVGCircleElement>(null);
@@ -52,30 +54,27 @@ export default function AiExplorer({ items, href }: { items: string[]; href: str
     let last = -1;
 
     const draw = () => {
+      const W = stage.current?.clientWidth || 600;
+      const cw = Math.min(26 * rem, W * 0.78);
       cards.current.forEach((c, i) => {
         if (!c) return;
-        const d = cur - i; // >0: already covered by later cards, <=0: still to arrive
-        let t: string;
-        let o = 1;
-        let dim = 0;
-        if (d > 0) {
-          const j = Math.min(d, 3);
-          t = `translate3d(0, ${(-j * 16).toFixed(1)}px, ${(-j * 60).toFixed(0)}px) scale(${(1 - j * 0.05).toFixed(3)})`;
-          dim = j * 0.16;
-          o = d > 3 ? Math.max(0, 1 - (d - 3) * 1.5) : 1;
-        } else {
-          const e = Math.min(1, -d); // 1 = waiting below, 0 = in place
-          t = `translate3d(0, ${(e * 118).toFixed(1)}%, 0) rotateX(${(-e * 16).toFixed(1)}deg)`;
-          o = e >= 1 ? 0 : 1;
-        }
-        c.style.transform = t;
+        const off = i - cur; // <0: already passed on the left, >0: still to come on the right
+        const a = Math.abs(off);
+        const side = off < 0 ? -1 : 1;
+        const q = Math.min(a, 2);
+        const x = side * (Math.min(a, 1) * cw * 0.62 + Math.max(0, Math.min(a, 2) - 1) * cw * 0.3);
+        c.style.width = `${cw}px`;
+        c.style.marginLeft = `${-cw / 2}px`;
+        c.style.transform = `translate3d(${x.toFixed(1)}px, 0, ${(-q * 140).toFixed(0)}px) rotateY(${(-side * q * 32).toFixed(1)}deg) scale(${(1 - q * 0.08).toFixed(3)})`;
+        const o = a > 2 ? Math.max(0, 1 - (a - 2) * 1.6) : 1;
         c.style.opacity = o.toFixed(3);
         c.style.visibility = o <= 0.01 ? "hidden" : "visible"; // cards that are not in play cost nothing
-        c.style.zIndex = String(i);
-        c.style.pointerEvents = Math.abs(d) < 0.5 ? "auto" : "none";
+        c.style.zIndex = String(100 - Math.round(a * 10));
+        c.dataset.on = a < 0.4 ? "1" : "0";
         const dm = dims.current[i];
-        if (dm) dm.style.opacity = dim.toFixed(3);
+        if (dm) dm.style.opacity = (Math.min(a, 1.6) * 0.26).toFixed(3);
       });
+      curRef.current = cur;
       ring.current?.setAttribute("stroke-dashoffset", String((100 - (cur / (n - 1)) * 100).toFixed(2)));
       const k = Math.round(cur);
       if (k !== last) {
@@ -87,8 +86,13 @@ export default function AiExplorer({ items, href }: { items: string[]; href: str
       const r = el.getBoundingClientRect();
       const travel = Math.max(1, r.height - STAGE * rem);
       const p = Math.min(1, Math.max(0, (rem * 8 - r.top) / travel)); // the stage sticks 8rem from the top
-      target = p * (n - 1);
-      cur = target; // the page scroll is already smoothed (Lenis); smoothing it a second time only made the deck lag behind
+      const raw = p * (n - 1);
+      const base = Math.floor(raw);
+      const f = raw - base;
+      // each card settles square-on in the middle for a moment, then glides to the next one (smoothstep between the stops)
+      target = Math.min(n - 1, base + f * f * (3 - 2 * f));
+      cur += (target - cur) * 0.16; // a light glide on top of the page's own smoothing, so quick flicks never snap
+      if (Math.abs(target - cur) < 0.001) cur = target;
       draw();
       raf = requestAnimationFrame(tick);
     };
@@ -134,7 +138,7 @@ export default function AiExplorer({ items, href }: { items: string[]; href: str
           </svg>
         </div>
 
-        <div className="relative -mx-4 h-[28rem] overflow-hidden px-4 pt-12" style={{ perspective: "1400px", perspectiveOrigin: "50% 0%" }}>
+        <div ref={stage} className="relative h-[26rem] overflow-hidden" style={{ perspective: "1600px" }}>
           {items.map((it, i) => {
             const [a, b] = HUES[i % HUES.length];
             return (
@@ -143,8 +147,12 @@ export default function AiExplorer({ items, href }: { items: string[]; href: str
                 ref={(el) => {
                   cards.current[i] = el;
                 }}
-                className="absolute inset-x-4 bottom-6 top-12 overflow-hidden rounded-[2rem] p-7 text-white shadow-[0_22px_34px_-24px_rgba(10,36,23,0.6)] will-change-transform md:p-10"
-                style={{ background: `linear-gradient(150deg, ${a}, ${b})`, transformOrigin: "50% 0%", backfaceVisibility: "hidden" }}
+                className="absolute bottom-6 left-1/2 top-0 cursor-pointer overflow-hidden rounded-[2rem] p-7 text-white shadow-[0_22px_34px_-24px_rgba(10,36,23,0.6)] will-change-transform data-[on=1]:cursor-auto md:p-9"
+                data-on={i === 0 ? "1" : "0"}
+                onClick={() => {
+                  if (Math.abs(i - curRef.current) > 0.4) turnTo(i);
+                }}
+                style={{ background: `linear-gradient(150deg, ${a}, ${b})`, backfaceVisibility: "hidden" }}
               >
                 <span aria-hidden className="pointer-events-none absolute -right-4 -top-10 select-none font-display text-[13rem] leading-none text-white/[0.09]">0{i + 1}</span>
                 <span aria-hidden ref={(el) => { dims.current[i] = el; }} className="pointer-events-none absolute inset-0 z-20 bg-[#04180d] opacity-0" />
@@ -152,10 +160,10 @@ export default function AiExplorer({ items, href }: { items: string[]; href: str
                 <div className="relative flex h-full flex-col justify-between">
                   <p className="font-mono text-xs uppercase tracking-[0.3em] text-white/70">Capability 0{i + 1}</p>
                   <div>
-                    <h3 className="max-w-lg font-display text-[clamp(1.7rem,3.2vw,2.7rem)] leading-[1.05]">{it}</h3>
-                    <p className="mt-4 max-w-md text-[1rem] leading-relaxed text-white/80">{NOTES[it] ?? ""}</p>
+                    <h3 className="font-display text-[clamp(1.5rem,2.6vw,2.2rem)] leading-[1.08]">{it}</h3>
+                    <p className="mt-3 text-[0.95rem] leading-relaxed text-white/80">{NOTES[it] ?? ""}</p>
                   </div>
-                  <Link href={href} className="inline-flex w-fit items-center gap-2 rounded-full bg-white/15 px-5 py-2.5 text-sm font-semibold text-white ring-1 ring-white/25 transition hover:bg-white hover:text-[#0a2417]">
+                  <Link href={href} tabIndex={-1} className="[[data-on='0']_&]:pointer-events-none inline-flex w-fit items-center gap-2 rounded-full bg-white/15 px-5 py-2.5 text-sm font-semibold text-white ring-1 ring-white/25 transition hover:bg-white hover:text-[#0a2417]">
                     Explore this service <span aria-hidden>→</span>
                   </Link>
                 </div>
