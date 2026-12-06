@@ -4,6 +4,8 @@ import Live from "@/components/Live";
 import { FlightJourney } from "@/components/Flight";
 import HomeProducts from "@/components/HomeProducts";
 import ClientStories from "@/components/ClientStories";
+import AiExplorer from "@/components/AiExplorer";
+import { areaSlug } from "@/lib/areaSlug";
 import { CLIENTS, SERVICE_GROUPS, TESTIMONIALS } from "@/lib/data";
 
 
@@ -73,24 +75,7 @@ export default function HomeBody() {
               See all services →
             </Link>
           </div>
-          <ol data-stagger className="divide-y divide-ink/10 border-y border-ink/10">
-            {ai.items.map((it, i) => (
-              <li key={it}>
-                <Link
-                  href="/services"
-                  className="group flex items-center gap-6 py-7 transition-all duration-500 hover:pl-4"
-                >
-                  <span className="font-mono text-xs text-ink/30 group-hover:text-glow transition-colors">0{i + 1}</span>
-                  <span className="flex-1 font-display text-[clamp(1.3rem,2.4vw,2rem)] leading-tight text-ink/80 group-hover:text-ink transition-colors">
-                    {it}
-                  </span>
-                  <span className="grid h-10 w-10 place-items-center rounded-full border border-ink/15 text-ink/50 transition-all duration-500 group-hover:border-transparent group-hover:bg-gradient-to-br group-hover:from-violet group-hover:to-cyan group-hover:text-white group-hover:rotate-[-45deg]">
-                    →
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ol>
+          <AiExplorer items={ai.items} href={`/services#${areaSlug(ai.name)}`} />
         </div>
       </section>
 
