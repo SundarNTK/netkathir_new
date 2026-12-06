@@ -361,12 +361,19 @@ export default function EcosystemArt({ className = "" }: { className?: string })
       (es) => {
         if (started || stopped || !es.some((e) => e.isIntersecting && e.intersectionRatio >= 0.2) || el.offsetParent === null) return;
         started = true;
+        const t0 = performance.now();
         io.disconnect();
         // start as soon as the artwork's opening begins to play (not after it has fully finished): the scene is already waking up by then
         const wait = window.setInterval(() => {
           const r = el.dataset.reveal;
           if (!(r === "play" || r === "done" || !html.classList.contains("nk-eco-first"))) return;
           if (window.__nkIntro === "playing") return; // the welcome intro covers the page: the cards would play unseen
+          // the cards describe parts of the picture, so they wait until the picture itself has loaded (slow phones used to show them over an empty space)
+          const base = el.querySelector<HTMLImageElement>("img.eco-base");
+          if (!base || !base.complete || base.naturalWidth === 0) {
+            if (performance.now() - t0 > 20000) stop();
+            return;
+          }
           window.clearInterval(wait);
           timers.push(window.setTimeout(run, 500));
         }, 100);
