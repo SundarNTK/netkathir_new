@@ -74,6 +74,8 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
     if (!root) return;
     let mm: gsap.MatchMedia | undefined;
     let dead = false;
+    // building these timelines is the heaviest start-up job on the page: let the title reveal at the top play through first
+    const heroDelay = window.scrollY < 50 && document.querySelector(".pg-ul") ? 1600 : 220;
     const id = window.setTimeout(() => {
     if (dead) return;
     mm = gsap.matchMedia();
@@ -243,7 +245,7 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
         ScrollTrigger.removeEventListener("refreshInit", fit);
       };
     });
-    }, 220);
+    }, heroDelay);
     return () => {
       dead = true;
       window.clearTimeout(id);

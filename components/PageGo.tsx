@@ -24,7 +24,10 @@ export default function PageGo() {
     const t0 = performance.now();
     const tick = () => {
       if (main && Number(getComputedStyle(main).opacity) > 0.85) {
-        setTimeout(go, 80);
+        // let the page's own start-up work (hydration, scroll setup) finish first, so the reveal never plays through a freeze
+        const ric = (window as unknown as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+        if (ric) ric(go, { timeout: 600 });
+        else setTimeout(go, 150);
         return;
       }
       if (performance.now() - t0 > 7000) return go();

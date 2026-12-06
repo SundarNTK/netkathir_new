@@ -1986,13 +1986,13 @@ html.nk-eco-first .eco:not([data-reveal]) .eco-stage { animation: eco-fs 0.01s l
 
 /* page title: words rise out of a mask, fast */
 @keyframes pg-word { from { transform: translate3d(0, 112%, 0) rotate(5deg); } to { transform: translate3d(0, 0, 0); } }
-.pg-title .sw > span { will-change: transform; backface-visibility: hidden; animation: pg-word 0.8s cubic-bezier(0.16, 1, 0.3, 1) both paused; animation-delay: calc(var(--w, 0) * 0.08s); }
+.pg-title .sw > span { will-change: transform; backface-visibility: hidden; animation: pg-word 0.55s cubic-bezier(0.16, 1, 0.3, 1) both paused; animation-delay: calc(var(--w, 0) * 0.045s); }
 .pg-go .pg-title .sw > span { animation-play-state: running; }
 @media (scripting: none) { .pg-title .sw > span { animation: none; } }
 /* the gradient word is not moved (a moving background-clip:text layer re-rasterises every frame and judders): it is wiped in left to right,
    and the underline follows the same direction right behind it */
 @keyframes pg-hl { from { opacity: 0; clip-path: inset(-20% 100% -40% 0); } to { opacity: 1; clip-path: inset(-20% -10% -40% -10%); } }
-.pg-title .pg-hl > span { will-change: clip-path, opacity; backface-visibility: visible; animation-name: pg-hl; animation-duration: 0.95s; animation-timing-function: cubic-bezier(0.22, 0.8, 0.3, 1); }
+.pg-title .pg-hl > span { will-change: clip-path, opacity; backface-visibility: visible; animation-name: pg-hl; animation-duration: 0.6s; animation-timing-function: cubic-bezier(0.2, 0.8, 0.25, 1); }
 @media (scripting: none), (prefers-reduced-motion: reduce) { .pg-title .pg-hl > span { animation: none; clip-path: none; opacity: 1; } }
 .pg-gated { animation-play-state: paused; }
 .pg-go .pg-gated { animation-play-state: running; }
@@ -2023,7 +2023,7 @@ html.nk-navigating::after { content: ""; position: fixed; left: 0; top: 0; z-ind
 }
 .pg-ul { clip-path: inset(-60% 100% -60% 0); will-change: clip-path; } /* drawn by a wipe, not by animating the stroke: no SVG repaint per frame */
 @keyframes pg-draw { to { clip-path: inset(-60% 0 -60% 0); } }
-.pg-go .pg-ul { animation: pg-draw 0.7s 0.75s cubic-bezier(0.3, 0.7, 0.3, 1) forwards; }
+.pg-go .pg-ul { animation: pg-draw 0.45s 0.4s cubic-bezier(0.25, 0.8, 0.3, 1) forwards; }
 @media (scripting: none) { .pg-ul { clip-path: none; } }
 @media (prefers-reduced-motion: reduce) { .pg-ul { clip-path: none; animation: none; } }
 
