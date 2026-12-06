@@ -1985,8 +1985,8 @@ html.nk-eco-first .eco:not([data-reveal]) .eco-stage { animation: eco-fs 0.01s l
 @media (prefers-reduced-motion: reduce) { .pa-deck { animation: none; } }
 
 /* page title: words rise out of a mask, fast */
-@keyframes pg-word { from { transform: translate3d(0, 112%, 0) rotate(5deg); } to { transform: none; } }
-.pg-title .sw > span { animation: pg-word 0.8s cubic-bezier(0.16, 1, 0.3, 1) both paused; animation-delay: calc(var(--w, 0) * 0.08s); }
+@keyframes pg-word { from { transform: translate3d(0, 112%, 0) rotate(5deg); } to { transform: translate3d(0, 0, 0); } }
+.pg-title .sw > span { will-change: transform; backface-visibility: hidden; animation: pg-word 0.8s cubic-bezier(0.16, 1, 0.3, 1) both paused; animation-delay: calc(var(--w, 0) * 0.08s); }
 .pg-go .pg-title .sw > span { animation-play-state: running; }
 @media (scripting: none) { .pg-title .sw > span { animation: none; } }
 .pg-gated { animation-play-state: paused; }
@@ -2016,11 +2016,11 @@ html.nk-navigating::after { content: ""; position: fixed; left: 0; top: 0; z-ind
   color: transparent;
   padding-right: 0.04em;
 }
-.pg-ul path { stroke-dasharray: 1; stroke-dashoffset: 1; }
-@keyframes pg-draw { to { stroke-dashoffset: 0; } }
-.pg-go .pg-ul path { animation: pg-draw 0.9s 0.55s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
-@media (scripting: none) { .pg-ul path { stroke-dashoffset: 0; } }
-@media (prefers-reduced-motion: reduce) { .pg-ul path { stroke-dashoffset: 0; animation: none; } }
+.pg-ul { clip-path: inset(-60% 100% -60% 0); will-change: clip-path; } /* drawn by a wipe, not by animating the stroke: no SVG repaint per frame */
+@keyframes pg-draw { to { clip-path: inset(-60% 0 -60% 0); } }
+.pg-go .pg-ul { animation: pg-draw 0.85s 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+@media (scripting: none) { .pg-ul { clip-path: none; } }
+@media (prefers-reduced-motion: reduce) { .pg-ul { clip-path: none; animation: none; } }
 
 /* Home hero, simple version: no looping shine on the trust pills */
 .pc-simple .pc-trust::after { display: none; }

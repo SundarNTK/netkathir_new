@@ -81,6 +81,7 @@ h3,
   margin: -0.06em -0.04em -0.3em;
 }
 .sw > span {
+  will-change: transform;
   display: inline-block;
   padding-bottom: 0.3em;
   margin-bottom: -0.3em;
