@@ -16,7 +16,7 @@ const NOTES: Record<string, string> = {
 };
 
 const STEP = 9; // rem of scrolling per capability
-const STAGE = 35; // rem: height of the pinned stage
+const STAGE = 30; // rem: height of the pinned stage
 const HUES: [string, string][] = [
   ["#0e8f9c", "#064e5a"],
   ["#0284c7", "#0b3b66"],

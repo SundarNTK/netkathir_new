@@ -62,7 +62,7 @@ export default function HomeBody() {
 
       {/* ───────────── AI CAPABILITIES ───────────── */}
       <section className="py-10 md:py-12">
-        <div className="mx-auto max-w-7xl px-6 grid lg:grid-cols-[0.9fr_1.1fr] gap-16">
+        <div className="mx-auto max-w-7xl px-6 grid lg:grid-cols-[0.9fr_1.1fr] gap-8 lg:gap-16">
           <div className="lg:sticky lg:top-32 self-start">
             <p className="font-mono text-xs uppercase tracking-[0.3em] text-ice mb-4">Artificial Intelligence</p>
             <h2 data-split className="font-display text-[clamp(2.4rem,5.5vw,5rem)] leading-[0.95]">

@@ -226,15 +226,14 @@ export function FlightJourney({ kicker, title, stops }: { kicker: string; title:
       samples.push({ x: q.x, y: q.y });
     }
     const anchors = pts.map((q) => q.y); // y (in path units) each card hangs from
-    const GAP = 26;
+    const GAP = 22;
     const on = cards.map(() => 0);
     let k = 1; // cards shrink a little on short windows, so the whole route still fits
     const place = () => {
-      k = Math.min(1, Math.max(0.66, (window.innerHeight - 60) / 850));
       const unit = 1200 / (stageEl.clientWidth || 1200); // path units per pixel
       cards.forEach((c, i) => {
         const above = pts[i].y > 280;
-        const half = (c.offsetWidth / 2) * unit + 10;
+        const half = (c.offsetWidth / 2) * unit * 0.1; // only the stretch right under the point: the card hugs its point, the line may pass behind it
         let hi = pts[i].y;
         samples.forEach((q) => {
           if (Math.abs(q.x - pts[i].x) <= half) {
@@ -258,34 +257,34 @@ export function FlightJourney({ kicker, title, stops }: { kicker: string; title:
     // Cards keep their full size. The ones above the line grow up into the heading and the ones below it past the bottom of the section,
     // so give the stage room for them: top margin for the upper cards, bottom padding for the lower ones. If that makes the section taller
     // than the window (short screens), the pinned content is panned up with the scroll (see the timeline) so nothing is cut off.
-    const fit = () => {
-      const H = stageEl.clientHeight;
-      if (!H) return;
-      let up = 0, down = 0;
-      cards.forEach((c, i) => {
-        const y = (anchors[i] / 520) * H;
-        if (pts[i].y > 280) up = Math.max(up, c.offsetHeight * k + 26 - y);
-        else down = Math.max(down, y + 26 + c.offsetHeight * k - H);
-      });
-      stageEl.style.marginTop = `${Math.ceil(Math.max(0, up) + 12)}px`;
-      stageEl.style.marginBottom = `${Math.ceil(Math.max(0, down) + 24)}px`;
-    };
-    fit();
-    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => { place(); fit(); calc(); }) : null;
-    ro?.observe(stageEl);
-
     // How far the pinned content must be panned up so every card reached so far is fully in view: down cards need room at the
     // bottom (above the "Back up" button), up cards must stay clear of the heading band. Eased in just before each stage appears.
     let shifts: number[] = cards.map(() => 0);
+    let over = 0; // px by which the cards still do not fit at the smallest size (only then is the content panned)
     const calc = () => {
+      if (over <= 0) {
+        shifts = cards.map(() => 0);
+        return;
+      }
       const base = innerEl.getBoundingClientRect().top;
+      const cy = Number(gsap.getProperty(stageEl, "y")) || 0;
+      const headEl = innerEl.firstElementChild as HTMLElement | null;
+      const hb = headEl ? headEl.getBoundingClientRect().bottom - base + 8 : 140; // the heading always stays in view
       const H = root.clientHeight;
-      let need = 0, topMin = Infinity;
-      shifts = cards.map((c) => {
-        const r = c.getBoundingClientRect();
-        need = Math.max(need, r.bottom - base - H + 76);
-        topMin = Math.min(topMin, r.top - base);
-        return Math.max(0, Math.min(need, topMin - 140));
+      let need = 0, prevTop = Infinity;
+      const stageOff = stageEl.getBoundingClientRect().top - base - cy;
+      const sh = stageEl.clientHeight;
+      shifts = cards.map((c, i) => {
+        // from the layout, not the live boxes: a card that has not appeared yet is still scaled and nudged down
+        const y = stageOff + (anchors[i] / 520) * sh;
+        const h = c.offsetHeight * k;
+        const up = pts[i].y > 280;
+        const top = up ? y - GAP - h : y + GAP;
+        const bottom = up ? y - GAP : y + GAP + h;
+        need = Math.max(need, bottom - H + 76);
+        prevTop = Math.min(prevTop, top);
+        const lim = prevTop - hb; // every card shown so far stays clear of the heading
+        return Math.max(0, Math.min(need, lim));
       });
     };
     calc();
@@ -301,6 +300,46 @@ export function FlightJourney({ kicker, title, stops }: { kicker: string; title:
       }
       return s;
     };
+
+    const fit = () => {
+      const H = root.clientHeight;
+      const sh = stageEl.clientHeight;
+      if (!H || !sh) return;
+      const head = innerEl.firstElementChild as HTMLElement | null;
+      const TOP = (head ? head.getBoundingClientRect().bottom - innerEl.getBoundingClientRect().top : 150) + 14; // just under the heading
+      const BOT = 70; // above the "Back up" button
+      const dotsLow = Math.max(...pts.map((q) => (q.y / 520) * sh)) + 14;
+      let kk = 1;
+      let minT = 0;
+      let bound = 0;
+      for (;;) {
+        minT = -10;
+        let maxB = dotsLow;
+        cards.forEach((c, i) => {
+          const y = (anchors[i] / 520) * sh;
+          const h = c.offsetHeight * kk;
+          if (pts[i].y > 280) minT = Math.min(minT, y - GAP - h);
+          else maxB = Math.max(maxB, y + GAP + h);
+        });
+        bound = maxB - minT;
+        if (bound <= H - TOP - BOT || kk <= 0.86) break;
+        kk -= 0.03;
+      }
+      k = kk;
+      over = Math.max(0, bound - (H - TOP - BOT));
+      cards.forEach((c, i) => gsap.set(c, { scale: (on[i] ? 1 : 0.92) * k }));
+      stageEl.style.marginTop = "0px";
+      const off = stageEl.getBoundingClientRect().top - innerEl.getBoundingClientRect().top - (Number(gsap.getProperty(stageEl, "y")) || 0);
+      stageEl.style.marginTop = `${Math.ceil(Math.max(0, TOP - off - minT))}px`;
+      stageEl.style.marginBottom = "24px";
+      calc();
+    };
+    fit();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => { place(); fit(); calc(); }) : null;
+    ro?.observe(stageEl);
+    cards.forEach((c) => ro?.observe(c));
+    if (innerEl.firstElementChild) ro?.observe(innerEl.firstElementChild);
+    document.fonts?.ready.then(() => { place(); fit(); });
 
     const stopArm = armWhenTop(() => {
     const mm = gsap.matchMedia();
@@ -329,7 +368,7 @@ export function FlightJourney({ kicker, title, stops }: { kicker: string; title:
         const n = Math.max(1, reached);
         if (count) count.textContent = `0${n}`;
         if (bar) bar.style.transform = `scaleX(${v.toFixed(3)})`;
-        gsap.set(innerEl, { y: -shiftAt(v), force3D: true });
+        gsap.set(stageEl, { y: -shiftAt(v), force3D: true });
       };
       setP(0);
       const tl = gsap.timeline({ scrollTrigger: {
@@ -346,7 +385,7 @@ export function FlightJourney({ kicker, title, stops }: { kicker: string; title:
           // A refresh (resize, devtools, route warm-up) rewinds the timeline to 0 and, when you are already past the pin, never replays it,
           // which left the plane at the start with no cards. Re-apply the real scroll progress once the refresh is done.
           onRefresh: (self) => {
-            gsap.set(innerEl, { y: 0 });
+            gsap.set(stageEl, { y: 0 });
             calc();
             st.p = Math.min(1, self.progress / 0.82);
             setP(st.p);
@@ -358,6 +397,8 @@ export function FlightJourney({ kicker, title, stops }: { kicker: string; title:
       // stays light: white to a soft mint
       tl.fromTo(root, { backgroundColor: "#ffffff" }, { backgroundColor: "#eefaf1", ease: "none", duration: 0.82 }, 0);
       const band = root.querySelector<HTMLElement>("[data-fj-band]");
+      const headRow = root.querySelector<HTMLElement>("[data-fj-head]");
+      if (headRow) tl.fromTo(headRow, { backgroundColor: "#ffffff" }, { backgroundColor: "#eefaf1", ease: "none", duration: 0.82 }, 0);
       if (band) tl.fromTo(band, { backgroundColor: "#ffffff" }, { backgroundColor: "#eefaf1", ease: "none", duration: 0.82 }, 0);
       floats.forEach((f, i) => tl.fromTo(f, { x: 80 + i * 40 }, { x: -(260 + i * 140), ease: "none", duration: 1 }, 0));
     });
@@ -387,14 +428,14 @@ export function FlightJourney({ kicker, title, stops }: { kicker: string; title:
           <span key={i} data-float aria-hidden className="pointer-events-none absolute rounded-[50%] bg-[radial-gradient(closest-side,rgba(255,255,255,.95),rgba(255,255,255,0))] opacity-70 mix-blend-soft-light md:opacity-100" style={{ left: l, top: t, width: w, height: h }} />
         ))}
 
-        <div ref={inner} className="mx-auto flex max-w-7xl flex-col justify-center px-6 py-8 md:min-h-screen md:pb-8 md:pt-[8.5rem]">
-          <div className="mb-6 flex flex-wrap items-end justify-between gap-4 md:mb-2">
+        <div ref={inner} className="mx-auto flex max-w-7xl flex-col justify-start px-6 py-8 md:min-h-screen md:pb-8 md:pt-[5.7rem]">
+          <div data-fj-head className="relative z-[26] mb-6 flex flex-wrap items-end justify-between gap-4 md:mb-2 md:-mx-6 md:px-6 md:pb-2">
             <div>
-              <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#14532d]/15 bg-white px-4 py-1.5 text-sm font-semibold text-[#15803d] shadow-sm">
+              <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#14532d]/15 bg-white px-4 py-1.5 text-sm font-semibold text-[#15803d] shadow-sm [@media(max-height:700px)]:hidden">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#eab308]" />
                 {kicker}
               </p>
-              <h2 className="font-display text-[clamp(2rem,4.4vw,3.8rem)] leading-[1.02]">{title}</h2>
+              <h2 className="font-display text-[clamp(2rem,4.4vw,3.8rem)] leading-[1.02] md:text-[clamp(1.8rem,3vw,2.8rem)]">{title}</h2>
             </div>
             <div className="hidden items-center gap-4 font-mono text-xs uppercase tracking-[0.3em] opacity-70 md:flex">
               <span>
@@ -423,9 +464,9 @@ export function FlightJourney({ kicker, title, stops }: { kicker: string; title:
               <span key={`d${i}`} data-dot aria-hidden className="absolute z-10 grid h-6 w-6 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-[3px] border-white bg-[#16a34a] font-mono text-[0.62rem] font-bold leading-none text-white shadow-[0_0_0_6px_rgba(34,197,94,0.25)]">{i + 1}</span>
             ))}
             {stops.map((s, i) => (
-              <article key={s.k} data-stop className="absolute z-20 w-[13.75rem] rounded-2xl border border-[#14532d]/10 bg-white p-4 text-[#0a2417] shadow-[0_26px_60px_-30px_rgba(0,0,0,0.5)]">
+              <article key={s.k} data-stop className="absolute z-20 w-[16rem] rounded-2xl border border-[#14532d]/10 bg-white p-4 text-[#0a2417] shadow-[0_26px_60px_-30px_rgba(0,0,0,0.5)]">
                 {s.image && (
-                  <div className="relative -mx-1 -mt-1 mb-3 h-20 overflow-hidden rounded-xl [@media(max-height:560px)]:hidden">
+                  <div className="relative -mx-1 -mt-1 mb-3 h-24 overflow-hidden rounded-xl [@media(max-height:560px)]:hidden">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={s.image} alt="" decoding="async" className="h-full w-full object-cover" />
                     <span className="absolute left-2 top-2 rounded-full bg-gradient-to-r from-[#14532d] to-[#22a559] px-2.5 py-0.5 font-mono text-[0.65rem] font-bold tracking-widest text-white">0{i + 1}</span>
@@ -436,8 +477,8 @@ export function FlightJourney({ kicker, title, stops }: { kicker: string; title:
                   <span className="text-[0.7rem] font-semibold uppercase tracking-widest text-[#15803d]">{s.k}</span>
                 </div>
                 <h3 className="font-display text-lg leading-tight">{s.t}</h3>
-                <p className="mt-1 text-[0.8rem] leading-snug text-[#3f5a4a] [@media(max-height:600px)]:hidden">{s.d}</p>
-                <div className="mt-3 flex flex-wrap gap-1.5">
+                <p className="mt-1 text-[0.86rem] leading-snug text-[#3f5a4a] [@media(max-height:600px)]:hidden">{s.d}</p>
+                <div className="mt-3 flex flex-wrap gap-1.5 [@media(max-height:700px)]:hidden">
                   {s.tags.map((t) => (
                     <span key={t} className="rounded-full bg-[#ecfccb] px-2 py-0.5 text-[0.65rem] font-semibold text-[#14532d]">{t}</span>
                   ))}
@@ -466,8 +507,8 @@ export function FlightJourney({ kicker, title, stops }: { kicker: string; title:
         </div>
         {/* skip down sits at the top, skip up at the bottom: both fixed to the pinned section (outside the panned content), so they are always in view */}
         {/* a band in the section's own colour sits behind the top skip button: cards that pan up slide under it instead of behind the button */}
-        <span data-fj-band aria-hidden className="pointer-events-none absolute inset-x-0 top-0 z-[25] hidden h-[8.4rem] [mask-image:linear-gradient(to_bottom,#000_calc(100%-0.8rem),transparent)] min-[768px]:block" style={{ backgroundColor: "#ffffff" }} />
-        <div data-skip className="absolute inset-x-0 top-[5.75rem] z-30 mx-auto hidden max-w-7xl justify-center px-6 min-[768px]:flex">
+        <span data-fj-band aria-hidden className="pointer-events-none absolute inset-x-0 top-0 z-[25] hidden h-[5.6rem] [mask-image:linear-gradient(to_bottom,#000_calc(100%-0.8rem),transparent)] min-[768px]:block" style={{ backgroundColor: "#ffffff" }} />
+        <div data-skip className="absolute inset-x-0 top-[5.75rem] z-30 mx-auto hidden max-w-7xl justify-end px-6 min-[768px]:flex">
           <button type="button" onClick={() => skipPast(sec.current)} className={SKIP_CLASS}>
             Skip section <span aria-hidden className={`${SKIP_ICON} group-hover:translate-y-0.5`}>↓</span>
           </button>
