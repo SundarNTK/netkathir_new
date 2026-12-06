@@ -48,8 +48,9 @@ export default function HomeBody() {
                     <img
                       src={c.logo}
                       alt={half === 1 ? "" : c.name}
-                      decoding="async"
+                      decoding="sync"
                       loading="eager"
+                      fetchPriority="low"
                       className="h-[4.5rem] w-auto max-w-[15rem] object-contain transition-transform duration-500 group-hover:scale-105"
                     />
                   </div>
