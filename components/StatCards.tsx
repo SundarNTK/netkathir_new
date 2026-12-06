@@ -44,7 +44,7 @@ function Visual({ kind }: { kind: Kind }) {
       <svg viewBox="0 0 300 150" className="h-full w-full" aria-hidden>
         <path d="M14 124h272" stroke="#86efac" strokeWidth="2" />
         {hs.map((h, i) => (
-          <rect key={i} x={20 + i * 24.5} y={124 - h} width="15" height={h} rx="5" fill={i === hs.length - 1 ? "#eab308" : i > 7 ? "#22c55e" : "#86efac"} className="fx-bar" style={{ animationDelay: `${i * 0.16}s` }} />
+          <rect key={i} x={20 + i * 24.5} y={124 - h} width="15" height={h} rx="5" fill={i === hs.length - 1 ? "#eab308" : i > 7 ? "#22c55e" : "#86efac"} className="fx-bar" style={{ animationDelay: `${i * 0.06}s` }} />
         ))}
         <path d="M26 96 76 84 124 74 172 58 222 40 268 14" fill="none" stroke="#14532d" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" className="fx-draw" pathLength={400} />
         <g transform="translate(268 14)">
@@ -64,11 +64,11 @@ function Visual({ kind }: { kind: Kind }) {
       </svg>
       <svg viewBox={`0 0 ${W} ${H}`} className="relative h-full w-full" preserveAspectRatio="xMidYMid meet" aria-hidden>
         {PINS.slice(1).map((p, i) => (
-          <path key={i} d={arc(PINS[0], p)} fill="none" stroke="#eab308" strokeWidth="5" strokeLinecap="round" pathLength={100} className="sc-arc" style={{ animationDelay: `${i * 0.45}s` }} />
+          <path key={i} d={arc(PINS[0], p)} fill="none" stroke="#eab308" strokeWidth="5" strokeLinecap="round" pathLength={100} className="sc-arc" style={{ animationDelay: `${i * 0.18}s` }} />
         ))}
         {PINS.map(([lon, lat, hq], i) => (
           <g key={i} transform={`translate(${px(lon)} ${py(lat)})`}>
-            <circle r={hq ? 36 : 24} fill="#16a34a" opacity="0.25" className="sc-ping" style={{ animationDelay: `${i * 0.35}s` }} />
+            <circle r={hq ? 36 : 24} fill="#16a34a" opacity="0.25" className="sc-ping" style={{ animationDelay: `${i * 0.14}s` }} />
             <circle r={hq ? 14 : 10} fill={hq ? "#eab308" : "#14532d"} stroke="#fff" strokeWidth="4" />
           </g>
         ))}
@@ -78,7 +78,7 @@ function Visual({ kind }: { kind: Kind }) {
   return (
     <div className="sc-crowd" aria-hidden>
       {Array.from({ length: 50 }).map((_, i) => (
-        <Person key={i} gold={i === 4 || i === 27 || i === 42} d={((i % 10) + Math.floor(i / 10)) * 0.12} tone={(i * 7) % 3} />
+        <Person key={i} gold={i === 4 || i === 27 || i === 42} d={((i % 10) + Math.floor(i / 10)) * 0.05} tone={(i * 7) % 3} />
       ))}
     </div>
   );

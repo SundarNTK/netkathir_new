@@ -352,6 +352,7 @@ main [class*="backdrop-blur"]:is(.bg-white\/70, .bg-white\/75, .bg-white\/80, .b
   background: var(--ice);
   pointer-events: none;
   z-index: 100;
+  will-change: transform;
 }
 .cursor-ring {
   position: fixed;
@@ -365,6 +366,7 @@ main [class*="backdrop-blur"]:is(.bg-white\/70, .bg-white\/75, .bg-white\/80, .b
   pointer-events: none;
   z-index: 100;
   opacity: 0.6;
+  will-change: transform;
 }
 @media (pointer: coarse) {
   .cursor-dot,

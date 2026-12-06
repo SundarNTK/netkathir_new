@@ -237,16 +237,12 @@ export default function Effects() {
   // Cursor
   useEffect(() => {
     if (window.matchMedia("(pointer: coarse)").matches) return;
-    const xr = gsap.quickTo(ring.current, "x", { duration: 0.16, ease: "power3" });
-    const yr = gsap.quickTo(ring.current, "y", { duration: 0.16, ease: "power3" });
     const d = dot.current!;
+    // position only: no DOM queries or style reads per event (the header / hover look is handled in `over`), so the dot lands in the same frame as the pointer
     const move = (e: MouseEvent) => {
-      const inHeader = (e.target as HTMLElement).closest?.("header");
-      d.style.opacity = inHeader ? "0" : "1";
-      if (ring.current) ring.current.style.opacity = inHeader ? "0" : "";
-      d.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
-      xr(e.clientX);
-      yr(e.clientY);
+      const p = `${e.clientX}px ${e.clientY}px`;
+      d.style.translate = p; // both ride the pointer with no easing at all (the ring's scale is still tweened separately, through `transform`)
+      if (ring.current) ring.current.style.translate = p;
     };
     const over = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
@@ -260,10 +256,12 @@ export default function Effects() {
       const hot = target.closest("a,button,[data-hover]");
       gsap.to(ring.current, { scale: hot ? 1.15 : 1, opacity: hot ? 0.85 : 0.6, duration: 0.3 });
     };
-    window.addEventListener("mousemove", move);
+    // pointerrawupdate arrives ahead of mousemove (before the frame is built) where the browser has it
+    const rawEv = "onpointerrawupdate" in window ? "pointerrawupdate" : "mousemove";
+    window.addEventListener(rawEv, move as EventListener, { passive: true });
     window.addEventListener("mouseover", over);
     return () => {
-      window.removeEventListener("mousemove", move);
+      window.removeEventListener(rawEv, move as EventListener);
       window.removeEventListener("mouseover", over);
     };
   }, []);
@@ -508,10 +506,10 @@ export default function Effects() {
             rotateX: 16,
             transformPerspective: 1100,
             transformOrigin: "50% 100%",
-            duration: 1,
+            duration: 0.6,
             ease: "power3.out",
-            stagger: 0.09,
-            scrollTrigger: { trigger: el, start: "top 85%", once: true },
+            stagger: 0.06,
+            scrollTrigger: { trigger: el, start: "top 90%", once: true },
             onComplete: () => gsap.set(el.children, { clearProps: "transform,opacity" }),
           });
         });
@@ -547,9 +545,12 @@ export default function Effects() {
           const o = { v: 0 };
           gsap.to(o, {
             v: end,
-            duration: 2.2,
+            duration: 1.1,
             ease: "power2.out",
-            onUpdate: () => (el.textContent = Math.round(o.v) + suffix),
+            onUpdate: () => {
+              const t = Math.round(o.v) + suffix;
+              if (el.textContent !== t) el.textContent = t; // gradient text repaints on every change: only touch it when the number moves
+            },
             scrollTrigger: { trigger: el, start: "top 90%", once: true },
           });
         });

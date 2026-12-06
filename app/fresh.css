@@ -585,6 +585,12 @@
     opacity: 1;
   }
 }
+/* stat cards: quicker loops, and the same motion with less to repaint */
+.sc-vis .fx-bar { animation-duration: 2.2s; }
+.sc-vis .fx-draw { animation-duration: 3s; }
+.sc-vis .sc-arc { animation-duration: 3s; }
+.sc-vis .sc-ping { animation-duration: 1.8s; }
+.sc-crowd svg { animation-duration: 2.2s; will-change: transform, opacity; }
 /* ============ 5. Polaroid story ============ */
 .pol {
   position: relative;
