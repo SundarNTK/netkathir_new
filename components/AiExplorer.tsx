@@ -15,7 +15,7 @@ const NOTES: Record<string, string> = {
   "Crop Analysis": "Crop images and data turned into health and yield insight.",
 };
 
-const STEP = 6; // rem of scrolling per capability
+const STEP = 5; // rem of scrolling per capability
 const STAGE = 32; // rem: height of the pinned stage
 const HUES: [string, string][] = [
   ["#0e8f9c", "#064e5a"],
@@ -50,7 +50,6 @@ export default function AiExplorer({ items, href }: { items: string[]; href: str
     let cur = 0;
     let raf = 0;
     let last = -1;
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const draw = () => {
       cards.current.forEach((c, i) => {
@@ -70,7 +69,8 @@ export default function AiExplorer({ items, href }: { items: string[]; href: str
           o = e >= 1 ? 0 : 1;
         }
         c.style.transform = t;
-        c.style.opacity = String(o.toFixed(3));
+        c.style.opacity = o.toFixed(3);
+        c.style.visibility = o <= 0.01 ? "hidden" : "visible"; // cards that are not in play cost nothing
         c.style.zIndex = String(i);
         c.style.pointerEvents = Math.abs(d) < 0.5 ? "auto" : "none";
         const dm = dims.current[i];
@@ -88,8 +88,7 @@ export default function AiExplorer({ items, href }: { items: string[]; href: str
       const travel = Math.max(1, r.height - STAGE * rem);
       const p = Math.min(1, Math.max(0, (rem * 8 - r.top) / travel)); // the stage sticks 8rem from the top
       target = p * (n - 1);
-      cur += (target - cur) * (calm ? 1 : 0.3);
-      if (Math.abs(target - cur) < 0.002) cur = target;
+      cur = target; // the page scroll is already smoothed (Lenis); smoothing it a second time only made the deck lag behind
       draw();
       raf = requestAnimationFrame(tick);
     };
@@ -149,7 +148,7 @@ export default function AiExplorer({ items, href }: { items: string[]; href: str
               >
                 <span aria-hidden className="pointer-events-none absolute -right-4 -top-10 select-none font-display text-[13rem] leading-none text-white/[0.09]">0{i + 1}</span>
                 <span aria-hidden ref={(el) => { dims.current[i] = el; }} className="pointer-events-none absolute inset-0 z-20 bg-[#04180d] opacity-0" />
-                <span aria-hidden className="pointer-events-none absolute -bottom-20 -left-16 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
+                <span aria-hidden className="pointer-events-none absolute -bottom-24 -left-20 h-72 w-72 rounded-full" style={{ background: "radial-gradient(closest-side, rgba(255,255,255,0.14), transparent)" }} />
                 <div className="relative flex h-full flex-col justify-between">
                   <p className="font-mono text-xs uppercase tracking-[0.3em] text-white/70">Capability 0{i + 1}</p>
                   <div>

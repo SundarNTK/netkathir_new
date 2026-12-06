@@ -154,8 +154,8 @@ function MobileFlight({ stops }: { stops: Stop[] }) {
             {i + 1}
           </button>
         ))}
-        <span aria-hidden className="pointer-events-none absolute top-1/2 -translate-x-1/2 -translate-y-[130%]" style={{ left: `${p * 100}%` }}>
-          <PlaneIcon className="h-7 w-7 rotate-[-8deg] drop-shadow-md" />
+        <span aria-hidden className="pointer-events-none absolute top-1/2 z-10 -translate-x-1/2 -translate-y-1/2" style={{ left: `${p * 100}%` }}>
+          <PlaneIcon className="h-7 w-7 drop-shadow-md" />
         </span>
       </div>
 
