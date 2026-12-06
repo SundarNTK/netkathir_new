@@ -15,8 +15,8 @@ const NOTES: Record<string, string> = {
   "Crop Analysis": "Crop images and data turned into health and yield insight.",
 };
 
-const STEP = 9; // rem of scrolling per capability
-const STAGE = 30; // rem: height of the pinned stage
+const STEP = 6; // rem of scrolling per capability
+const STAGE = 32; // rem: height of the pinned stage
 const HUES: [string, string][] = [
   ["#0e8f9c", "#064e5a"],
   ["#0284c7", "#0b3b66"],
@@ -88,7 +88,7 @@ export default function AiExplorer({ items, href }: { items: string[]; href: str
       const travel = Math.max(1, r.height - STAGE * rem);
       const p = Math.min(1, Math.max(0, (rem * 8 - r.top) / travel)); // the stage sticks 8rem from the top
       target = p * (n - 1);
-      cur += (target - cur) * (calm ? 1 : 0.22);
+      cur += (target - cur) * (calm ? 1 : 0.3);
       if (Math.abs(target - cur) < 0.002) cur = target;
       draw();
       raf = requestAnimationFrame(tick);
@@ -135,7 +135,7 @@ export default function AiExplorer({ items, href }: { items: string[]; href: str
           </svg>
         </div>
 
-        <div className="relative h-[26rem] overflow-hidden pt-12" style={{ perspective: "1400px", perspectiveOrigin: "50% 0%" }}>
+        <div className="relative -mx-4 h-[28rem] overflow-hidden px-4 pt-12" style={{ perspective: "1400px", perspectiveOrigin: "50% 0%" }}>
           {items.map((it, i) => {
             const [a, b] = HUES[i % HUES.length];
             return (
@@ -144,7 +144,7 @@ export default function AiExplorer({ items, href }: { items: string[]; href: str
                 ref={(el) => {
                   cards.current[i] = el;
                 }}
-                className="absolute inset-x-0 bottom-0 top-12 overflow-hidden rounded-[2rem] p-7 text-white shadow-[0_40px_70px_-34px_rgba(10,36,23,0.7)] will-change-transform md:p-10"
+                className="absolute inset-x-4 bottom-6 top-12 overflow-hidden rounded-[2rem] p-7 text-white shadow-[0_22px_34px_-24px_rgba(10,36,23,0.6)] will-change-transform md:p-10"
                 style={{ background: `linear-gradient(150deg, ${a}, ${b})`, transformOrigin: "50% 0%", backfaceVisibility: "hidden" }}
               >
                 <span aria-hidden className="pointer-events-none absolute -right-4 -top-10 select-none font-display text-[13rem] leading-none text-white/[0.09]">0{i + 1}</span>

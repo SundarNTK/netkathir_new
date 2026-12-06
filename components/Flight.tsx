@@ -159,7 +159,7 @@ function MobileFlight({ stops }: { stops: Stop[] }) {
         </span>
       </div>
 
-      <ul ref={rail} onScroll={onScroll} className="-mx-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <ul ref={rail} onScroll={onScroll} className="-mx-6 flex items-start snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {stops.map((s, i) => (
           <li key={s.k} className={`w-[80%] shrink-0 snap-center overflow-hidden rounded-[1.5rem] border bg-white text-[#0a2417] shadow-[0_24px_50px_-30px_rgba(10,36,23,0.5)] transition-all duration-300 ${i === cur ? "border-[#16a34a]/30" : "border-[#14532d]/10 opacity-80"}`}>
             {s.image && (

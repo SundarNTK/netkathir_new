@@ -42,17 +42,17 @@ function Mark({ c, size }: { c: ProductCard; size: string }) {
 function Lockup({ line, small }: { line: string; small?: boolean }) {
   // same lockup as the HRMS story on /products (the heading resets keep it from inheriting the title's tight tracking)
   return (
-    <span className="flex w-fit max-w-full items-center gap-3 rounded-[1.6rem] bg-white p-3 pr-6 font-sans text-base font-normal normal-case leading-normal tracking-normal shadow-[0_24px_50px_-26px_rgba(10,36,23,0.5)] sm:gap-4">
-      <span className={`grid shrink-0 place-items-center rounded-[1.1rem] border border-[#0a2417]/10 bg-white p-2 shadow-sm ${small ? "h-14 w-14" : "h-[4.5rem] w-[4.5rem]"}`}>
+    <span className="flex w-fit max-w-full items-center gap-2.5 rounded-[1.4rem] bg-white p-2.5 pr-4 font-sans text-base font-normal normal-case leading-normal tracking-normal shadow-[0_24px_50px_-26px_rgba(10,36,23,0.5)] sm:gap-4 sm:rounded-[1.6rem] sm:p-3 sm:pr-6">
+      <span className={`grid shrink-0 place-items-center rounded-[1rem] border border-[#0a2417]/10 bg-white p-1.5 shadow-sm sm:rounded-[1.1rem] sm:p-2 ${small ? "h-12 w-12 sm:h-14 sm:w-14" : "h-14 w-14 sm:h-[4.5rem] sm:w-[4.5rem]"}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/images/brand/netkathir-icon.webp" alt="" className="h-full w-full object-contain" />
       </span>
-      <span>
-        <span className="flex items-center gap-2.5">
-          <span className="font-display text-[clamp(1.7rem,3vw,2.4rem)] font-extrabold leading-none tracking-tight text-[#0a2417]">Netkathir</span>
-          <span className="rounded-lg bg-[#16a34a] px-2.5 py-1 font-display text-sm font-extrabold uppercase tracking-wider text-white sm:text-base">HRMS</span>
+      <span className="min-w-0">
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span className="font-display text-[clamp(1.35rem,5.2vw,1.7rem)] sm:text-[clamp(1.7rem,3vw,2.4rem)] font-extrabold leading-none tracking-tight text-[#0a2417]">Netkathir</span>
+          <span className="rounded-lg bg-[#16a34a] px-2 py-0.5 font-display text-xs font-extrabold uppercase tracking-wider text-white sm:px-2.5 sm:py-1 sm:text-base">HRMS</span>
         </span>
-        <span className="mt-1.5 block text-[0.82rem] font-semibold tracking-normal text-[#0a2417]/60">{line}</span>
+        <span className="mt-1 block text-[0.78rem] font-semibold leading-snug tracking-normal text-[#0a2417]/60">{line}</span>
       </span>
     </span>
   );
