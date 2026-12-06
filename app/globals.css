@@ -673,6 +673,12 @@ html.nk-first .pt-ring { animation: pt-ring 2.2s ease-out infinite; }
 html.nk-first .pt-spin { animation: pt-spin 1.4s linear infinite; }
 .pt-spin-rev { animation: none; }
 html.nk-first .pt-spin-rev { animation: pt-spin 9s linear infinite reverse; }
+/* Keep the curtain on the GPU: every moving piece is its own layer, so it keeps gliding even when the main thread is busy rendering the next page. */
+.pt-plate, .pt-ring, .pt-spin, .pt-spin-rev, .pt-mark, .pt-bar, .pt-name, .pt-center { will-change: transform, opacity; }
+.pt-center > div:not(.pt-plate) { transform: translateZ(0); }
+/* While the curtain is up, the page behind it stops running its looping animations, so the browser's whole frame budget goes to the curtain and the next page's render. */
+html.nk-first main *, html.nk-first main *::before, html.nk-first main *::after,
+html.nk-navigating main *, html.nk-navigating main *::before, html.nk-navigating main *::after { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) { .pt-curtain { display: none; } }
 
 /* one shared page-entrance: every page's label, title, subtitle, keyword strip and first scene use it with a rising --d, so a page
