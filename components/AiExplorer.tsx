@@ -18,7 +18,7 @@ const NOTES: Record<string, string> = {
 const STEP = 14;
 const STEP_MOBILE = 6;
 const STAGE = 30;
-const STAGE_MOBILE = 26;
+const STAGE_MOBILE = 22;
 const HUES: [string, string][] = [
   ["#0e8f9c", "#064e5a"],
   ["#0284c7", "#0b3b66"],
@@ -118,10 +118,11 @@ export default function AiExplorer({ items, href }: { items: string[]; href: str
       const r = el.getBoundingClientRect();
       const phone = (stage.current?.clientWidth || window.innerWidth) < 768;
       const stageRem = phone ? STAGE_MOBILE : STAGE;
-      const stick = phone ? 4.5 : 8;
       const remNow = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      const pinned = stage.current?.parentElement;
+      const stickPx = pinned ? parseFloat(getComputedStyle(pinned).top) || remNow * (phone ? 4.5 : 8) : remNow * (phone ? 4.5 : 8);
       const travel = Math.max(1, r.height - stageRem * remNow);
-      const p = Math.min(1, Math.max(0, (remNow * stick - r.top) / travel));
+      const p = Math.min(1, Math.max(0, (stickPx - r.top) / travel));
       const raw = p * (n - 1);
       const base = Math.min(n - 1, Math.floor(raw + 1e-4));
       const f = Math.min(1, Math.max(0, raw - base));
@@ -174,7 +175,8 @@ export default function AiExplorer({ items, href }: { items: string[]; href: str
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
     const phone = window.matchMedia("(max-width: 767px)").matches;
     const stagePx = (phone ? STAGE_MOBILE : STAGE) * rem;
-    const stick = (phone ? 4.5 : 8) * rem;
+    const pinned = stage.current?.parentElement;
+    const stick = pinned ? parseFloat(getComputedStyle(pinned).top) || (phone ? 4.5 : 8) * rem : (phone ? 4.5 : 8) * rem;
     const top = el.getBoundingClientRect().top + window.scrollY;
     const travel = el.offsetHeight - stagePx;
     window.scrollTo({ top: top - stick + (travel * i) / (n - 1), behavior: "smooth" });
@@ -184,7 +186,7 @@ export default function AiExplorer({ items, href }: { items: string[]; href: str
 
   return (
     <div ref={wrap} className="relative" style={{ height: `${stageRem + (n - 1) * step}rem` }}>
-      <div className="sticky top-[4.5rem] flex flex-col md:top-32" style={{ height: `${stageRem}rem` }}>
+      <div className="sticky top-[max(4.5rem,calc(50svh-11rem))] flex h-[22rem] flex-col md:top-32 md:h-[30rem]">
         <div className="flex shrink-0 items-center justify-between px-1 pb-3">
           <span className="font-mono text-xs tracking-[0.25em] text-ink/50">
             <b className="text-base text-ink">0{act + 1}</b> / 0{n}
