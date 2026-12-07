@@ -100,7 +100,7 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
       const heroLabels = q("[data-sr-herolabel]");
       const imgBox = one("[data-sr-imgbox]");
       const n = groups.length;
-      const E = 0.13; // opening: the small tile grows into the full panel
+      const E = 0.26; // opening: the ring turns a full circle before the tile grows into the panel. Longer so the spin needs more scroll.
       const F = 0.05; // closing: the panel settles away
       const seg = (1 - E - F) / n;
       void head;
@@ -121,7 +121,7 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
         scrollTrigger: {
           trigger: root,
           start: "top top",
-          end: () => `+=${n * 1700 + 900}`,
+          end: () => `+=${n * 1700 + 2200}`,
           pin: true,
           scrub: 0.4, // a little catch-up so the opening glides instead of stepping with the wheel
           anticipatePin: 1,
@@ -161,7 +161,7 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
       gsap.set([ring, ringIn], { force3D: true });
       const T = E * 0.62; // the ring has finished turning, and the hand-over begins
       tl.to(ring, { autoAlpha: 1, scale: 1, y: 0, ease: "power2.out", duration: E * 0.28 }, 0);
-      tl.to(ringIn, { rotateY: -360, rotateX: 0, ease: "power2.inOut", duration: T * 0.86 }, 0); // lands exactly square-on, then holds there until the hand-over, so it never rests off-centre
+      tl.to(ringIn, { rotateY: -360, rotateX: 0, ease: "none", duration: T * 0.9 }, 0); // one full turn, even with the wheel, then a short hold so it is square-on before the hand-over
       tl.set(hero, { autoAlpha: 1, x: () => heroRects().from.x, y: () => heroRects().from.y, width: () => heroRects().from.w, height: () => heroRects().from.h, borderRadius: 22 }, T);
       tl.to(ring, { autoAlpha: 0, duration: E * 0.1, ease: "none" }, T + E * 0.02);
       tl.to(hero, { x: () => heroRects().to.x, y: () => heroRects().to.y, width: () => heroRects().to.w, height: () => heroRects().to.h, borderRadius: 0, ease: "power3.inOut", duration: E * 0.35 }, T);
