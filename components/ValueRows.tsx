@@ -89,6 +89,14 @@ function Art({ kind }: { kind: ValueKind }) {
   );
 }
 
+/** Badge glyph per value: a decorative emblem, not a link */
+const MARKS: Record<ValueKind, string> = {
+  idea: "M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z",
+  team: "M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20M10 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M20 20v-1.5a3.5 3.5 0 0 0-2.5-3.35M15.5 4.15a3.5 3.5 0 0 1 0 6.7",
+  tech: "M7 7h10v10H7zM10 10h4v4h-4zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4",
+  growth: "M3 17l6-6 4 4 8-8M15 7h6v6",
+};
+
 /** Four big lines of type. Pointing at one sweeps green behind it, nudges the word along and pops a small picture out at the side. */
 export default function ValueRows({ rows }: { rows: { t: string; d: string; kind: ValueKind }[] }) {
   return (
@@ -106,7 +114,7 @@ export default function ValueRows({ rows }: { rows: { t: string; d: string; kind
           </span>
           <span className="vr-mark" aria-hidden>
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M7 17L17 7M9 7h8v8" />
+              <path d={MARKS[r.kind]} />
             </svg>
           </span>
         </li>

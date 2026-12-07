@@ -792,17 +792,18 @@
   place-items: center;
   width: 3.2rem;
   height: 3.2rem;
-  border-radius: 50%;
+  border-radius: 1rem;
   border: 1px solid rgba(20, 83, 45, 0.18);
   background: #f0fdf4;
   color: #15803d;
+  transform: rotate(-6deg);
   transition: background 0.4s, color 0.4s, transform 0.45s, border-color 0.4s;
 }
 .vr-row:hover .vr-mark {
-  background: #14532d;
+  background: linear-gradient(140deg, #14532d, #166534 60%, #ca8a04);
   color: #fde68a;
-  border-color: #14532d;
-  transform: scale(1.08);
+  border-color: transparent;
+  transform: rotate(0deg) scale(1.06);
 }
 .vr-photo {
   display: none;

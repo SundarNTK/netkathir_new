@@ -392,6 +392,8 @@ export function FlightJourney({ kicker, title, stops }: { kicker: string; title:
           start: "top top",
           end: () => `+=${Math.max(5000, Math.round(window.innerHeight * 6))}`, // plenty of scroll per stage, so a quick scroll still shows every card
           pin: true,
+          // Created after the pins below it (it waits for the wide-screen check), so it must be measured first or they start too early.
+          refreshPriority: 1,
           scrub: true, // lock plane to scroll — lagged scrub was overshooting into the next section
           anticipatePin: 1,
           fastScrollEnd: true,
@@ -417,6 +419,8 @@ export function FlightJourney({ kicker, title, stops }: { kicker: string; title:
       if (headRow) tl.fromTo(headRow, { backgroundColor: "#ffffff" }, { backgroundColor: "#eefaf1", ease: "none", duration: 0.82 }, 0);
       if (band) tl.fromTo(band, { backgroundColor: "#ffffff" }, { backgroundColor: "#eefaf1", ease: "none", duration: 0.82 }, 0);
       floats.forEach((f, i) => tl.fromTo(f, { x: 80 + i * 40 }, { x: -(260 + i * 140), ease: "none", duration: 1 }, 0));
+      ScrollTrigger.sort();
+      requestAnimationFrame(() => ScrollTrigger.refresh());
     });
     mm.add("(max-width: 767px), (prefers-reduced-motion: reduce)", () => {
       gsap.set(tr, { strokeDasharray: "none", strokeDashoffset: 0 });

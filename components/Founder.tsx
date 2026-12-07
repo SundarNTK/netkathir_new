@@ -1,29 +1,44 @@
 import Image from "next/image";
+import InView from "@/components/InView";
 
 /**
- * Founder portrait: a clean, still card. The cut-out photo stands on a quiet neutral-to-sage backdrop with a name plate
- * below. No motion, so it reads as a professional profile rather than a decoration.
+ * Founder portrait in an executive frame: deep green panel, gold rim, a warm spotlight behind the cut-out photo and an
+ * engraved-style name plate. The entrance plays once (InView), then only a slow gold sheen remains on hover.
  */
 export default function Founder() {
   return (
-    <div className="relative h-full w-full" data-reveal>
-      <div className="relative flex h-full min-h-[30rem] flex-col overflow-hidden rounded-[1.75rem] border border-[#0a2417]/10 bg-white p-3 shadow-[0_24px_50px_-34px_rgba(10,36,23,0.45)] lg:min-h-0">
-        <div className="relative min-h-[22rem] flex-1 overflow-hidden rounded-[1.25rem] bg-[linear-gradient(180deg,#f4f7f5_0%,#e6eee9_100%)]">
+    <InView className="fd relative h-full w-full">
+      <div className="fd-rim relative h-full rounded-[1.85rem] p-px">
+        <div className="relative h-full min-h-[32rem] overflow-hidden rounded-[calc(1.85rem-1px)] bg-[radial-gradient(120%_80%_at_50%_0%,#14532d_0%,#0a2e1b_48%,#04150c_100%)] text-white lg:min-h-[30rem]">
+          <span aria-hidden className="fd-spot" />
+          <span aria-hidden className="fd-arc" />
+          <span aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.18] [background-image:radial-gradient(rgba(250,204,21,0.5)_0.8px,transparent_1px)] [background-size:16px_16px] [mask-image:linear-gradient(180deg,#000,transparent_60%)]" />
+
           <Image
             src="/images/team/founder.webp"
             alt="Maraimani Chakkaravarthy, Founder & CEO of Netkathir Technologies"
             width={1000}
             height={1499}
             sizes="(min-width: 1024px) 20rem, 90vw"
-            className="absolute bottom-0 left-1/2 h-[112%] w-auto max-w-none -translate-x-1/2 object-cover object-top"
+            className="fd-photo absolute bottom-[4.5rem] left-1/2 h-[80%] w-auto max-w-none object-cover object-top"
           />
-        </div>
+          <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-t from-[#04150c] from-35% via-[#04150c]/75 to-transparent" />
 
-        <div className="mt-3 flex items-center justify-between gap-3 px-2 pb-1 pt-2">
-          <p className="font-display text-[1.1rem] font-semibold leading-tight text-[#0a2417]">Maraimani Chakkaravarthy</p>
-          <span className="shrink-0 rounded-full bg-[#15803d]/10 px-3 py-1.5 text-[0.68rem] font-bold uppercase tracking-wider text-[#15803d]">Founder &amp; CEO</span>
+          <div className="absolute inset-x-0 top-0 flex items-center justify-between px-5 pt-5">
+            <span className="fd-tag inline-flex items-center gap-2 font-mono text-[0.62rem] font-semibold uppercase tracking-[0.28em] text-[#fde68a]/85">
+              <span className="h-px w-5 bg-[#facc15]/70" /> Leadership
+            </span>
+            <span className="fd-tag font-mono text-[0.62rem] font-semibold tracking-[0.2em] text-white/45">EST. 2015</span>
+          </div>
+
+          <div className="fd-plate absolute inset-x-0 bottom-0 px-5 pb-5">
+            <p className="text-[0.62rem] font-bold uppercase tracking-[0.3em] text-[#facc15] lg:tracking-[0.18em]">Founder &amp; Chief Executive Officer</p>
+            <p className="mt-2 font-display text-[1.55rem] font-semibold leading-[1.08] tracking-tight">Maraimani Chakkaravarthy</p>
+            <span aria-hidden className="fd-line mt-3.5 block h-px bg-gradient-to-r from-[#facc15] via-[#facc15]/40 to-transparent" />
+            <p className="mt-3 text-[0.82rem] leading-relaxed text-white/70">Leading Netkathir from Puducherry to clients across four continents.</p>
+          </div>
         </div>
       </div>
-    </div>
+    </InView>
   );
 }

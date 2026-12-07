@@ -17,6 +17,9 @@ const NOTES: Record<string, string> = {
 
 const STEP = 14;
 const STEP_MOBILE = 6;
+// Extra pinned scroll before the first card moves and after the last card arrives, so both ends are read in place.
+const LEAD = 48;
+const LEAD_MOBILE = 24;
 const STAGE = 30;
 const STAGE_MOBILE = 22;
 const HUES: [string, string][] = [
@@ -41,6 +44,9 @@ export default function AiExplorer({ items, href }: { items: string[]; href: str
   const curRef = useRef(0);
   const cards = useRef<(HTMLDivElement | null)[]>([]);
   const ring = useRef<SVGCircleElement>(null);
+  const glow = useRef<HTMLSpanElement>(null);
+  const orbit = useRef<HTMLDivElement>(null);
+  const beam = useRef<HTMLSpanElement>(null);
   const [act, setAct] = useState(0);
   const [mobile, setMobile] = useState(false);
   const n = items.length;
@@ -71,33 +77,38 @@ export default function AiExplorer({ items, href }: { items: string[]; href: str
       // Narrower than the column so the whole centre card sits inside, with a blurred card peeking each side.
       const cw = Math.min(phone ? W * 0.7 : W * 0.62, phone ? 17.5 * rem : 21 * rem, Math.max(200, H - 20) / 1.18);
       const ch = Math.round(Math.min(Math.max(220, H - 44), cw * 1.15));
-      const pitch = cw * (phone ? 0.86 : 0.96);
-      const bow = pitch * (phone ? 0.08 : 0.11);
+      // Cards sit on a ring seen from outside: the front card faces you, the others turn away around the curve.
+      const arc = phone ? 0.7 : 0.64; // radians between neighbouring cards
+      // Neighbour centre sits just past the front card's edge, so a small gap shows between every card.
+      const radius = (cw * (phone ? 0.98 : 1.06)) / Math.sin(arc);
+      const ringTilt = phone ? "rotateZ(-4deg) rotateX(7deg)" : "rotateZ(-6deg) rotateX(9deg)";
       cards.current.forEach((c, i) => {
         if (!c) return;
         const u = i - cur;
         const a = Math.abs(u);
         const near = Math.max(0, Math.min(1, 1 - a / 0.55));
         const focus = near * near * (3 - 2 * near);
-        const x = u * pitch;
-        const y = u * u * bow - focus * (phone ? 10 : 16);
-        const rot = Math.atan2(2 * u * bow, pitch) * (180 / Math.PI) * (1 - focus * 0.85);
-        const scale = 0.84 + focus * 0.18;
-        const blur = a < 0.22 ? 0 : Math.min(phone ? 7 : 11, (a - 0.22) * 9);
-        const fade = a > 2.6 ? Math.max(0, 1 - (a - 2.6) * 1.5) : 1;
+        const th = Math.max(-1.45, Math.min(1.45, u * arc));
+        const x = Math.sin(th) * radius;
+        const z = (Math.cos(th) - 1) * radius + focus * (phone ? 18 : 30);
+        const y = -focus * (phone ? 6 : 10);
+        const rot = (th * 180) / Math.PI;
+        const scale = 0.96 + focus * 0.06;
+        const blur = a < 0.22 ? 0 : Math.min(phone ? 0.5 : 0.7, (a - 0.22) * 0.6);
+        const fade = a > 2.3 ? Math.max(0, 1 - (a - 2.3) * 1.6) : 1;
         c.style.width = `${cw}px`;
         c.style.height = `${ch}px`;
         c.style.left = "50%";
         c.style.top = "50%";
         c.style.marginLeft = `${-cw / 2}px`;
         c.style.marginTop = `${-ch / 2}px`;
-        c.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) rotate(${rot.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
+        c.style.transform = `${ringTilt} translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, ${z.toFixed(2)}px) rotateY(${rot.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
         c.style.setProperty("--f", focus.toFixed(3));
         c.style.filter = blur < 0.35 ? "none" : `blur(${blur.toFixed(1)}px)`;
         c.style.boxShadow = focus < 0.04
           ? "0 18px 30px -22px rgba(10,36,23,0.4)"
           : `0 0 0 1.5px rgba(255,255,255,${(0.35 + focus * 0.6).toFixed(3)}), 0 0 0 ${(2 + focus * 5).toFixed(1)}px rgba(234,179,8,${(0.12 + focus * 0.5).toFixed(3)}), 0 ${18 + focus * 10}px ${36 + focus * 16}px -18px rgba(10,36,23,${(0.25 + focus * 0.35).toFixed(3)})`;
-        c.style.opacity = (fade * (blur > 0 ? 0.55 + (1 - Math.min(a, 1)) * 0.2 : 1)).toFixed(3);
+        c.style.opacity = (fade * (blur > 0 ? 0.78 + (1 - Math.min(a, 1)) * 0.15 : 1)).toFixed(3);
         c.style.visibility = fade < 0.02 ? "hidden" : "visible";
         c.style.pointerEvents = a < 0.45 ? "auto" : "none";
         c.style.zIndex = String(120 - Math.round(a * 20));
@@ -105,10 +116,13 @@ export default function AiExplorer({ items, href }: { items: string[]; href: str
       });
       curRef.current = cur;
       ring.current?.setAttribute("stroke-dashoffset", String((100 - (cur / Math.max(1, n - 1)) * 100).toFixed(2)));
+      if (orbit.current) orbit.current.style.transform = `translate(-50%, -50%) rotateX(74deg) rotateZ(${(-cur * 40).toFixed(2)}deg)`;
+      if (beam.current) beam.current.style.transform = `translateX(-50%) rotate(${(Math.sin(cur * 1.3) * 9).toFixed(2)}deg)`;
       const k = Math.round(cur);
       if (k !== last) {
         last = k;
         setAct(k);
+        if (glow.current) glow.current.style.backgroundColor = HUES[k % HUES.length][0];
       }
     };
     let ticking = false;
@@ -121,8 +135,9 @@ export default function AiExplorer({ items, href }: { items: string[]; href: str
       const remNow = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
       const pinned = stage.current?.parentElement;
       const stickPx = pinned ? parseFloat(getComputedStyle(pinned).top) || remNow * (phone ? 4.5 : 8) : remNow * (phone ? 4.5 : 8);
-      const travel = Math.max(1, r.height - stageRem * remNow);
-      const p = Math.min(1, Math.max(0, (stickPx - r.top) / travel));
+      const lead = (phone ? LEAD_MOBILE : LEAD) * remNow;
+      const travel = Math.max(1, r.height - stageRem * remNow - lead * 2);
+      const p = Math.min(1, Math.max(0, (stickPx - r.top - lead) / travel));
       const raw = p * (n - 1);
       const base = Math.min(n - 1, Math.floor(raw + 1e-4));
       const f = Math.min(1, Math.max(0, raw - base));
@@ -178,14 +193,15 @@ export default function AiExplorer({ items, href }: { items: string[]; href: str
     const pinned = stage.current?.parentElement;
     const stick = pinned ? parseFloat(getComputedStyle(pinned).top) || (phone ? 4.5 : 8) * rem : (phone ? 4.5 : 8) * rem;
     const top = el.getBoundingClientRect().top + window.scrollY;
-    const travel = el.offsetHeight - stagePx;
-    window.scrollTo({ top: top - stick + (travel * i) / (n - 1), behavior: "smooth" });
+    const lead = (phone ? LEAD_MOBILE : LEAD) * rem;
+    const travel = el.offsetHeight - stagePx - lead * 2;
+    window.scrollTo({ top: top - stick + lead + (travel * i) / (n - 1), behavior: "smooth" });
   };
 
   const stageRem = mobile ? STAGE_MOBILE : STAGE;
 
   return (
-    <div ref={wrap} className="relative" style={{ height: `${stageRem + (n - 1) * step}rem` }}>
+    <div ref={wrap} className="relative" style={{ height: `${stageRem + (n - 1) * step + (mobile ? LEAD_MOBILE : LEAD) * 2}rem` }}>
       <div className="sticky top-[max(4.5rem,calc(50svh-11rem))] flex h-[22rem] flex-col md:top-32 md:h-[30rem]">
         <div className="flex shrink-0 items-center justify-between px-1 pb-3">
           <span className="font-mono text-xs tracking-[0.25em] text-ink/50">
@@ -201,7 +217,29 @@ export default function AiExplorer({ items, href }: { items: string[]; href: str
             <circle ref={ring} cx="20" cy="20" r="16" fill="none" stroke="#16a34a" strokeWidth="3" strokeLinecap="round" pathLength="100" strokeDasharray="100" strokeDashoffset="100" />
           </svg>
         </div>
-        <div ref={stage} className="relative min-h-0 flex-1 overflow-hidden">
+        <div ref={stage} className="relative min-h-0 flex-1 overflow-hidden" style={{ perspective: "1100px", perspectiveOrigin: "50% 45%" }}>
+          <div aria-hidden className="aix-bg pointer-events-none absolute inset-0">
+            <span ref={glow} className="aix-glow" style={{ backgroundColor: HUES[0][0] }} />
+            <span ref={beam} className="aix-beam" />
+            <div ref={orbit} className="aix-orbit">
+              <span className="aix-orbit-dot" />
+            </div>
+            <div className="aix-orbit aix-orbit-2" />
+            {Array.from({ length: 12 }, (_, i) => (
+              <span
+                key={i}
+                className="aix-mote"
+                style={{
+                  left: `${(i * 37 + 11) % 96}%`,
+                  top: `${(i * 53 + 17) % 88}%`,
+                  animationDelay: `${-(i * 1.7) % 9}s`,
+                  animationDuration: `${8 + (i % 5) * 2}s`,
+                  width: `${3 + (i % 3) * 2}px`,
+                  height: `${3 + (i % 3) * 2}px`,
+                }}
+              />
+            ))}
+          </div>
           {items.map((it, i) => {
             const [a, b] = HUES[i % HUES.length];
             return (
@@ -221,7 +259,7 @@ export default function AiExplorer({ items, href }: { items: string[]; href: str
                 <span aria-hidden className="pointer-events-none absolute inset-x-6 top-0 h-16 bg-gradient-to-b from-white/25 to-transparent" style={{ opacity: "var(--f, 0)" }} />
                 <span aria-hidden className="pointer-events-none absolute -right-2 -top-4 select-none font-display text-[4.5rem] leading-none text-white/10 md:text-[6rem]">0{i + 1}</span>
                 <span aria-hidden className="pointer-events-none absolute -bottom-16 -left-12 h-48 w-48 rounded-full" style={{ background: "radial-gradient(closest-side, rgba(255,255,255,0.16), transparent)" }} />
-                <div className="relative flex h-full flex-col" style={{ opacity: "calc(0.45 + var(--f, 0) * 0.55)", transform: "translateY(calc((1 - var(--f, 0)) * 16px))" }}>
+                <div className="relative flex h-full flex-col" style={{ opacity: "calc(0.7 + var(--f, 0) * 0.3)", transform: "translateY(calc((1 - var(--f, 0)) * 16px))" }}>
                   <p className="font-mono text-[0.6rem] uppercase tracking-[0.18em] text-white/70 md:text-[0.68rem] md:tracking-[0.22em]">Capability 0{i + 1}</p>
                   <h3 className="mt-4 font-display text-[1.25rem] leading-[1.12] md:mt-5 md:text-[1.7rem]">{it}</h3>
                   <p className="mt-2 line-clamp-4 text-[0.84rem] leading-snug text-white/80 md:mt-3 md:text-[0.95rem]">{NOTES[it] ?? ""}</p>
