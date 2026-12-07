@@ -69,6 +69,29 @@ export default function Effects() {
     };
   }, []);
 
+  // Calm pass: decorative loops inside <main> play once. Done per animation here, because the equivalent CSS
+  // selector (every element, checked against ~15 ancestor class patterns) made each style recalc very expensive.
+  useEffect(() => {
+    const keep =
+      '.marquee-track, [class*="spin"], .cb-live, [data-keep-anim], [class*="pa-"], [class*="ps-"], [class*="pc-"], [class*="gb-"], [class*="lgx-"], [class*="eco-"], [class*="nf-"], [class*="wm-"], [class*="map-"]';
+    const cap = (a: Animation) => {
+      if (!(a instanceof CSSAnimation)) return;
+      const fx = a.effect as KeyframeEffect | null;
+      const el = fx?.target;
+      if (!fx || !el || !el.closest("main") || el.closest(keep)) return;
+      if ((fx.getTiming().iterations ?? 1) > 1) fx.updateTiming({ iterations: 1 });
+    };
+    const onStart = (e: AnimationEvent) => {
+      const el = e.target as Element;
+      for (const a of el.getAnimations({ subtree: true })) {
+        if ((a as CSSAnimation).animationName === e.animationName && (a.effect as KeyframeEffect)?.target === el) cap(a);
+      }
+    };
+    document.getAnimations().forEach(cap);
+    document.addEventListener("animationstart", onStart, true);
+    return () => document.removeEventListener("animationstart", onStart, true);
+  }, []);
+
   // Smooth scroll (held while the anniversary intro plays)
   useEffect(() => {
     if (!motionOn) return;

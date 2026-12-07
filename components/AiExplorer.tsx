@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { scrollY } from "@/lib/scroll";
 
 const NOTES: Record<string, string> = {
   "AI & Machine Learning Solutions": "Models trained on your own data for forecasting, classification and decisions.",
@@ -20,8 +21,9 @@ const STEP_MOBILE = 6;
 // Extra pinned scroll before the first card moves and after the last card arrives, so both ends are read in place.
 const LEAD = 48;
 const LEAD_MOBILE = 24;
-const STAGE = 30;
-const STAGE_MOBILE = 22;
+// Pinned stage height: grows with tall screens so the carousel fills the view instead of leaving a gap below it.
+const STAGE = "clamp(30rem, calc(100svh - 13rem), 42rem)";
+const STAGE_MOBILE = "22rem";
 const HUES: [string, string][] = [
   ["#0e8f9c", "#064e5a"],
   ["#0284c7", "#0b3b66"],
@@ -69,14 +71,38 @@ export default function AiExplorer({ items, href }: { items: string[]; href: str
     let raf = 0;
     let last = -1;
     let lastTime = 0;
+    // Layout is measured on resize only; the per-frame loop reads the Lenis scroll value, so it never forces a layout.
+    let W = 600;
+    let H = 420;
+    let docTop = 0;
+    let wrapH = 1;
+    let stickPx = 8 * rem;
+    let stagePx = 30 * rem;
+    let sized = "";
+    const measure = () => {
+      const s = stage.current;
+      const pinned = s?.parentElement;
+      W = s?.clientWidth || 600;
+      H = s?.clientHeight || 420;
+      docTop = el.getBoundingClientRect().top + scrollY();
+      wrapH = el.offsetHeight;
+      if (pinned) {
+        stickPx = parseFloat(getComputedStyle(pinned).top) || 8 * rem;
+        stagePx = pinned.offsetHeight;
+      }
+      sized = "";
+      requestTick();
+    };
 
     const draw = () => {
-      const W = stage.current?.clientWidth || 600;
-      const H = stage.current?.clientHeight || 420;
       const phone = W < 768;
       // Narrower than the column so the whole centre card sits inside, with a blurred card peeking each side.
-      const cw = Math.min(phone ? W * 0.7 : W * 0.62, phone ? 17.5 * rem : 21 * rem, Math.max(200, H - 20) / 1.18);
+      const cap = phone ? Math.min(26 * rem, Math.max(17.5 * rem, H * 0.58)) : Math.min(27 * rem, Math.max(21 * rem, H * 0.7));
+      const cw = Math.min(phone ? W * 0.7 : W * 0.62, cap, Math.max(200, H - 20) / 1.18);
       const ch = Math.round(Math.min(Math.max(220, H - 44), cw * 1.15));
+      const size = `${cw}x${ch}`;
+      const resize = size !== sized;
+      sized = size;
       // Cards sit on a ring seen from outside: the front card faces you, the others turn away around the curve.
       const arc = phone ? 0.7 : 0.64; // radians between neighbouring cards
       // Neighbour centre sits just past the front card's edge, so a small gap shows between every card.
@@ -96,12 +122,14 @@ export default function AiExplorer({ items, href }: { items: string[]; href: str
         const scale = 0.96 + focus * 0.06;
         const blur = a < 0.22 ? 0 : Math.min(phone ? 0.5 : 0.7, (a - 0.22) * 0.6);
         const fade = a > 2.3 ? Math.max(0, 1 - (a - 2.3) * 1.6) : 1;
-        c.style.width = `${cw}px`;
-        c.style.height = `${ch}px`;
-        c.style.left = "50%";
-        c.style.top = "50%";
-        c.style.marginLeft = `${-cw / 2}px`;
-        c.style.marginTop = `${-ch / 2}px`;
+        if (resize) {
+          c.style.width = `${cw}px`;
+          c.style.height = `${ch}px`;
+          c.style.left = "50%";
+          c.style.top = "50%";
+          c.style.marginLeft = `${-cw / 2}px`;
+          c.style.marginTop = `${-ch / 2}px`;
+        }
         c.style.transform = `${ringTilt} translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, ${z.toFixed(2)}px) rotateY(${rot.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
         c.style.setProperty("--f", focus.toFixed(3));
         c.style.filter = blur < 0.35 ? "none" : `blur(${blur.toFixed(1)}px)`;
@@ -129,15 +157,11 @@ export default function AiExplorer({ items, href }: { items: string[]; href: str
     const tick = (now: number) => {
       const dt = lastTime ? Math.min(0.048, (now - lastTime) / 1000) : 0.016;
       lastTime = now;
-      const r = el.getBoundingClientRect();
-      const phone = (stage.current?.clientWidth || window.innerWidth) < 768;
-      const stageRem = phone ? STAGE_MOBILE : STAGE;
-      const remNow = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-      const pinned = stage.current?.parentElement;
-      const stickPx = pinned ? parseFloat(getComputedStyle(pinned).top) || remNow * (phone ? 4.5 : 8) : remNow * (phone ? 4.5 : 8);
-      const lead = (phone ? LEAD_MOBILE : LEAD) * remNow;
-      const travel = Math.max(1, r.height - stageRem * remNow - lead * 2);
-      const p = Math.min(1, Math.max(0, (stickPx - r.top - lead) / travel));
+      const phone = W < 768;
+      const lead = (phone ? LEAD_MOBILE : LEAD) * rem;
+      const travel = Math.max(1, wrapH - stagePx - lead * 2);
+      const top = docTop - scrollY();
+      const p = Math.min(1, Math.max(0, (stickPx - top - lead) / travel));
       const raw = p * (n - 1);
       const base = Math.min(n - 1, Math.floor(raw + 1e-4));
       const f = Math.min(1, Math.max(0, raw - base));
@@ -168,18 +192,23 @@ export default function AiExplorer({ items, href }: { items: string[]; href: str
       ([e]) => {
         cancelAnimationFrame(raf);
         ticking = false;
-        if (e.isIntersecting) requestTick();
+        if (e.isIntersecting) measure();
       },
       { rootMargin: "120px 0px 120px 0px" },
     );
     io.observe(el);
+    // body size changes cover pin spacers and late images above this section, which move it down the page
+    const ro = new ResizeObserver(measure);
+    ro.observe(document.body);
+    if (stage.current) ro.observe(stage.current);
     window.addEventListener("scroll", requestTick, { passive: true });
-    window.addEventListener("resize", requestTick);
-    requestTick();
+    window.addEventListener("resize", measure);
+    measure();
     return () => {
       io.disconnect();
+      ro.disconnect();
       window.removeEventListener("scroll", requestTick);
-      window.removeEventListener("resize", requestTick);
+      window.removeEventListener("resize", measure);
       cancelAnimationFrame(raf);
     };
   }, [n]);
@@ -189,8 +218,8 @@ export default function AiExplorer({ items, href }: { items: string[]; href: str
     if (!el) return;
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
     const phone = window.matchMedia("(max-width: 767px)").matches;
-    const stagePx = (phone ? STAGE_MOBILE : STAGE) * rem;
     const pinned = stage.current?.parentElement;
+    const stagePx = pinned?.offsetHeight || (phone ? 22 : 30) * rem;
     const stick = pinned ? parseFloat(getComputedStyle(pinned).top) || (phone ? 4.5 : 8) * rem : (phone ? 4.5 : 8) * rem;
     const top = el.getBoundingClientRect().top + window.scrollY;
     const lead = (phone ? LEAD_MOBILE : LEAD) * rem;
@@ -198,11 +227,11 @@ export default function AiExplorer({ items, href }: { items: string[]; href: str
     window.scrollTo({ top: top - stick + lead + (travel * i) / (n - 1), behavior: "smooth" });
   };
 
-  const stageRem = mobile ? STAGE_MOBILE : STAGE;
+  const stageH = mobile ? STAGE_MOBILE : STAGE;
 
   return (
-    <div ref={wrap} className="relative" style={{ height: `${stageRem + (n - 1) * step + (mobile ? LEAD_MOBILE : LEAD) * 2}rem` }}>
-      <div className="sticky top-[max(4.5rem,calc(50svh-11rem))] flex h-[22rem] flex-col md:top-32 md:h-[30rem]">
+    <div ref={wrap} className="relative" style={{ height: `calc(${stageH} + ${(n - 1) * step + (mobile ? LEAD_MOBILE : LEAD) * 2}rem)` }}>
+      <div className="sticky top-[max(4.5rem,calc(50svh-11rem))] flex h-[22rem] flex-col md:top-32 md:h-[clamp(30rem,calc(100svh-13rem),42rem)]">
         <div className="flex shrink-0 items-center justify-between px-1 pb-3">
           <span className="font-mono text-xs tracking-[0.25em] text-ink/50">
             <b className="text-base text-ink">0{act + 1}</b> / 0{n}

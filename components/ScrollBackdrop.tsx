@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
+import { scrollY } from "@/lib/scroll";
 
 /**
  * Soft colour fields, rings and a dot grid that drift, rotate and breathe as the page scrolls.
@@ -26,7 +27,7 @@ export default function ScrollBackdrop() {
     const home = path === "/home-v2";
     const veil = () => {
       const vh = window.innerHeight;
-      el.style.opacity = home ? String(Math.min(1, Math.max(0, (window.scrollY - vh * 0.45) / (vh * 0.5)))) : "1";
+      el.style.opacity = home ? String(Math.min(1, Math.max(0, (scrollY() - vh * 0.45) / (vh * 0.5)))) : "1";
     };
     veil();
     if (home) window.addEventListener("scroll", veil, { passive: true });
@@ -34,12 +35,12 @@ export default function ScrollBackdrop() {
     const blobs = Array.from(el.querySelectorAll<HTMLElement>("[data-b]"));
     const rings = Array.from(el.querySelectorAll<HTMLElement>("[data-r]"));
     const grid = el.querySelector<HTMLElement>("[data-g]");
-    let cur = window.scrollY;
+    let cur = scrollY();
     let raf = 0;
     let running = false;
 
     const tick = () => {
-      const target = window.scrollY;
+      const target = scrollY();
       cur += (target - cur) * 0.08;
       const y = cur;
       blobs.forEach((b, i) => {

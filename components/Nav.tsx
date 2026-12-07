@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { NAV, SITE } from "@/lib/data";
+import { scrollY } from "@/lib/scroll";
 
 const LINKS = NAV.slice(0, 6);
 
@@ -39,7 +40,7 @@ export default function Nav() {
   }, []);
 
   useEffect(() => {
-    const f = () => setScrolled(window.scrollY > 40);
+    const f = () => setScrolled(scrollY() > 40);
     f();
     window.addEventListener("scroll", f, { passive: true });
     return () => window.removeEventListener("scroll", f);

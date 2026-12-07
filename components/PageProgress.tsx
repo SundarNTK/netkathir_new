@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { scrollY } from "@/lib/scroll";
 
 /** A slim bar on the right edge that fills as you scroll down the page. */
 export default function PageProgress() {
@@ -16,7 +17,7 @@ export default function PageProgress() {
     };
     const update = () => {
       raf = 0;
-      const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      const p = max > 0 ? Math.min(1, Math.max(0, scrollY() / max)) : 0;
       const v = Math.round(p * 2000) / 2000;
       if (v === last) return;
       last = v;

@@ -1,7 +1,46 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { PRODUCTS } from "@/lib/data";
+
+/** Copies the link to one product's section on this page, so it can be shared. */
+function CopyLink({ id, name }: { id: string; name: string }) {
+  const [done, setDone] = useState(false);
+  const timer = useRef(0);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const copy = async () => {
+    const url = `${location.origin}/products#${id}`;
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {
+      const t = document.createElement("textarea");
+      t.value = url;
+      t.style.position = "fixed";
+      t.style.opacity = "0";
+      document.body.appendChild(t);
+      t.select();
+      document.execCommand("copy");
+      t.remove();
+    }
+    setDone(true);
+    clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setDone(false), 1800);
+  };
+  return (
+    <button
+      type="button"
+      onClick={copy}
+      aria-label={`Copy link to ${name}`}
+      data-done={done ? "" : undefined}
+      className="lp-copy relative z-10 inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[0.7rem] font-semibold text-[#0a2417]/70 ring-1 ring-[#0a2417]/12 transition hover:text-[color:var(--a)] hover:ring-[color:var(--a)]"
+    >
+      <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        {done ? <path d="M5 12.5l4.5 4.5L19 7.5" /> : <path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1" />}
+      </svg>
+      <span aria-live="polite">{done ? "Copied" : "Copy link"}</span>
+    </button>
+  );
+}
 
 const TONES: Record<string, [string, string, string]> = {
   GoByt: ["#15504f", "#ff6a00", "gobyt"],
@@ -69,8 +108,7 @@ export default function LiveProducts() {
             const phones = (p.phones ?? p.shots ?? []) as string[];
             const web = p.web ?? "";
             return (
-              <a key={p.name} href={`#${id}`} onClick={go(id)} className="lp-card group relative block overflow-hidden rounded-[1.5rem] bg-white p-3 ring-1 ring-[#0a2417]/[0.07]" style={{ ["--a" as string]: a, ["--b" as string]: b, ["--i" as string]: i }}>
-                <span aria-hidden className="lp-glow pointer-events-none absolute -bottom-10 left-1/2 h-24 w-[80%] -translate-x-1/2 rounded-full" />
+              <div key={p.name} className="lp-card group relative block overflow-hidden rounded-[1.5rem] bg-white p-3 ring-1 ring-[#0a2417]/[0.07]" style={{ ["--a" as string]: a, ["--b" as string]: b, ["--i" as string]: i }}>
                 {/* the real screens */}
                 <div className="relative overflow-hidden rounded-[1.1rem] bg-[linear-gradient(160deg,color-mix(in_srgb,var(--a)_10%,#fff),color-mix(in_srgb,var(--b)_12%,#fff))] p-3 pb-0 sm:p-3.5 sm:pb-0">
                   <div className="lp-screen relative overflow-hidden rounded-t-[0.7rem] border border-b-0 border-[#0a2417]/15 bg-[#1b2530] p-[5px] pb-0">
@@ -87,18 +125,25 @@ export default function LiveProducts() {
                     </div>
                   )}
                 </div>
-                <div className="relative flex items-start justify-between gap-3 px-1.5 pb-1 pt-4">
+                <div className="flex items-start justify-between gap-3 px-1.5 pb-1 pt-4">
                   <div className="min-w-0">
-                    <h4 className="font-display text-xl font-semibold leading-tight text-[#0a2417]">{p.name}</h4>
+                    <h4 className="font-display text-xl font-semibold leading-tight text-[#0a2417]">
+                      <a href={`#${id}`} onClick={go(id)} className="outline-none after:absolute after:inset-0 after:rounded-[1.5rem] focus-visible:after:ring-2 focus-visible:after:ring-[color:var(--a)]">
+                        {p.name}
+                      </a>
+                    </h4>
                     <p className="mt-0.5 text-[0.8rem] leading-snug text-[#0a2417]/60">{p.line}</p>
                   </div>
-                  <span className="lp-badge relative inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[0.58rem] font-bold uppercase tracking-[0.22em] text-white">
-                    <span className="lp-dot relative h-1.5 w-1.5 rounded-full bg-white" />
-                    Live
-                  </span>
+                  <div className="flex shrink-0 flex-col items-end gap-2">
+                    <span className="lp-badge relative inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[0.58rem] font-bold uppercase tracking-[0.22em] text-white">
+                      <span className="lp-dot relative h-1.5 w-1.5 rounded-full bg-white" />
+                      Live
+                    </span>
+                    <CopyLink id={id} name={p.name} />
+                  </div>
                 </div>
                 <span aria-hidden className="lp-arrow absolute right-4 top-4 grid h-8 w-8 place-items-center rounded-full bg-white/90 text-[color:var(--a)] shadow-md">↓</span>
-              </a>
+              </div>
             );
           })}
         </div>
