@@ -807,7 +807,7 @@ function Ribbon({ word, reverse, duration, color }: { word: string; reverse: boo
     ));
   return (
     <div className="overflow-hidden">
-      <div className={`marquee-track items-center${reverse ? " rev" : ""}`} style={{ animationDuration: `${duration}s` }}>
+      <div className={`marquee-track items-center${reverse ? " rev" : ""}`} data-mq-pace="0.5" style={{ animationDuration: `${duration}s` }}>
         <div className="flex">{half("a")}</div>
         <div className="flex" aria-hidden>{half("b")}</div>
       </div>

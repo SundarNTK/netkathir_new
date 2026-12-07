@@ -23,8 +23,10 @@ export default function MarqueeSync() {
       if (w < 50) return;
       if (!t.dataset.mqDur) t.dataset.mqDur = String(parseFloat(getComputedStyle(t).animationDuration) || 40);
       const base = parseFloat(t.dataset.mqDur);
-      // 120 px/s and up: 2 px per frame at 60 Hz, 1 px at 120 Hz. Slower than that, a band advances less than a pixel per frame and reads as a stutter
-      const speed = Math.min(180, Math.max(120, Math.round(w / base / 60) * 60));
+      // 120 px/s and up: 2 px per frame at 60 Hz, 1 px at 120 Hz. Slower than that, a band advances less than a pixel per frame and reads as a stutter.
+      // data-mq-pace scales one band down (the project wall) without dropping the others below that floor.
+      const pace = Math.min(1, Math.max(0.45, parseFloat(t.dataset.mqPace || "1") || 1));
+      const speed = Math.min(180, Math.max(120, Math.round(w / base / 60) * 60)) * pace;
       t.style.setProperty("--mq-w", `${w}px`);
       t.style.animationDuration = `${(w / speed).toFixed(3)}s`;
       t.dataset.mq = "1"; // measured: from now on the band may run (until then it waits, so its speed never changes while it moves)
