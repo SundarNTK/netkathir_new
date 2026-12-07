@@ -16,7 +16,7 @@ const NOTES: Record<string, string> = {
 };
 
 const STEP = 7.5; // rem of scrolling per capability
-const STEP_MOBILE = 4; // phones pass the deck quickly instead of holding a long pin
+const STEP_MOBILE = 3.25; // phones pass the deck quickly instead of holding a long pin
 const STAGE = 30; // rem: height of the pinned stage
 const HUES: [string, string][] = [
   ["#0e8f9c", "#064e5a"],
@@ -66,20 +66,23 @@ export default function AiExplorer({ items, href }: { items: string[]; href: str
 
     const draw = () => {
       const W = stage.current?.clientWidth || 600;
-      const cw = Math.min(26 * rem, W * 0.78);
+      const phone = W < 768;
+      const cw = phone ? Math.min(W - 4, W * 0.9) : Math.min(26 * rem, W * 0.78);
+      const depth = phone ? 56 : 140;
+      const tilt = phone ? 16 : 32;
       cards.current.forEach((c, i) => {
         if (!c) return;
         const off = i - cur; // <0: already passed on the left, >0: still to come on the right
         const a = Math.abs(off);
         const side = off < 0 ? -1 : 1;
         const q = Math.min(a, 2);
-        const x = side * (Math.min(a, 1) * cw * 0.62 + Math.max(0, Math.min(a, 2) - 1) * cw * 0.3);
+        const x = side * (Math.min(a, 1) * cw * (phone ? 0.5 : 0.62) + Math.max(0, Math.min(a, 2) - 1) * cw * 0.22);
         c.style.width = `${cw}px`;
         c.style.marginLeft = `${-cw / 2}px`;
-        c.style.transform = `translate3d(${x.toFixed(1)}px, 0, ${(-q * 140).toFixed(0)}px) rotateY(${(-side * q * 32).toFixed(1)}deg) scale(${(1 - q * 0.08).toFixed(3)})`;
+        c.style.transform = `translate3d(${x.toFixed(1)}px, 0, ${(-q * depth).toFixed(0)}px) rotateY(${(-side * q * tilt).toFixed(1)}deg) scale(${(1 - q * (phone ? 0.05 : 0.08)).toFixed(3)})`;
         const o = a > 2 ? Math.max(0, 1 - (a - 2) * 1.6) : 1;
         c.style.opacity = o.toFixed(3);
-        c.style.visibility = o <= 0.01 ? "hidden" : "visible"; // cards that are not in play cost nothing
+        c.style.visibility = o <= 0.01 ? "hidden" : "visible";
         c.style.zIndex = String(100 - Math.round(a * 10));
         c.dataset.on = a < 0.4 ? "1" : "0";
         const dm = dims.current[i];
@@ -93,32 +96,46 @@ export default function AiExplorer({ items, href }: { items: string[]; href: str
         setAct(k);
       }
     };
+    let ticking = false;
     const tick = () => {
+      ticking = false;
       const r = el.getBoundingClientRect();
-      const phone = window.matchMedia("(max-width: 767px)").matches;
-      const stageRem = phone ? 22 : STAGE;
-      const stick = phone ? 5 : 8;
+      const phone = (stage.current?.clientWidth || window.innerWidth) < 768;
+      const stageRem = phone ? 25 : STAGE;
+      const stick = phone ? 4.5 : 8;
       const remNow = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
       const travel = Math.max(1, r.height - stageRem * remNow);
       const p = Math.min(1, Math.max(0, (remNow * stick - r.top) / travel));
-      const raw = p * (n - 1);
-      target = Math.min(n - 1, raw);
-      cur += (target - cur) * (phone ? 0.62 : 0.46); // tracks the scroll directly, so the cards do not lag behind the page
+      target = Math.min(n - 1, p * (n - 1));
+      cur += (target - cur) * (phone ? 0.72 : 0.46);
       if (Math.abs(target - cur) < 0.001) cur = target;
       draw();
+      if (Math.abs(target - cur) > 0.001) {
+        ticking = true;
+        raf = requestAnimationFrame(tick);
+      }
+    };
+    const requestTick = () => {
+      if (ticking) return;
+      ticking = true;
       raf = requestAnimationFrame(tick);
     };
-    // only run the loop while the deck is on (or near) the screen
     const io = new IntersectionObserver(
       ([e]) => {
         cancelAnimationFrame(raf);
-        if (e.isIntersecting) raf = requestAnimationFrame(tick);
+        ticking = false;
+        if (e.isIntersecting) requestTick();
       },
-      { rootMargin: "200px 0px 200px 0px" },
+      { rootMargin: "120px 0px 120px 0px" },
     );
     io.observe(el);
+    window.addEventListener("scroll", requestTick, { passive: true });
+    window.addEventListener("resize", requestTick);
+    requestTick();
     return () => {
       io.disconnect();
+      window.removeEventListener("scroll", requestTick);
+      window.removeEventListener("resize", requestTick);
       cancelAnimationFrame(raf);
     };
   }, [n]);
@@ -128,19 +145,19 @@ export default function AiExplorer({ items, href }: { items: string[]; href: str
     if (!el) return;
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
     const phone = window.matchMedia("(max-width: 767px)").matches;
-    const stagePx = (phone ? 22 : STAGE) * rem;
-    const stick = (phone ? 5 : 8) * rem;
+    const stagePx = (phone ? 25 : STAGE) * rem;
+    const stick = (phone ? 4.5 : 8) * rem;
     const top = el.getBoundingClientRect().top + window.scrollY;
     const travel = el.offsetHeight - stagePx;
     window.scrollTo({ top: top - stick + (travel * i) / (n - 1), behavior: "smooth" });
   };
 
-  const stageRem = mobile ? 22 : STAGE;
+  const stageRem = mobile ? 25 : STAGE;
 
   return (
     <div ref={wrap} className="relative" style={{ height: `${stageRem + (n - 1) * step}rem` }}>
-      <div className={`sticky ${mobile ? "top-20" : "top-32"}`} style={{ height: `${stageRem}rem` }}>
-        <div className="flex items-center justify-between px-1 pb-4">
+      <div className="sticky top-[4.5rem] md:top-32" style={{ height: `${stageRem}rem` }}>
+        <div className="flex items-center justify-between px-1 pb-3 md:pb-4">
           <span className="font-mono text-xs tracking-[0.25em] text-ink/50">
             <b className="text-base text-ink">0{act + 1}</b> / 0{n}
           </span>
@@ -155,7 +172,7 @@ export default function AiExplorer({ items, href }: { items: string[]; href: str
           </svg>
         </div>
 
-        <div ref={stage} className="relative overflow-hidden" style={{ perspective: "1600px", height: mobile ? "17.5rem" : "26rem" }}>
+        <div ref={stage} className="relative h-[21.5rem] overflow-hidden md:h-[26rem]" style={{ perspective: "1400px" }}>
           {items.map((it, i) => {
             const [a, b] = HUES[i % HUES.length];
             return (
@@ -164,23 +181,23 @@ export default function AiExplorer({ items, href }: { items: string[]; href: str
                 ref={(el) => {
                   cards.current[i] = el;
                 }}
-                className="absolute bottom-6 left-1/2 top-0 cursor-pointer overflow-hidden rounded-[2rem] p-7 text-white shadow-[0_22px_34px_-24px_rgba(10,36,23,0.6)] will-change-transform data-[on=1]:cursor-auto md:p-9"
+                className="absolute bottom-2 left-1/2 top-0 cursor-pointer overflow-hidden rounded-[1.35rem] p-5 text-white shadow-[0_22px_34px_-24px_rgba(10,36,23,0.6)] data-[on=1]:cursor-auto md:bottom-6 md:rounded-[2rem] md:p-9"
                 data-on={i === 0 ? "1" : "0"}
                 onClick={() => {
                   if (Math.abs(i - curRef.current) > 0.4) turnTo(i);
                 }}
                 style={{ background: `linear-gradient(150deg, ${a}, ${b})`, backfaceVisibility: "hidden" }}
               >
-                <span aria-hidden className="pointer-events-none absolute -right-4 -top-10 select-none font-display text-[13rem] leading-none text-white/[0.09]">0{i + 1}</span>
+                <span aria-hidden className="pointer-events-none absolute -right-2 -top-6 hidden select-none font-display text-[13rem] leading-none text-white/[0.09] md:block">0{i + 1}</span>
                 <span aria-hidden ref={(el) => { dims.current[i] = el; }} className="pointer-events-none absolute inset-0 z-20 bg-[#04180d] opacity-0" />
                 <span aria-hidden className="pointer-events-none absolute -bottom-24 -left-20 h-72 w-72 rounded-full" style={{ background: "radial-gradient(closest-side, rgba(255,255,255,0.14), transparent)" }} />
                 <div className="relative flex h-full flex-col justify-between">
-                  <p className="font-mono text-xs uppercase tracking-[0.3em] text-white/70">Capability 0{i + 1}</p>
+                  <p className="font-mono text-[0.65rem] uppercase tracking-[0.22em] text-white/70 md:text-xs md:tracking-[0.3em]">Capability 0{i + 1}</p>
                   <div>
-                    <h3 className="font-display text-[clamp(1.5rem,2.6vw,2.2rem)] leading-[1.08]">{it}</h3>
-                    <p className="mt-3 text-[0.95rem] leading-relaxed text-white/80">{NOTES[it] ?? ""}</p>
+                    <h3 className="font-display text-[1.28rem] leading-[1.12] md:text-[clamp(1.5rem,2.6vw,2.2rem)] md:leading-[1.08]">{it}</h3>
+                    <p className="mt-2 line-clamp-4 text-[0.86rem] leading-snug text-white/80 md:mt-3 md:text-[0.95rem] md:leading-relaxed">{NOTES[it] ?? ""}</p>
                   </div>
-                  <Link href={href} tabIndex={-1} className="[[data-on='0']_&]:pointer-events-none inline-flex w-fit items-center gap-2 rounded-full bg-white/15 px-5 py-2.5 text-sm font-semibold text-white ring-1 ring-white/25 transition hover:bg-white hover:text-[#0a2417]">
+                  <Link href={href} tabIndex={-1} className="[[data-on='0']_&]:pointer-events-none inline-flex w-fit items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-[0.82rem] font-semibold text-white ring-1 ring-white/25 transition hover:bg-white hover:text-[#0a2417] md:px-5 md:py-2.5 md:text-sm">
                     Explore this service <span aria-hidden>→</span>
                   </Link>
                 </div>

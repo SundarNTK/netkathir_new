@@ -161,21 +161,21 @@ function MobileFlight({ stops }: { stops: Stop[] }) {
         </span>
       </div>
 
-      <ul ref={rail} onScroll={onScroll} className="-mx-6 flex items-start snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <ul ref={rail} onScroll={onScroll} className="-mx-6 flex items-stretch snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {stops.map((s, i) => (
-          <li key={s.k} className={`w-[80%] shrink-0 snap-center overflow-hidden rounded-[1.5rem] border bg-white text-[#0a2417] shadow-[0_24px_50px_-30px_rgba(10,36,23,0.5)] ${i === cur ? "border-[#16a34a]/30" : "border-[#14532d]/10"}`}>
+          <li key={s.k} className={`flex w-[80%] shrink-0 snap-center flex-col overflow-hidden rounded-[1.5rem] border bg-white text-[#0a2417] shadow-[0_24px_50px_-30px_rgba(10,36,23,0.5)] ${i === cur ? "border-[#16a34a]/30" : "border-[#14532d]/10"}`}>
             {s.image && (
-              <div className="relative h-36 overflow-hidden">
+              <div className="relative h-36 shrink-0 overflow-hidden">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={s.image} alt="" loading="lazy" decoding="async" fetchPriority="low" className="h-full w-full object-cover" />
                 <span className="absolute left-3 top-3 rounded-full bg-gradient-to-r from-[#14532d] to-[#22a559] px-3 py-1 font-mono text-[0.68rem] font-bold tracking-widest text-white">0{i + 1}</span>
               </div>
             )}
-            <div className="p-5">
+            <div className="flex flex-1 flex-col p-5">
               <p className="text-[0.7rem] font-semibold uppercase tracking-widest text-[#15803d]">{s.k}</p>
-              <h3 className="mt-1 font-display text-xl leading-tight">{s.t}</h3>
+              <h3 className="mt-1 min-h-[2.6rem] font-display text-xl leading-tight">{s.t}</h3>
               <p className="mt-2 text-sm leading-relaxed text-[#3f5a4a]">{s.d}</p>
-              <div className="mt-3 flex flex-wrap gap-1.5">
+              <div className="mt-auto flex flex-wrap gap-1.5 pt-3">
                 {s.tags.map((t) => (
                   <span key={t} className="rounded-full bg-[#ecfccb] px-2.5 py-0.5 text-[0.68rem] font-semibold text-[#14532d]">{t}</span>
                 ))}
