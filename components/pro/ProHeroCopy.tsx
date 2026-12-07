@@ -7,14 +7,14 @@ import type { CSSProperties, ReactNode } from "react";
  */
 const d = (s: number) => ({ ["--d" as string]: `${s}s` }) as CSSProperties;
 const SUB = "Intelligence engineered into every line";
-const TITLE = ["AI-Powered", "Software &", "Digital Solutions"];
+const TITLE = ["Experience", "Next-Generation", "Management Software", "& AI Solutions"];
 const TRUST = ["ISO 27001 Certified", "Clients in 8 countries", "50+ engineers"];
 const DOMAINS = ["healthcare", "education", "eCommerce", "manufacturing", "HR", "agriculture"];
 
 export default function ProHeroCopy({ mobileSlot }: { mobileSlot: ReactNode }) {
   return (
     <div className="pc pc-simple relative max-w-[35rem]">
-      <h1 className="pc-r mt-4 font-display text-[clamp(2rem,min(4.4vw,8.4vh),4.2rem)] font-semibold leading-[1.02] tracking-[-0.03em] text-[#0a2417] lg:mt-0" aria-label={TITLE.join(" ")} style={d(0.1)}>
+      <h1 className="pc-r mt-4 font-display text-[clamp(1.85rem,min(3.55vw,6.6vh),3.4rem)] font-semibold leading-[1.02] tracking-[-0.03em] text-[#0a2417] lg:mt-0" aria-label={TITLE.join(" ")} style={d(0.1)}>
         {TITLE.map((l, i) => (
           <span key={l} aria-hidden className={`block ${i === TITLE.length - 1 ? "text-[#15803d]" : ""}`}>
             {l}

@@ -22,9 +22,21 @@ const sans = Geist({ variable: "--font-body", subsets: ["latin"] });
 const mono = Geist_Mono({ variable: "--font-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Netkathir Technologies — AI-First Software Company",
+  title: "Experience Next-Generation Management Software & AI Solutions — Netkathir Technologies",
   description:
     "AI-first software company delivering real-world solutions: AI & GenAI, enterprise software, cloud & DevOps, and digital transformation. ISO 27001 certified.",
+  // shared links (WhatsApp, LinkedIn, Facebook, X) show this title and line instead of falling back to the bare page title
+  openGraph: {
+    type: "website",
+    siteName: "Netkathir Technologies",
+    title: "Experience Next-Generation Management Software & AI Solutions",
+    description: "AI agents, GenAI and enterprise software that plug into real workflows. ISO 27001 certified, clients in 8 countries.",
+  },
+  twitter: {
+    card: "summary",
+    title: "Experience Next-Generation Management Software & AI Solutions",
+    description: "AI agents, GenAI and enterprise software that plug into real workflows. ISO 27001 certified, clients in 8 countries.",
+  },
   icons: { icon: "/icon-192.webp", apple: "/apple-icon.png" },
   // Search Console / Bing Webmaster ownership tags (rendered only when the env values are set)
   verification: {
