@@ -15,9 +15,10 @@ const NOTES: Record<string, string> = {
   "Crop Analysis": "Crop images and data turned into health and yield insight.",
 };
 
-const STEP = 7.5; // rem of scrolling per capability
-const STEP_MOBILE = 3.25; // phones pass the deck quickly instead of holding a long pin
-const STAGE = 30; // rem: height of the pinned stage
+const STEP = 14;
+const STEP_MOBILE = 6;
+const STAGE = 30;
+const STAGE_MOBILE = 26;
 const HUES: [string, string][] = [
   ["#0e8f9c", "#064e5a"],
   ["#0284c7", "#0b3b66"],
@@ -31,16 +32,14 @@ const HUES: [string, string][] = [
 ];
 
 /**
- * The AI capabilities as a 3D cover-flow. The strip sticks in view while you scroll past it: the cards glide sideways, the one in the middle
- * faces you and the others turn away into the depth, dimmed. Any card can be clicked to bring it forward. A counter and a progress ring follow along.
- * Drawing is one requestAnimationFrame loop that eases towards the scroll position, so it stays smooth and quick.
+ * One card follows the next along a shallow curve. The card in the centre is sharp and fully inside the frame.
+ * The cards beside it stay blurred so only the centre card can be read.
  */
 export default function AiExplorer({ items, href }: { items: string[]; href: string }) {
   const wrap = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const curRef = useRef(0);
   const cards = useRef<(HTMLDivElement | null)[]>([]);
-  const dims = useRef<(HTMLSpanElement | null)[]>([]);
   const ring = useRef<SVGCircleElement>(null);
   const [act, setAct] = useState(0);
   const [mobile, setMobile] = useState(false);
@@ -63,33 +62,49 @@ export default function AiExplorer({ items, href }: { items: string[]; href: str
     let cur = 0;
     let raf = 0;
     let last = -1;
+    let lastTime = 0;
 
     const draw = () => {
       const W = stage.current?.clientWidth || 600;
+      const H = stage.current?.clientHeight || 420;
       const phone = W < 768;
-      const cw = phone ? Math.min(W - 4, W * 0.9) : Math.min(26 * rem, W * 0.78);
-      const depth = phone ? 56 : 140;
-      const tilt = phone ? 16 : 32;
+      // Narrower than the column so the whole centre card sits inside, with a blurred card peeking each side.
+      const cw = Math.min(phone ? W * 0.7 : W * 0.62, phone ? 17.5 * rem : 21 * rem, Math.max(200, H - 20) / 1.18);
+      const ch = Math.round(Math.min(Math.max(220, H - 44), cw * 1.15));
+      const pitch = cw * (phone ? 0.86 : 0.96);
+      const bow = pitch * (phone ? 0.08 : 0.11);
       cards.current.forEach((c, i) => {
         if (!c) return;
-        const off = i - cur; // <0: already passed on the left, >0: still to come on the right
-        const a = Math.abs(off);
-        const side = off < 0 ? -1 : 1;
-        const q = Math.min(a, 2);
-        const x = side * (Math.min(a, 1) * cw * (phone ? 0.5 : 0.62) + Math.max(0, Math.min(a, 2) - 1) * cw * 0.22);
+        const u = i - cur;
+        const a = Math.abs(u);
+        const near = Math.max(0, Math.min(1, 1 - a / 0.55));
+        const focus = near * near * (3 - 2 * near);
+        const x = u * pitch;
+        const y = u * u * bow - focus * (phone ? 10 : 16);
+        const rot = Math.atan2(2 * u * bow, pitch) * (180 / Math.PI) * (1 - focus * 0.85);
+        const scale = 0.84 + focus * 0.18;
+        const blur = a < 0.22 ? 0 : Math.min(phone ? 7 : 11, (a - 0.22) * 9);
+        const fade = a > 2.6 ? Math.max(0, 1 - (a - 2.6) * 1.5) : 1;
         c.style.width = `${cw}px`;
+        c.style.height = `${ch}px`;
+        c.style.left = "50%";
+        c.style.top = "50%";
         c.style.marginLeft = `${-cw / 2}px`;
-        c.style.transform = `translate3d(${x.toFixed(1)}px, 0, ${(-q * depth).toFixed(0)}px) rotateY(${(-side * q * tilt).toFixed(1)}deg) scale(${(1 - q * (phone ? 0.05 : 0.08)).toFixed(3)})`;
-        const o = a > 2 ? Math.max(0, 1 - (a - 2) * 1.6) : 1;
-        c.style.opacity = o.toFixed(3);
-        c.style.visibility = o <= 0.01 ? "hidden" : "visible";
-        c.style.zIndex = String(100 - Math.round(a * 10));
+        c.style.marginTop = `${-ch / 2}px`;
+        c.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) rotate(${rot.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
+        c.style.setProperty("--f", focus.toFixed(3));
+        c.style.filter = blur < 0.35 ? "none" : `blur(${blur.toFixed(1)}px)`;
+        c.style.boxShadow = focus < 0.04
+          ? "0 18px 30px -22px rgba(10,36,23,0.4)"
+          : `0 0 0 1.5px rgba(255,255,255,${(0.35 + focus * 0.6).toFixed(3)}), 0 0 0 ${(2 + focus * 5).toFixed(1)}px rgba(234,179,8,${(0.12 + focus * 0.5).toFixed(3)}), 0 ${18 + focus * 10}px ${36 + focus * 16}px -18px rgba(10,36,23,${(0.25 + focus * 0.35).toFixed(3)})`;
+        c.style.opacity = (fade * (blur > 0 ? 0.55 + (1 - Math.min(a, 1)) * 0.2 : 1)).toFixed(3);
+        c.style.visibility = fade < 0.02 ? "hidden" : "visible";
+        c.style.pointerEvents = a < 0.45 ? "auto" : "none";
+        c.style.zIndex = String(120 - Math.round(a * 20));
         c.dataset.on = a < 0.4 ? "1" : "0";
-        const dm = dims.current[i];
-        if (dm) dm.style.opacity = (Math.min(a, 1.6) * 0.26).toFixed(3);
       });
       curRef.current = cur;
-      ring.current?.setAttribute("stroke-dashoffset", String((100 - (cur / (n - 1)) * 100).toFixed(2)));
+      ring.current?.setAttribute("stroke-dashoffset", String((100 - (cur / Math.max(1, n - 1)) * 100).toFixed(2)));
       const k = Math.round(cur);
       if (k !== last) {
         last = k;
@@ -97,22 +112,35 @@ export default function AiExplorer({ items, href }: { items: string[]; href: str
       }
     };
     let ticking = false;
-    const tick = () => {
-      ticking = false;
+    const tick = (now: number) => {
+      const dt = lastTime ? Math.min(0.048, (now - lastTime) / 1000) : 0.016;
+      lastTime = now;
       const r = el.getBoundingClientRect();
       const phone = (stage.current?.clientWidth || window.innerWidth) < 768;
-      const stageRem = phone ? 25 : STAGE;
+      const stageRem = phone ? STAGE_MOBILE : STAGE;
       const stick = phone ? 4.5 : 8;
       const remNow = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
       const travel = Math.max(1, r.height - stageRem * remNow);
       const p = Math.min(1, Math.max(0, (remNow * stick - r.top) / travel));
-      target = Math.min(n - 1, p * (n - 1));
-      cur += (target - cur) * (phone ? 0.72 : 0.46);
-      if (Math.abs(target - cur) < 0.001) cur = target;
+      const raw = p * (n - 1);
+      const base = Math.min(n - 1, Math.floor(raw + 1e-4));
+      const f = Math.min(1, Math.max(0, raw - base));
+      const hold = phone ? 0.28 : 0.34;
+      let u = 0;
+      if (base < n - 1 && f > hold) {
+        const g = Math.min(1, (f - hold) / (1 - hold));
+        u = g * g * (3 - 2 * g);
+      }
+      target = Math.min(n - 1, base + u);
+      const alpha = 1 - Math.exp(-dt / (phone ? 0.09 : 0.14));
+      cur += (target - cur) * alpha;
+      if (Math.abs(target - cur) < 0.0005) cur = target;
       draw();
-      if (Math.abs(target - cur) > 0.001) {
-        ticking = true;
+      if (Math.abs(target - cur) > 0.0005) {
         raf = requestAnimationFrame(tick);
+      } else {
+        ticking = false;
+        lastTime = 0;
       }
     };
     const requestTick = () => {
@@ -145,19 +173,19 @@ export default function AiExplorer({ items, href }: { items: string[]; href: str
     if (!el) return;
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
     const phone = window.matchMedia("(max-width: 767px)").matches;
-    const stagePx = (phone ? 25 : STAGE) * rem;
+    const stagePx = (phone ? STAGE_MOBILE : STAGE) * rem;
     const stick = (phone ? 4.5 : 8) * rem;
     const top = el.getBoundingClientRect().top + window.scrollY;
     const travel = el.offsetHeight - stagePx;
     window.scrollTo({ top: top - stick + (travel * i) / (n - 1), behavior: "smooth" });
   };
 
-  const stageRem = mobile ? 25 : STAGE;
+  const stageRem = mobile ? STAGE_MOBILE : STAGE;
 
   return (
     <div ref={wrap} className="relative" style={{ height: `${stageRem + (n - 1) * step}rem` }}>
-      <div className="sticky top-[4.5rem] md:top-32" style={{ height: `${stageRem}rem` }}>
-        <div className="flex items-center justify-between px-1 pb-3 md:pb-4">
+      <div className="sticky top-[4.5rem] flex flex-col md:top-32" style={{ height: `${stageRem}rem` }}>
+        <div className="flex shrink-0 items-center justify-between px-1 pb-3">
           <span className="font-mono text-xs tracking-[0.25em] text-ink/50">
             <b className="text-base text-ink">0{act + 1}</b> / 0{n}
           </span>
@@ -171,8 +199,7 @@ export default function AiExplorer({ items, href }: { items: string[]; href: str
             <circle ref={ring} cx="20" cy="20" r="16" fill="none" stroke="#16a34a" strokeWidth="3" strokeLinecap="round" pathLength="100" strokeDasharray="100" strokeDashoffset="100" />
           </svg>
         </div>
-
-        <div ref={stage} className="relative h-[21.5rem] overflow-hidden md:h-[26rem]" style={{ perspective: "1400px" }}>
+        <div ref={stage} className="relative min-h-0 flex-1 overflow-hidden">
           {items.map((it, i) => {
             const [a, b] = HUES[i % HUES.length];
             return (
@@ -181,23 +208,22 @@ export default function AiExplorer({ items, href }: { items: string[]; href: str
                 ref={(el) => {
                   cards.current[i] = el;
                 }}
-                className="absolute bottom-2 left-1/2 top-0 cursor-pointer overflow-hidden rounded-[1.35rem] p-5 text-white shadow-[0_22px_34px_-24px_rgba(10,36,23,0.6)] data-[on=1]:cursor-auto md:bottom-6 md:rounded-[2rem] md:p-9"
+                className="absolute cursor-pointer overflow-hidden rounded-[1.35rem] p-5 text-white data-[on=1]:cursor-auto md:rounded-[1.6rem] md:p-7"
                 data-on={i === 0 ? "1" : "0"}
                 onClick={() => {
                   if (Math.abs(i - curRef.current) > 0.4) turnTo(i);
                 }}
-                style={{ background: `linear-gradient(150deg, ${a}, ${b})`, backfaceVisibility: "hidden" }}
+                style={{ background: `linear-gradient(150deg, ${a}, ${b})`, backfaceVisibility: "hidden", willChange: "transform", ["--f" as string]: i === 0 ? "1" : "0" }}
               >
-                <span aria-hidden className="pointer-events-none absolute -right-2 -top-6 hidden select-none font-display text-[13rem] leading-none text-white/[0.09] md:block">0{i + 1}</span>
-                <span aria-hidden ref={(el) => { dims.current[i] = el; }} className="pointer-events-none absolute inset-0 z-20 bg-[#04180d] opacity-0" />
-                <span aria-hidden className="pointer-events-none absolute -bottom-24 -left-20 h-72 w-72 rounded-full" style={{ background: "radial-gradient(closest-side, rgba(255,255,255,0.14), transparent)" }} />
-                <div className="relative flex h-full flex-col justify-between">
-                  <p className="font-mono text-[0.65rem] uppercase tracking-[0.22em] text-white/70 md:text-xs md:tracking-[0.3em]">Capability 0{i + 1}</p>
-                  <div>
-                    <h3 className="font-display text-[1.28rem] leading-[1.12] md:text-[clamp(1.5rem,2.6vw,2.2rem)] md:leading-[1.08]">{it}</h3>
-                    <p className="mt-2 line-clamp-4 text-[0.86rem] leading-snug text-white/80 md:mt-3 md:text-[0.95rem] md:leading-relaxed">{NOTES[it] ?? ""}</p>
-                  </div>
-                  <Link href={href} tabIndex={-1} className="[[data-on='0']_&]:pointer-events-none inline-flex w-fit items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-[0.82rem] font-semibold text-white ring-1 ring-white/25 transition hover:bg-white hover:text-[#0a2417] md:px-5 md:py-2.5 md:text-sm">
+                <span aria-hidden className="pointer-events-none absolute inset-2.5 rounded-[0.95rem] border border-white/80 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.28),inset_0_0_28px_rgba(255,255,255,0.2)] md:inset-3 md:rounded-[1.15rem]" style={{ opacity: "var(--f, 0)", transform: "scale(calc(0.94 + var(--f, 0) * 0.06))" }} />
+                <span aria-hidden className="pointer-events-none absolute inset-x-6 top-0 h-16 bg-gradient-to-b from-white/25 to-transparent" style={{ opacity: "var(--f, 0)" }} />
+                <span aria-hidden className="pointer-events-none absolute -right-2 -top-4 select-none font-display text-[4.5rem] leading-none text-white/10 md:text-[6rem]">0{i + 1}</span>
+                <span aria-hidden className="pointer-events-none absolute -bottom-16 -left-12 h-48 w-48 rounded-full" style={{ background: "radial-gradient(closest-side, rgba(255,255,255,0.16), transparent)" }} />
+                <div className="relative flex h-full flex-col" style={{ opacity: "calc(0.45 + var(--f, 0) * 0.55)", transform: "translateY(calc((1 - var(--f, 0)) * 16px))" }}>
+                  <p className="font-mono text-[0.6rem] uppercase tracking-[0.18em] text-white/70 md:text-[0.68rem] md:tracking-[0.22em]">Capability 0{i + 1}</p>
+                  <h3 className="mt-4 font-display text-[1.25rem] leading-[1.12] md:mt-5 md:text-[1.7rem]">{it}</h3>
+                  <p className="mt-2 line-clamp-4 text-[0.84rem] leading-snug text-white/80 md:mt-3 md:text-[0.95rem]">{NOTES[it] ?? ""}</p>
+                  <Link href={href} tabIndex={-1} className="[[data-on='0']_&]:pointer-events-none mt-auto inline-flex w-fit items-center gap-2 whitespace-nowrap rounded-full bg-white/15 px-3.5 py-1.5 text-[0.75rem] font-semibold text-white ring-1 ring-white/25 transition hover:bg-white hover:text-[#0a2417] md:px-4 md:py-2 md:text-[0.82rem]">
                     Explore this service <span aria-hidden>→</span>
                   </Link>
                 </div>
