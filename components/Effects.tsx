@@ -238,23 +238,28 @@ export default function Effects() {
   useEffect(() => {
     if (window.matchMedia("(pointer: coarse)").matches) return;
     const d = dot.current!;
-    // position only: no DOM queries or style reads per event (the header / hover look is handled in `over`), so the dot lands in the same frame as the pointer
+    const ringEl = ring.current;
+    const shape = ringEl?.querySelector(".cursor-ring-shape");
+    // one transform for position on both pieces. Scale stays on the inner circle, because Firefox
+    // ignores a CSS translate once GSAP writes scale onto the same element and the ring drifts off the dot.
     const move = (e: MouseEvent) => {
-      const p = `${e.clientX}px ${e.clientY}px`;
-      d.style.translate = p; // both ride the pointer with no easing at all (the ring's scale is still tweened separately, through `transform`)
-      if (ring.current) ring.current.style.translate = p;
+      const p = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
+      d.style.transform = p;
+      if (ringEl) ringEl.style.transform = p;
     };
     const over = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
       // The header has its own hover. The cursor ring was swelling into a large circle there.
       if (target.closest("header")) {
-        gsap.to(ring.current, { scale: 1, opacity: 0, duration: 0.2 });
+        if (shape) gsap.to(shape, { scale: 1, duration: 0.2 });
+        gsap.to(ringEl, { opacity: 0, duration: 0.2 });
         gsap.to(d, { opacity: 0, duration: 0.2 });
         return;
       }
       gsap.to(d, { opacity: 1, duration: 0.2 });
       const hot = target.closest("a,button,[data-hover]");
-      gsap.to(ring.current, { scale: hot ? 1.15 : 1, opacity: hot ? 0.85 : 0.6, duration: 0.3 });
+      if (shape) gsap.to(shape, { scale: hot ? 1.15 : 1, duration: 0.3 });
+      gsap.to(ringEl, { opacity: hot ? 0.85 : 0.6, duration: 0.3 });
     };
     // pointerrawupdate arrives ahead of mousemove (before the frame is built) where the browser has it
     const rawEv = "onpointerrawupdate" in window ? "pointerrawupdate" : "mousemove";
@@ -786,7 +791,7 @@ export default function Effects() {
           </span>
         </div>
       </div>
-      <div ref={ring} className="cursor-ring" />
+      <div ref={ring} className="cursor-ring"><span className="cursor-ring-shape" /></div>
       <div ref={dot} className="cursor-dot" />
     </>
   );
