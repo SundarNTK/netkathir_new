@@ -247,19 +247,26 @@ export default function Effects() {
       d.style.transform = p;
       if (ringEl) ringEl.style.transform = p;
     };
+    // Hiding over the header / chat used to be body:has(...:hover) rules, which re-matched the whole page on every mouse
+    // move and made the dot trail the pointer. Here it is decided once per hovered element, and tweens start only on change.
+    let state = "";
     const over = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
       // The header has its own hover. The cursor ring was swelling into a large circle there.
-      if (target.closest("header")) {
-        if (shape) gsap.to(shape, { scale: 1, duration: 0.2 });
-        gsap.to(ringEl, { opacity: 0, duration: 0.2 });
-        gsap.to(d, { opacity: 0, duration: 0.2 });
+      const hidden = target.closest("header, .nk-chat button, .nk-chat [role='dialog']");
+      const next = hidden ? "off" : target.closest("a,button,[data-hover]") ? "hot" : "on";
+      if (next === state) return;
+      state = next;
+      if (next === "off") {
+        if (shape) gsap.to(shape, { scale: 1, duration: 0.2, overwrite: true });
+        gsap.to(ringEl, { opacity: 0, duration: 0.2, overwrite: true });
+        gsap.to(d, { opacity: 0, duration: 0.2, overwrite: true });
         return;
       }
-      gsap.to(d, { opacity: 1, duration: 0.2 });
-      const hot = target.closest("a,button,[data-hover]");
-      if (shape) gsap.to(shape, { scale: hot ? 1.15 : 1, duration: 0.3 });
-      gsap.to(ringEl, { opacity: hot ? 0.85 : 0.6, duration: 0.3 });
+      const hot = next === "hot";
+      gsap.to(d, { opacity: 1, duration: 0.2, overwrite: true });
+      if (shape) gsap.to(shape, { scale: hot ? 1.15 : 1, duration: 0.3, overwrite: true });
+      gsap.to(ringEl, { opacity: hot ? 0.85 : 0.6, duration: 0.3, overwrite: true });
     };
     // pointerrawupdate arrives ahead of mousemove (before the frame is built) where the browser has it
     const rawEv = "onpointerrawupdate" in window ? "pointerrawupdate" : "mousemove";

@@ -1059,12 +1059,6 @@ html.nk-navigating .adm-bg *::after,
 .nk-launch:focus-visible .nk-label {
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.7), 0 8px 16px -8px rgba(5, 46, 22, 0.6);
 }
-/* the custom cursor stays out of the chat so it never overlaps the launcher */
-body:has(.nk-chat :is(button, [role="dialog"]):hover) .cursor-dot,
-body:has(.nk-chat :is(button, [role="dialog"]):hover) .cursor-ring {
-  opacity: 0 !important;
-  visibility: hidden;
-}
 @media (prefers-reduced-motion: reduce) {
   .nk-ico, .nk-eye, .nk-ripple, .nk-online, .nk-label, .nk-label-ch, .nk-label-shine { animation: none; }
   .nk-label-ch { opacity: 1; transform: none; }

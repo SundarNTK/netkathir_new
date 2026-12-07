@@ -2,6 +2,7 @@ import CookieSettingsButton from "@/components/CookieSettingsButton";
 import Link from "next/link";
 import { NAV, SITE } from "@/lib/data";
 import FooterCta from "./FooterCta";
+import FooterIcon, { type FooterIconName } from "./FooterIcon";
 import NextPage from "./NextPage";
 
 export default function Footer() {
@@ -27,39 +28,54 @@ export default function Footer() {
           </div>
           <div>
             <p className="text-muted mb-4 font-mono text-xs uppercase tracking-widest">Contact</p>
-            <ul className="space-y-2">
+            <ul className="space-y-2.5">
               <li>
-                <a href={`mailto:${SITE.email}`} className="f-link">{SITE.email}</a>
+                <a href={`mailto:${SITE.email}`} className="f-link f-link-ico">
+                  <FooterIcon name="mail" />
+                  <span>{SITE.email}</span>
+                </a>
               </li>
               {SITE.phones.map((p) => (
                 <li key={p}>
-                  <a href={`tel:${p.replace(/[^+\d]/g, "")}`} className="f-link">{p}</a>
+                  <a href={`tel:${p.replace(/[^+\d]/g, "")}`} className="f-link f-link-ico">
+                    <FooterIcon name={p.startsWith("+") ? "mobile" : "phone"} />
+                    <span>{p}</span>
+                  </a>
                 </li>
               ))}
               <li>
-                <a href={SITE.whatsapp} target="_blank" rel="noreferrer" className="f-link">WhatsApp</a>
+                <a href={SITE.whatsapp} target="_blank" rel="noreferrer" className="f-link f-link-ico">
+                  <FooterIcon name="whatsapp" />
+                  <span>WhatsApp</span>
+                </a>
               </li>
             </ul>
           </div>
           <div>
-            <p className="text-muted mb-4 font-mono text-xs uppercase tracking-widest">Offices</p>
+            <p className="text-muted mb-4 font-mono text-xs uppercase tracking-widest">Visit us</p>
             <ul className="space-y-4 text-muted">
               {SITE.offices.map((o) => (
-                <li key={o.country}>
-                  <span className="text-white">{o.country}</span>
-                  <br />
-                  {o.address}
+                <li key={o.country} className="flex gap-3">
+                  <FooterIcon name="pin" />
+                  <span>
+                    <span className="text-white">{o.country}</span>
+                    <br />
+                    {o.address}
+                  </span>
                 </li>
               ))}
             </ul>
           </div>
           <div>
             <p className="text-muted mb-4 font-mono text-xs uppercase tracking-widest">Follow</p>
-            <ul className="space-y-2">
+            <ul className="space-y-2.5">
               {Object.entries(SITE.social).map(([k, v]) => (
                 <li key={k}>
-                  <a href={v} target="_blank" rel="noreferrer" className="f-link">
-                    {k} <span className="f-arr" aria-hidden>↗</span>
+                  <a href={v} target="_blank" rel="noreferrer" className="f-link f-link-ico">
+                    <FooterIcon name={k as FooterIconName} />
+                    <span>
+                      {k} <span className="f-arr" aria-hidden>↗</span>
+                    </span>
                   </a>
                 </li>
               ))}

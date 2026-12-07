@@ -144,7 +144,7 @@ export default function ChatWidget() {
   const onlyGreeting = msgs.length === 1;
 
   return (
-    <div className="nk-chat pointer-events-none fixed bottom-5 right-5 z-[80] flex flex-col items-end gap-3 sm:bottom-6 sm:right-6">
+    <div className="nk-chat pointer-events-none fixed bottom-5 right-5 z-[80] flex flex-col items-end gap-3 sm:bottom-6 sm:right-6 md:bottom-16">
       {/* panel */}
       <div
         role="dialog"

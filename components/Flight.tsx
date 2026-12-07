@@ -649,7 +649,7 @@ export function FlyAnywhere({ lead, items, mark, caption }: { lead: string; item
   );
 }
 
-export function FlightStrip({ from, to, note }: { from: string; to: string; note: string }) {
+export function FlightStrip({ from, to, note }: { from?: string; to?: string; note: string }) {
   const sec = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const root = sec.current;
@@ -769,10 +769,10 @@ export function FlightStrip({ from, to, note }: { from: string; to: string; note
           <PlaneIcon className="h-full w-full" />
         </div>
       </div>
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-        <span data-pill className="rounded-full bg-white px-3 py-1 text-xs font-bold uppercase tracking-widest text-[#14532d] shadow-sm">{from}</span>
+      <div className={`mt-3 flex flex-wrap items-center gap-3 ${from || to ? "justify-between" : "justify-center"}`}>
+        {from && <span data-pill className="rounded-full bg-white px-3 py-1 text-xs font-bold uppercase tracking-widest text-[#14532d] shadow-sm">{from}</span>}
         <p data-sm className="order-last w-full text-center font-display text-lg text-[#14532d] sm:order-none sm:w-auto sm:text-2xl">{note}</p>
-        <span data-pill className="rounded-full bg-gradient-to-r from-[#14532d] to-[#22a559] px-3 py-1 text-xs font-bold uppercase tracking-widest text-white shadow-sm">{to}</span>
+        {to && <span data-pill className="rounded-full bg-gradient-to-r from-[#14532d] to-[#22a559] px-3 py-1 text-xs font-bold uppercase tracking-widest text-white shadow-sm">{to}</span>}
       </div>
     </div>
   );

@@ -377,13 +377,6 @@ main [class*="backdrop-blur"]:is(.bg-white\/70, .bg-white\/75, .bg-white\/80, .b
     display: none;
   }
 }
-/* The header hover is the underline. The cursor dot must not sit on the menu. */
-body:has(header:hover) .cursor-dot,
-body:has(header:hover) .cursor-ring {
-  opacity: 0 !important;
-  visibility: hidden;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .marquee-track,
 .float,
