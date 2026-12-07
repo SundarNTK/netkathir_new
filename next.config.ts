@@ -12,6 +12,8 @@ const nextConfig: NextConfig = {
       new URL("https://netkathir.com/images/**"),
     ],
     minimumCacheTTL: 60 * 60 * 24 * 30,
+    // webp encodes much faster than avif, so the first visit is not stuck waiting on the optimizer
+    formats: ["image/webp"],
     // `next dev` serves the original files (some local networks resolve Supabase to NAT64 addresses, which the
     // optimizer refuses as private); production builds, e.g. on Vercel, resize and convert them
     unoptimized: process.env.NODE_ENV !== "production",

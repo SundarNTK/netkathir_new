@@ -17,16 +17,16 @@ function Cover({ src, className = "", eager }: { src: string | null; className?:
     );
   return (
     <div className={`${className} relative overflow-hidden bg-[#eef5f0]`}>
-      {/* a tiny copy, blurred, fills the frame; the real image is shown whole on top (covers have mixed proportions) */}
-      <Image src={src} alt="" aria-hidden fill sizes="48px" className="cv-blur scale-125 object-cover opacity-70 blur-2xl" />
       <Image
         src={src}
         alt=""
         fill
         draggable={false}
-        loading={eager ? "eager" : "lazy"}
-        fetchPriority={eager ? "high" : "auto"}
-        sizes={eager ? "(min-width: 1024px) 620px, 100vw" : "(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"}
+        priority={!!eager}
+        {...(eager ? {} : { loading: "lazy" as const })}
+        fetchPriority={eager ? "high" : "low"}
+        quality={eager ? 68 : 60}
+        sizes={eager ? "(min-width: 1024px) 620px, 100vw" : "(min-width: 1024px) 380px, (min-width: 640px) 46vw, 92vw"}
         className="cv-img object-contain"
       />
     </div>
@@ -147,20 +147,26 @@ function Grid({ posts }: { posts: Post[] }) {
   useEffect(() => {
     const cards = Array.from(root.current?.querySelectorAll<HTMLElement>("[data-card]:not(.in)") ?? []);
     if (filtering || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      cards.forEach((c) => c.classList.add("in"));
+      cards.forEach((c) => c.classList.add("in", "set"));
       return;
     }
+    const timers: number[] = [];
     const io = new IntersectionObserver(
       (entries) =>
         entries.forEach((e) => {
           if (!e.isIntersecting) return;
           e.target.classList.add("in");
+          const wait = (parseFloat(getComputedStyle(e.target).getPropertyValue("--d")) || 0) + 720;
+          timers.push(window.setTimeout(() => e.target.classList.add("set"), wait));
           io.unobserve(e.target);
         }),
       { rootMargin: "0px 0px -6% 0px", threshold: 0.06 }
     );
     cards.forEach((c) => io.observe(c));
-    return () => io.disconnect();
+    return () => {
+      io.disconnect();
+      timers.forEach((id) => window.clearTimeout(id));
+    };
   }, [shown, filtering]);
 
   // the list gets shorter while filtering: bring the results back into view if the visitor was further down
@@ -208,7 +214,7 @@ function Grid({ posts }: { posts: Post[] }) {
         <div className={`mt-10 grid grid-cols-1 gap-7 [perspective:1600px] sm:grid-cols-2 lg:grid-cols-3 ${filtering ? "min-h-[40vh] content-start" : ""}`}>
           {shown.map(({ p, n }, i) => {
             const style = { "--d": `${filtering ? i * 45 : (i % 3) * 120}ms` } as React.CSSProperties;
-            const cls = `bc bg-tilt bc-ring group relative min-w-0 rounded-[2rem] p-3 ${filtering ? "in bc-pop" : ""}`;
+            const cls = `bc bg-tilt bc-ring group relative min-w-0 rounded-[2rem] p-3 ${filtering ? "in set bc-pop" : ""}`;
             return (
               <Link key={p.id} href={`/blogs/${p.slug}`} data-card onPointerMove={tilt} onPointerLeave={untilt} style={style} className={`${cls} flex flex-col`}>
                 <span aria-hidden className="bc-mesh" />

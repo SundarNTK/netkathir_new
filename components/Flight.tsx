@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -114,10 +114,11 @@ const STOP_X = [0.1, 0.3, 0.5, 0.7, 0.9]; // stages sit at even spacing across t
 
 export type Stop = { k: string; t: string; d: string; tags: string[]; image?: string };
 
-/** Phones: the journey as a sideways swipe. A plane slides along a track as the cards pass; dots and tapping the track jump to a stage. */
+/** Phones: the journey as a sideways swipe. The plane and the bar move on the elements themselves, so a flick does not re-render every card. */
 function MobileFlight({ stops }: { stops: Stop[] }) {
   const rail = useRef<HTMLUListElement>(null);
-  const [p, setP] = useState(0); // 0..1 across the rail
+  const bar = useRef<HTMLSpanElement>(null);
+  const plane = useRef<HTMLSpanElement>(null);
   const [cur, setCur] = useState(0);
   const n = stops.length;
 
@@ -126,8 +127,10 @@ function MobileFlight({ stops }: { stops: Stop[] }) {
     if (!el) return;
     const max = el.scrollWidth - el.clientWidth;
     const v = max > 0 ? el.scrollLeft / max : 0;
-    setP(v);
-    setCur(Math.min(n - 1, Math.round(v * (n - 1))));
+    if (bar.current) bar.current.style.width = `${v * 100}%`;
+    if (plane.current) plane.current.style.left = `${v * 100}%`;
+    const next = Math.min(n - 1, Math.round(v * (n - 1)));
+    setCur((c) => (c === next ? c : next));
   };
   const go = (i: number) => {
     const el = rail.current;
@@ -138,34 +141,33 @@ function MobileFlight({ stops }: { stops: Stop[] }) {
 
   return (
     <div className="mt-2 md:hidden">
-      {/* track with the plane */}
       <div className="relative mx-1 mb-5 mt-3 h-10">
         <span aria-hidden className="absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 rounded bg-[#14532d]/10" />
-        <span aria-hidden className="absolute left-0 top-1/2 h-[3px] -translate-y-1/2 rounded bg-gradient-to-r from-[#22c55e] to-[#eab308]" style={{ width: `${p * 100}%` }} />
+        <span ref={bar} aria-hidden className="absolute left-0 top-1/2 h-[3px] w-0 -translate-y-1/2 rounded bg-gradient-to-r from-[#22c55e] to-[#eab308]" />
         {stops.map((s, i) => (
           <button
             key={s.k}
             type="button"
             onClick={() => go(i)}
             aria-label={`Stage ${i + 1}: ${s.k}`}
-            className={`absolute top-1/2 grid h-6 w-6 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 bg-white text-[0.6rem] font-bold transition-all duration-300 ${i <= cur ? "border-[#16a34a] text-[#15803d]" : "border-[#14532d]/20 text-[#14532d]/40"}`}
+            className={`absolute top-1/2 grid h-6 w-6 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 bg-white text-[0.6rem] font-bold transition-colors duration-200 ${i <= cur ? "border-[#16a34a] text-[#15803d]" : "border-[#14532d]/20 text-[#14532d]/40"}`}
             style={{ left: `${(i / (n - 1)) * 100}%` }}
           >
             {i + 1}
           </button>
         ))}
-        <span aria-hidden className="pointer-events-none absolute top-1/2 z-10 -translate-x-1/2 -translate-y-1/2" style={{ left: `${p * 100}%` }}>
+        <span ref={plane} aria-hidden className="pointer-events-none absolute left-0 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2">
           <PlaneIcon className="h-7 w-7 drop-shadow-md" />
         </span>
       </div>
 
       <ul ref={rail} onScroll={onScroll} className="-mx-6 flex items-start snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {stops.map((s, i) => (
-          <li key={s.k} className={`w-[80%] shrink-0 snap-center overflow-hidden rounded-[1.5rem] border bg-white text-[#0a2417] shadow-[0_24px_50px_-30px_rgba(10,36,23,0.5)] transition-all duration-300 ${i === cur ? "border-[#16a34a]/30" : "border-[#14532d]/10 opacity-80"}`}>
+          <li key={s.k} className={`w-[80%] shrink-0 snap-center overflow-hidden rounded-[1.5rem] border bg-white text-[#0a2417] shadow-[0_24px_50px_-30px_rgba(10,36,23,0.5)] ${i === cur ? "border-[#16a34a]/30" : "border-[#14532d]/10"}`}>
             {s.image && (
               <div className="relative h-36 overflow-hidden">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={s.image} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
+                <img src={s.image} alt="" loading="lazy" decoding="async" fetchPriority="low" className="h-full w-full object-cover" />
                 <span className="absolute left-3 top-3 rounded-full bg-gradient-to-r from-[#14532d] to-[#22a559] px-3 py-1 font-mono text-[0.68rem] font-bold tracking-widest text-white">0{i + 1}</span>
               </div>
             )}
@@ -186,14 +188,28 @@ function MobileFlight({ stops }: { stops: Stop[] }) {
   );
 }
 
+function useWideScreen() {
+  return useSyncExternalStore(
+    (onChange) => {
+      const mq = window.matchMedia("(min-width: 768px)");
+      mq.addEventListener("change", onChange);
+      return () => mq.removeEventListener("change", onChange);
+    },
+    () => window.matchMedia("(min-width: 768px)").matches,
+    () => false,
+  );
+}
+
 export function FlightJourney({ kicker, title, stops }: { kicker: string; title: string; stops: Stop[] }) {
   const sec = useRef<HTMLElement>(null);
   const path = useRef<SVGPathElement>(null);
   const trail = useRef<SVGPathElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
+  const wide = useWideScreen();
 
   useEffect(() => {
+    if (!wide) return;
     const root = sec.current;
     const p = path.current;
     const tr = trail.current;
@@ -413,7 +429,7 @@ export function FlightJourney({ kicker, title, stops }: { kicker: string; title:
       ro?.disconnect();
       stopArm();
     };
-  }, []);
+  }, [wide]);
 
   return (
     <div data-pin-wrap>
@@ -425,7 +441,7 @@ export function FlightJourney({ kicker, title, stops }: { kicker: string; title:
           ["60%", "18%", "28rem", "7rem"],
           ["30%", "84%", "40rem", "10rem"],
         ].map(([l, t, w, h], i) => (
-          <span key={i} data-float aria-hidden className="pointer-events-none absolute rounded-[50%] bg-[radial-gradient(closest-side,rgba(255,255,255,.95),rgba(255,255,255,0))] opacity-70 mix-blend-soft-light md:opacity-100" style={{ left: l, top: t, width: w, height: h }} />
+          <span key={i} data-float aria-hidden className="pointer-events-none absolute hidden rounded-[50%] bg-[radial-gradient(closest-side,rgba(255,255,255,.95),rgba(255,255,255,0))] mix-blend-soft-light md:block" style={{ left: l, top: t, width: w, height: h }} />
         ))}
 
         <div ref={inner} className="mx-auto flex max-w-7xl flex-col justify-start px-6 py-8 md:min-h-screen md:pb-8 md:pt-[5.7rem]">
@@ -448,7 +464,8 @@ export function FlightJourney({ kicker, title, stops }: { kicker: string; title:
           </div>
 
           {/* desktop: plane flies along the path */}
-          <div ref={stage} className="relative mx-auto hidden w-[min(100%,calc((100vh-19rem)*2.3))] md:block" style={{ aspectRatio: "1200 / 520" }}>
+          {wide && (
+          <div ref={stage} className="relative mx-auto w-[min(100%,calc((100vh-19rem)*2.3))]" style={{ aspectRatio: "1200 / 520" }}>
             <svg viewBox="0 0 1200 520" className="absolute inset-0 h-full w-full overflow-visible" fill="none">
               <defs>
                 <linearGradient id="fj-grad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1200" y2="0">
@@ -468,7 +485,7 @@ export function FlightJourney({ kicker, title, stops }: { kicker: string; title:
                 {s.image && (
                   <div className="relative -mx-1 -mt-1 mb-3 h-24 overflow-hidden rounded-xl [@media(max-height:560px)]:hidden">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={s.image} alt="" decoding="async" className="h-full w-full object-cover" />
+                    <img src={s.image} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
                     <span className="absolute left-2 top-2 rounded-full bg-gradient-to-r from-[#14532d] to-[#22a559] px-2.5 py-0.5 font-mono text-[0.65rem] font-bold tracking-widest text-white">0{i + 1}</span>
                   </div>
                 )}
@@ -501,6 +518,7 @@ export function FlightJourney({ kicker, title, stops }: { kicker: string; title:
               </g>
             </svg>
           </div>
+          )}
 
           {/* mobile: a swipeable flight, one stage card at a time, with the plane riding a progress track above */}
           <MobileFlight stops={stops} />

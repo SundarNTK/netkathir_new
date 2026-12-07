@@ -82,10 +82,10 @@ export default function Effects() {
     ScrollTrigger.config({ ignoreMobileResize: true });
     // Keep a pinned scene from being flicked past, but never by throwing wheel ticks away.
     // Dropped ticks are what made Firefox (big line-sized deltas) and the pinned pages in Chrome stutter.
-    const MAX_LEAD = 560;
+    const MAX_LEAD = 900;
     const lenis: Lenis = new Lenis({
-      lerp: 0.14,
-      wheelMultiplier: 1,
+      lerp: 0.26,
+      wheelMultiplier: 1.15,
       touchMultiplier: 1,
       // Touch screens keep the browser's own momentum scrolling. Lenis' synced touch fights iOS Safari's address bar and
       // rubber-band, which is where the phone stutter / freezes came from; native touch scrolling is the smoothest there.
@@ -505,16 +505,12 @@ export default function Effects() {
         gsap.utils.toArray<HTMLElement>("[data-stagger]").forEach((el) => {
           if (inView(el)) return;
           gsap.from(el.children, {
-            y: 70,
+            y: 22,
             opacity: 0,
-            scale: 0.96,
-            rotateX: 16,
-            transformPerspective: 1100,
-            transformOrigin: "50% 100%",
-            duration: 0.6,
-            ease: "power3.out",
-            stagger: 0.06,
-            scrollTrigger: { trigger: el, start: "top 90%", once: true },
+            duration: 0.62,
+            ease: "power2.out",
+            stagger: 0.07,
+            scrollTrigger: { trigger: el, start: "top 92%", once: true },
             onComplete: () => gsap.set(el.children, { clearProps: "transform,opacity" }),
           });
         });

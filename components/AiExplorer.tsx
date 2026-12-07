@@ -15,7 +15,8 @@ const NOTES: Record<string, string> = {
   "Crop Analysis": "Crop images and data turned into health and yield insight.",
 };
 
-const STEP = 12; // rem of scrolling per capability
+const STEP = 7.5; // rem of scrolling per capability
+const STEP_MOBILE = 4; // phones pass the deck quickly instead of holding a long pin
 const STAGE = 30; // rem: height of the pinned stage
 const HUES: [string, string][] = [
   ["#0e8f9c", "#064e5a"],
@@ -42,7 +43,17 @@ export default function AiExplorer({ items, href }: { items: string[]; href: str
   const dims = useRef<(HTMLSpanElement | null)[]>([]);
   const ring = useRef<SVGCircleElement>(null);
   const [act, setAct] = useState(0);
+  const [mobile, setMobile] = useState(false);
   const n = items.length;
+  const step = mobile ? STEP_MOBILE : STEP;
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)");
+    const apply = () => setMobile(mq.matches);
+    apply();
+    mq.addEventListener("change", apply);
+    return () => mq.removeEventListener("change", apply);
+  }, []);
 
   useEffect(() => {
     const el = wrap.current;
@@ -84,14 +95,15 @@ export default function AiExplorer({ items, href }: { items: string[]; href: str
     };
     const tick = () => {
       const r = el.getBoundingClientRect();
-      const travel = Math.max(1, r.height - STAGE * rem);
-      const p = Math.min(1, Math.max(0, (rem * 8 - r.top) / travel)); // the stage sticks 8rem from the top
+      const phone = window.matchMedia("(max-width: 767px)").matches;
+      const stageRem = phone ? 22 : STAGE;
+      const stick = phone ? 5 : 8;
+      const remNow = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      const travel = Math.max(1, r.height - stageRem * remNow);
+      const p = Math.min(1, Math.max(0, (remNow * stick - r.top) / travel));
       const raw = p * (n - 1);
-      const base = Math.floor(raw);
-      const f = raw - base;
-      // each card settles square-on in the middle for a moment, then glides to the next one (smoothstep between the stops)
-      target = Math.min(n - 1, base + f * f * (3 - 2 * f));
-      cur += (target - cur) * 0.16; // a light glide on top of the page's own smoothing, so quick flicks never snap
+      target = Math.min(n - 1, raw);
+      cur += (target - cur) * (phone ? 0.62 : 0.46); // tracks the scroll directly, so the cards do not lag behind the page
       if (Math.abs(target - cur) < 0.001) cur = target;
       draw();
       raf = requestAnimationFrame(tick);
@@ -115,14 +127,19 @@ export default function AiExplorer({ items, href }: { items: string[]; href: str
     const el = wrap.current;
     if (!el) return;
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    const phone = window.matchMedia("(max-width: 767px)").matches;
+    const stagePx = (phone ? 22 : STAGE) * rem;
+    const stick = (phone ? 5 : 8) * rem;
     const top = el.getBoundingClientRect().top + window.scrollY;
-    const travel = el.offsetHeight - STAGE * rem;
-    window.scrollTo({ top: top - rem * 8 + (travel * i) / (n - 1), behavior: "smooth" });
+    const travel = el.offsetHeight - stagePx;
+    window.scrollTo({ top: top - stick + (travel * i) / (n - 1), behavior: "smooth" });
   };
 
+  const stageRem = mobile ? 22 : STAGE;
+
   return (
-    <div ref={wrap} className="relative" style={{ height: `${STAGE + (n - 1) * STEP}rem` }}>
-      <div className="sticky top-32" style={{ height: `${STAGE}rem` }}>
+    <div ref={wrap} className="relative" style={{ height: `${stageRem + (n - 1) * step}rem` }}>
+      <div className={`sticky ${mobile ? "top-20" : "top-32"}`} style={{ height: `${stageRem}rem` }}>
         <div className="flex items-center justify-between px-1 pb-4">
           <span className="font-mono text-xs tracking-[0.25em] text-ink/50">
             <b className="text-base text-ink">0{act + 1}</b> / 0{n}
@@ -138,7 +155,7 @@ export default function AiExplorer({ items, href }: { items: string[]; href: str
           </svg>
         </div>
 
-        <div ref={stage} className="relative h-[26rem] overflow-hidden" style={{ perspective: "1600px" }}>
+        <div ref={stage} className="relative overflow-hidden" style={{ perspective: "1600px", height: mobile ? "17.5rem" : "26rem" }}>
           {items.map((it, i) => {
             const [a, b] = HUES[i % HUES.length];
             return (
