@@ -149,7 +149,7 @@ export function createFx(fxCv: HTMLCanvasElement, f: FxFlags) {
     const fs = parseFloat(getComputedStyle(dst).fontSize) || 200;
     let gap = Math.max(3, Math.round(fs / (small ? 34 : 46)));
     let to = sampleText(dst, gap);
-    const cap = small ? 1200 : 2200;
+    const cap = small ? 520 : 860;
     if (to.length > cap) {
       // one resample at the spacing that fits the budget (point count falls with the square of the spacing)
       gap = Math.ceil(gap * Math.sqrt(to.length / cap));
@@ -168,7 +168,7 @@ export function createFx(fxCv: HTMLCanvasElement, f: FxFlags) {
       const my = (sy + ty) / 2 - H * (0.1 + Math.random() * 0.3);
       return {
         sx, sy, tx, ty, cx: mx, cy: my, x: sx, y: sy, px: sx, py: sy,
-        delay: Math.random() * 0.4 + (Math.abs(sx - cx) / W) * 0.25,
+        delay: Math.random() * 0.08,
         size: 2 + Math.random() * 2.6,
         ph: Math.random() * 6.28,
         hue: Math.random(),
@@ -179,7 +179,8 @@ export function createFx(fxCv: HTMLCanvasElement, f: FxFlags) {
     dirty = true;
   };
 
-  const ease = (p: number) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+  // leaves the calendar at once and eases into the big gold year, so the letters gather instead of drifting
+  const ease = (p: number) => 1 - (1 - p) * (1 - p);
 
   const tickFx = (dt: number) => {
     t += dt;
@@ -221,8 +222,10 @@ export function createFx(fxCv: HTMLCanvasElement, f: FxFlags) {
     const trailGold = new Path2D();
     const trailGreen = new Path2D();
     let trails = 0;
+    let i = 0;
     for (const p of m > 0 ? parts : []) {
-      const k = Math.min(1, Math.max(0, (m - p.delay * 0.55) / 0.55));
+      i++;
+      const k = Math.min(1, Math.max(0, (m - p.delay) / 0.9));
       const e = ease(k);
       const u = 1 - e;
       p.px = p.x;
@@ -238,13 +241,13 @@ export function createFx(fxCv: HTMLCanvasElement, f: FxFlags) {
       const a = (k > 0 ? 1 : 0.85) * shimmer * (1 - out);
       if (a <= 0.01) continue;
       const moving = k > 0 && k < 1;
-      if (moving) {
+      if (moving && i % 3 === 0) {
         const tp = p.hue > 0.82 ? trailGreen : trailGold;
         tp.moveTo(p.px - (p.x - p.px) * 0.8, p.py - (p.y - p.py) * 0.8);
         tp.lineTo(p.x, p.y);
         trails++;
       }
-      const sz = p.size * (moving ? 4.2 : 3.2) * (1 + out * 0.5);
+      const sz = p.size * (moving ? 4.4 : 3.4) * (1 + out * 0.5);
       fx.globalAlpha = a;
       fx.drawImage(p.hue > 0.82 ? green : p.hue > 0.6 ? warm : gold, p.x - sz / 2, p.y - sz / 2, sz, sz);
     }

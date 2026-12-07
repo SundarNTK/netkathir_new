@@ -15,6 +15,7 @@ import SiteOnly from "@/components/SiteOnly";
 import ChatWidget from "@/components/ChatWidget";
 import Analytics from "@/components/Analytics";
 import { CONSENT_DEFAULT_SCRIPT } from "@/lib/consent";
+import { ADMIN_PANEL } from "@/lib/adminPath";
 import CookieConsent from "@/components/CookieConsent";
 
 const sans = Geist({ variable: "--font-body", subsets: ["latin"] });
@@ -35,9 +36,10 @@ export const metadata: Metadata = {
 const INTRO_SEEN_SCRIPT = `try{if(localStorage.getItem("nk-intro-seen")==="1"||sessionStorage.getItem("nk-intro-seen")==="1")document.documentElement.classList.add("nk-intro-seen")}catch(e){}`;
 // Safari on the Mac and every iOS browser (all of them run WebKit) get a few engine-specific performance paths (see globals.css / Scene.tsx)
 // A returning visitor (the intro already played) sees the short "Now opening" curtain on a hard load: mark the page before first
-// paint so the curtain is on screen immediately (it is pure CSS, no waiting for React).
+// paint so the curtain is on screen immediately (it is pure CSS, no waiting for React). Not on the staff panel:
+// that class pauses every animation inside <main>, and the panel has no curtain to lift, so the login card would stay invisible.
 const ECO_SCRIPT = `try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("nk-eco-first")}catch(e){}`;
-const CURTAIN_SCRIPT = `try{var d=document.documentElement;if(d.classList.contains("nk-intro-seen")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)d.classList.add("nk-first")}catch(e){}`;
+const CURTAIN_SCRIPT = `try{var d=document.documentElement;if(d.classList.contains("nk-intro-seen")&&location.pathname.indexOf(${JSON.stringify(ADMIN_PANEL)})!==0&&!matchMedia("(prefers-reduced-motion: reduce)").matches)d.classList.add("nk-first")}catch(e){}`;
 const WEBKIT_SCRIPT = `try{var u=navigator.userAgent;if(/iP(hone|ad|od)/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)||(/Safari\\//.test(u)&&!/Chrom(e|ium)|Edg\\/|OPR\\/|Firefox|Android/.test(u)))document.documentElement.classList.add("nk-webkit")}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

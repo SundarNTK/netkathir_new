@@ -140,6 +140,8 @@ export default function Intro() {
     }
     closed.current = false;
     window.__nkIntro = "playing";
+    // Default lag smoothing freezes a timeline through a long frame, which is the tear "sticking" then jumping.
+    gsap.ticker.lagSmoothing(0);
     document.documentElement.style.overflow = "hidden";
     const compact = window.matchMedia("(max-width: 640px)").matches;
 
@@ -163,91 +165,100 @@ export default function Intro() {
       gsap.set(sheets, { opacity: 0 });
       gsap.set(".i-night, .i-big, .i-cap, .i-big-halo", { opacity: 0 });
 
-      // ---- 1. calendar: the page turns from 2015 to 2026, slowing a little as it lands
-      t.fromTo(".i-cal", { opacity: 0, y: 26, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: "power3.out" }, 0)
-        .fromTo(".i-track", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 0.2);
+      // ---- 1. calendar: the page turns from 2015 to 2026
+      // The card itself fades in only after the loader is gone (see the loader below). The first tear waits
+      // until that rise has finished, so the entrance and the peel never share a frame.
+      t.fromTo(".i-cal", { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out", force3D: true }, 0)
+        .fromTo(".i-track", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 0.25);
       // a different, shuffled heading for each year so the rockets scatter to every side
       const headings = Array.from({ length: YEARS.length - 1 }, (_, k) => (k * 360) / (YEARS.length - 1) + (Math.random() - 0.5) * 24).sort(() => Math.random() - 0.5);
-      let at = 0.7;
+      // tear, step out beside the card, fold into a rocket, then launch. The steps are back to back
+      // and never share the transform, which is what made the old rockets freeze on the calendar.
+      const TEAR = 0.18;
+      const OUT = 0.62;
+      const FOLD = 0.42;
+      const HOVER = 0.14;
+      const GLIDE = 1.12;
+      const FLIGHT = TEAR + OUT + FOLD + HOVER + GLIDE;
+      const gap = 0.36;
+      let at = 0.85;
       for (let i = 1; i < YEARS.length; i++) {
         const from = String(YEARS[i - 1]);
         const to = String(YEARS[i]);
-        const gap = 0.3 + Math.max(0, i - 8) * 0.06; // quick page-turns; 9 sheets in rotation (9 x 0.3 s = 2.7 s) so each 2.6 s flight clears before its sheet is reused
         const item = sheets[i % sheets.length];
         const paper = item.querySelector(".nk-paper") as HTMLElement;
         const word = paper.querySelector(".nk-word") as HTMLElement;
         const sheet = paper.querySelector(".nk-sheet") as HTMLElement;
         const plane = paper.querySelector(".nk-plane") as HTMLElement;
-        // every year the page lands on a different side OUTSIDE the calendar (0° = up, clockwise), then leaves from there
+        // 0° = up, clockwise. The rocket leaves along that heading.
         const a = headings[i - 1];
         const rad = (a * Math.PI) / 180;
         const card = (cardEl.current as HTMLElement).getBoundingClientRect();
-        const px = Math.sin(rad) * (card.width / 2 + 120);
-        const py = -Math.cos(rad) * (card.height / 2 + 120);
-        const far = Math.hypot(window.innerWidth, window.innerHeight) * 0.8 + 260;
+        const px = Math.sin(rad) * (card.width / 2 + 128);
+        const py = -Math.cos(rad) * (card.height / 2 + 128);
+        const far = Math.hypot(window.innerWidth, window.innerHeight) * 0.72 + 240;
         const tx = px + Math.sin(rad) * far;
         const ty = py - Math.cos(rad) * far;
-        // torn off the calendar -> flung out beside it -> folds into a paper plane -> hovers -> glides off-screen
-        t.call(
-          () => {
-            word.textContent = from;
-            cur.textContent = to;
-          },
-          undefined,
-          at
-        )
+        const tilt = (Math.random() - 0.5) * 24;
+        const launch = at + TEAR + OUT + FOLD + HOVER;
+        t.call(() => {
+          word.textContent = from;
+          cur.textContent = to;
+        }, undefined, at)
           .set(item, { opacity: 1 }, at)
-          .set(paper, { x: 0, y: 0, rotate: 0, scale: 1, scaleX: 1, scaleY: 1, opacity: 1 }, at)
+          .set(paper, { x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1, opacity: 1, force3D: true, transformOrigin: "50% 50%" }, at)
           .set(sheet, { opacity: 1 }, at)
           .set(word, { opacity: 1 }, at)
           .set(plane, { opacity: 0 }, at)
-          .to(paper, { y: 9, rotate: -3, duration: 0.2, ease: "sine.out" }, at) // the tear
-          .to(paper, { x: px, y: py, rotate: (Math.random() - 0.5) * 30, scale: 0.85, duration: 0.8, ease: "power3.out", force3D: true }, at + 0.2) // out of the calendar
-          .to(word, { opacity: 0, duration: 0.3, ease: "sine.inOut" }, at + 0.55)
-          // the fold is a squash + cross-fade into a pre-drawn paper plane (transform/opacity only, so it stays on the GPU)
-          .to(paper, { scaleX: 0.44, scaleY: 0.8, rotate: a, duration: 0.85, ease: "sine.inOut" }, at + 0.7)
-          .to(sheet, { opacity: 0, duration: 0.45, ease: "sine.inOut" }, at + 0.95)
-          .to(plane, { opacity: 1, duration: 0.45, ease: "sine.inOut" }, at + 0.95)
-          .to(paper, { x: tx, y: ty, scale: 0.6, duration: 1.5, ease: "power1.in", force3D: true }, at + 1.0) // glide away
-          .set(item, { opacity: 0 }, at + 2.6)
+          .to(paper, { y: 14, rotation: -5, duration: TEAR, ease: "power1.in", force3D: true }, at)
+          .to(paper, { x: px, y: py, rotation: tilt, scaleX: 0.86, scaleY: 0.86, duration: OUT, ease: "power2.out", force3D: true }, at + TEAR)
+          .to(word, { opacity: 0, duration: 0.26, ease: "power1.out" }, at + TEAR + OUT * 0.45)
+          .to(paper, { scaleX: 0.42, scaleY: 0.74, rotation: a, duration: FOLD, ease: "power1.inOut", force3D: true }, at + TEAR + OUT)
+          .to(sheet, { opacity: 0, duration: 0.28, ease: "power1.inOut" }, at + TEAR + OUT)
+          .to(plane, { opacity: 1, duration: 0.28, ease: "power1.inOut" }, at + TEAR + OUT)
+          .to(paper, { y: py - 12, duration: HOVER, ease: "sine.inOut" }, at + TEAR + OUT + FOLD)
+          .to(paper, { x: tx, y: ty, scaleX: 0.48, scaleY: 0.48, duration: GLIDE, ease: "power2.in", force3D: true }, launch)
+          .set(item, { opacity: 0 }, at + FLIGHT)
           .to(barEl.current, { width: `${(i / (YEARS.length - 1)) * 100}%`, duration: gap, ease: "none" }, at);
         at += gap;
       }
-      // 2026 lands on the calendar. Night falls, the year glows, then breaks into thousands of points of gold light
-      // that sweep across the screen and rebuild a monumental 2026, which hardens into solid gold.
-      const FL = at + 0.05;
-      t.to(".i-night", { opacity: 1, duration: 1.2, ease: "power2.inOut" }, FL - 0.1)
-        .call(() => { fl.bokeh = true; }, undefined, FL)
-        .to(".i-track", { opacity: 0, duration: 0.5, ease: "power2.out" }, FL)
-        .to(".i-cal", { boxShadow: "0 50px 120px -30px rgba(0,0,0,0.8), 0 0 0 1px rgba(246,220,138,0.4), 0 0 90px -10px rgba(250,204,21,0.35)", duration: 1.1, ease: "power2.out" }, FL)
-        .to(cur, { filter: "drop-shadow(0 0 14px rgba(250,204,21,0.9)) drop-shadow(0 0 38px rgba(34,197,94,0.6))", duration: 0.6, ease: "power2.out" }, FL)
-        .fromTo(".i-cal-glow", { opacity: 0, scale: 0.7 }, { opacity: 0.9, scale: 1.2, duration: 0.8, ease: "power2.out" }, FL)
-        .fromTo(".i-shine", { xPercent: -130 }, { xPercent: 130, duration: 0.9, ease: "power2.inOut" }, FL + 0.15);
+      // Night begins as the last rocket is leaving, so 2026 does not sit on the plain card.
+      const FL = at + (FLIGHT - gap) - 0.22;
+      t.to(".i-night", { opacity: 1, duration: 0.62, ease: "power2.inOut" }, FL)
+        .call(() => { fl.bokeh = true; }, undefined, FL + 0.08)
+        .to(".i-track", { opacity: 0, duration: 0.45, ease: "power2.out" }, FL + 0.05)
+        // a shadow or a filter animated every frame repaints the card and freezes the scene behind it
+        .set(".i-cal", { boxShadow: "0 50px 120px -30px rgba(0,0,0,0.8), 0 0 0 1px rgba(246,220,138,0.4), 0 0 90px -10px rgba(250,204,21,0.35)" }, FL + 0.05)
+        .set(cur, { filter: "drop-shadow(0 0 18px rgba(250,204,21,0.95)) drop-shadow(0 0 42px rgba(246,220,138,0.75))" }, FL + 0.05)
+        .fromTo(".i-cal-glow", { opacity: 0, scale: 0.84 }, { opacity: 1, scale: 1.06, duration: 0.7, ease: "power2.out" }, FL + 0.05)
+        .fromTo(".i-shine", { xPercent: -130 }, { xPercent: 130, duration: 0.8, ease: "power2.inOut" }, FL + 0.12);
 
-      // the year dissolves into light
-      const D = FL + 1.1;
-      // the text is sampled a beat early, while nothing else is moving, so the flight itself starts without a hitch
+      // sample the calendar year before it lifts, so the gold leaves those exact letters
+      const D = FL + 0.68;
       t.call(() => {
         fl.morph = 0;
         fl.morphOut = 0;
         if (engine && bigEl.current) engine.formText(cur, bigEl.current);
-      }, undefined, FL + 0.45)
-        .to(cur, { opacity: 0, duration: 0.35, ease: "power1.in" }, D + 0.02)
-        .to(".i-cal", { opacity: 0, scale: 0.94, duration: 0.5, ease: "power2.out" }, D)
-        .to(".i-cal-glow", { opacity: 0, scale: 0.6, duration: 0.8, ease: "power2.in" }, D + 0.1)
-        .to(fl, { morph: 1, duration: 2.6, ease: "none" }, D);
+      }, undefined, FL + 0.18)
+        .to(cur, { opacity: 0, duration: 0.28, ease: "power1.in" }, D)
+        .to(".i-cal", { opacity: 0, scale: 0.97, duration: 0.45, ease: "power2.out" }, D)
+        .to(".i-cal-glow", { opacity: 0, scale: 0.8, duration: 0.45, ease: "power2.in" }, D)
+        .to(fl, { morph: 1, duration: 1.75, ease: "power2.out" }, D);
 
-      // the light locks into place and hardens into metal; an anamorphic flare cuts across it
-      const M = D + 2.45;
-      t.fromTo(".i-big", { opacity: 0, scale: 1.04 }, { opacity: 1, scale: 1, duration: 1.0, ease: "power2.out" }, M)
-        .to(fl, { morphOut: 1, duration: 1.6, ease: "power1.in" }, M + 0.2)
-        .fromTo(".i-big-shine", { backgroundPosition: "160% 0" }, { backgroundPosition: "-60% 0", duration: 1.6, ease: "power2.inOut" }, M + 0.6)
-        .fromTo(".i-big-halo", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 1.4, ease: "power2.out" }, M)
-        .fromTo(".i-cap", { opacity: 0, letterSpacing: "1.2em", y: 8 }, { opacity: 1, letterSpacing: compact ? "0.22em" : "0.42em", y: 0, duration: 1.3, ease: "power3.out" }, M + 0.7)
-        .fromTo(".i-cap-rule", { scaleX: 0 }, { scaleX: 1, duration: 1.1, ease: "power3.inOut" }, M + 0.8)
-        .to(".i-big-wrap", { scale: 1.03, duration: 3, ease: "none" }, M);
+      // solid gold arrives as the light locks into the year, the same hand-off as the original reveal
+      const M = D + 1.05;
+      // the WebGL logo compiles after the year is on screen, so it never shares the GPU with the reveal
+      if (use3D) t.call(() => setSceneOn(true), undefined, M + 0.5);
+      t.fromTo(".i-big", { opacity: 0, scale: 1.04 }, { opacity: 1, scale: 1, duration: 0.5, ease: "power2.out" }, M)
+        .to(fl, { morphOut: 1, duration: 0.65, ease: "power1.in" }, M + 0.08)
+        .fromTo(".i-big-shine", { backgroundPosition: "160% 0" }, { backgroundPosition: "-60% 0", duration: 0.85, ease: "power2.inOut" }, M + 0.12)
+        .fromTo(".i-big-halo", { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.55, ease: "power2.out" }, M)
+        .set(".i-cap", { letterSpacing: compact ? "0.22em" : "0.42em" }, M + 0.22)
+        .fromTo(".i-cap", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, M + 0.22)
+        .fromTo(".i-cap-rule", { scaleX: 0 }, { scaleX: 1, duration: 0.55, ease: "power3.inOut" }, M + 0.3)
+        .to(".i-big-wrap", { scale: 1.02, duration: 1.7, ease: "none" }, M);
 
-      const calEnd = M + 3.1;
+      const calEnd = M + 2.05;
       t.to(".i-big-wrap", { opacity: 0, y: -16, duration: 0.6, ease: "power2.in" }, calEnd - 0.1)
         .call(() => { fl.bokeh = false; fl.kill = true; }, undefined, calEnd + 0.6)
         .to(".i-track, .i-cal-glow", { opacity: 0, duration: 0.3 }, calEnd)
@@ -276,11 +287,12 @@ export default function Intro() {
         .fromTo(".i-wl", { scale: 0, opacity: 0, transformOrigin: "50% 100%" }, { scale: 1, opacity: 1, duration: 0.55, ease: "back.out(2.2)", stagger: { each: 0.018, from: "start" } }, L + 1.45)
         .fromTo(".i-star", { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.7, ease: "back.out(3)", stagger: 0.08 }, L + 1.5)
         .fromTo(".i-rule", { scaleX: 0 }, { scaleX: 1, duration: 0.8, ease: "power3.inOut" }, L + 1.35)
-        .fromTo(".i-label", { opacity: 0, y: 10, letterSpacing: "0.7em" }, { opacity: 1, y: 0, letterSpacing: compact ? "0.18em" : "0.44em", duration: 0.9, ease: "power3.out" }, L + 1.5)
+        .set(".i-label", { letterSpacing: compact ? "0.18em" : "0.44em" }, L + 1.5)
+        .fromTo(".i-label", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.9, ease: "power3.out" }, L + 1.5)
         // the whole anniversary note arrives at once: a glass card rises in, then its words resolve together with a quick ripple
         .fromTo(".i-msg", { opacity: 0, y: 18, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.9, ease: "power3.out" }, L + 1.9)
         .fromTo(".i-msg-bar", { scaleX: 0 }, { scaleX: 1, duration: 1.1, ease: "power3.inOut" }, L + 2.1)
-        .fromTo(".i-w", { opacity: 0, y: 10, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.7, ease: "power3.out", stagger: 0.03 }, L + 2.2)
+        .fromTo(".i-w", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.55, ease: "power3.out", stagger: 0.028 }, L + 2.2)
         .fromTo(".i-msg-shine", { xPercent: -140 }, { xPercent: 140, duration: 1.3, ease: "power2.inOut" }, L + 3.3);
 
       // ---- 3. dissolve the logo scene and reveal the site
@@ -296,11 +308,19 @@ export default function Intro() {
     // dev aid: /?introAt=6.5 freezes the intro at that moment (used to check the layout)
     const at = new URLSearchParams(window.location.search).get("introAt");
     let cancelled = false;
+    let dead = false;
     let rafOuter = 0;
     let rafInner = 0;
+    let holdId = 0;
+    let safetyId = 0;
+    let warmOuter = 0;
+    let warmInner = 0;
+    let barLock = false;
+    let paint = () => {};
     if (at) {
       gate.current.ready = true;
       gsap.set(".ld", { autoAlpha: 0 });
+      gsap.set(".i-cal", { opacity: 1, force3D: true });
       setSceneOn(true);
       tl.current?.pause().time(Number(at));
     } else {
@@ -327,55 +347,103 @@ export default function Intro() {
         )
       );
       if (use3D) {
-        // The intro's own 3D logo still runs at full quality. It starts after the loader has painted, and it does not pull in the
-        // shared page scene (that one stays off the home page).
-        const ready = new Promise((res) => { readyWaiter.current = () => res(null); });
-        const loaded = new Promise((res) => {
-          const begin = () => {
-            if (cancelled) { res(null); return; }
-            setSceneOn(true);
-            import("./IntroScene").then(() => res(null), () => res(null));
-          };
-          rafOuter = requestAnimationFrame(() => {
-            rafInner = requestAnimationFrame(begin);
-          });
-        });
-        track(ready);
-        track(loaded);
+        // Download the logo scene while the bar is filling. It is not mounted until the pages have left,
+        // so shader compile does not hitch the tear. The gate before the logo still waits if it is late.
+        track(import("./IntroScene").then(() => null, () => null));
       }
       const started = performance.now();
-      const paint = () => {
+      paint = () => {
+        if (barLock) return;
         const target = Math.min(done / Math.max(1, tasks.length), 0.97);
         prog.v += (target - prog.v) * 0.12;
         if (ldBar.current) ldBar.current.style.transform = `scaleX(${prog.v.toFixed(3)})`;
       };
       gsap.ticker.add(paint);
+      // Rasterise each flying sheet while the loader is still opaque, one per frame, then hide them again.
+      // Doing all nine in one frame was a long task, and leaving them visible is how the calendar showed early.
+      const warmSheets = (done: () => void) => {
+        const cal = root.current?.querySelector(".i-cal") as HTMLElement | null;
+        if (cal) gsap.set(cal, { opacity: 1, force3D: true });
+        const items = sheetEls.current.filter(Boolean) as HTMLDivElement[];
+        let i = 0;
+        const step = () => {
+          if (dead || closed.current) return;
+          const item = items[i++];
+          if (item) {
+            gsap.set(item, { opacity: 1 });
+            const paper = item.querySelector(".nk-paper");
+            if (paper) gsap.set(paper, { force3D: true, x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1 });
+          }
+          if (i < items.length) requestAnimationFrame(step);
+          else requestAnimationFrame(() => {
+            if (dead || closed.current) return;
+            gsap.set(items, { opacity: 0 });
+            if (cal) gsap.set(cal, { opacity: 0, y: 22 });
+            done();
+          });
+        };
+        step();
+      };
       const finish = () => {
-        if (cancelled) return;
+        if (cancelled || closed.current) return;
         cancelled = true;
+        barLock = true;
         gsap.ticker.remove(paint);
         gsap.to(prog, {
           v: 1,
-          duration: 0.35,
+          duration: 0.5,
           ease: "power2.out",
           onUpdate: () => {
-            if (ldBar.current) ldBar.current.style.transform = `scaleX(${prog.v.toFixed(3)})`;
+            if (ldBar.current) ldBar.current.style.transform = `scaleX(${Math.min(1, prog.v).toFixed(3)})`;
           },
           onComplete: () => {
             if (closed.current) return;
-            gsap.to(".ld", { opacity: 0, duration: 0.6, ease: "power2.inOut", onComplete: () => gsap.set(".ld", { display: "none" }) });
-            gsap.delayedCall(0.25, () => tl.current?.play());
+            if (ldBar.current) ldBar.current.style.transform = "scaleX(1)";
+            // the bar stays full, on its own, before anything else is allowed on screen
+            warmSheets(() => {
+              if (closed.current) return;
+              holdId = window.setTimeout(() => {
+                if (closed.current) return;
+                gsap.to(".ld", {
+                  opacity: 0,
+                  duration: 0.4,
+                  ease: "power1.inOut",
+                  onComplete: () => {
+                    gsap.set(".ld", { display: "none" });
+                    if (closed.current) return;
+                    warmOuter = requestAnimationFrame(() => {
+                      warmInner = requestAnimationFrame(() => {
+                        if (!closed.current) tl.current?.play();
+                      });
+                    });
+                  },
+                });
+              }, 520);
+            });
           },
         });
       };
-      Promise.all(tasks).then(() => window.setTimeout(finish, Math.max(0, 1100 - (performance.now() - started))));
-      window.setTimeout(finish, 9000); // never hold the visitor longer than this (the 3D warm-up has its own 9s safety net)
+      // The bar is not allowed to finish before the page, fonts and the logo chunk have actually loaded.
+      const MIN_LOAD = 1600;
+      Promise.all(tasks).then(() => {
+        holdId = window.setTimeout(() => {
+          if (!cancelled) finish();
+        }, Math.max(0, MIN_LOAD - (performance.now() - started)));
+      });
+      safetyId = window.setTimeout(finish, 9000); // never hold the visitor longer than this
     }
 
     return () => {
       cancelled = true;
+      dead = true;
+      barLock = true;
+      gsap.ticker.remove(paint);
       cancelAnimationFrame(rafOuter);
       cancelAnimationFrame(rafInner);
+      cancelAnimationFrame(warmOuter);
+      cancelAnimationFrame(warmInner);
+      window.clearTimeout(holdId);
+      window.clearTimeout(safetyId);
       if (fxTick) gsap.ticker.remove(fxTick);
       if (engine) {
         window.removeEventListener("resize", engine.resize);
@@ -392,7 +460,7 @@ export default function Intro() {
   return (
     <div ref={root} data-nk-intro className="fixed inset-0 z-[120] overflow-hidden bg-[#f6faf6] text-ink" role="dialog" aria-label="Netkathir Technologies — eleven years">
       {/* loader: shown until the page, fonts, images and 3D are ready */}
-      <div className="ld absolute inset-0 z-30 flex flex-col items-center justify-center bg-[#f6faf6] px-6">
+      <div className="ld absolute inset-0 z-[80] flex flex-col items-center justify-center bg-[#f6faf6] px-6">
         <div className="pointer-events-none absolute inset-0 [background:radial-gradient(ellipse_55%_45%_at_50%_42%,rgba(34,150,80,0.18),transparent_70%),radial-gradient(ellipse_60%_40%_at_50%_100%,rgba(217,185,106,0.22),transparent_70%)]" />
         <div className="ld-logo relative w-[min(19rem,68vw)]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -442,7 +510,7 @@ export default function Intro() {
             <span className="pointer-events-none absolute inset-0 overflow-hidden rounded-b-[1.3rem]"><span className="i-shine absolute inset-y-0 left-0 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/80 to-transparent" /></span>
             {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
               <div key={n} ref={(el) => { sheetEls.current[n] = el; }} className="pointer-events-none absolute inset-0 z-10 opacity-0">
-                <div className="nk-paper absolute inset-0 will-change-transform">
+                <div className="nk-paper absolute inset-0 will-change-transform [backface-visibility:hidden]">
                   <div className="nk-sheet absolute inset-0 flex items-center justify-center rounded-b-[1.3rem] bg-white shadow-[0_14px_30px_-8px_rgba(20,83,45,0.35)]">
                     <span className="nk-word font-display text-[clamp(4.6rem,min(17vh,19vw),8rem)] font-light leading-none tracking-[-0.05em] text-[#1f7a43] tabular-nums">2015</span>
                   </div>
@@ -512,10 +580,10 @@ export default function Intro() {
         <div className="i-scene absolute inset-0 opacity-0">{sceneOn && <IntroScene state={state} onReady={onReady} run={logoRun} />}</div>
       ) : (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src="/images/brand/netkathir-logo-hd-1100.webp" alt="Netkathir Technologies" width={1100} height={451} className="i-fallback absolute left-1/2 top-[28%] w-[min(34rem,78vw)] -translate-x-1/2 -translate-y-1/2 opacity-0 drop-shadow-[0_18px_30px_rgba(20,83,45,0.25)]" />
+        <img src="/images/brand/netkathir-logo-hd-1100.webp" alt="Netkathir Technologies" width={1100} height={451} className="i-fallback absolute left-1/2 top-[21%] w-[min(34rem,78vw)] -translate-x-1/2 -translate-y-1/2 opacity-0 drop-shadow-[0_18px_30px_rgba(20,83,45,0.25)]" />
       )}
 
-      <div className="i-content pointer-events-none absolute inset-x-0 top-[46.5%] flex flex-col items-center px-6 text-center max-sm:top-[41%] [@media(max-height:700px)]:top-[41%] [@media(max-height:700px)_and_(max-width:639px)]:top-[37%]">
+      <div className="i-content pointer-events-none absolute inset-x-0 top-[40%] flex flex-col items-center px-6 text-center max-sm:top-[35%] [@media(max-height:700px)]:top-[36%] [@media(max-height:700px)_and_(max-width:639px)]:top-[32%]">
         <div className="i-eleven relative grid h-[clamp(7.4rem,min(25vh,46vw),13.4rem)] w-[clamp(7.4rem,min(25vh,46vw),13.4rem)] place-items-center opacity-0 [@media(max-height:700px)]:h-[7.4rem] [@media(max-height:700px)]:w-[7.4rem]">
           {/* slow rotating light rays */}
           <span aria-hidden className="absolute -inset-[70%] rounded-full opacity-80" style={{ background: "repeating-conic-gradient(from 0deg, rgba(234,179,8,0.34) 0deg 3.5deg, transparent 3.5deg 15deg)", WebkitMaskImage: "radial-gradient(circle, #000 14%, transparent 62%)", maskImage: "radial-gradient(circle, #000 14%, transparent 62%)" }} />
@@ -607,7 +675,7 @@ export default function Intro() {
 
       <button
         onClick={dismiss}
-        className="group absolute bottom-6 right-6 z-40 flex items-center gap-2 rounded-full bg-[#14532d] px-5 py-2.5 text-[0.75rem] font-bold uppercase tracking-[0.24em] text-white shadow-[0_10px_28px_-8px_rgba(20,83,45,0.7)] transition-all duration-300 hover:bg-[#166534] hover:shadow-[0_14px_34px_-8px_rgba(20,83,45,0.85)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16a34a] max-sm:bottom-auto max-sm:right-4 max-sm:top-4 sm:bottom-8 sm:right-8 [@media(max-height:700px)]:bottom-auto [@media(max-height:700px)]:top-4"
+        className="group absolute bottom-6 right-6 z-[90] flex items-center gap-2 rounded-full bg-[#14532d] px-5 py-2.5 text-[0.75rem] font-bold uppercase tracking-[0.24em] text-white shadow-[0_10px_28px_-8px_rgba(20,83,45,0.7)] transition-all duration-300 hover:bg-[#166534] hover:shadow-[0_14px_34px_-8px_rgba(20,83,45,0.85)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16a34a] max-sm:bottom-auto max-sm:right-4 max-sm:top-4 sm:bottom-8 sm:right-8 [@media(max-height:700px)]:bottom-auto [@media(max-height:700px)]:top-4"
         aria-label="Skip the introduction"
       >
         Skip
