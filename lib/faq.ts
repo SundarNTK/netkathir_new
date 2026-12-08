@@ -3,6 +3,7 @@
 // matching, and the best topic's answer is returned with buttons. Unknown questions get a hand-over to the team.
 import { COUNTRIES, PRODUCTS, SERVICE_GROUPS, SITE } from "@/lib/data";
 import { direct } from "@/lib/direct";
+import { generalAnswer } from "@/lib/general";
 
 export type ChatAction = { label: string; href: string };
 export type FaqReply = { reply: string; actions: ChatAction[]; topic: string };
@@ -281,7 +282,7 @@ function searchPosts(toks: string[], posts: FaqPost[]) {
 const GUIDE: FaqReply = {
   topic: "guided",
   reply:
-    "I can answer from our company information. Ask me about services, products (GoByt, Garage Bill, HRMS), projects, offices in Puducherry and Dubai, pricing, timelines, or how to start. For your own project, send an enquiry and the team replies within 24 hours.",
+    "I don't have a reliable answer for that, so I won't guess. I can tell you the time and date, work out a simple calculation, and answer questions about Netkathir: services, products, projects, offices, pricing and contact details.",
   actions: [{ label: "Our services", href: "/services" }, { label: "Our products", href: "/products" }, ENQUIRY, WHATSAPP],
 };
 
@@ -393,6 +394,9 @@ function one(question: string, posts: FaqPost[], earlier: string[], nested = fal
 
   const talk = talkKind(text);
   if (talk && !nested && (talk === "no" || lastQuestion(earlier))) return carry(talk, earlier, posts);
+
+  const general = generalAnswer(question);
+  if (general) return { topic: "general", reply: general, actions: [] };
 
   const articles = searchPosts(toks, posts);
   const articleActions = articles.map((p) => ({ label: `Read: ${p.title.length > 42 ? p.title.slice(0, 40) + "…" : p.title}`, href: `/blogs/${p.slug}` }));
