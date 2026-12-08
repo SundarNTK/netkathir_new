@@ -14,7 +14,9 @@ const MAX_AGE_DAYS = 365;
 export type Choice = { functional: boolean; analytics: boolean; marketing: boolean };
 export type Consent = Choice & { v: string; id: string; ts: number; necessary: true };
 
-const INTRO_KEY = "nk-intro-seen";
+// Change the number when a new film replaces the old one: every visitor then sees it once. Keep layout.tsx in step.
+const INTRO_KEY = "nk-intro-seen-2";
+const OLD_INTRO_KEY = "nk-intro-seen";
 
 function rawCookie(): Partial<Consent> | null {
   if (typeof document === "undefined") return null;
@@ -94,6 +96,7 @@ export function introSeen() {
 export function rememberIntro() {
   try {
     window.sessionStorage.setItem(INTRO_KEY, "1");
+    window.localStorage.removeItem(OLD_INTRO_KEY); // tidy up the earlier film's note
     if (readConsent()?.functional) window.localStorage.setItem(INTRO_KEY, "1");
   } catch {
     /* storage blocked: the intro simply plays again next time */

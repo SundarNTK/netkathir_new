@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { PRODUCTS } from "@/lib/data";
+import { ComingSoonChip } from "./ComingSoon";
+import { useScrub } from "./useScrub";
 
 /** Copies the link to one product's section on this page, so it can be shared. */
 function CopyLink({ id, name }: { id: string; name: string }) {
@@ -32,7 +34,7 @@ function CopyLink({ id, name }: { id: string; name: string }) {
       onClick={copy}
       aria-label={`Copy link to ${name}`}
       data-done={done ? "" : undefined}
-      className="lp-copy relative z-10 inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[0.7rem] font-semibold text-[#0a2417]/70 ring-1 ring-[#0a2417]/12 transition hover:text-[color:var(--a)] hover:ring-[color:var(--a)]"
+      className="pp-copy relative inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[0.75rem] font-semibold text-white/75 transition hover:bg-white/10 hover:text-white"
     >
       <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
         {done ? <path d="M5 12.5l4.5 4.5L19 7.5" /> : <path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1" />}
@@ -42,42 +44,59 @@ function CopyLink({ id, name }: { id: string; name: string }) {
   );
 }
 
-const TONES: Record<string, [string, string, string]> = {
-  GoByt: ["#15504f", "#ff6a00", "gobyt"],
-  "Garage Bill": ["#15803d", "#ca8a04", "garage-bill"],
-  HRMS: ["#059669", "#7c3aed", "hrms"],
+// web: the screenshot's real size. GoByt's is a whole tall page, so it gets a wide window and scrolls inside it.
+const TONES: Record<string, { id: string; bg: string; glow: string; accent: string; web: [number, number] }> = {
+  GoByt: { id: "gobyt", bg: "linear-gradient(135deg,#0b2f2f 0%,#15504f 60%,#1c6b66 100%)", glow: "#ff6a00", accent: "#ffb27a", web: [1280, 1443] },
+  "Garage Bill": { id: "garage-bill", bg: "linear-gradient(135deg,#0a2417 0%,#14532d 60%,#1d6b38 100%)", glow: "#eab308", accent: "#fde047", web: [1479, 715] },
+  HRMS: { id: "hrms", bg: "linear-gradient(135deg,#171236 0%,#2e2166 60%,#4a2f94 100%)", glow: "#34d399", accent: "#6ee7b7", web: [1400, 632] },
 };
 
+const vars = (v: Record<string, string | number>) => v as CSSProperties;
+const pill = "relative inline-flex items-center gap-2 rounded-full px-4 py-2 text-[0.82rem] font-bold transition";
+
 /**
- * Top of /products: the live products as three cards with their real screens (web in a screen, the app in a phone) and a glowing
- * LIVE badge. All three are live, so nothing here is a progress bar or tied to scroll: the cards rise in once, in sequence, and
- * clicking one glides to that product's section below.
+ * Top of /products: one poster per live product in its own colours. The panel holds still while the visitor scrolls, the
+ * posters land on top of one another one at a time, and the page moves on only after the last. Each slot gets two
+ * numbers from the scroll, --in (arriving) and --out (posters on top of it); the look is in CSS (.pp-* in ui-extra.css),
+ * transform and opacity only.
  */
 export default function LiveProducts() {
-  const root = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLOListElement>(null);
+  const panel = useRef<HTMLDivElement | null>(null);
   const live = PRODUCTS.filter((p) => TONES[p.name]);
   const next = PRODUCTS.filter((p) => !p.live);
 
+  // where the panel holds: centred on a tall screen, higher on one that can barely fit it (set before useScrub reads it)
   useEffect(() => {
-    const el = root.current;
+    const el = panel.current;
     if (!el) return;
-    el.classList.add("lp-js");
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      el.classList.add("is-in");
-      return;
-    }
-    const io = new IntersectionObserver(
-      (es) => {
-        if (es.some((e) => e.isIntersecting)) {
-          el.classList.add("is-in");
-          io.disconnect();
-        }
-      },
-      { rootMargin: "0px 0px -10% 0px" }
-    );
-    io.observe(el);
-    return () => io.disconnect();
+    const place = () => {
+      const free = window.innerHeight - el.offsetHeight;
+      el.style.top = `${Math.round(Math.min(Math.max(88, free / 2), free - 8))}px`;
+    };
+    place();
+    const ro = new ResizeObserver(place);
+    ro.observe(el);
+    window.addEventListener("resize", place);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", place);
+    };
   }, []);
+
+  const scrub = useScrub<HTMLDivElement>((p) => {
+    const ol = list.current;
+    if (!ol) return;
+    const land = (from: number) => {
+      const t = Math.min(1, Math.max(0, (p - from) / 0.32));
+      return t * t * (3 - 2 * t);
+    };
+    const arrived = [1, land(0.08), land(0.52)];
+    (Array.from(ol.children) as HTMLElement[]).forEach((slot, i) => {
+      slot.style.setProperty("--in", arrived[i].toFixed(3));
+      slot.style.setProperty("--out", arrived.slice(i + 1).reduce((sum, n) => sum + n, 0).toFixed(3));
+    });
+  }, "(max-height: 520px)");
 
   const go = (id: string) => (e: React.MouseEvent) => {
     const t = document.getElementById(id);
@@ -90,75 +109,99 @@ export default function LiveProducts() {
   };
 
   return (
-    <div data-nolift ref={root} className="lp pg-in relative mx-auto my-6 w-full max-w-7xl px-4 sm:px-6" style={{ ["--d" as string]: "0.28s" }}>
-      <div className="lp-panel relative overflow-hidden rounded-[2rem] border border-[#14532d]/10 bg-[linear-gradient(135deg,#ffffff_0%,#f3fbf6_55%,#fefce8_100%)] px-4 pb-5 pt-5 shadow-[0_40px_90px_-60px_rgba(20,83,45,0.7)] sm:px-8 sm:pb-7 sm:pt-7">
-        <span aria-hidden className="pointer-events-none absolute inset-0 opacity-50 [background-image:radial-gradient(rgba(22,163,74,0.12)_1px,transparent_1.2px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_at_50%_40%,#000,transparent_75%)]" />
-        <div className="relative flex flex-wrap items-center justify-between gap-3">
-          <span className="lp-hd rounded-full bg-white px-3.5 py-1.5 text-xs font-bold uppercase tracking-widest text-[#14532d] shadow-sm ring-1 ring-[#14532d]/10" style={{ ["--k" as string]: 0 }}>Our products</span>
-          <p className="lp-hd order-last w-full text-center font-display text-lg text-[#14532d] sm:order-none sm:w-auto sm:text-2xl" style={{ ["--k" as string]: 1 }}>Built in-house. Run by real teams</p>
-          <span className="lp-all lp-hd relative inline-flex items-center gap-2 rounded-full bg-[#16a34a] px-3.5 py-1.5 text-xs font-bold uppercase tracking-widest text-white">
-            <span className="lp-dot relative h-2 w-2 rounded-full bg-white" />
-            {live.length} live now
-          </span>
-        </div>
+    <>
+    <section data-nolift data-ps-scene aria-label="Our live products" className="ps-scene relative mx-auto mt-6 w-full max-w-6xl px-4 sm:px-6">
+      <div
+        ref={(el) => {
+          panel.current = el;
+          scrub.current = el;
+        }}
+        className="ps sticky top-[5.5rem] z-10"
+      >
+      <header className="mb-7 flex flex-col items-center gap-2 text-center">
+        <span className="pp-count inline-flex items-center gap-2 rounded-full bg-[#16a34a] px-3.5 py-1.5 text-xs font-bold uppercase tracking-widest text-white">
+          <span className="pp-dot h-2 w-2 rounded-full bg-white" />
+          {live.length} live now
+        </span>
+        <h2 className="font-display text-[clamp(1.3rem,3.2vw,2.5rem)] font-semibold leading-[1.05] tracking-[-0.02em] text-[#0a2417]">
+          Built in-house. <span className="text-[#15803d]">Run by real teams.</span>
+        </h2>
+      </header>
 
-        <div className="relative mt-5 grid gap-4 sm:grid-cols-3 sm:gap-5">
-          {live.map((p, i) => {
-            const [a, b, id] = TONES[p.name];
-            const phones = (p.phones ?? p.shots ?? []) as string[];
-            const web = p.web ?? "";
-            return (
-              <div key={p.name} className="lp-card group relative block overflow-hidden rounded-[1.5rem] bg-white p-3 ring-1 ring-[#0a2417]/[0.07]" style={{ ["--a" as string]: a, ["--b" as string]: b, ["--i" as string]: i }}>
-                {/* the real screens */}
-                <div className="relative overflow-hidden rounded-[1.1rem] bg-[linear-gradient(160deg,color-mix(in_srgb,var(--a)_10%,#fff),color-mix(in_srgb,var(--b)_12%,#fff))] p-3 pb-0 sm:p-3.5 sm:pb-0">
-                  <div className="lp-screen relative overflow-hidden rounded-t-[0.7rem] border border-b-0 border-[#0a2417]/15 bg-[#1b2530] p-[5px] pb-0">
-                    <div className="relative aspect-[16/9.5] overflow-hidden rounded-t-[0.45rem] bg-white">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={web} alt={`${p.name} web`} loading="lazy" decoding="async" className="lp-web absolute inset-0 h-full w-full object-cover object-left-top" />
+      <ol ref={list} className="pp">
+        {live.map((p, i) => {
+          const t = TONES[p.name];
+          const phone = ((p.phones ?? p.shots ?? []) as string[])[0];
+          const [w, h] = t.web;
+          const tall = h > w;
+          const meta = ("meta" in p ? p.meta : undefined) ?? [];
+          const site = "site" in p ? p.site : "";
+          return (
+            <li key={p.name} className="pp-slot" style={vars({ "--in": i === 0 ? 1 : 0, "--out": 0 })}>
+              <article className="pp-card relative isolate grid overflow-hidden rounded-[1.75rem] text-white h-full lg:min-h-[min(28rem,calc(100svh-14rem))] lg:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)]" style={vars({ background: t.bg, "--glow": t.glow, "--accent": t.accent })}>
+                <span aria-hidden className="pp-glow pointer-events-none absolute -z-10" />
+                <span aria-hidden className="pp-word pointer-events-none absolute -bottom-[0.18em] left-0 -z-10 whitespace-nowrap font-display font-bold leading-none">{p.name}</span>
+
+                {/* the real screens: the whole web screen, with the app beside it rather than over it */}
+                <div className="relative px-4 pt-4 sm:px-8 sm:pt-8 lg:order-last lg:flex lg:items-center lg:py-7 lg:pl-2 lg:pr-6">
+                  <div className="flex w-full items-center justify-center gap-3 sm:gap-4">
+                    <div className="pp-screen min-w-0 max-w-[36rem] flex-1 rounded-xl bg-[#0b1220] p-1.5 shadow-[0_40px_60px_-30px_rgba(0,0,0,0.75)]">
+                      <div className={`relative overflow-hidden rounded-lg bg-white ${tall ? "aspect-[2/1]" : ""}`}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={p.web ?? ""} alt={`${p.name} web`} width={w} height={h} loading="lazy" decoding="async" className={`block h-auto w-full ${tall ? "pp-roll" : ""}`} />
+                      </div>
                     </div>
+                    {phone && (
+                      <div className="pp-phone hidden w-[19%] max-w-[8.5rem] shrink-0 rounded-[0.9rem] bg-[#0b1220] p-[3px] shadow-[0_24px_36px_-14px_rgba(0,0,0,0.8)] sm:block">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={phone} alt={`${p.name} app`} loading="lazy" decoding="async" className="block aspect-[9/18.5] w-full rounded-[0.7rem] object-cover object-top" />
+                      </div>
+                    )}
                   </div>
-                  <div className="relative mx-auto -mb-px h-2 w-full max-w-full rounded-b-xl bg-gradient-to-b from-[#d6dde5] to-[#a9b4c1]" />
-                  {phones[0] && (
-                    <div className="lp-phone absolute -bottom-3 right-3 w-[22%] rotate-[5deg] rounded-[0.85rem] bg-[#0b1b2b] p-[3px] shadow-[0_18px_30px_-12px_rgba(10,36,23,0.7)] sm:right-4">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={phones[0]} alt={`${p.name} app`} loading="lazy" decoding="async" className="block h-auto w-full rounded-[0.65rem]" />
-                    </div>
-                  )}
                 </div>
-                <div className="flex items-start justify-between gap-3 px-1.5 pb-1 pt-4">
-                  <div className="min-w-0">
-                    <h4 className="font-display text-xl font-semibold leading-tight text-[#0a2417]">
-                      <a href={`#${id}`} onClick={go(id)} className="outline-none after:absolute after:inset-0 after:rounded-[1.5rem] focus-visible:after:ring-2 focus-visible:after:ring-[color:var(--a)]">
-                        {p.name}
-                      </a>
-                    </h4>
-                    <p className="mt-0.5 text-[0.8rem] leading-snug text-[#0a2417]/60">{p.line}</p>
-                  </div>
-                  <div className="flex shrink-0 flex-col items-end gap-2">
-                    <span className="lp-badge relative inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[0.58rem] font-bold uppercase tracking-[0.22em] text-white">
-                      <span className="lp-dot relative h-1.5 w-1.5 rounded-full bg-white" />
-                      Live
+
+                <div className="pp-copyside flex flex-col justify-center px-5 pb-5 pt-3 sm:px-8 sm:pb-8 lg:py-8 lg:pl-10">
+                  <p className="pp-line flex items-center gap-3 font-mono text-[0.66rem] font-bold uppercase tracking-[0.3em] text-white/70" style={vars({ "--k": 0 })}>
+                    0{i + 1} / 0{live.length}
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-2.5 py-1 text-[color:var(--accent)]">
+                      <span className="pp-dot h-1.5 w-1.5 rounded-full bg-[color:var(--accent)]" /> Live
                     </span>
-                    <CopyLink id={id} name={p.name} />
+                  </p>
+                  <h3 className="pp-line mt-2 font-display text-[clamp(2rem,4.6vw,3.6rem)] font-semibold leading-none tracking-[-0.03em] text-white" style={vars({ "--k": 1 })}>{p.name}</h3>
+                  <p className="pp-line mt-2 font-display text-[clamp(1rem,1.6vw,1.3rem)] text-[color:var(--accent)]" style={vars({ "--k": 2 })}>{p.line}</p>
+                  <p className="pp-line pp-text mt-3 max-w-md text-[0.9rem] leading-relaxed text-white/75" style={vars({ "--k": 3 })}>{p.text}</p>
+                  <ul className="pp-line pp-meta mt-4 flex flex-wrap gap-2" style={vars({ "--k": 4 })}>
+                    {meta.map((m) => (
+                      <li key={m} className="rounded-full border border-white/20 px-3 py-1 text-[0.72rem] font-semibold text-white/85">{m}</li>
+                    ))}
+                  </ul>
+                  <div className="pp-line mt-5 flex flex-wrap items-center gap-2.5" style={vars({ "--k": 5 })}>
+                    <a href={`#${t.id}`} onClick={go(t.id)} className={`${pill} bg-white text-[#0a2417] hover:-translate-y-0.5`}>See details ↓</a>
+                    {site && (
+                      <a href={site} target="_blank" rel="noreferrer" className={`${pill} border border-white/35 text-white hover:bg-white/10`}>Visit site ↗</a>
+                    )}
+                    <CopyLink id={t.id} name={p.name} />
                   </div>
                 </div>
-                <span aria-hidden className="lp-arrow absolute right-4 top-4 grid h-8 w-8 place-items-center rounded-full bg-white/90 text-[color:var(--a)] shadow-md">↓</span>
-              </div>
-            );
-          })}
-        </div>
-
-        {next.length > 0 && (
-          <p className="lp-next relative mt-4 text-center text-[0.82rem] font-semibold text-[#0a2417]/55">
-            Next up:{" "}
-            {next.map((n) => (
-              <span key={n.name} className="mx-1 inline-flex items-center gap-1.5 rounded-full border border-dashed border-[#64748b]/50 px-2.5 py-0.5 text-[#475569]">
-                {n.name} · coming soon
-              </span>
-            ))}
-          </p>
-        )}
+                <span aria-hidden className="pp-dim pointer-events-none absolute inset-0 bg-[#04120c]" />
+              </article>
+            </li>
+          );
+        })}
+      </ol>
       </div>
-    </div>
+      {/* the scroll distance over which the posters land, one at a time */}
+      <div aria-hidden className="ps-track h-[210vh]" />
+    </section>
+
+      {next.length > 0 && (
+        <p className="mt-6 flex flex-wrap items-center justify-center gap-3 px-4 text-[0.85rem] font-semibold text-[#0a2417]/55">
+          Next up
+          {next.map((n) => (
+            <ComingSoonChip key={n.name} name={n.name} href={`#${n.name.toLowerCase()}`} />
+          ))}
+        </p>
+      )}
+    </>
   );
 }

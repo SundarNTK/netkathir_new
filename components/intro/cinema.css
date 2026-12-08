@@ -1,0 +1,87 @@
+/* The anniversary film (CinemaIntro). --u is the film's unit: it follows whichever side of the screen is tighter. */
+.ci { position: fixed; inset: 0; z-index: 120; overflow: hidden; background-color: #020b07; --u: min(1svh, 1.55vw); color: #0a2417; }
+.ci-base { position: absolute; inset: 0; background: radial-gradient(ellipse 62% 55% at 50% 36%, #ffffff 0%, #fbfaf3 42%, #eef3ea 72%, #dde8dd 100%); }
+.ci-gl, .ci-net { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.ci-gl { z-index: 20; }
+.ci-net { z-index: 40; }
+
+/* ── the stage ── */
+.ci-stage { position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 9vw; text-align: center; transform-origin: 50% 45%; }
+.ci-beam { position: absolute; top: -22%; width: 34vmax; height: 120%; opacity: 0; transform-origin: 50% 0; background: linear-gradient(180deg, rgba(255, 226, 150, 0.5), rgba(255, 226, 150, 0.12) 55%, transparent 85%); clip-path: polygon(47% 0, 53% 0, 100% 100%, 0 100%); filter: blur(18px); pointer-events: none; }
+.ci-beam-l { left: -4vmax; }
+.ci-beam-r { right: -4vmax; }
+.ci-floor { position: absolute; left: 50%; bottom: -12%; width: 130%; height: 38%; transform: translateX(-50%); background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(201, 162, 77, 0.22), transparent 70%); pointer-events: none; }
+
+/* the logo is written in from left to right by a blade of light */
+.ci-logo { --rv: 0; position: relative; width: calc(var(--u) * 40); }
+.ci-logo img { display: block; width: 100%; height: auto; -webkit-mask-image: linear-gradient(100deg, #000 calc(var(--rv) * 130% - 22%), transparent calc(var(--rv) * 130% - 6%)); mask-image: linear-gradient(100deg, #000 calc(var(--rv) * 130% - 22%), transparent calc(var(--rv) * 130% - 6%)); }
+.ci-scan { position: absolute; top: -18%; bottom: -18%; left: calc(var(--rv) * 128% - 15%); width: 3px; opacity: 0; border-radius: 3px; transform: skewX(-10deg); background: linear-gradient(180deg, transparent, #ffe9a8 30%, #fff 50%, #ffe9a8 70%, transparent); box-shadow: 0 0 18px 6px rgba(250, 204, 90, 0.6), 0 0 60px 18px rgba(74, 222, 128, 0.3); }
+
+.ci-script { font-family: var(--font-script), "Segoe Script", cursive; font-weight: 400; }
+.ci-cele { display: flex; align-items: center; gap: calc(var(--u) * 2.4); margin: calc(var(--u) * 1.4) 0 0; opacity: 0; font-size: calc(var(--u) * 4.6); line-height: 1.25; color: #14351f; }
+.ci-rule { width: calc(var(--u) * 15); height: 1.5px; }
+.ci-rule-l { transform-origin: 100% 50%; background: linear-gradient(90deg, transparent, #c9962f); }
+.ci-rule-r { transform-origin: 0 50%; background: linear-gradient(90deg, #c9962f, transparent); }
+
+.ci-row { display: flex; align-items: flex-end; justify-content: center; gap: calc(var(--u) * 8.4); margin-top: calc(var(--u) * 0.8); }
+.ci-slot { position: relative; flex: none; width: calc(var(--u) * 26); height: calc(var(--u) * 22); }
+.ci-flat11 { position: absolute; inset: 0; display: grid; place-items: center; font: 700 calc(var(--u) * 22) / 1 Georgia, serif; background: linear-gradient(180deg, #fff0b8, #dca63a 45%, #8f6414 70%, #e9c164); -webkit-background-clip: text; background-clip: text; color: transparent; }
+/* Great Vibes has very tall loops: the box must hold them all, because the reveal mask and the gradient paint only inside
+   it. The padding makes that room and the matching negative margin keeps the layout where it was. */
+.ci-year { --rv: 0; flex: none; display: flex; align-items: flex-start; margin: calc(var(--u) * -8) calc(var(--u) * -2.4) calc(var(--u) * -7.2); padding-bottom: calc(var(--u) * 0.6); -webkit-mask-image: linear-gradient(90deg, #000 calc(var(--rv) * 125% - 22%), transparent calc(var(--rv) * 125%)); mask-image: linear-gradient(90deg, #000 calc(var(--rv) * 125% - 22%), transparent calc(var(--rv) * 125%)); }
+.ci-th { position: absolute; top: calc(var(--u) * 6.5); left: calc(100% + var(--u) * 1.2); opacity: 0; font-family: Georgia, serif; font-style: italic; font-size: calc(var(--u) * 4.4); line-height: 1; color: #a97a1c; }
+.ci-year .ci-script { padding: 0.5em 0.3em 0.45em; font-size: calc(var(--u) * 16); line-height: 1.05; background: linear-gradient(180deg, #2f9e44 30%, #12632c 70%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.ci-anni { margin: 0; opacity: 0; white-space: nowrap; font-family: var(--font-body), sans-serif; font-weight: 400; font-size: calc(var(--u) * 8.4); line-height: 1.08; color: #0c1a12; }
+.ci-band { margin: calc(var(--u) * 1.8) 0 0; padding: calc(var(--u) * 1.15) calc(var(--u) * 3.6); white-space: nowrap; clip-path: inset(0 50% 0 50%); background: linear-gradient(100deg, #1f5c14, #2f7d17 50%, #1f5c14); color: #fff; font-size: max(0.68rem, calc(var(--u) * 2.25)); font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; box-shadow: 0 14px 28px -16px rgba(20, 83, 45, 0.9); }
+.ci-note { margin: calc(var(--u) * 2.4) 0 0; max-width: calc(var(--u) * 92); opacity: 0; font-size: max(0.8rem, calc(var(--u) * 2.2)); line-height: 1.6; color: #24392c; text-wrap: balance; }
+.ci-note strong { font-weight: 600; color: #96691a; }
+
+/* ── the years over the closed curtain ── */
+.ci-years { position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; pointer-events: none; }
+.ci-cap { display: grid; margin: 0 0 calc(var(--u) * 1.6); font-size: max(0.7rem, calc(var(--u) * 2.1)); letter-spacing: 0.5em; text-indent: 0.5em; text-transform: uppercase; color: #f3dca0; }
+.ci-cap span { grid-area: 1 / 1; white-space: nowrap; opacity: 0; }
+.ci-window { height: calc(var(--u) * 24); overflow: hidden; -webkit-mask-image: linear-gradient(180deg, transparent, #000 22%, #000 78%, transparent); mask-image: linear-gradient(180deg, transparent, #000 22%, #000 78%, transparent); }
+.ci-reel { display: flex; flex-direction: column; will-change: transform; }
+.ci-reel span { display: block; height: calc(var(--u) * 24); padding: 0 0.1em; font-family: Georgia, "Times New Roman", serif; font-size: calc(var(--u) * 21); line-height: calc(var(--u) * 24); font-variant-numeric: lining-nums tabular-nums; background: linear-gradient(180deg, #fff7d6 18%, #e9bd55 50%, #9a6d17 68%, #f4d684 86%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.ci-rail { width: calc(var(--u) * 46); height: 1px; margin-top: calc(var(--u) * 2.4); background: rgba(243, 220, 160, 0.22); }
+.ci-rail i { display: block; height: 100%; transform-origin: 0 50%; transform: scaleX(0); background: linear-gradient(90deg, transparent, #ffe9a8); box-shadow: 0 0 10px 1px rgba(250, 204, 90, 0.7); }
+
+/* without WebGL there is no curtain, so the years get their own dark backdrop */
+.ci[data-flat] .ci-years { background: radial-gradient(ellipse at 50% 45%, #0f4a30, #020b07 75%); }
+
+/* ── the AI moment ── */
+.ci-ai { position: absolute; left: 50%; top: 50%; z-index: 45; translate: -50% -50%; margin: 0; opacity: 0; white-space: nowrap; font-family: var(--font-mono), monospace; font-size: max(0.8rem, calc(var(--u) * 2.6)); letter-spacing: 0.55em; text-indent: 0.55em; text-transform: uppercase; color: #eafff1; text-shadow: 0 0 18px rgba(74, 222, 128, 0.95), 0 0 4px rgba(2, 20, 12, 1); }
+/* a soft dark pool behind the words, so they read over the bright points */
+.ci-ai { padding: 1.1em 0.8em; font-weight: 600; isolation: isolate; }
+.ci-ai::before { content: ""; position: absolute; inset: -0.9em -2em; z-index: -1; background: radial-gradient(closest-side, rgba(2, 18, 11, 0.92) 45%, transparent); }
+.ci-ai span { display: block; height: 2px; margin-top: 0.9em; background: rgba(234, 255, 241, 0.18); }
+.ci-ai i { display: block; height: 100%; transform-origin: 0 50%; transform: scaleX(0); background: linear-gradient(90deg, #22c55e, #facc15); }
+
+.ci-loader { position: absolute; inset: 0; z-index: 50; display: grid; place-items: center; background: #020b07; }
+.ci-loader span { width: min(11rem, 46vw); height: 1px; background: linear-gradient(90deg, transparent, #e9bd55, transparent); animation: ci-load 1.2s ease-in-out infinite; }
+@keyframes ci-load { 0%, 100% { opacity: 0.25; transform: scaleX(0.4); } 50% { opacity: 1; transform: scaleX(1); } }
+
+.ci-skip { position: absolute; z-index: 60; right: 1rem; bottom: max(1rem, env(safe-area-inset-bottom)); display: flex; gap: 0.5rem; padding: 0.55rem 1.1rem; border-radius: 999px; border: 1px solid rgba(243, 220, 160, 0.5); background: rgba(3, 20, 12, 0.6); color: #fff; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; cursor: pointer; transition: background 0.25s; }
+.ci-skip:hover { background: rgba(3, 20, 12, 0.85); }
+.ci-skip:focus-visible { outline: 2px solid #4ade80; outline-offset: 2px; }
+
+/* ── upright screens (phones, tablets held tall): a poster, not a row. The big 11 stands alone with "Year Anniversary"
+   under it. The unit follows the height too, so the whole poster always fits below the Skip button. ── */
+@media (orientation: portrait) {
+  .ci { --u: min(0.55svh, 1.34vw); }
+  .ci .ci-years { --u: min(0.92svh, 1.75vw); }
+  .ci .ci-stage { padding: 2.9rem 8vw 0.4rem; }
+  .ci .ci-logo { width: calc(var(--u) * 54); }
+  .ci .ci-cele { margin-top: calc(var(--u) * 3); gap: calc(var(--u) * 3); font-size: calc(var(--u) * 8); }
+  .ci .ci-row { flex-direction: column; align-items: center; gap: 0; margin-top: calc(var(--u) * 2); }
+  .ci .ci-slot { width: calc(var(--u) * 42); height: calc(var(--u) * 36); }
+  .ci .ci-flat11 { font-size: calc(var(--u) * 36); }
+  .ci .ci-th { top: calc(var(--u) * 4); left: 100%; font-size: calc(var(--u) * 7); }
+  .ci .ci-year { margin: calc(var(--u) * -6.8) 0 calc(var(--u) * -8.6); padding-bottom: 0; }
+  .ci .ci-year .ci-script { font-size: calc(var(--u) * 20); }
+  .ci .ci-anni { font-size: calc(var(--u) * 12); }
+  .ci .ci-band { margin-top: calc(var(--u) * 3.5); padding: 0.7em 1em; font-size: min(0.78rem, 2.8vw); letter-spacing: 0.07em; }
+  .ci .ci-note { margin-top: calc(var(--u) * 4); max-width: min(30rem, 100%); font-size: clamp(0.76rem, 3.3vw, 1.05rem); line-height: 1.55; }
+  .ci .ci-ai { font-size: min(0.9rem, 3.4vw); letter-spacing: 0.24em; text-indent: 0.24em; }
+  .ci .ci-skip { top: max(0.6rem, env(safe-area-inset-top)); bottom: auto; right: 0.7rem; }
+}

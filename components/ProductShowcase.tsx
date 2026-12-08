@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SkipBars, hintSkip } from "@/components/Flight";
+import { ComingSoonChip } from "@/components/ComingSoon";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -242,10 +243,7 @@ export default function ProductShowcase({ cards, soon }: { cards: ProductCard[];
               <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
                 <Link href="/products" className="font-semibold text-[#15803d] underline-offset-4 hover:underline">Explore all products →</Link>
                 {soon.map((p) => (
-                  <span key={p.name} className="inline-flex items-center gap-2 text-[#0a2417]/65">
-                    <span className="rounded-full bg-[#eab308]/20 px-2 py-0.5 text-[0.62rem] font-bold uppercase tracking-widest text-[#a16207]">{p.tag}</span>
-                    {p.name}
-                  </span>
+                  <ComingSoonChip key={p.name} name={p.name} href={`/products#${p.name.toLowerCase()}`} />
                 ))}
               </div>
             </div>
@@ -362,10 +360,9 @@ export default function ProductShowcase({ cards, soon }: { cards: ProductCard[];
           <div className="mx-auto mt-5 max-w-7xl px-4 lg:px-6">
             <Link href="/products" className="text-sm font-semibold text-[#15803d]">Explore all products →</Link>
             {soon.map((p) => (
-              <p key={p.name} className="mt-3 flex items-center gap-2 rounded-2xl bg-[#f7faf8] px-4 py-3 text-sm text-[#0a2417]/70 ring-1 ring-[#0a2417]/10">
-                <span className="rounded-full bg-[#eab308]/20 px-2 py-0.5 text-[0.62rem] font-bold uppercase tracking-widest text-[#a16207]">{p.tag}</span>
-                <b className="font-display text-[#0a2417]">{p.name}</b>
-              </p>
+              <div key={p.name} className="mt-3">
+                <ComingSoonChip name={p.name} href={`/products#${p.name.toLowerCase()}`} />
+              </div>
             ))}
           </div>
         </div>

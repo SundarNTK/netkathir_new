@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, type CSSProperties } from "react";
-import { useScrub } from "./PageStrips";
+import { useScrub } from "./useScrub";
 import { TechChip } from "./Showcase";
 
 /**

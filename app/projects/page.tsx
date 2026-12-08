@@ -1,7 +1,7 @@
 import PageHero from "@/components/PageHero";
 import ProjectDeck from "@/components/ProjectDeck";
 import { ProjectsArt } from "@/components/PageArts";
-import { CommitStrip } from "@/components/PageStrips";
+import IndustryWheel from "@/components/IndustryWheel";
 import { ClientReel } from "@/components/Showcase";
 import { CLIENTS } from "@/lib/data";
 
@@ -17,11 +17,9 @@ export default function Projects() {
         title="Transforming Ideas into Intelligent Solutions"
         art={<ProjectsArt />}
       />
-      <CommitStrip from="Idea" to="Delivery" note="Selected client work, merged and delivered" />
+      <IndustryWheel />
 
-      <section>
-        <ProjectDeck items={spotlight} title="Selected work" />
-      </section>
+      <ProjectDeck items={spotlight} title="Selected work" />
 
       <ClientReel clients={CLIENTS} />
     </div>

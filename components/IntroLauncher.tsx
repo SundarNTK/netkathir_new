@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { useCallback, useState } from "react";
 import { createPortal } from "react-dom";
 
-const Intro = dynamic(() => import("./Intro"), { ssr: false });
+const Intro = dynamic(() => import("./intro/CinemaIntro"), { ssr: false });
 
 /** The button that replays the anniversary opening. */
 export default function IntroLauncher({ className = "" }: { className?: string }) {

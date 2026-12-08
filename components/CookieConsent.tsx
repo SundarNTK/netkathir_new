@@ -28,7 +28,7 @@ const CATEGORIES: { key: Key | "necessary"; title: string; text: string; cookies
     key: "functional",
     title: "Functional",
     text: "Remembers your preferences, for example that you have already watched the welcome intro, so it does not replay on every visit.",
-    cookies: [["nk-intro-seen", "Netkathir", "Remembers the welcome intro was shown", "Until you clear site data"]],
+    cookies: [["nk-intro-seen-2", "Netkathir", "Remembers the welcome intro was shown", "Until you clear site data"]],
   },
   {
     key: "analytics",

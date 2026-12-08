@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { PRODUCTS } from "@/lib/data";
 import { contactHref } from "@/lib/contactLink";
+import ProductBenefits from "./ProductBenefits";
 import { GobytDevices } from "./Showcase";
 
 type Spec = {
@@ -37,7 +38,6 @@ const I = {
   device: "M7 2h10v20H7V2zm4 17h2",
   globe: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9S14.5 18.3 12 21c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z",
   talk: "M21 12a8 8 0 0 1-8 8H8l-5 3V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8zM8 10h8M8 14h5",
-  stamp: "M5 21h14M7 17h10l-1-4H8l-1 4zm2-4V9a3 3 0 1 1 6 0v4",
   wifi: "M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0M12 19h.01",
 };
 
@@ -70,7 +70,7 @@ const Icon = ({ d, className = "h-5 w-5" }: { d: string; className?: string }) =
 
 /**
  * A product story on /products for Garage Bill and HRMS, in the same shape as the GoByt one: the real web dashboard in a laptop,
- * the real app screens in phones, the features as stops on a route, the benefits as postcards. One IntersectionObserver reveals
+ * the real app screens in phones, the features as stops on a route, the benefits in one band. One IntersectionObserver reveals
  * each block once; the route is the only thing tied to scroll (a single CSS variable written per frame).
  * Content is readable without JavaScript: the hidden "before" states only apply once .gbs-js is set.
  */
@@ -99,9 +99,9 @@ export default function ProductStory({ name }: { name: "Garage Bill" | "HRMS" })
             show(e.target);
             io?.unobserve(e.target);
           }),
-        { rootMargin: "0px 0px -14% 0px", threshold: 0.05 }
+        { rootMargin: "0px 0px -5% 0px" }
       );
-      targets.forEach((t) => (t.getBoundingClientRect().top < window.innerHeight * 0.86 ? show(t) : io!.observe(t)));
+      targets.forEach((t) => (t.getBoundingClientRect().top < window.innerHeight * 0.95 ? show(t) : io!.observe(t)));
     }
     const trip = el.querySelector<HTMLElement>("[data-gbs-trip]");
     let raf = 0;
@@ -141,7 +141,7 @@ export default function ProductStory({ name }: { name: "Garage Bill" | "HRMS" })
   const web = p.web ?? "";
 
   return (
-    <section ref={root} id={spec.id} className="gbs pd relative scroll-mt-28 px-3 py-10 sm:px-6 md:py-16" style={{ ["--pa" as string]: spec.a, ["--pb" as string]: spec.b }}>
+    <section data-nolift ref={root} id={spec.id} className="gbs pd relative scroll-mt-28 px-3 py-10 sm:px-6 md:py-16" style={{ ["--pa" as string]: spec.a, ["--pb" as string]: spec.b }}>
       <div className="pd-panel relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] border border-[color:var(--pa)]/15 shadow-[0_50px_100px_-60px_rgba(10,36,23,0.6)] sm:rounded-[2.75rem]">
         <span aria-hidden className="pointer-events-none absolute inset-0 opacity-50 [background-image:radial-gradient(rgba(10,36,23,0.1)_1px,transparent_1.2px)] [background-size:24px_24px] [mask-image:radial-gradient(ellipse_at_72%_40%,#000,transparent_72%)]" />
 
@@ -274,22 +274,7 @@ export default function ProductStory({ name }: { name: "Garage Bill" | "HRMS" })
           </ol>
         </div>
 
-        {/* ── benefits: postcards ── */}
-        <div className="relative px-5 pb-12 pt-10 sm:px-10 sm:pb-14 lg:px-14">
-          <p className="mb-6 font-mono text-[0.7rem] font-bold uppercase tracking-[0.3em] text-[color:var(--pa)]">Why it helps</p>
-          <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {benefits.map((b, i) => (
-              <li key={b} data-gbs className="gbs-card-post relative rounded-[1.2rem] bg-white p-5 pt-6 shadow-[0_26px_50px_-30px_rgba(10,36,23,0.5)]" style={{ ["--i" as string]: i, ["--tone" as string]: spec.cycle[i % spec.cycle.length] }}>
-                <span aria-hidden className="absolute inset-2 rounded-[0.9rem] border border-dashed border-[#0b2233]/10" />
-                <span aria-hidden className="gbs-stamp absolute right-4 top-4 grid h-11 w-11 place-items-center rounded-lg border-2 border-dashed text-[color:var(--tone)]" style={{ borderColor: "var(--tone)" }}>
-                  <Icon d={I.stamp} className="h-5 w-5" />
-                </span>
-                <span className="relative block font-mono text-[0.62rem] font-bold uppercase tracking-[0.25em] text-[color:var(--tone)]">Benefit {String(i + 1).padStart(2, "0")}</span>
-                <span className="relative mt-3 block pr-10 text-[0.98rem] font-semibold leading-snug text-[#0b2233]">{b}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
+        <ProductBenefits theme={spec.id as "garage-bill" | "hrms"} items={benefits} />
       </div>
     </section>
   );

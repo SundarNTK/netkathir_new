@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { PRODUCTS } from "@/lib/data";
 import { contactHref } from "@/lib/contactLink";
+import ProductBenefits from "./ProductBenefits";
 import { GobytDevices, PlayStoreIcon } from "./Showcase";
 
 const GOBYT = PRODUCTS.find((p) => p.name === "GoByt")!;
@@ -22,7 +23,6 @@ const P = {
   globe: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9S14.5 18.3 12 21c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z",
   device: "M7 2h10v20H7V2zm4 17h2",
   compass: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zm3.5-12.5-2 5-5 2 2-5 5-2z",
-  stamp: "M5 21h14M7 17h10l-1-4H8l-1 4zm2-4V9a3 3 0 1 1 6 0v4",
   arrow: "M5 12h14M13 6l6 6-6 6",
   lighthouse: "M10 21l1-12h2l1 12M9 9h6M10 9l1-4h2l1 4M12 3v2M6 6l2 1M18 6l-2 1",
 };
@@ -40,7 +40,7 @@ const Icon = ({ d, className = "h-5 w-5" }: { d: string; className?: string }) =
 /**
  * The GoByt story on /products, in GoByt's own colours (teal #15504f, navy #0a3a7a, lighthouse orange #ff6a00).
  * Motion: the lighthouse beam sweeps the panel; the website scrolls inside a laptop; the features are stops on a route
- * that draws itself with the scroll (each pin lights up as the route reaches it); the benefits are tilted postcards.
+ * that draws itself with the scroll (each pin lights up as the route reaches it); the benefits close it in one band.
  * Content is server-rendered and readable without JS — the hidden "before" states only apply once .gbs-js is set.
  */
 export default function GobytStory() {
@@ -63,9 +63,9 @@ export default function GobytStory() {
             show(e.target);
             io?.unobserve(e.target);
           }),
-        { rootMargin: "0px 0px -14% 0px", threshold: 0.05 }
+        { rootMargin: "0px 0px -5% 0px" }
       );
-      targets.forEach((t) => (t.getBoundingClientRect().top < window.innerHeight * 0.86 ? show(t) : io!.observe(t)));
+      targets.forEach((t) => (t.getBoundingClientRect().top < window.innerHeight * 0.95 ? show(t) : io!.observe(t)));
     }
 
     // the itinerary route draws with the scroll: 0 when its top reaches 70% of the screen, 1 at its bottom
@@ -110,7 +110,7 @@ export default function GobytStory() {
   const [lineA, lineB] = p.line.split(". ").map((s, i, a) => (i < a.length - 1 ? `${s}.` : s));
 
   return (
-    <section ref={root} id="gobyt" className="gbs relative scroll-mt-28 px-3 py-10 sm:px-6 md:py-16">
+    <section data-nolift ref={root} id="gobyt" className="gbs relative scroll-mt-28 px-3 py-10 sm:px-6 md:py-16">
       <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] border border-[#15504f]/10 bg-[linear-gradient(160deg,#fff8ef_0%,#fbfaf5_45%,#eef5ff_100%)] shadow-[0_50px_100px_-60px_rgba(10,58,122,0.6)] sm:rounded-[2.75rem]">
         {/* map contours + lighthouse beam */}
         <svg aria-hidden className="pointer-events-none absolute inset-0 h-full w-full opacity-70" viewBox="0 0 1200 800" fill="none" preserveAspectRatio="none">
@@ -258,22 +258,7 @@ export default function GobytStory() {
           </ol>
         </div>
 
-        {/* ── benefits: postcards ── */}
-        <div className="relative px-5 pb-12 pt-10 sm:px-10 sm:pb-14 lg:px-14">
-          <p className="mb-6 font-mono text-[0.7rem] font-bold uppercase tracking-[0.3em] text-[#0a3a7a]">Why it helps</p>
-          <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {benefits.map((b, i) => (
-              <li key={b} data-gbs className="gbs-card-post relative rounded-[1.2rem] bg-white p-5 pt-6 shadow-[0_26px_50px_-30px_rgba(10,58,122,0.55)]" style={{ ["--i" as string]: i, ["--tone" as string]: TONES[i % TONES.length] }}>
-                <span aria-hidden className="absolute inset-2 rounded-[0.9rem] border border-dashed border-[#0b2233]/10" />
-                <span aria-hidden className="gbs-stamp absolute right-4 top-4 grid h-11 w-11 place-items-center rounded-lg border-2 border-dashed text-[color:var(--tone)]" style={{ borderColor: "var(--tone)" }}>
-                  <Icon d={P.stamp} className="h-5 w-5" />
-                </span>
-                <span className="relative block font-mono text-[0.62rem] font-bold uppercase tracking-[0.25em] text-[color:var(--tone)]">Postcard {String(i + 1).padStart(2, "0")}</span>
-                <span className="relative mt-3 block pr-10 text-[0.98rem] font-semibold leading-snug text-[#0b2233]">{b}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
+        <ProductBenefits theme="gobyt" items={benefits} />
       </div>
     </section>
   );
