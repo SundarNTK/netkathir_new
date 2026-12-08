@@ -4,7 +4,7 @@ import Live from "@/components/Live";
 import { FlightJourney } from "@/components/Flight";
 import HomeProducts from "@/components/HomeProducts";
 import ClientStories from "@/components/ClientStories";
-import AiExplorer from "@/components/AiExplorer";
+import AiSection from "@/components/AiSection";
 import { areaSlug } from "@/lib/areaSlug";
 import { logoSize } from "@/lib/logoSize";
 import { CLIENTS, SERVICE_GROUPS, TESTIMONIALS } from "@/lib/data";
@@ -64,25 +64,7 @@ export default function HomeBody() {
       </section>
 
       {/* ───────────── AI CAPABILITIES ───────────── */}
-      <section className="py-10 md:py-12">
-        <div className="mx-auto grid max-w-7xl gap-8 px-6 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
-          <div className="self-start lg:sticky lg:top-32">
-            <p className="mb-4 font-mono text-xs uppercase tracking-[0.3em] text-ice">Artificial Intelligence</p>
-            <h2 data-split className="font-display text-[clamp(2.4rem,5.5vw,5rem)] leading-[0.95]">
-              AI that connects to real workflows
-            </h2>
-            <p data-reveal className="mt-8 max-w-md text-lg text-muted">
-              {ai.blurb} From first prototype to production: secure, measurable and built around how your team already works.
-            </p>
-            <Link href="/services" data-magnetic className="btn btn-solid mt-10">
-              See all services →
-            </Link>
-          </div>
-          <div className="min-w-0">
-            <AiExplorer items={ai.items} href={`/services#${areaSlug(ai.name)}`} />
-          </div>
-        </div>
-      </section>
+      <AiSection blurb={ai.blurb} items={ai.items} href={`/services#${areaSlug(ai.name)}`} />
 
       <FlightJourney kicker="How we deliver" title="From idea to AI, in flight" stops={JOURNEY} />
 

@@ -310,7 +310,15 @@ export default function Effects() {
       if (el && !el.isConnected) t.kill();
     });
     document.documentElement.classList.remove("nk-navigating");
-    if (location.hash) return;
+    if (location.hash) {
+      // a link straight to a discipline: keep the new page unseen until it is standing on that section, then fade it in.
+      // Whoever positions it removes the class (below on phones, Showcase on desktop); the timer is only a safety net.
+      if (path === "/services") {
+        document.documentElement.classList.add("nk-hashing", "nk-hashed");
+        window.setTimeout(() => document.documentElement.classList.remove("nk-hashing", "nk-hashed"), 2500);
+      }
+      return;
+    }
     // Before paint, so the first frame is the hero and not the flight section.
     const l = lenisRef.current;
     if (l && !l.isStopped) l.stop();
@@ -374,12 +382,13 @@ export default function Effects() {
       const id = decodeURIComponent(location.hash.replace(/^#/, ""));
       if (!id || userMoved) return;
       const el = document.getElementById(id);
-      if (!el) return;
+      if (!el || !el.getClientRects().length) return; // the phone cards are hidden on desktop, where Showcase does the jump
       const l = lenisRef.current;
       const current = l ? l.scroll : window.scrollY;
       const top = Math.max(0, el.getBoundingClientRect().top + current - 96);
       if (l) l.scrollTo(top, { force: true, immediate: true });
       else window.scrollTo(0, top);
+      document.documentElement.classList.remove("nk-hashing");
     };
     const hashes = location.hash ? [80, 400].map((ms) => window.setTimeout(toHash, ms)) : [];
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;

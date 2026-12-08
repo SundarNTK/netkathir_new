@@ -10,10 +10,10 @@ import { SkipBars, hintSkip } from "@/components/Flight";
 import { areaSlug } from "@/lib/areaSlug";
 gsap.registerPlugin(ScrollTrigger);
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-   ServiceReveal â€” a tile that grows into a full panel as you scroll,
+/* ──────────────────────────────────────────────────────────────
+   ServiceReveal — a tile that grows into a full panel as you scroll,
    then each service area opens in turn with its offering details.
-   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+   ────────────────────────────────────────────────────────────── */
 export type Area = { name: string; blurb: string; items: string[]; tags: string[]; image: string; bg: string; ink: string; accent: string; focus?: string };
 
 /** one icon per discipline, in SERVICE_GROUPS order: AI, Enterprise, Cloud, Digital transformation, Digital marketing, Digital marketing */
@@ -50,7 +50,7 @@ const AREA_PAL: [string, string][] = [
   ["#0284c7", "#38bdf8"], // Enterprise: azure, from the holographic software map
   ["#4f46e5", "#6366f1"], // Cloud & DevOps: deep indigo-blue
   ["#0f766e", "#14b8a6"], // Transformation: glass-and-teal boardroom
-  ["#7c3aed", "#3b82f6"], // Digital marketing: violet â†’ blue, from the holo charts
+  ["#7c3aed", "#3b82f6"], // Digital marketing: violet → blue, from the holo charts
 ];
 /** the panel's own icon per discipline (different from the tab's): robot, server stack, DevOps loop, rocket */
 const AREA_HERO_ICONS = [
@@ -65,7 +65,7 @@ const hexA = (hex: string, a: number) => `${hex}${Math.round(a * 255).toString(1
 
 export function ServiceReveal({ areas }: { areas: Area[] }) {
   const sec = useRef<HTMLElement>(null);
-  const goTo = useRef<(i: number) => void>(() => {});
+  const goTo = useRef<(i: number, instant?: boolean) => void>(() => {});
 
   useEffect(() => {
     const root = sec.current;
@@ -73,7 +73,8 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
     let mm: gsap.MatchMedia | undefined;
     let dead = false;
     // building these timelines is the heaviest start-up job on the page: let the title reveal at the top play through first
-    const heroDelay = window.scrollY < 50 && document.querySelector(".pg-ul") ? 1600 : 220;
+    // arriving on /services#<discipline> there is no header animation to wait for: set up at once and go there
+    const heroDelay = window.location.hash ? 0 : window.scrollY < 50 && document.querySelector(".pg-ul") ? 1600 : 220;
     const id = window.setTimeout(() => {
     if (dead) return;
     mm = gsap.matchMedia();
@@ -213,14 +214,16 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
       ScrollTrigger.addEventListener("refreshInit", fit);
 
       // clicking a tab scrolls to that step (the timeline is scroll-driven, so we aim at its progress)
-      goTo.current = (i: number) => {
+      const stepTop = (i: number) => {
         const st = tl.scrollTrigger;
-        if (!st) return;
-        const prog = E + i * seg + seg * 0.45;
-        const top = st.start + (st.end - st.start) * prog;
-        const lenis = (window as unknown as { __nkLenis?: { scrollTo: (target: number, opts?: { force?: boolean; duration?: number }) => void } }).__nkLenis;
-        if (lenis) lenis.scrollTo(top, { force: true, duration: 1.05 });
-        else window.scrollTo({ top, behavior: "smooth" });
+        return st ? st.start + (st.end - st.start) * (E + i * seg + seg * 0.45) : null;
+      };
+      goTo.current = (i: number, instant = false) => {
+        const top = stepTop(i);
+        if (top === null) return;
+        const lenis = (window as unknown as { __nkLenis?: { scrollTo: (target: number, opts?: { force?: boolean; duration?: number; immediate?: boolean }) => void } }).__nkLenis;
+        if (lenis) lenis.scrollTo(top, instant ? { force: true, immediate: true } : { force: true, duration: 1.05 });
+        else window.scrollTo({ top, behavior: instant ? "instant" : "smooth" });
       };
       let last = -2;
       tl.eventCallback("onUpdate", () => {
@@ -230,15 +233,32 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
         last = k;
         tabs.forEach((el, j) => el.setAttribute("data-on", j === k ? "1" : "0"));
       });
-      // /services#<discipline>: open straight on that discipline's step (also when the hash changes while already on the page)
+      // /services#<discipline>: open straight on that discipline's step; a hash change while already on the page glides there
+      const hashStep = () => areas.findIndex((x) => areaSlug(x.name) === decodeURIComponent(window.location.hash.slice(1)));
       const toHash = () => {
-        const i = areas.findIndex((x) => areaSlug(x.name) === decodeURIComponent(window.location.hash.slice(1)));
+        const i = hashStep();
         if (i >= 0) goTo.current(i);
       };
-      const hashTimer = window.setTimeout(toHash, 600);
+      let landed = -1;
+      let settleTimer = 0;
+      const land = () => {
+        const i = hashStep();
+        if (i < 0) return;
+        ScrollTrigger.refresh();
+        goTo.current(i, true);
+        ScrollTrigger.update();
+        landed = window.scrollY;
+        document.documentElement.classList.remove("nk-hashing");
+        // late images can move the section a little: correct it, unless the visitor has scrolled meanwhile
+        settleTimer = window.setTimeout(() => {
+          if (Math.abs(window.scrollY - landed) < 4) goTo.current(i, true);
+        }, 700);
+      };
+      const landFrame = requestAnimationFrame(land);
       window.addEventListener("hashchange", toHash);
       return () => {
-        window.clearTimeout(hashTimer);
+        cancelAnimationFrame(landFrame);
+        window.clearTimeout(settleTimer);
         window.removeEventListener("hashchange", toHash);
         ScrollTrigger.removeEventListener("refreshInit", fit);
       };
@@ -260,8 +280,8 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
           <SkipBars target={sec} align="end" />
           {/* giant outlined words that slide past behind the small tile */}
           <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-[6vh] z-0 flex flex-col gap-3 overflow-hidden">
-            <div data-sr-row className="whitespace-nowrap will-change-transform font-display text-[clamp(6rem,15vw,14rem)] leading-[0.9] text-transparent [-webkit-text-stroke:2px_rgba(21,128,61,0.2)]">AI &amp; GenAI Â· Enterprise Â· Cloud Â· DevOps Â· Transformation Â· AI &amp; GenAI Â· Enterprise</div>
-            <div data-sr-row className="whitespace-nowrap will-change-transform font-display text-[clamp(6rem,15vw,14rem)] leading-[0.9] text-[rgba(21,128,61,0.1)]">Strategy Â· Build Â· Automate Â· Scale Â· Secure Â· Support Â· Strategy Â· Build Â· Automate</div>
+            <div data-sr-row className="whitespace-nowrap will-change-transform font-display text-[clamp(6rem,15vw,14rem)] leading-[0.9] text-transparent [-webkit-text-stroke:2px_rgba(21,128,61,0.2)]">AI &amp; GenAI · Enterprise · Cloud · DevOps · Transformation · AI &amp; GenAI · Enterprise</div>
+            <div data-sr-row className="whitespace-nowrap will-change-transform font-display text-[clamp(6rem,15vw,14rem)] leading-[0.9] text-[rgba(21,128,61,0.1)]">Strategy · Build · Automate · Scale · Secure · Support · Strategy · Build · Automate</div>
           </div>
           <div data-sr-head className="pointer-events-none absolute inset-x-0 top-[12vh] z-10 text-center">
             <p data-sr-kick className="mb-3 font-mono text-xs uppercase tracking-[0.3em] text-[#15803d]">What we offer</p>
@@ -316,7 +336,7 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
                 <div key={a.name} data-sr-chip className="absolute bottom-5 left-5 max-w-[16rem] rounded-2xl bg-white/95 px-4 py-3 shadow-xl">
                   <p className="font-mono text-[0.8rem] font-extrabold uppercase tracking-[0.2em] text-black">0{i + 1} / 0{areas.length}</p>
                   <p className="mt-1 font-display text-xl leading-tight" style={{ color: a.ink === "#ecfdf5" ? "#052e16" : a.ink }}>{a.name}</p>
-                  <p className="text-xs text-[#3f5a4a]">{a.items.length} services Â· {a.tags.slice(0, 4).join(" Â· ")}</p>
+                  <p className="text-xs text-[#3f5a4a]">{a.items.length} services · {a.tags.slice(0, 4).join(" · ")}</p>
                 </div>
               ))}
             </div>
@@ -379,7 +399,7 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
                       <TechChip key={t} name={t} data-sr-t="" />
                     ))}
                   </div>
-                  <Link data-sr-a href={contactHref({ service: AREA_SERVICE[a.name], message: `I'd like to discuss your ${a.name} services.` })} className="btn btn-solid relative mt-[clamp(0.7rem,2.2vh,1.3rem)] w-fit [@media(max-height:680px)]:!py-2.5">Discuss this â†’</Link>
+                  <Link data-sr-a href={contactHref({ service: AREA_SERVICE[a.name], message: `I'd like to discuss your ${a.name} services.` })} className="btn btn-solid relative mt-[clamp(0.7rem,2.2vh,1.3rem)] w-fit [@media(max-height:680px)]:!py-2.5">Discuss this →</Link>
                   </div>
                 </div>
               ))}
@@ -399,7 +419,7 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
                   <span className="sr-ico relative grid h-9 w-9 place-items-center rounded-xl text-white" style={{ ["--acc" as string]: AREA_PAL[i][0], ["--acc2" as string]: AREA_PAL[i][1] }}>
                     <svg viewBox="0 0 24 24" className="sr-herosvg h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={AREA_HERO_ICONS[i]} /></svg>
                   </span>
-                  0{i + 1} Â· {a.items.length} services
+                  0{i + 1} · {a.items.length} services
                 </p>
                 <h3 className="mt-1 font-display text-2xl">{a.name}</h3>
                 <p className="mt-2 text-sm opacity-75">{a.blurb}</p>
@@ -418,7 +438,7 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
                     <TechChip key={t} name={t} />
                   ))}
                 </div>
-                <Link href={contactHref({ service: AREA_SERVICE[a.name], message: `I'd like to discuss your ${a.name} services.` })} className="btn btn-solid mt-5">Discuss this â†’</Link>
+                <Link href={contactHref({ service: AREA_SERVICE[a.name], message: `I'd like to discuss your ${a.name} services.` })} className="btn btn-solid mt-5">Discuss this →</Link>
               </div>
             </div>
           ))}
@@ -557,11 +577,11 @@ export function GobytDevices({ web, shots, name = "GoByt", wide = false }: { web
   );
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-   Collage â€” the GoByt product story, in GoByt's own colours (teal, navy, lighthouse orange).
+/* ──────────────────────────────────────────────────────────────
+   Collage — the GoByt product story, in GoByt's own colours (teal, navy, lighthouse orange).
    Signature motion: the lighthouse from the logo sweeps a soft beam across the section; a travel route draws itself
    between map pins as you scroll; the laptop opens and the website scrolls inside it; the phones rise in front; category chips orbit them.
-   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+   ────────────────────────────────────────────────────────────── */
 export function Collage({ tag, lines, text, cta, href, web, shots, mark, links }: { tag: string; lines: [string, string, string]; text: string; cta: string; href: string; web: string; shots: [string, string, string]; mark?: string; links?: { label: string; href: string; icon?: "play" | "web" }[] }) {
   const sec = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -630,7 +650,7 @@ export function Collage({ tag, lines, text, cta, href, web, shots, mark, links }
     return () => io.disconnect();
   }, []);
 
-  const [, name] = tag.includes(" Â· ") ? tag.split(" Â· ") : [tag, ""];
+  const [, name] = tag.includes(" · ") ? tag.split(" · ") : [tag, ""];
 
   return (
     <section ref={sec} data-nolift className="gb relative z-10 -mt-10 overflow-hidden rounded-[50%_50%_0_0/2.25rem_2.25rem_0_0] bg-[linear-gradient(160deg,#fff8ef_0%,#fbfaf5_45%,#eef5ff_100%)] pb-8 pt-16 sm:rounded-[50%_50%_0_0/3.5rem_3.5rem_0_0] md:rounded-[50%_50%_0_0/5rem_5rem_0_0] md:pb-12 md:pt-14">
@@ -690,7 +710,7 @@ export function Collage({ tag, lines, text, cta, href, web, shots, mark, links }
             <Link href={href} className="gb-cta group relative inline-flex items-center gap-3 overflow-hidden rounded-full bg-[linear-gradient(110deg,#0a3a7a,#15504f)] py-2 pl-6 pr-2 text-sm font-extrabold uppercase tracking-wide text-white shadow-[0_18px_36px_-14px_rgba(10,58,122,0.75)] transition-transform duration-500 hover:-translate-y-1">
               <span aria-hidden className="gb-cta-shine pointer-events-none absolute inset-y-0 left-0 w-1/3" />
               <span className="relative">{cta}</span>
-              <span className="relative grid h-9 w-9 place-items-center rounded-full bg-[#ff6a00] text-white transition-transform duration-500 group-hover:translate-x-1 group-hover:-rotate-45">â†’</span>
+              <span className="relative grid h-9 w-9 place-items-center rounded-full bg-[#ff6a00] text-white transition-transform duration-500 group-hover:translate-x-1 group-hover:-rotate-45">→</span>
             </Link>
             {links?.map((l) => (
               <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className="group/l inline-flex items-center gap-2 rounded-full border border-[#0a3a7a]/15 bg-white py-2 pl-2 pr-4 text-sm font-bold text-[#0a3a7a] shadow-[0_10px_24px_-16px_rgba(10,58,122,0.6)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#ff6a00]/50">
@@ -698,7 +718,7 @@ export function Collage({ tag, lines, text, cta, href, web, shots, mark, links }
                   {l.icon === "play" ? <PlayStoreIcon className="h-4 w-4" /> : <GlobeIcon className="h-4 w-4 text-[#15504f]" />}
                 </span>
                 {l.label}
-                <span aria-hidden className="text-[#0a3a7a]/40 transition-all duration-300 group-hover/l:translate-x-0.5 group-hover/l:-translate-y-0.5 group-hover/l:text-[#ff6a00]">â†—</span>
+                <span aria-hidden className="text-[#0a3a7a]/40 transition-all duration-300 group-hover/l:translate-x-0.5 group-hover/l:-translate-y-0.5 group-hover/l:text-[#ff6a00]">↗</span>
               </a>
             ))}
           </div>
@@ -775,7 +795,7 @@ function GlobeIcon({ className = "" }: { className?: string }) {
   );
 }
 
-/** GoByt's brand ramp across a word: teal â†’ navy â†’ lighthouse orange */
+/** GoByt's brand ramp across a word: teal → navy → lighthouse orange */
 function gbTone(t: number) {
   const stops: [number, number, number][] = [
     [21, 80, 79],
@@ -789,10 +809,10 @@ function gbTone(t: number) {
   return `rgb(${a.map((v, j) => Math.round(v + (b[j] - v) * f)).join(" ")})`;
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-   LetterWall â€” opposing marquees behind the card. Each line is one
+/* ──────────────────────────────────────────────────────────────
+   LetterWall — opposing marquees behind the card. Each line is one
    word, looped so the gaps stay even, sliding left and right.
-   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+   ────────────────────────────────────────────────────────────── */
 function Ribbon({ word, reverse, duration, color }: { word: string; reverse: boolean; duration: number; color: string }) {
   const half = (id: string) =>
     Array.from({ length: 16 }, (_, k) => (
@@ -839,7 +859,7 @@ export function LetterWall({ rows, title, sub, stamp }: { rows: string[]; title:
             <p className="relative mt-4 text-sm text-[#3f5a4a]">{sub}</p>
             <Link href={contactHref({ message: `I'd like to start a project. ${title}` })} className="group/b relative mt-6 inline-flex items-center gap-3 rounded-full bg-[#06190e] py-2 pl-5 pr-2 text-sm font-bold text-[#fde68a] shadow-[0_14px_28px_-14px_rgba(6,25,14,0.9)] transition-transform duration-500 hover:-translate-y-0.5">
               Start a project
-              <span aria-hidden className="grid h-8 w-8 place-items-center rounded-full bg-[#fde68a] text-[#06190e] transition-transform duration-500 group-hover/b:translate-x-1 group-hover/b:-rotate-45">â†’</span>
+              <span aria-hidden className="grid h-8 w-8 place-items-center rounded-full bg-[#fde68a] text-[#06190e] transition-transform duration-500 group-hover/b:translate-x-1 group-hover/b:-rotate-45">→</span>
             </Link>
           </div>
         </div>

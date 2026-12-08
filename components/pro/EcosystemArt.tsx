@@ -276,8 +276,9 @@ export default function EcosystemArt({ className = "" }: { className?: string })
     let on = true;
     let scrolling = false;
     let scrollEnd = 0;
+    let bandShown = false; // the client logo band is on screen
     const sync = () => {
-      const run = on && !document.hidden && !scrolling;
+      const run = on && !bandShown && !document.hidden && !scrolling;
       if (run) buildFlow();
       el.dataset.run = run ? "1" : "0";
       flow?.setActive(run);
@@ -286,12 +287,23 @@ export default function EcosystemArt({ className = "" }: { className?: string })
     };
     const io = new IntersectionObserver(
       (es) => {
-        on = es.some((e) => e.isIntersecting && e.intersectionRatio >= 0.25); // a mostly scrolled-away artwork stands still, so the band below it gets the whole frame
+        on = es.some((e) => e.isIntersecting && e.intersectionRatio >= 0.25); // a mostly scrolled-away artwork stands still
         sync();
       },
       { threshold: [0, 0.1, 0.25, 0.4] }
     );
     io.observe(el);
+    // painting this artwork and sliding the logo band at the same time drops frames, so while the band is
+    // really showing (half of it, not just a sliver at the fold) the artwork rests and the band stays smooth
+    const band = document.querySelector(".mq-hover-pause");
+    const bandIo = new IntersectionObserver(
+      ([e]) => {
+        bandShown = e.intersectionRatio >= 0.5;
+        sync();
+      },
+      { threshold: [0, 0.5] }
+    );
+    if (band) bandIo.observe(band);
     document.addEventListener("visibilitychange", sync);
     // while the page is being scrolled the artwork holds still (its canvas and SVG would otherwise compete with the scroll for every frame)
     const onScroll = () => {
@@ -313,6 +325,7 @@ export default function EcosystemArt({ className = "" }: { className?: string })
       flow?.destroy();
       timers.forEach((id) => { window.clearTimeout(id); window.clearInterval(id); });
       io.disconnect();
+      bandIo.disconnect();
       window.removeEventListener("scroll", onScroll);
       window.clearTimeout(scrollEnd);
       document.removeEventListener("visibilitychange", sync);

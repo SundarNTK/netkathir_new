@@ -21,8 +21,8 @@ const STEP_MOBILE = 6;
 // Extra pinned scroll before the first card moves and after the last card arrives, so both ends are read in place.
 const LEAD = 48;
 const LEAD_MOBILE = 24;
-// Pinned stage height: grows with tall screens so the carousel fills the view instead of leaving a gap below it.
-const STAGE = "clamp(30rem, calc(100svh - 13rem), 42rem)";
+// Pinned stage height: grows with tall / wide screens so the carousel fills the view instead of leaving a gap below it.
+const STAGE = "clamp(30rem, calc(100svh - 12rem), 44rem)";
 const STAGE_MOBILE = "22rem";
 const HUES: [string, string][] = [
   ["#0e8f9c", "#064e5a"],
@@ -40,7 +40,17 @@ const HUES: [string, string][] = [
  * One card follows the next along a shallow curve. The card in the centre is sharp and fully inside the frame.
  * The cards beside it stay blurred so only the centre card can be read.
  */
-export default function AiExplorer({ items, href }: { items: string[]; href: string }) {
+export default function AiExplorer({
+  items,
+  href,
+  onAct,
+  goRef,
+}: {
+  items: string[];
+  href: string;
+  onAct?: (i: number) => void;
+  goRef?: React.MutableRefObject<(i: number) => void>;
+}) {
   const wrap = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const curRef = useRef(0);
@@ -53,6 +63,8 @@ export default function AiExplorer({ items, href }: { items: string[]; href: str
   const [mobile, setMobile] = useState(false);
   const n = items.length;
   const step = mobile ? STEP_MOBILE : STEP;
+  const onActRef = useRef(onAct);
+  onActRef.current = onAct;
 
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 767px)");
@@ -96,31 +108,31 @@ export default function AiExplorer({ items, href }: { items: string[]; href: str
 
     const draw = () => {
       const phone = W < 768;
-      // Narrower than the column so the whole centre card sits inside, with a blurred card peeking each side.
-      const cap = phone ? Math.min(26 * rem, Math.max(17.5 * rem, H * 0.58)) : Math.min(27 * rem, Math.max(21 * rem, H * 0.7));
-      const cw = Math.min(phone ? W * 0.78 : W * 0.62, cap, Math.max(200, H - 20) / 1.12);
-      // Grow with stage height so title + note + CTA stay readable on short phones
-      const ch = Math.round(Math.min(Math.max(phone ? 248 : 220, H - (phone ? 28 : 44)), cw * (phone ? 1.28 : 1.15)));
+      const wide = W >= 900;
+      // Compact cards so neighbours sit close — no large empty gaps between them.
+      // a narrow stage is also what laptops and desktops have beside the copy: when it is tall, size the card from its height
+      const cap = phone ? (H >= 440 ? Math.min(30 * rem, H * 0.64) : Math.min(24 * rem, Math.max(17 * rem, H * 0.55))) : Math.min(wide ? 34 * rem : 30 * rem, Math.max(20 * rem, H * 0.7)); // follows the stage height, so tall screens get bigger cards
+      const cw = Math.min(phone ? W * 0.82 : wide ? W * 0.58 : W * 0.64, cap, Math.max(200, H - 24) / 1.15);
+      const ch = Math.round(Math.min(Math.max(phone ? 240 : 250, H - (phone ? 32 : 48)), cw * (phone ? 1.25 : 1.18)));
       const size = `${cw}x${ch}`;
       const resize = size !== sized;
       sized = size;
-      // Cards sit on a ring seen from outside: the front card faces you, the others turn away around the curve.
-      const arc = phone ? 0.7 : 0.64; // radians between neighbouring cards
-      // Neighbour centre sits just past the front card's edge, so a small gap shows between every card.
-      const radius = (cw * (phone ? 0.98 : 1.06)) / Math.sin(arc);
-      const ringTilt = phone ? "rotateZ(-4deg) rotateX(7deg)" : "rotateZ(-6deg) rotateX(9deg)";
+      // Tight coverflow: small arc + short radius so side cards tuck against the centre card.
+      const arc = phone ? 0.52 : 0.4;
+      const radius = (cw * (phone ? 0.72 : 0.68)) / Math.sin(arc);
+      const ringTilt = phone ? "rotateZ(-2deg) rotateX(5deg)" : "rotateZ(-3deg) rotateX(6deg)";
       cards.current.forEach((c, i) => {
         if (!c) return;
         const u = i - cur;
         const a = Math.abs(u);
         const near = Math.max(0, Math.min(1, 1 - a / 0.55));
         const focus = near * near * (3 - 2 * near);
-        const th = Math.max(-1.45, Math.min(1.45, u * arc));
+        const th = Math.max(-1.2, Math.min(1.2, u * arc));
         const x = Math.sin(th) * radius;
-        const z = (Math.cos(th) - 1) * radius + focus * (phone ? 18 : 30);
-        const y = -focus * (phone ? 6 : 10);
+        const z = (Math.cos(th) - 1) * radius + focus * (phone ? 14 : 22);
+        const y = -focus * (phone ? 4 : 6);
         const rot = (th * 180) / Math.PI;
-        const scale = 0.96 + focus * 0.06;
+        const scale = 0.94 + focus * 0.08;
         const blur = a < 0.22 ? 0 : Math.min(phone ? 0.5 : 0.7, (a - 0.22) * 0.6);
         const fade = a > 2.3 ? Math.max(0, 1 - (a - 2.3) * 1.6) : 1;
         if (resize) {
@@ -151,6 +163,7 @@ export default function AiExplorer({ items, href }: { items: string[]; href: str
       if (k !== last) {
         last = k;
         setAct(k);
+        onActRef.current?.(k);
         if (glow.current) glow.current.style.backgroundColor = HUES[k % HUES.length][0];
       }
     };
@@ -223,16 +236,24 @@ export default function AiExplorer({ items, href }: { items: string[]; href: str
     const stagePx = pinned?.offsetHeight || (phone ? 22 : 30) * rem;
     const stick = pinned ? parseFloat(getComputedStyle(pinned).top) || (phone ? 4.5 : 8) * rem : (phone ? 4.5 : 8) * rem;
     const top = el.getBoundingClientRect().top + window.scrollY;
-    const lead = (phone ? LEAD_MOBILE : LEAD) * rem;
+    // the same lead the scroll loop uses (it goes by the stage width, not the window width), or a click lands on a neighbour
+    const lead = ((stage.current?.clientWidth || 600) < 768 ? LEAD_MOBILE : LEAD) * rem;
     const travel = el.offsetHeight - stagePx - lead * 2;
-    window.scrollTo({ top: top - stick + lead + (travel * i) / (n - 1), behavior: "smooth" });
+    const y = top - stick + lead + (travel * i) / Math.max(1, n - 1);
+    const lenis = (window as unknown as { __nkLenis?: { scrollTo: (n: number, o?: object) => void } }).__nkLenis;
+    if (lenis) lenis.scrollTo(y, { duration: 1.05 });
+    else window.scrollTo({ top: y, behavior: "smooth" });
   };
+
+  useEffect(() => {
+    if (goRef) goRef.current = turnTo;
+  });
 
   const stageH = mobile ? STAGE_MOBILE : STAGE;
 
   return (
     <div ref={wrap} className="relative" style={{ height: `calc(${stageH} + ${(n - 1) * step + (mobile ? LEAD_MOBILE : LEAD) * 2}rem)` }}>
-      <div className="sticky top-[max(4.5rem,calc(50svh-11rem))] flex h-[22rem] flex-col md:top-32 md:h-[clamp(30rem,calc(100svh-13rem),42rem)]">
+      <div className="sticky top-[max(4.5rem,calc(50svh-11rem))] flex h-[22rem] flex-col md:top-[max(7rem,calc((100svh-44rem)/2+2rem))] md:h-[clamp(30rem,calc(100svh-12rem),44rem)]">
         <div className="flex shrink-0 items-center justify-between px-1 pb-3">
           <span className="font-mono text-xs tracking-[0.25em] text-ink/50">
             <b className="text-base text-ink">0{act + 1}</b> / 0{n}

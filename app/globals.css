@@ -707,3 +707,8 @@ html.nk-navigating main *, html.nk-navigating main *::before, html.nk-navigating
 @media (hover: hover) {
   .mq-hover-pause:hover .marquee-track { animation-play-state: paused !important; }
 }
+
+/* arriving on /services#<discipline>: unseen for the instant it takes to reach the section, then a soft fade (see Effects.tsx) */
+html.nk-hashed #main { transition: opacity 0.35s ease; }
+html.nk-hashing #main,
+html.nk-hashing footer { opacity: 0 !important; transition: none; }
