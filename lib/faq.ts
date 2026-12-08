@@ -2,6 +2,7 @@
 // without any AI service. A question is normalised, scored against topics by keyword / phrase / typo-tolerant
 // matching, and the best topic's answer is returned with buttons. Unknown questions get a hand-over to the team.
 import { COUNTRIES, PRODUCTS, SERVICE_GROUPS, SITE } from "@/lib/data";
+import { direct } from "@/lib/direct";
 
 export type ChatAction = { label: string; href: string };
 export type FaqReply = { reply: string; actions: ChatAction[]; topic: string };
@@ -28,6 +29,7 @@ const SYNONYMS: [RegExp, string][] = [
   [/\bh\.?r\.?m\.?s\b/g, "hrms"],
   [/\bmobile app(lication)?s?\b/g, "mobileapp"],
   [/\bweb ?sites?\b/g, "website"],
+  [/\b(contact|mobile|ph|mob)\s+no\b/g, "phone"],
   [/\bhow much\b/g, "price"],
   [/\bhow long\b/g, "timeline"],
   [/\bget in touch\b|\breach (you|out)\b|\btalk to\b/g, "contact"],
@@ -89,6 +91,12 @@ const TOPICS: Topic[] = [
     id: "greeting",
     keys: [["hi", 3], ["hello", 3], ["hey", 3], ["hai", 3], ["hii", 3], ["vanakkam", 3], ["good morning", 3], ["good afternoon", 3], ["good evening", 3], ["namaste", 3]],
     reply: `Hello! 👋 Welcome to ${SITE.name}. I can tell you about our services, products, offices or how to start a project. What would you like to know?`,
+    actions: [{ label: "Our services", href: "/services" }, { label: "Our products", href: "/products" }, ENQUIRY],
+  },
+  {
+    id: "smalltalk",
+    keys: [["how are you", 5], ["how are u", 5], ["how r you", 5], ["how r u", 5], ["how do you do", 5], ["how is it going", 5], ["how are things", 5], ["what s up", 4], ["whats up", 4], ["howz you", 4], ["are you there", 4], ["are you ok", 4], ["are you fine", 4], ["good day", 3]],
+    reply: `I'm doing well, thank you. I'm NT Nova from ${SITE.name}. Ask me about our services, products, projects, offices or how to reach the team.`,
     actions: [{ label: "Our services", href: "/services" }, { label: "Our products", href: "/products" }, ENQUIRY],
   },
   {
@@ -270,17 +278,131 @@ function searchPosts(toks: string[], posts: FaqPost[]) {
     .map((x) => x.p);
 }
 
-const FALLBACK: FaqReply = {
-  topic: "fallback",
+const GUIDE: FaqReply = {
+  topic: "guided",
   reply:
-    "I'm not sure I have the right answer for that yet. Our team can help you directly. Reach us on WhatsApp, call, or send a quick enquiry and we'll reply within 24 hours.",
-  actions: [WHATSAPP, CALL, ENQUIRY],
+    "I can answer from our company information. Ask me about services, products (GoByt, Garage Bill, HRMS), projects, offices in Puducherry and Dubai, pricing, timelines, or how to start. For your own project, send an enquiry and the team replies within 24 hours.",
+  actions: [{ label: "Our services", href: "/services" }, { label: "Our products", href: "/products" }, ENQUIRY, WHATSAPP],
 };
 
-export function answer(question: string, posts: FaqPost[] = []): FaqReply {
+const NUDGE: FaqReply = {
+  topic: "nudge",
+  reply: "Sure. Ask me about our services, products, projects, offices, pricing, or how to start a project.",
+  actions: [{ label: "Our services", href: "/services" }, { label: "Our products", href: "/products" }, ENQUIRY],
+};
+
+/** short replies that continue the last topic instead of starting a new one */
+function talkKind(text: string): "ack" | "more" | "no" | null {
+  const t = text.trim().replace(/ (please|thanks|thank you|thx)$/, "");
+  if (!t || t.split(" ").length > 5) return null;
+  if (/^(no|nope|nah|not really|something else|another topic|different)$/.test(t)) return "no";
+  if (/^(more|tell me more|more details|more info|more information|explain|explain more|elaborate|what else|anything else|go on|continue|and then|what next|next|what now)$/.test(t)) return "more";
+  if (/^(ok|okay|okey|okk|k|kk|yes|yeah|yep|yup|ya|sure|alright|all right|got it|gotcha|cool|nice|great|good|fine|perfect|awesome|hmm|hm|oh|wow|interesting|i see|understood|noted|right|correct|sounds good|go ahead|please|super|done|makes sense)( please)?$/.test(t)) return "ack";
+  return null;
+}
+
+function lastQuestion(earlier: string[]): string | null {
+  for (let i = earlier.length - 1; i >= 0; i--) {
+    const n = normalize(earlier[i]);
+    if (n && !talkKind(n)) return earlier[i];
+  }
+  return null;
+}
+
+function topicLabel(topic: string) {
+  const i = topic.indexOf(":");
+  return i === -1 ? "" : topic.slice(i + 1);
+}
+
+/** "okay" / "yes" after a real answer: offer the next step for that topic */
+function advance(prev: FaqReply): FaqReply {
+  const label = topicLabel(prev.topic);
+  const page = prev.actions.find((a) => a.href.startsWith("/") && a.href !== "/contact");
+  const next = [ENQUIRY, WHATSAPP, ...(page ? [page] : [])].slice(0, 4);
+  if (/^(item|service|product|client|sector|tech|projects)/.test(prev.topic)) {
+    return {
+      topic: "continue",
+      reply: `Good. If you'd like to move ahead${label ? ` on ${label}` : ""}, share what you need and we'll set up a free discovery call, then send a proposal with scope and plan. You can also ask me about the price, the timeline, or a similar project.`,
+      actions: next,
+    };
+  }
+  if (/^(pricing|timeline|start|contact|offices|countries)/.test(prev.topic)) {
+    return {
+      topic: "continue",
+      reply: "Whenever you're ready, send a short note through the enquiry form or WhatsApp. The team replies within 24 hours. I can also answer another question.",
+      actions: [ENQUIRY, WHATSAPP, CALL],
+    };
+  }
+  return {
+    topic: "continue",
+    reply: "Glad that helps. Tell me what you want to know next: our services, products, projects, offices, pricing, or how to start a project.",
+    actions: [{ label: "Our services", href: "/services" }, { label: "Our products", href: "/products" }, ENQUIRY],
+  };
+}
+
+function expand(prev: FaqReply): FaqReply {
+  if (prev.topic === "guided" || prev.topic === "continue" || prev.topic === "nudge") return NUDGE;
+  return {
+    topic: "more",
+    reply: `${prev.reply}\n\nIf you want to take the next step, share your requirement and we'll send a proposal. You can also ask about price or timeline.`,
+    actions: prev.actions.slice(0, 4),
+  };
+}
+
+function carry(kind: "ack" | "more" | "no", earlier: string[], posts: FaqPost[]): FaqReply {
+  if (kind === "no") {
+    return {
+      topic: "switch",
+      reply: "No problem. I can help with our services, products, projects, offices, pricing, or how to start a project. What would you like to know?",
+      actions: [{ label: "Our services", href: "/services" }, { label: "Our products", href: "/products" }, ENQUIRY],
+    };
+  }
+  const prevQ = lastQuestion(earlier);
+  if (!prevQ) return NUDGE;
+  const prev = one(prevQ, posts, [], true);
+  if (prev.topic === "guided" || prev.topic === "nudge") return NUDGE;
+  return kind === "more" ? expand(prev) : advance(prev);
+}
+
+/** a question we can't match still gets a useful reply, and stays on the last topic when the message is short */
+function guided(question: string, earlier: string[], posts: FaqPost[], nested: boolean): FaqReply {
+  const text = normalize(question);
+  if (!nested && text.split(" ").filter(Boolean).length <= 1) {
+    const prevQ = lastQuestion(earlier);
+    if (prevQ) {
+      const prev = one(prevQ, posts, [], true);
+      if (prev.topic !== "guided" && prev.topic !== "nudge") return advance(prev);
+    }
+  }
+  if (/\b(do|does|did|can|could|will|build|develop|make|create|offer|provide|need|want|looking)\b/.test(text)) {
+    return {
+      topic: "guided",
+      reply:
+        "We can usually take that on as custom work. Netkathir builds AI systems, ERP and CRM, websites and mobile apps, cloud and DevOps, and digital marketing. Tell me a bit more about what you need, or send an enquiry and the team will confirm within 24 hours.",
+      actions: [{ label: "Our services", href: "/services" }, ENQUIRY, WHATSAPP],
+    };
+  }
+  return GUIDE;
+}
+
+/** one question: a direct answer when something specific is recognised, otherwise the best matching topic */
+function one(question: string, posts: FaqPost[], earlier: string[], nested = false): FaqReply {
   const text = normalize(question);
   const toks = text.split(" ").filter(Boolean);
-  if (!toks.length) return FALLBACK;
+  if (!toks.length) return NUDGE;
+
+  const talk = talkKind(text);
+  if (talk && !nested && (talk === "no" || lastQuestion(earlier))) return carry(talk, earlier, posts);
+
+  const articles = searchPosts(toks, posts);
+  const articleActions = articles.map((p) => ({ label: `Read: ${p.title.length > 42 ? p.title.slice(0, 40) + "…" : p.title}`, href: `/blogs/${p.slug}` }));
+
+  const exact = direct(text, earlier.map(normalize));
+  if (exact) {
+    const actions = [...exact.actions];
+    if (articleActions.length && exact.topic.startsWith("item:")) actions.splice(1, 0, articleActions[0]);
+    return { ...exact, actions: actions.slice(0, 4) };
+  }
 
   const ranked = TOPICS.map((t) => ({ t, s: scoreKeys(text, toks, t.keys) }))
     .filter((x) => x.s > 0)
@@ -289,9 +411,6 @@ export function answer(question: string, posts: FaqPost[] = []): FaqReply {
   // a bare greeting/thanks wins only when the message is short; otherwise the real question wins
   let best = ranked[0];
   if (best && ["greeting", "thanks"].includes(best.t.id) && toks.length > 4 && ranked[1] && ranked[1].s >= 2) best = ranked[1];
-
-  const articles = searchPosts(toks, posts);
-  const articleActions = articles.map((p) => ({ label: `Read: ${p.title.length > 42 ? p.title.slice(0, 40) + "…" : p.title}`, href: `/blogs/${p.slug}` }));
 
   if (best && best.s >= 2) {
     const actions = [...best.t.actions];
@@ -307,5 +426,27 @@ export function answer(question: string, posts: FaqPost[] = []): FaqReply {
       actions: [...articleActions, ENQUIRY].slice(0, 4),
     };
   if (best && best.s >= 1) return { topic: best.t.id, reply: best.t.reply, actions: best.t.actions.slice(0, 4) };
-  return FALLBACK;
+  if (talk && !nested) return NUDGE;
+  return guided(question, earlier, posts, nested);
+}
+
+/** `earlier` are the visitor's previous messages, oldest first, so follow-ups like "how much is it?" make sense */
+export function answer(question: string, posts: FaqPost[] = [], earlier: string[] = []): FaqReply {
+  // two or three questions in one message each get their own answer
+  const parts = question
+    .split(/\?+|\balso\b|\band (?=(?:what|where|how|who|when|do|does|can|is|are)\b)/i)
+    .map((p) => p?.trim())
+    .filter((p): p is string => !!p && p.split(/\s+/).length > 1);
+  if (parts.length < 2) return one(question, posts, earlier);
+
+  const seen = [...earlier];
+  const replies = parts.slice(0, 3).map((p) => {
+    const r = one(p, posts, seen);
+    seen.push(p);
+    return r;
+  });
+  const useful = replies.filter((r, i) => !["guided", "nudge"].includes(r.topic) && replies.findIndex((x) => x.reply === r.reply) === i);
+  if (!useful.length) return guided(question, earlier, posts, false);
+  const actions = useful.flatMap((r) => r.actions).filter((a, i, all) => all.findIndex((x) => x.href === a.href) === i);
+  return { topic: useful[0].topic, reply: useful.map((r) => r.reply).join("\n\n"), actions: actions.slice(0, 4) };
 }

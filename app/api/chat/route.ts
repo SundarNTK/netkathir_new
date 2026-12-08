@@ -22,12 +22,16 @@ ${SERVICE_GROUPS.map((g) => `  - ${g.name}: ${g.items.join("; ")}`).join("\n")}
 - Products: ${PRODUCTS.map((p) => `${p.name} (${p.tag}): ${p.text}${"site" in p && p.site ? ` Website: ${p.site}` : ""}${"play" in p && p.play ? ` Google Play: ${p.play}` : ""}`).join(" | ")}
 - Delivered IoT: HRMS has IoT configured in the product. HEB door access is configured on AWS IoT. HEB also has a firewalking booking system that handled 1,000+ concurrent bookings.
 - Selected projects (you may name these, they are public): ${CLIENTS.map((c) => `${c.name} (${c.sector})`).join("; ")}
+- Product features: ${PRODUCTS.map((p) => ("features" in p && p.features ? `${p.name}: ${p.features.map((x) => `${x.title} (${x.text})`).join("; ")}` : "")).filter(Boolean).join(" | ")}
+- Project details: ${CLIENTS.filter((c) => c.note).map((c) => `${c.name}: ${c.note}`).join(" | ")}
+- Founder and CEO: Maraimani Chakkaravarthy
 - Offices: ${SITE.offices.map((o) => `${o.country}: ${o.address}`).join(" | ")}
 - Countries served: ${COUNTRIES.join(", ")}
 - Contact: email ${SITE.email}; phone ${SITE.phones.join(" / ")}; WhatsApp ${SITE.whatsapp}; contact form at /contact
 - Website pages: /services, /products, /projects, /blogs, /about, /contact
 
-Style: friendly, professional and concise, usually 2 to 5 short sentences or a short list. Never use em dashes or en dashes; use commas, colons or full stops instead. Plain text only (no markdown headings or tables; simple "- " bullets are fine). Reply in the visitor's language.
+Answer exactly what was asked, in the first sentence. Add only detail that helps with that question; do not list all services or products unless the visitor asks for the list. Read follow-up questions in the context of the conversation. Short replies such as "okay", "yes", "sure", "tell me more" or "thanks" continue the last topic: give a useful next step, do not say you have no answer. If a question is outside the company facts, still help: say what Netkathir can do that is closest, and invite them to share details.
+Style: friendly, professional and concise, usually 1 to 4 short sentences or a short list. Never use em dashes or en dashes; use commas, colons or full stops instead. Plain text only (no markdown headings or tables; simple "- " bullets are fine). Reply in the visitor's language.
 Never invent prices, timelines, client names or guarantees; for quotes, timelines or anything project-specific, invite them to share details through the contact form or WhatsApp.
 Stay on topic: politely decline unrelated requests (homework, coding help unrelated to hiring Netkathir, etc.) and steer back to how Netkathir can help.`;
 
@@ -60,7 +64,8 @@ export async function POST(req: NextRequest) {
 
   if (!process.env.ANTHROPIC_API_KEY) {
     const posts = await cachedPosts().catch(() => []);
-    const r = answer(String(messages[messages.length - 1].content), posts.map((p) => ({ slug: p.slug, title: p.title, tags: p.tags ?? [] })));
+    const earlier = messages.slice(0, -1).filter((m) => m.role === "user").map((m) => String(m.content));
+    const r = answer(String(messages[messages.length - 1].content), posts.map((p) => ({ slug: p.slug, title: p.title, tags: p.tags ?? [] })), earlier);
     return NextResponse.json({ mode: "faq", reply: r.reply, actions: r.actions }, { headers: { "Cache-Control": "no-store" } });
   }
 
