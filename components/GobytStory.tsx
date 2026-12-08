@@ -190,7 +190,6 @@ export default function GobytStory() {
             {/* the story, in the space beside the phones */}
             <div className="gb-story relative mt-8 flex gap-4 overflow-hidden rounded-[1.4rem] border border-[#ff6a00]/15 bg-white/80 p-5 pl-6 shadow-[0_22px_44px_-30px_rgba(10,58,122,0.45)] sm:gap-5">
               <span aria-hidden className="gb-story-bar absolute inset-y-4 left-0 w-[3px] origin-top rounded-full bg-gradient-to-b from-[#ff6a00] to-[#0a3a7a]" />
-              <span aria-hidden className="gb-story-shine pointer-events-none absolute inset-y-0 left-0 w-1/3" />
               <span className="gb-story-ico grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[#fff1e6] text-[#ff6a00]">
                 <Icon d={P.lighthouse} className="h-5 w-5" />
               </span>

@@ -1842,7 +1842,7 @@ html.nk-eco-first .eco:not([data-reveal]) .eco-stage > :not(.eco-base) { animati
 .gbs-js .gb-story-bar { transform: scaleY(0); }
 .is-in.gb-story .gb-story-bar, .is-in .gb-story .gb-story-bar, .gb-story.is-in .gb-story-bar { animation: gb-storybar 1s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both; }
 .gb-story-ico { animation: gb-storyico 4s ease-in-out infinite; will-change: transform; }
-.gb-story-shine { background: linear-gradient(100deg, transparent, rgba(255, 140, 40, 0.14), transparent); transform: translateX(-120%); animation: gb-storyshine 6s ease-in-out 1.5s infinite; }
+.gb-story-shine { display: none; }
 @keyframes gb-storybar { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 @keyframes gb-storyico { 0%, 100% { transform: translate3d(0, 0, 0) rotate(0); } 50% { transform: translate3d(0, -3px, 0) rotate(-5deg); } }
 @keyframes gb-storyshine { 0% { transform: translateX(-120%); } 50%, 100% { transform: translateX(420%); } }
