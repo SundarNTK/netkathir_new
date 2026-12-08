@@ -45,7 +45,7 @@ function Lockup({ line, small }: { line: string; small?: boolean }) {
     <span className="flex w-fit max-w-full items-center gap-2.5 rounded-[1.4rem] bg-white p-2.5 pr-4 font-sans text-base font-normal normal-case leading-normal tracking-normal shadow-[0_24px_50px_-26px_rgba(10,36,23,0.5)] sm:gap-4 sm:rounded-[1.6rem] sm:p-3 sm:pr-6">
       <span className={`grid shrink-0 place-items-center rounded-[1rem] border border-[#0a2417]/10 bg-white p-1.5 shadow-sm sm:rounded-[1.1rem] sm:p-2 ${small ? "h-12 w-12 sm:h-14 sm:w-14" : "h-14 w-14 sm:h-[4.5rem] sm:w-[4.5rem]"}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/images/brand/netkathir-icon.webp" alt="" className="h-full w-full object-contain" />
+        <img src="/images/brand/netkathir-icon-128.webp" alt="" className="h-full w-full object-contain" />
       </span>
       <span className="min-w-0">
         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -178,7 +178,7 @@ export default function ProductShowcase({ cards, soon }: { cards: ProductCard[];
               {/* the three products as tabs; the active one fills with its colour and shows its progress */}
               <ol role="tablist" className="mt-5 flex w-full max-w-[30rem] border-b border-[#0a2417]/15">
                 {cards.map((c, i) => (
-                  <li key={c.name} className="flex-1">
+                  <li key={c.name} role="presentation" className="flex-1">
                     <button
                       type="button"
                       role="tab"

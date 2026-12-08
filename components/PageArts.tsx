@@ -26,7 +26,7 @@ export function ServicesArt() {
           <div key={x.t} className="pa-deck" style={{ animationDelay: `${i === 0 ? 0 : -(DECK.length - i) * 3}s`, ["--c" as string]: x.c }}>
             <div className="relative h-full overflow-hidden rounded-[1.4rem] border border-white bg-[#0a2417] shadow-[0_28px_46px_-22px_rgba(10,36,23,0.7)]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={x.img} alt="" loading="eager" className="absolute inset-0 h-full w-full object-cover opacity-80" />
+              <img src={x.img.replace(".webp", "-card.webp")} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover opacity-80" />
               <span className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,36,23,0.05)_20%,rgba(10,36,23,0.85))]" />
               <span className="absolute inset-x-0 top-0 h-1" style={{ background: x.c }} />
               <span className="absolute left-4 top-4 grid h-10 w-10 place-items-center rounded-xl text-white shadow-lg" style={{ background: x.c }}>
@@ -47,7 +47,7 @@ export function ServicesArt() {
 
 const PHONES = [
   { src: "/images/HRMS/HRMS_mobile01-540.webp", t: "HRMS", c: "#7c3aed", cls: "left-[6%] top-[14%] w-[27%] -rotate-[8deg]", d: "-1.2s" },
-  { src: "/images/gobyt/explore.jpg", t: "GoByt", c: "#ff6a00", cls: "left-1/2 top-0 w-[31%] -translate-x-1/2 z-10", d: "0s" },
+  { src: "/images/gobyt/explore-540.webp", t: "GoByt", c: "#ff6a00", cls: "left-1/2 top-0 w-[31%] -translate-x-1/2 z-10", d: "0s" },
   { src: "/images/garage-bill/GB_mobile_view01-540.webp", t: "Garage Bill", c: "#15803d", cls: "right-[6%] top-[14%] w-[27%] rotate-[8deg]", d: "-2.4s" },
 ];
 
@@ -62,7 +62,7 @@ export function ProductsArt() {
           <div className="pa-float" style={{ animationDelay: p.d }}>
             <div className="rounded-[1.1rem] bg-[#0b1b2b] p-[3px] shadow-[0_26px_40px_-18px_rgba(10,36,23,0.65)]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={p.src} alt="" width={270} height={480} loading="eager" className="block aspect-[9/16] w-full rounded-[0.95rem] object-cover object-top" />
+              <img src={p.src} alt="" width={270} height={480} loading="lazy" decoding="async" className="block aspect-[9/16] w-full rounded-[0.95rem] object-cover object-top" />
             </div>
             <span className="absolute -bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-2.5 py-0.5 font-mono text-[0.55rem] font-bold uppercase tracking-[0.16em] text-white shadow-md" style={{ background: p.c }}>{p.t}</span>
           </div>
@@ -84,7 +84,7 @@ export function ProjectsArt() {
               {[...list, ...list].map((cl, i) => (
                 <span key={i} className="block h-[4.4rem] shrink-0 overflow-hidden rounded-2xl border border-white bg-white p-3 shadow-[0_16px_30px_-20px_rgba(20,83,45,0.6)]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={cl.logo} alt="" loading="eager" className="block h-full w-full object-contain" />
+                  <img src={cl.logo} alt="" loading="lazy" decoding="async" className="block h-full w-full object-contain" />
                 </span>
               ))}
             </div>

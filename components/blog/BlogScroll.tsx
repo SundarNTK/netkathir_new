@@ -221,10 +221,8 @@ function Grid({ posts }: { posts: Post[] }) {
                 {/* cover: shown whole, with a glass number badge and a glass info strip on the image */}
                 <div className="bc-frame relative overflow-hidden rounded-[1.4rem]">
                   <Cover src={p.cover} className="aspect-[16/9] w-full" />
-                  <span aria-hidden className="bc-shine" />
                   <span className="bc-glass absolute left-3 top-3 rounded-full px-2.5 py-1 font-mono text-[0.68rem] font-bold text-[#0f3d22]">{pad(n)}</span>
                 </div>
-                <span aria-hidden className="bg-glare rounded-[2rem]" />
                 <div className="bc-body relative flex flex-1 flex-col px-3 pb-1.5 pt-4">
                   <div className="flex items-center justify-between gap-3">
                     <span className="bc-ribbon">

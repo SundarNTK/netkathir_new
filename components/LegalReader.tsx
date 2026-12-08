@@ -11,11 +11,7 @@ const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
  * Scroll controller for the legal pages. It renders only the phone reading pill; everything else it drives by writing
  * CSS variables / data attributes onto the server-rendered markup (see LegalPage + the .lgx rules in ui-extra.css):
  *   hero        --hp     0 → 1 as the hero scrolls away (title eases back, the document stack fans out)
- *   chapter     --c     -1 → 1 from below the screen to above it (outline number parallax)
- *               --draw   0 → 1 as it enters (the rule under the title draws in)
- *               [data-active] the chapter being read (spotlight, TOC highlight)
- *   [data-lgx-reveal]   .is-in once it scrolls into view (one-shot entrance)
- *   marquee     --mq     sideways drift tied to the scroll
+ *   chapter     [data-active] the section being read (table of contents highlight)
  * One rAF-throttled scroll handler, no React state while scrolling, so the page never re-renders mid-scroll.
  */
 export default function LegalReader({ items }: { items: Item[] }) {
@@ -27,8 +23,6 @@ export default function LegalReader({ items }: { items: Item[] }) {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const hero = root.querySelector<HTMLElement>("[data-lgx-hero]");
     const chapters = Array.from(root.querySelectorAll<HTMLElement>("[data-lgx-chapter]"));
-    const draws = Array.from(root.querySelectorAll<HTMLElement>("[data-lgx-draw]"));
-    const marquee = root.querySelector<HTMLElement>("[data-lgx-marquee]");
     const tocLinks = Array.from(root.querySelectorAll<HTMLElement>("[data-lgx-toc]"));
     const chips = Array.from(root.querySelectorAll<HTMLElement>("[data-lgx-chip]"));
     const chipRow = root.querySelector<HTMLElement>("[data-lgx-chips]");
@@ -39,28 +33,6 @@ export default function LegalReader({ items }: { items: Item[] }) {
     const pillEl = pill.current!;
     const pillTitle = pillEl.querySelector<HTMLElement>("[data-lgx-ptitle]");
     const pillNum = pillEl.querySelector<HTMLElement>("[data-lgx-pnum]");
-
-    // one-shot entrances: whatever is already on screen is simply shown; the rest waits below the fold
-    root.classList.add("lgx-js");
-    const reveals = Array.from(root.querySelectorAll<HTMLElement>("[data-lgx-reveal]"));
-    const show = (el: Element) => el.classList.add("is-in");
-    let io: IntersectionObserver | undefined;
-    if (reduce || typeof IntersectionObserver === "undefined") reveals.forEach(show);
-    else {
-      io = new IntersectionObserver(
-        (entries) =>
-          entries.forEach((e) => {
-            if (!e.isIntersecting) return;
-            show(e.target);
-            io?.unobserve(e.target);
-          }),
-        { rootMargin: "0px 0px -10% 0px", threshold: 0.06 }
-      );
-      reveals.forEach((el) => {
-        if (el.getBoundingClientRect().top < window.innerHeight * 0.9) show(el);
-        else io!.observe(el);
-      });
-    }
 
     let active = -1;
     let raf = 0;
@@ -89,17 +61,13 @@ export default function LegalReader({ items }: { items: Item[] }) {
     };
     let heroTop = 0;
     let heroH = 1;
-    let marqueeTop = 0;
     let geo: { top: number; h: number }[] = [];
-    let drawTops: number[] = [];
     const measure = () => {
       if (hero) {
         heroTop = docTop(hero);
         heroH = hero.offsetHeight;
       }
       geo = chapters.map((c) => ({ top: docTop(c), h: c.offsetHeight }));
-      drawTops = draws.map((d) => docTop(d));
-      if (marquee) marqueeTop = docTop(marquee.parentElement as HTMLElement);
     };
     measure();
     // a value is only written when it changes: most chapters are far off screen, where every variable sits clamped
@@ -124,10 +92,6 @@ export default function LegalReader({ items }: { items: Item[] }) {
         if (i === 0) firstTop = top;
         if (i === chapters.length - 1) lastBottom = top + h;
         if (top <= line) cur = i;
-        if (!reduce) {
-          put(c, "c", clamp((top + h / 2 - vh / 2) / (vh / 2 + h / 2), -1, 1).toFixed(3));
-          put(c, "draw", clamp((vh * 0.92 - top) / (vh * 0.45)).toFixed(3));
-        }
       });
       // at the very bottom of the page the last (short) chapter can never reach the reading line
       const doc = document.scrollingElement || document.documentElement;
@@ -147,15 +111,6 @@ export default function LegalReader({ items }: { items: Item[] }) {
       }
       // the phone pill shows while the chapters are on screen
       pillEl.toggleAttribute("data-on", firstTop < vh * 0.6 && lastBottom > vh * 0.4);
-
-      if (!reduce) {
-        draws.forEach((d, i) => put(d, "draw", clamp((vh * 0.95 - (drawTops[i] - y)) / (vh * 0.4)).toFixed(3)));
-        if (marquee) {
-          const t = marqueeTop - y;
-          // only while it can be seen: it is a drift, so off screen there is nothing to update
-          if (t > -vh * 1.5 && t < vh * 2.5) put(marquee, "mq", `${((t - vh) * 0.35).toFixed(0)}px`);
-        }
-      }
     };
     const kick = () => {
       if (!raf) raf = requestAnimationFrame(update);
@@ -196,8 +151,6 @@ export default function LegalReader({ items }: { items: Item[] }) {
       root.removeEventListener("click", onClick);
       window.removeEventListener("scroll", kick);
       cancelAnimationFrame(raf);
-      io?.disconnect();
-      root.classList.remove("lgx-js");
     };
   }, [items]);
 

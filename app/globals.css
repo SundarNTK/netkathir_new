@@ -38,8 +38,8 @@ html {
   /* Pin spacers shift layout. Anchoring was scrolling the flight section back under the header. */
   overflow-anchor: none;
 }
-/* the opening has already played in this browser: never paint its overlay (class is set by an inline script before first paint) */
-html.nk-intro-seen [data-nk-intro] {
+/* first-visit intro: already played in this browser, so never paint that overlay (the button's replay is not affected) */
+html.nk-intro-seen [data-nk-intro="auto"] {
   display: none !important;
 }
 html.lenis,
@@ -700,4 +700,9 @@ html.nk-navigating main *, html.nk-navigating main *::before, html.nk-navigating
 [data-offscreen] *::before,
 [data-offscreen] *::after {
   animation-play-state: paused !important;
+}
+
+/* hover pause: the client logo band holds still while the pointer is over it (!important: MarqueeSync sets the play state inline) */
+@media (hover: hover) {
+  .mq-hover-pause:hover .marquee-track { animation-play-state: paused !important; }
 }

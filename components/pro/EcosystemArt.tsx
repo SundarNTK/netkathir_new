@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { startTransition, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { startFlow } from "./ecoFlow";
 
 /**
@@ -205,17 +205,38 @@ export default function EcosystemArt({ className = "" }: { className?: string })
   const root = useRef<HTMLDivElement>(null);
   const flowRef = useRef<HTMLCanvasElement>(null);
   const uid = useId().replace(/:/g, ""); // the artwork is drawn twice (phone and desktop): ids must be unique
+  // The page arrives with just the base picture. The moving layers are built only for the copy actually on screen
+  // (phone or desktop), in a transition so React can yield to scrolling and taps while it does.
+  const [live, setLive] = useState(false);
+  useEffect(() => {
+    const check = () => {
+      if (!root.current?.getClientRects().length) return;
+      window.removeEventListener("resize", check);
+      startTransition(() => setLive(true));
+    };
+    check();
+    window.addEventListener("resize", check);
+    return () => window.removeEventListener("resize", check);
+  }, []);
 
   useEffect(() => {
     const el = root.current;
-    if (!el) return;
+    if (!el || !live) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce) {
       el.dataset.calm = "1";
       el.querySelectorAll("svg").forEach((v) => v.pauseAnimations());
       return;
     }
-    const flow = flowRef.current ? startFlow(flowRef.current) : null;
+    const shown = () => el.offsetParent !== null;
+    let flow: ReturnType<typeof startFlow> | null = null;
+    let revealed = false;
+    const buildFlow = () => {
+      if (flow || !flowRef.current || !shown()) return;
+      flow = startFlow(flowRef.current);
+      if (revealed) flow?.reveal();
+    };
+    buildFlow();
     // the grand opening, on every full page load (hard refresh or a typed URL), not when moving between pages: it waits for the welcome intro, then the scene wakes up from the centre outward
     const html = document.documentElement;
     const timers: number[] = [];
@@ -229,6 +250,7 @@ export default function EcosystemArt({ className = "" }: { className?: string })
         started = true;
         el.dataset.reveal = "play";
         html.dataset.ecoReveal = "play"; // the preview hero's text enters on the same cue
+        revealed = true;
         flow?.reveal();
         timers.push(
           window.setTimeout(() => {
@@ -256,9 +278,11 @@ export default function EcosystemArt({ className = "" }: { className?: string })
     let scrollEnd = 0;
     const sync = () => {
       const run = on && !document.hidden && !scrolling;
+      if (run) buildFlow();
       el.dataset.run = run ? "1" : "0";
       flow?.setActive(run);
-      el.querySelectorAll("svg").forEach((v) => (run ? v.unpauseAnimations() : v.pauseAnimations()));
+      const smil = run && !window.matchMedia("(max-width: 1023px) and (pointer: coarse)").matches; // matches the CSS rule that rests the SVG loops
+      el.querySelectorAll("svg").forEach((v) => (smil ? v.unpauseAnimations() : v.pauseAnimations()));
     };
     const io = new IntersectionObserver(
       (es) => {
@@ -293,12 +317,12 @@ export default function EcosystemArt({ className = "" }: { className?: string })
       window.clearTimeout(scrollEnd);
       document.removeEventListener("visibilitychange", sync);
     };
-  }, []);
+  }, [live]);
 
   // keep every hover card inside the picture (matters on phones, where the picture is narrow)
   useEffect(() => {
     const el = root.current;
-    if (!el) return;
+    if (!el || !live) return;
     const on = (e: Event) => {
       const b = (e.target as Element | null)?.closest?.<HTMLElement>(".eco-hs");
       if (b) fitTip(b, el);
@@ -309,12 +333,12 @@ export default function EcosystemArt({ className = "" }: { className?: string })
       el.removeEventListener("pointerover", on);
       el.removeEventListener("focusin", on);
     };
-  }, []);
+  }, [live]);
 
   // Intro tour: right after the opening of a full page load, each part shows its hover card in turn (once). Any hover, tap or focus ends it.
   useEffect(() => {
     const el = root.current;
-    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!el || !live || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const html = document.documentElement;
     if (!html.classList.contains("nk-eco-first")) return; // only on a fresh load, like the opening
     const btns = TOUR.map((k) => el.querySelector<HTMLElement>(`.eco-hs[data-k="${k}"]`)).filter((b): b is HTMLElement => !!b);
@@ -391,7 +415,7 @@ export default function EcosystemArt({ className = "" }: { className?: string })
       window.removeEventListener("pointermove", onMove);
       stop();
     };
-  }, []);
+  }, [live]);
 
   return (
     <div ref={root} data-run="1" className={`eco relative ${className}`}>
@@ -401,8 +425,8 @@ export default function EcosystemArt({ className = "" }: { className?: string })
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/images/hero/ai-ecosystem-base-1000.webp"
-              srcSet="/images/hero/ai-ecosystem-base-1000.webp 1000w, /images/hero/ai-ecosystem-base-1280.webp 1280w, /images/hero/ai-ecosystem-base.webp 1672w"
-              sizes="(min-width: 1024px) 60vw, min(100vw, 34rem)"
+              srcSet="/images/hero/ai-ecosystem-base-720.webp 720w, /images/hero/ai-ecosystem-base-1000.webp 1000w, /images/hero/ai-ecosystem-base-1280.webp 1280w, /images/hero/ai-ecosystem-base.webp 1672w"
+              sizes="(min-width: 1024px) 60vw, min(100vw - 3rem, 34rem)"
               alt=""
               width={W}
               height={H}
@@ -411,6 +435,8 @@ export default function EcosystemArt({ className = "" }: { className?: string })
               className="eco-base block h-auto w-full select-none"
               draggable={false}
             />
+            {live && (
+            <>
             <svg viewBox={`0 0 ${W} ${H}`} className="eco-shadows pointer-events-none absolute inset-0 h-full w-full" fill="none">
               <defs>
                 <radialGradient id="eco-shd">
@@ -645,9 +671,12 @@ export default function EcosystemArt({ className = "" }: { className?: string })
                 <CubeFloat key={i} x={x} y={y} s={s} d={d} />
               ))}
             </div>
+            </>
+            )}
           </div>
         </div>
       </div>
+      {live && (
       <div className="eco-hot" role="group" aria-label="The Netkathir technology ecosystem">
         {HOT.map((h) => (
           <button
@@ -656,11 +685,10 @@ export default function EcosystemArt({ className = "" }: { className?: string })
             className="eco-hs"
             data-side={h.side}
             data-k={h.k}
-            aria-label={`${h.t}: ${h.d}`}
             style={{ left: `${((h.x - h.w / 2) / W) * 100}%`, top: `${((h.y - h.h / 2) / H) * 100}%`, width: `${(h.w / W) * 100}%`, height: `${(h.h / H) * 100}%` }}
           >
             <span aria-hidden className="eco-hs-ring" />
-            <span aria-hidden className="eco-tip">
+            <span className="eco-tip">
               <b>{h.t}</b>
               <span>{h.d}</span>
               <span className="eco-tip-tags">
@@ -672,6 +700,7 @@ export default function EcosystemArt({ className = "" }: { className?: string })
           </button>
         ))}
       </div>
+      )}
     </div>
   );
 }

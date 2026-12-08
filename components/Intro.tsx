@@ -24,8 +24,6 @@ const NOTE: [string, boolean][] = [
 ];
 const NOTE_WORDS = NOTE.flatMap(([text, hl]) => text.split(" ").filter(Boolean).map((w) => ({ w, hl })));
 
-/** Once the intro has played (or been skipped) it does not replay: remembered across visits only if functional cookies are allowed, otherwise for this browser session (see lib/consent.ts). */
-const hasSeenIntro = introSeen;
 const markIntroSeen = rememberIntro;
 const fxFlags = (): FxFlags => ({ bokeh: false, morph: 0, morphOut: 0 });
 const YEARS = Array.from({ length: 12 }, (_, i) => 2015 + i); // 2015 … 2026: the last page torn is 2025, which reveals 2026
@@ -72,11 +70,10 @@ function canRender3D() {
  *  1. a calendar page turns 2015 → 2026,
  *  2. the real logo appears as a physical 3D object, with the "11 · YEARS OF EXCELLENCE" lockup and message,
  *  3. the 3D scene dissolves and the site is revealed.
- * It plays once per browser (see lib/consent.ts). One timeline drives everything, the 3D scene mounts only while it is needed,
+ * It plays by itself on the first visit (`auto`, see IntroFirstVisit) and again from the Home page button (see IntroLauncher). One timeline drives everything, the 3D scene mounts only while it is needed,
  * and weak devices get a static logo.
  */
-export default function Intro() {
-  const [show, setShow] = useState(true); // rendered on the server so there is no flash of the site
+export default function Intro({ onClose, auto = false }: { onClose: () => void; auto?: boolean }) {
   const [gl, setGl] = useState(true);
   const [sceneOn, setSceneOn] = useState(false);
   const [logoRun, setLogoRun] = useState(false); // the 3D logo canvas only renders while the logo is on screen
@@ -119,20 +116,17 @@ export default function Intro() {
     window.dispatchEvent(new Event("nk:intro-done"));
     setSceneOn(false);
     setLogoRun(false);
-    setShow(false);
-  }, []);
+    onClose();
+  }, [onClose]);
 
   useEffect(() => {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const preview = new URLSearchParams(window.location.search).has("introAt"); // dev aid: always plays
-    if (reduce || (!preview && hasSeenIntro())) {
+    // on its own it only plays for a first visit, and never with reduced motion (?introAt is a dev aid that always plays)
+    if (auto && !new URLSearchParams(window.location.search).has("introAt") && (introSeen() || window.matchMedia("(prefers-reduced-motion: reduce)").matches)) {
       window.__nkIntro = "done";
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- reduced motion / the stored "seen" flag are only knowable on the client
-      setShow(false);
       window.dispatchEvent(new Event("nk:intro-done"));
+      onClose();
       return;
     }
-
     const use3D = canRender3D();
     if (!use3D) {
       setGl(false);
@@ -140,6 +134,7 @@ export default function Intro() {
     }
     closed.current = false;
     window.__nkIntro = "playing";
+    window.dispatchEvent(new CustomEvent("nk:menu", { detail: true })); // hold the smooth scroll while the film covers the page
     // Default lag smoothing freezes a timeline through a long frame, which is the tear "sticking" then jumping.
     gsap.ticker.lagSmoothing(0);
     document.documentElement.style.overflow = "hidden";
@@ -452,13 +447,16 @@ export default function Intro() {
       window.clearTimeout(gate.current.timer);
       ctx.revert();
       document.documentElement.style.overflow = "";
+      // left the page mid-film (browser back): release everything that was waiting for it
+      if (!closed.current) {
+        window.__nkIntro = "done";
+        window.dispatchEvent(new Event("nk:intro-done"));
+      }
     };
-  }, [state, dismiss, resume]);
-
-  if (!show) return null;
+  }, [state, dismiss, resume, auto, onClose]);
 
   return (
-    <div ref={root} data-nk-intro className="fixed inset-0 z-[120] overflow-hidden bg-[#f6faf6] text-ink" role="dialog" aria-label="Netkathir Technologies — eleven years">
+    <div ref={root} data-nk-intro={auto ? "auto" : "replay"} className="fixed inset-0 z-[120] overflow-hidden bg-[#f6faf6] text-ink" role="dialog" aria-label="Netkathir Technologies — eleven years">
       {/* loader: shown until the page, fonts, images and 3D are ready */}
       <div className="ld absolute inset-0 z-[80] flex flex-col items-center justify-center bg-[#f6faf6] px-6">
         <div className="pointer-events-none absolute inset-0 [background:radial-gradient(ellipse_55%_45%_at_50%_42%,rgba(34,150,80,0.18),transparent_70%),radial-gradient(ellipse_60%_40%_at_50%_100%,rgba(217,185,106,0.22),transparent_70%)]" />

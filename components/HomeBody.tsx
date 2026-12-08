@@ -6,6 +6,7 @@ import HomeProducts from "@/components/HomeProducts";
 import ClientStories from "@/components/ClientStories";
 import AiExplorer from "@/components/AiExplorer";
 import { areaSlug } from "@/lib/areaSlug";
+import { logoSize } from "@/lib/logoSize";
 import { CLIENTS, SERVICE_GROUPS, TESTIMONIALS } from "@/lib/data";
 
 
@@ -35,7 +36,7 @@ export default function HomeBody() {
       <section className="pb-10 pt-4 md:pb-12 md:pt-3 overflow-hidden">
         <p className="mb-8 text-center font-mono text-xs uppercase tracking-[0.3em] text-ink/40">Trusted by teams across 8 countries</p>
         {/* py gives the hover lift and the card shadows room inside the fading mask */}
-        <Live className="marquee-mask py-4">
+        <Live className="marquee-mask mq-hover-pause py-4">
           <div className="marquee-track items-center" style={{ animationDuration: "52s" }}>
             {[0, 1].map((half) => (
               <div key={half} className="flex shrink-0 items-center" aria-hidden={half === 1 || undefined}>
@@ -47,6 +48,7 @@ export default function HomeBody() {
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={c.logo}
+                      {...logoSize(c.logo)}
                       alt={half === 1 ? "" : c.name}
                       decoding="sync"
                       loading="eager"
@@ -95,7 +97,7 @@ export default function HomeBody() {
             <Link href="/services" className="btn">All services →</Link>
           </div>
           <Capabilities
-            groups={SERVICE_GROUPS.map((g, i) => ({ ...g, image: SERVICE_IMG[i % 5] }))}
+            groups={SERVICE_GROUPS.map((g, i) => ({ ...g, image: SERVICE_IMG[i % 5].replace(".webp", "-800.webp") }))}
           />
         </div>
       </section>
@@ -104,7 +106,7 @@ export default function HomeBody() {
       <section className="py-10 md:py-12">
         <div className="mx-auto max-w-7xl px-6">
           <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#14532d]/10 bg-white px-4 py-1.5 text-sm font-semibold text-[#15803d] shadow-sm"><span className="h-1.5 w-1.5 rounded-full bg-[#eab308]" />Client stories</p>
-          <h2 data-split className="mb-8 font-display text-[clamp(1.9rem,4.4vw,3.8rem)] leading-[1.05]">Built for them, proven in production</h2>
+          <h2 data-split className="mb-8 font-display text-[clamp(1.9rem,4.4vw,3.8rem)] leading-[1.05]">Success Stories in Action</h2>
           <ClientStories
             stories={TESTIMONIALS.map((t) => {
               const c = CLIENTS.find((x) => x.name === t.client);

@@ -65,16 +65,16 @@ export default function Background() {
     };
   }, []);
   useEffect(() => {
+    // Nothing on this page draws the shared scene, so the loader and the curtain are not waiting on it.
+    if (!wantsScene) return releaseWithout3D();
     const ok = (typeof WebGL2RenderingContext !== "undefined" || typeof WebGLRenderingContext !== "undefined") && canCreateContext();
     // eslint-disable-next-line react-hooks/set-state-in-effect -- WebGL support is only knowable on the client
     setGl(ok);
     if (!ok) releaseWithout3D();
-  }, []);
+  }, [wantsScene]);
   useEffect(() => {
     if (!gl || !wantsScene) {
       setShow(false);
-      // Nothing on this page draws the shared scene, so the loader and the curtain are not waiting on it.
-      if (!wantsScene) releaseWithout3D();
       return;
     }
     // First paint, then the full-quality scene. dpr, antialias and the models are unchanged.

@@ -103,6 +103,8 @@ export default function Effects() {
     // Gentle scrolling never reaches that limit, and everywhere else on the page nothing is throttled.
     if ("scrollRestoration" in history) history.scrollRestoration = "manual";
     ScrollTrigger.config({ ignoreMobileResize: true });
+    // Phones and tablets scroll natively (Lenis only smooths a wheel or trackpad), so they skip its frame loop altogether.
+    if (window.matchMedia("(pointer: coarse)").matches && !window.matchMedia("(any-pointer: fine)").matches) return;
     // Keep a pinned scene from being flicked past, but never by throwing wheel ticks away.
     // Dropped ticks are what made Firefox (big line-sized deltas) and the pinned pages in Chrome stutter.
     const MAX_LEAD = 900;
@@ -205,7 +207,6 @@ export default function Effects() {
   const viaClick = useRef(false); // true while the loader screen is covering the page
   const slowTimer = useRef(0);
   const navTok = useRef(0);
-  const firstRun = useRef(true);
 
   // Page transition: intercept internal links, cover the screen, then navigate
   useEffect(() => {
@@ -401,9 +402,6 @@ export default function Effects() {
     // titles never flash on screen and then replay.
     // Only hide #main when there is a loader curtain covering the screen (viaClick or first run).
     // For fast navigation (no curtain), leave #main visible immediately — hiding it was causing sections to appear blank.
-    let loaderCleanup: (() => void) | undefined;
-    const first = firstRun.current;
-    firstRun.current = false;
     let faded = false;
     const fadeIn = () => {
       if (faded) return;
@@ -415,41 +413,14 @@ export default function Effects() {
     if (introPlaying) {
       gsap.set("#main", { opacity: 0 });
       gsap.set(curtain.current, { autoAlpha: 0 });
-    } else if ((viaClick.current || first) && !reduce) {
+    } else if (viaClick.current && !reduce) {
       gsap.set("#main", { opacity: 0 });
-      const minHold = viaClick.current ? 0.2 : 0.9;
       const curtainEl = curtain.current;
-      const lift = (hold: number) => {
-        // the robot's entrance begins as the curtain starts to open, so the two always line up
-        window.setTimeout(() => ((window as unknown as { __nkLoaderOff?: boolean }).__nkLoaderOff = true), Math.max(0, hold - 0.05) * 1000);
-        // opening and its cleanup are CSS (a class), so the lift is smooth even if the main thread is busy
-        window.setTimeout(() => curtainEl?.classList.add("pt-lift"), hold * 1000);
-        window.setTimeout(() => {
-          document.documentElement.classList.remove("nk-first");
-          viaClick.current = false;
-        }, hold * 1000 + 1300);
-      };
-      const w = window as unknown as { __nkWarmFirst?: boolean };
-      if (first && !w.__nkWarmFirst) {
-        // First visit: the 3D scene is still being built and compiled behind the loader. Lifting it after a fixed second showed the
-        // robot and the page stuttering through that work, so it stays up until the scene reports ready (4.5s at most).
-        const t0 = performance.now();
-        let lifted = false;
-        const go = () => {
-          if (lifted) return;
-          lifted = true;
-          window.removeEventListener("nk:scene-first", go);
-          window.clearTimeout(cap);
-          lift(Math.max(0.05, minHold - (performance.now() - t0) / 1000));
-        };
-        // the dev server compiles the 3D chunk on demand and needs far longer than a production build: wait for it, so the robot is never missing when the curtain lifts
-        const cap = window.setTimeout(go, process.env.NODE_ENV === "production" ? 9000 : 14000);
-        window.addEventListener("nk:scene-first", go);
-        loaderCleanup = () => {
-          window.removeEventListener("nk:scene-first", go);
-          window.clearTimeout(cap);
-        };
-      } else lift(minHold);
+      // the artwork's entrance begins as the curtain starts to open, so the two always line up
+      window.setTimeout(() => ((window as unknown as { __nkLoaderOff?: boolean }).__nkLoaderOff = true), 150);
+      // opening and its cleanup are CSS (a class), so the lift is smooth even if the main thread is busy
+      window.setTimeout(() => curtainEl?.classList.add("pt-lift"), 200);
+      window.setTimeout(() => (viaClick.current = false), 1500);
     } else {
       (window as unknown as { __nkLoaderOff?: boolean }).__nkLoaderOff = true;
       // Fast navigation — no curtain, no opacity hide. Show immediately and let scroll animations run normally.
@@ -772,7 +743,6 @@ export default function Effects() {
       clearTimeout(release);
       hashes.forEach((t) => window.clearTimeout(t));
       moveEvents.forEach((ev) => window.removeEventListener(ev, noteMove));
-      loaderCleanup?.();
       faded = true;
       ro?.disconnect();
       ctx?.revert();
@@ -807,7 +777,7 @@ export default function Effects() {
             <span className="pt-spin-rev absolute -inset-5 rounded-full border border-dashed border-[#fde68a]/40" />
             <span className="relative grid h-28 w-28 place-items-center rounded-full bg-white">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/images/brand/netkathir-emblem.webp" alt="" className="h-[5.2rem] w-[5.2rem] object-contain" />
+              <img src="/images/brand/netkathir-emblem-256.webp" alt="" fetchPriority="low" decoding="async" className="h-[5.2rem] w-[5.2rem] object-contain" />
             </span>
           </div>
           <p className="pt-tx relative mt-7 font-mono text-[0.68rem] uppercase tracking-[0.45em] text-[#bbf7d0]">Now opening</p>

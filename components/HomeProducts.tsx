@@ -12,7 +12,7 @@ const CARDS: Omit<ProductCard, "status">[] = [
     logo: "/gobyt_logo_full_without_text-520.webp",
     wordmark: true,
     ratio: 1280/1443,
-    phone: "/images/gobyt/explore.jpg",
+    phone: "/images/gobyt/explore-540.webp",
     text: "City discovery and travel app for places, activities, events and food, starting with Pondicherry.",
     href: "/products#gobyt",
     tags: ["Web", "Android"],

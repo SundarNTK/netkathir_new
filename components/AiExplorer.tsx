@@ -236,9 +236,11 @@ export default function AiExplorer({ items, href }: { items: string[]; href: str
           <span className="font-mono text-xs tracking-[0.25em] text-ink/50">
             <b className="text-base text-ink">0{act + 1}</b> / 0{n}
           </span>
-          <div className="flex items-center gap-1.5" role="tablist" aria-label="Capabilities">
+          <div className="flex items-center" role="tablist" aria-label="Capabilities">
             {items.map((it, i) => (
-              <button key={it} type="button" role="tab" aria-selected={i === act} aria-label={it} onClick={() => turnTo(i)} className={`h-1.5 rounded-full transition-all duration-300 ${i === act ? "w-7 bg-[#16a34a]" : "w-1.5 bg-ink/20 hover:bg-ink/40"}`} />
+              <button key={it} type="button" role="tab" aria-selected={i === act} aria-label={it} onClick={() => turnTo(i)} className="group grid h-6 min-w-6 place-items-center">
+                <span className={`block h-1.5 rounded-full transition-all duration-300 ${i === act ? "w-7 bg-[#16a34a]" : "w-1.5 bg-ink/20 group-hover:bg-ink/40"}`} />
+              </button>
             ))}
           </div>
           <svg viewBox="0 0 40 40" className="h-8 w-8 -rotate-90" aria-hidden>
