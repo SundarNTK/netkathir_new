@@ -16,6 +16,46 @@ const NOTES: Record<string, string> = {
   "Crop Analysis": "Crop images and data turned into health and yield insight.",
 };
 
+// Middle of each card: a line icon for the topic, and three points taken from its note.
+const ART: Record<string, { icon: string; points: string[] }> = {
+  "AI & Machine Learning Solutions": {
+    icon: "M4 4v16h16M8 15l3.5-4 3 2.5L20 7M20 7h-3.5M20 7v3.5",
+    points: ["Forecasting", "Classification", "Decisions"],
+  },
+  "Enterprise AI Chatbots & Virtual Assistants": {
+    icon: "M4 5h16v11H11l-5 4v-4H4zM8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01",
+    points: ["Your documents", "Instant answers", "Human handover"],
+  },
+  "Retrieval-Augmented Generation (RAG) Solutions": {
+    icon: "M5 3h9l4 4v5M5 3v18h6M14 3v4h4M8 9h4M8 13h3M16.5 14a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM19 19l2.5 2.5",
+    points: ["Knowledge base", "Grounded answers", "Sources shown"],
+  },
+  "LLM Integration & Fine-Tuning": {
+    icon: "M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4M4 12h16",
+    points: ["Model choice", "Integration", "Domain tuning"],
+  },
+  "AI Workflow & Process Automation": {
+    icon: "M3 4h6v5H3zM15 15h6v5h-6zM9 6.5h6a3 3 0 0 1 3 3V15M15 17.5H9a3 3 0 0 1-3-3V9",
+    points: ["Agents", "Workflows", "Less manual work"],
+  },
+  "Intelligent Business Analytics with AI": {
+    icon: "M4 20h16M6 20v-6h3v6M10.5 20V9h3v11M15 20V4h3v16",
+    points: ["Dashboards", "What changed", "Why it matters"],
+  },
+  "AI Agent Development": {
+    icon: "M5 8h14v11H5zM12 8V4M12 4h.01M9 13h.01M15 13h.01M9.5 16h5M2.5 12v3M21.5 12v3",
+    points: ["Planning", "Tool calls", "Multi-step work"],
+  },
+  "Soil Analysis": {
+    icon: "M12 11V6M12 8c0-3 2-4.5 5-4.5 0 3-2 4.5-5 4.5zM12 9C12 7 10.5 5.5 8 5.5c0 2.5 1.5 3.5 4 3.5zM3 13h18M5 17h.01M10 17h.01M15 17h.01M7.5 20.5h.01M12.5 20.5h.01M18 19h.01",
+    points: ["Soil readings", "Field level", "Clear advice"],
+  },
+  "Crop Analysis": {
+    icon: "M12 22V8M12 8c-2-1-3-3-2-6 2 1 3 3 2 6zM12 8c2-1 3-3 2-6M12 14c-4 0-6-2-6-5 4 0 6 2 6 5zM12 14c4 0 6-2 6-5-4 0-6 2-6 5zM12 20c-4 0-6-2-6-5 4 0 6 2 6 5zM12 20c4 0 6-2 6-5-4 0-6 2-6 5z",
+    points: ["Crop images", "Health insight", "Yield insight"],
+  },
+};
+
 const STEP = 14;
 const STEP_MOBILE = 6;
 // Extra pinned scroll before the first card moves and after the last card arrives, so both ends are read in place.
@@ -273,7 +313,7 @@ export default function AiExplorer({
   const stageH = mobile ? STAGE_MOBILE : STAGE;
 
   return (
-    <div ref={wrap} className="relative" style={{ height: `calc(${stageH} + ${(n - 1) * step + (mobile ? LEAD_PHONE : LEAD) * 2}rem)` }}>
+    <div ref={wrap} className="relative max-lg:mb-12" style={{ height: `calc(${stageH} + ${(n - 1) * step + (mobile ? LEAD_PHONE : LEAD) * 2}rem)` }}>
       <div className="sticky top-[max(4.5rem,calc(50svh-11rem))] flex h-[22rem] flex-col md:top-[max(7rem,calc((100svh-44rem)/2+2rem))] md:h-[clamp(30rem,calc(100svh-12rem),44rem)]">
         <div className="flex shrink-0 items-center justify-between px-1 pb-3">
           <span className="shrink-0 whitespace-nowrap font-mono text-xs tracking-[0.15em] text-ink/50 md:tracking-[0.25em]">
@@ -333,17 +373,38 @@ export default function AiExplorer({
                 <span aria-hidden className="pointer-events-none absolute inset-x-6 top-0 h-16 bg-gradient-to-b from-white/25 to-transparent" style={{ opacity: "var(--f, 0)" }} />
                 <span aria-hidden className="pointer-events-none absolute -right-2 -top-4 select-none font-display text-[4.5rem] leading-none text-white/10 md:text-[6rem]">0{i + 1}</span>
                 <span aria-hidden className="pointer-events-none absolute -bottom-16 -left-12 h-48 w-48 rounded-full" style={{ background: "radial-gradient(closest-side, rgba(255,255,255,0.16), transparent)" }} />
-                <div className="relative flex h-full flex-col max-md:transition-[opacity,transform] max-md:duration-200" style={{ opacity: "calc(0.7 + var(--f, 0) * 0.3)", transform: "translateY(calc((1 - var(--f, 0)) * 16px))" }}>
+                <div className="relative flex h-full flex-col [container-type:size] max-md:transition-[opacity,transform] max-md:duration-200" style={{ opacity: "calc(0.7 + var(--f, 0) * 0.3)", transform: "translateY(calc((1 - var(--f, 0)) * 16px))" }}>
                   <p className="font-mono text-[0.6rem] uppercase tracking-[0.18em] text-white/70 md:text-[0.68rem] md:tracking-[0.22em]">Capability 0{i + 1}</p>
-                  <h3 className="mt-3 line-clamp-3 font-display text-[1.15rem] leading-[1.12] md:mt-5 md:line-clamp-none md:text-[1.7rem]">{it}</h3>
+                  <div aria-hidden className="grid min-h-0 flex-1 place-items-center [container-type:size]">
+                    <div className="relative grid aspect-square w-[min(88cqh,72cqw,17rem)] place-items-center rounded-full border border-white/15 [@container(max-height:64px)]:hidden">
+                      <span className="absolute inset-[11%] rounded-full border border-dashed border-white/25" />
+                      <span className="absolute inset-[23%] rounded-full bg-white/10 ring-1 ring-white/30" />
+                      <span className="absolute left-[8%] top-[22%] h-[4%] w-[4%] rounded-full bg-white/70" />
+                      <span className="absolute bottom-[13%] right-[16%] h-[6%] w-[6%] rounded-full bg-[#facc15]/90" />
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" className="relative h-[30%] w-[30%]">
+                        <path d={ART[it]?.icon} />
+                      </svg>
+                    </div>
+                  </div>
+                  <h3 className="line-clamp-3 pt-3 font-display text-[1.15rem] leading-[1.12] md:line-clamp-none md:pt-5 md:text-[1.7rem]">{it}</h3>
                   <p className="mt-2 line-clamp-3 text-[0.8rem] leading-snug text-white/80 md:mt-3 md:line-clamp-4 md:text-[0.95rem]">{NOTES[it] ?? ""}</p>
-                  <Link href={href} tabIndex={-1} className="[[data-on='0']_&]:pointer-events-none mt-auto inline-flex max-w-full items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-[0.7rem] font-semibold text-white ring-1 ring-white/25 transition hover:bg-white hover:text-[#0a2417] sm:gap-2 sm:px-3.5 sm:text-[0.75rem] md:px-4 md:py-2 md:text-[0.82rem]">
-                    <span className="truncate">Explore this service</span> <span aria-hidden>→</span>
-                  </Link>
+                  <ul className="mt-4 hidden flex-wrap gap-2 [@container(min-height:360px)]:flex">
+                    {ART[it]?.points.map((pt) => (
+                      <li key={pt} className="rounded-full bg-white/15 px-3 py-1 text-[0.74rem] font-semibold text-white ring-1 ring-white/20">
+                        {pt}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               </div>
             );
           })}
+        </div>
+        {/* one button for all the cards (they share a destination). On wide screens it sits with the copy instead. */}
+        <div className="absolute inset-x-0 top-full flex justify-center pt-3 lg:hidden">
+          <Link href={href} className="btn btn-solid">
+            Explore AI services →
+          </Link>
         </div>
       </div>
     </div>

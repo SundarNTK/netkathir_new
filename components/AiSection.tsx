@@ -23,9 +23,17 @@ export default function AiSection({
           <p data-reveal className="mt-5 max-w-md text-[1.05rem] leading-relaxed text-muted">
             {blurb} From first prototype to production: secure, measurable and built around how your team already works.
           </p>
-          <Link href="/services" data-magnetic className="btn btn-solid mt-7">
-            See all services →
-          </Link>
+          <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+            {/* phones and tablets get this button under the cards (AiExplorer) */}
+            <div className="hidden lg:block">
+              <Link href={href} data-magnetic className="btn btn-solid">
+                Explore AI services →
+              </Link>
+            </div>
+            <Link href="/services" className="text-sm font-semibold text-[#15803d] underline-offset-4 hover:underline">
+              See all services →
+            </Link>
+          </div>
         </AiColumns>
       </div>
     </section>

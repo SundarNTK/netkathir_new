@@ -49,7 +49,7 @@ function Lockup({ line, small }: { line: string; small?: boolean }) {
       </span>
       <span className="min-w-0">
         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="font-display text-[clamp(1.35rem,5.2vw,1.7rem)] sm:text-[clamp(1.7rem,3vw,2.4rem)] font-extrabold leading-none tracking-tight text-[#0a2417]">Netkathir</span>
+          <span className={`font-display text-[clamp(1.35rem,5.2vw,1.7rem)] sm:text-[clamp(1.7rem,3vw,2.4rem)] font-extrabold leading-none tracking-tight text-[#0a2417] ${small ? "lg:!text-[1.45rem]" : ""}`}>Netkathir</span>
           <span className="rounded-lg bg-[#16a34a] px-2 py-0.5 font-display text-xs font-extrabold uppercase tracking-wider text-white sm:px-2.5 sm:py-1 sm:text-base">HRMS</span>
         </span>
         <span className="mt-1 block text-[0.78rem] font-semibold leading-snug tracking-normal text-[#0a2417]/60">{line}</span>
@@ -72,8 +72,8 @@ export default function ProductShowcase({ cards, soon }: { cards: ProductCard[];
     const id = window.setTimeout(() => {
       if (dead) return;
       mm = gsap.matchMedia();
-      // lg and up only: between 768 and 1023 the two-column pin overlaps the tabs with the copy panel
-      mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
+      // wide AND tall enough only: between 768 and 1023 the two columns overlap, and under 680px of height the copy is cut off
+      mm.add("(min-width: 1024px) and (min-height: 680px) and (prefers-reduced-motion: no-preference)", () => {
         const q = (sel: string) => Array.from(root.querySelectorAll<HTMLElement>(sel));
         const screens = q("[data-ps-screen]");
         const shots = q("[data-ps-shot]");
@@ -163,8 +163,8 @@ export default function ProductShowcase({ cards, soon }: { cards: ProductCard[];
   return (
     <div data-pin-wrap>
       <section ref={sec} data-nolift className="relative overflow-hidden bg-white">
-        {/* desktop: pinned showcase (lg+ — tablets use the swipe cards below) */}
-        <div className="relative hidden h-screen lg:block">
+        {/* desktop: pinned showcase (wide and tall screens; everything else gets the cards below) */}
+        <div className="relative hidden h-screen lg:[@media(min-height:680px)]:block">
           <SkipBars target={sec} align="end" />
           <div className="mx-auto grid h-full max-w-7xl grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] gap-6 overflow-hidden px-5 pb-16 pt-[5.8rem] xl:gap-12 xl:px-6 xl:pb-20 xl:pt-[6.2rem]">
             <div className="flex min-h-0 min-w-0 flex-col">
@@ -276,15 +276,15 @@ export default function ProductShowcase({ cards, soon }: { cards: ProductCard[];
           </div>
         </div>
 
-        {/* phones / tablets / reduced motion: tabs on top, then swipeable cards */}
-        <div className="py-12 lg:hidden">
-          <div className="px-4">
+        {/* phones / tablets: tabs on top, then swipeable cards. Short wide screens (laptops, zoomed): all three side by side */}
+        <div className="py-12 lg:[@media(min-height:680px)]:hidden">
+          <div className="mx-auto max-w-7xl px-4 lg:px-6">
             <p className="inline-flex items-center gap-2 rounded-full border border-[#14532d]/10 bg-white px-4 py-1.5 text-sm font-semibold text-[#15803d] shadow-sm">
               <span className="h-1.5 w-1.5 rounded-full bg-[#eab308]" />
               Our products
             </p>
             <h2 className="mt-4 font-display text-[clamp(1.85rem,7vw,2.6rem)] leading-[1.02] text-[#0a2417]">Software we build and run</h2>
-            <div role="tablist" className="mt-5 flex gap-1 border-b border-[#0a2417]/15">
+            <div role="tablist" className="mt-5 flex gap-1 border-b border-[#0a2417]/15 lg:hidden">
               {cards.map((c, i) => (
                 <button
                   key={c.name}
@@ -307,10 +307,10 @@ export default function ProductShowcase({ cards, soon }: { cards: ProductCard[];
               const el = e.currentTarget;
               setCur(Math.max(0, Math.min(cards.length - 1, Math.round(el.scrollLeft / (el.clientWidth * 0.86 + 16)))));
             }}
-            className="mt-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-3 [scrollbar-width:none]"
+            className="mx-auto mt-5 flex max-w-7xl snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-3 [scrollbar-width:none] lg:grid lg:grid-cols-3 lg:overflow-visible lg:px-6"
           >
             {cards.map((c, i) => (
-              <li key={c.name} className="w-[min(86%,22rem)] shrink-0 snap-center sm:w-[86%]">
+              <li key={c.name} className="w-[min(86%,22rem)] shrink-0 snap-center sm:w-[86%] lg:w-auto lg:min-w-0">
                 <div className="flex h-full flex-col overflow-hidden rounded-3xl bg-white shadow-[0_24px_50px_-30px_rgba(10,36,23,0.55)] ring-1 ring-[#0a2417]/[0.08]">
                   <div className="relative h-48 overflow-hidden px-4 pt-5 sm:h-52 sm:pt-6" style={{ background: c.tint }}>
                     <div className="h-full overflow-hidden rounded-t-xl bg-white shadow-[0_18px_34px_-18px_rgba(10,36,23,0.5)] ring-1 ring-black/5">
@@ -354,12 +354,12 @@ export default function ProductShowcase({ cards, soon }: { cards: ProductCard[];
               </li>
             ))}
           </ul>
-          <div className="mt-2 flex justify-center gap-1.5" aria-hidden>
+          <div className="mt-2 flex justify-center gap-1.5 lg:hidden" aria-hidden>
             {cards.map((c, i) => (
               <span key={c.name} className="h-1.5 rounded-full transition-all duration-300" style={{ width: cur === i ? "1.5rem" : "0.375rem", background: cur === i ? c.accent : "rgba(10,36,23,0.2)" }} />
             ))}
           </div>
-          <div className="mt-5 px-4">
+          <div className="mx-auto mt-5 max-w-7xl px-4 lg:px-6">
             <Link href="/products" className="text-sm font-semibold text-[#15803d]">Explore all products →</Link>
             {soon.map((p) => (
               <p key={p.name} className="mt-3 flex items-center gap-2 rounded-2xl bg-[#f7faf8] px-4 py-3 text-sm text-[#0a2417]/70 ring-1 ring-[#0a2417]/10">
