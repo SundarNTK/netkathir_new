@@ -31,7 +31,8 @@ export default function ScrollBackdrop() {
     };
     veil();
     if (home) window.addEventListener("scroll", veil, { passive: true });
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return () => window.removeEventListener("scroll", veil);
+    // on phones the backdrop is drawn but holds still: moving eight large layers on every swipe costs the scroll its frames
+    if (window.matchMedia("(prefers-reduced-motion: reduce), (max-width: 767px)").matches) return () => window.removeEventListener("scroll", veil);
     const blobs = Array.from(el.querySelectorAll<HTMLElement>("[data-b]"));
     const rings = Array.from(el.querySelectorAll<HTMLElement>("[data-r]"));
     const grid = el.querySelector<HTMLElement>("[data-g]");
@@ -81,7 +82,7 @@ export default function ScrollBackdrop() {
         <div
           key={i}
           data-b
-          className="absolute rounded-full will-change-transform"
+          className="absolute rounded-full md:will-change-transform"
           style={{
             width: `${b.s}vw`,
             height: `${b.s}vw`,
@@ -93,9 +94,9 @@ export default function ScrollBackdrop() {
           }}
         />
       ))}
-      <div data-r className="absolute left-[6%] top-[18%] h-[26rem] w-[26rem] rounded-full border border-[#16a34a]/25 will-change-transform" style={{ borderStyle: "dashed" }} />
-      <div data-r className="absolute right-[5%] top-[52%] h-[34rem] w-[34rem] rounded-full border border-[#eab308]/30 will-change-transform" />
-      <div data-r className="absolute left-[38%] top-[78%] h-[20rem] w-[20rem] rounded-full border-2 border-[#14532d]/10 will-change-transform" style={{ borderStyle: "dotted" }} />
+      <div data-r className="absolute left-[6%] top-[18%] h-[26rem] w-[26rem] rounded-full border border-[#16a34a]/25 md:will-change-transform" style={{ borderStyle: "dashed" }} />
+      <div data-r className="absolute right-[5%] top-[52%] h-[34rem] w-[34rem] rounded-full border border-[#eab308]/30 md:will-change-transform" />
+      <div data-r className="absolute left-[38%] top-[78%] h-[20rem] w-[20rem] rounded-full border-2 border-[#14532d]/10 md:will-change-transform" style={{ borderStyle: "dotted" }} />
     </div>
   );
 }

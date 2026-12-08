@@ -2123,6 +2123,8 @@ html.nk-navigating::after { content: ""; position: fixed; left: 0; top: 0; z-ind
   .aix-orbit-2 { width: 86%; }
   .aix-mote:nth-child(n + 9) { display: none; }
 }
+/* phones: the blurred glow, masked layer and drifting dots behind the cards cost more frames than they are worth */
+@media (max-width: 767px) { .aix-bg { display: none; } }
 @media (prefers-reduced-motion: reduce) { .aix-glow, .aix-orbit-2, .aix-mote { animation: none; } }
 
 /* ───────── Projects "Selected work": card grid. Cards rise in one by one (InView each), then lift with a gold ring on hover ───────── */

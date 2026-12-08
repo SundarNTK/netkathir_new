@@ -20,7 +20,8 @@ const STEP = 14;
 const STEP_MOBILE = 6;
 // Extra pinned scroll before the first card moves and after the last card arrives, so both ends are read in place.
 const LEAD = 48;
-const LEAD_MOBILE = 24;
+const LEAD_MOBILE = 24; // desktop, where the stage beside the copy is narrow
+const LEAD_PHONE = 3; // phones: the cards answer the swipe almost at once
 // Pinned stage height: grows with tall / wide screens so the carousel fills the view instead of leaving a gap below it.
 const STAGE = "clamp(30rem, calc(100svh - 12rem), 44rem)";
 const STAGE_MOBILE = "22rem";
@@ -78,6 +79,8 @@ export default function AiExplorer({
     const el = wrap.current;
     if (!el) return;
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    // phones get the light version: no blur, no per-frame shadows, no dead scrolling
+    const handheld = window.matchMedia("(max-width: 767px)");
     let target = 0;
     let cur = 0;
     let raf = 0;
@@ -121,6 +124,7 @@ export default function AiExplorer({
       const arc = phone ? 0.52 : 0.4;
       const radius = (cw * (phone ? 0.72 : 0.68)) / Math.sin(arc);
       const ringTilt = phone ? "rotateZ(-2deg) rotateX(5deg)" : "rotateZ(-3deg) rotateX(6deg)";
+      const lite = handheld.matches;
       cards.current.forEach((c, i) => {
         if (!c) return;
         const u = i - cur;
@@ -144,12 +148,26 @@ export default function AiExplorer({
           c.style.marginTop = `${-ch / 2}px`;
         }
         c.style.transform = `${ringTilt} translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, ${z.toFixed(2)}px) rotateY(${rot.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
+        if (lite) {
+          // only transform and opacity move each frame; the highlight is switched once, when a card reaches the front
+          const front = a < 0.5 ? "1" : "0";
+          if (c.dataset.front !== front) {
+            c.dataset.front = front;
+            c.style.setProperty("--f", front);
+            c.style.filter = "none";
+            c.style.boxShadow = front === "1"
+              ? "0 0 0 1.5px rgba(255,255,255,0.95), 0 0 0 5px rgba(234,179,8,0.55), 0 14px 24px -16px rgba(10,36,23,0.55)"
+              : "0 12px 20px -16px rgba(10,36,23,0.4)";
+          }
+        } else {
+        delete c.dataset.front;
         c.style.setProperty("--f", focus.toFixed(3));
         c.style.filter = blur < 0.35 ? "none" : `blur(${blur.toFixed(1)}px)`;
         c.style.boxShadow = focus < 0.04
           ? "0 18px 30px -22px rgba(10,36,23,0.4)"
           : `0 0 0 1.5px rgba(255,255,255,${(0.35 + focus * 0.6).toFixed(3)}), 0 0 0 ${(2 + focus * 5).toFixed(1)}px rgba(234,179,8,${(0.12 + focus * 0.5).toFixed(3)}), 0 ${18 + focus * 10}px ${36 + focus * 16}px -18px rgba(10,36,23,${(0.25 + focus * 0.35).toFixed(3)})`;
-        c.style.opacity = (fade * (blur > 0 ? 0.78 + (1 - Math.min(a, 1)) * 0.15 : 1)).toFixed(3);
+        }
+        c.style.opacity = (lite ? fade : fade * (blur > 0 ? 0.78 + (1 - Math.min(a, 1)) * 0.15 : 1)).toFixed(3);
         c.style.visibility = fade < 0.02 ? "hidden" : "visible";
         c.style.pointerEvents = a < 0.45 ? "auto" : "none";
         c.style.zIndex = String(120 - Math.round(a * 20));
@@ -157,8 +175,8 @@ export default function AiExplorer({
       });
       curRef.current = cur;
       ring.current?.setAttribute("stroke-dashoffset", String((100 - (cur / Math.max(1, n - 1)) * 100).toFixed(2)));
-      if (orbit.current) orbit.current.style.transform = `translate(-50%, -50%) rotateX(74deg) rotateZ(${(-cur * 40).toFixed(2)}deg)`;
-      if (beam.current) beam.current.style.transform = `translateX(-50%) rotate(${(Math.sin(cur * 1.3) * 9).toFixed(2)}deg)`;
+      if (!lite && orbit.current) orbit.current.style.transform = `translate(-50%, -50%) rotateX(74deg) rotateZ(${(-cur * 40).toFixed(2)}deg)`;
+      if (!lite && beam.current) beam.current.style.transform = `translateX(-50%) rotate(${(Math.sin(cur * 1.3) * 9).toFixed(2)}deg)`;
       const k = Math.round(cur);
       if (k !== last) {
         last = k;
@@ -172,7 +190,7 @@ export default function AiExplorer({
       const dt = lastTime ? Math.min(0.048, (now - lastTime) / 1000) : 0.016;
       lastTime = now;
       const phone = W < 768;
-      const lead = (phone ? LEAD_MOBILE : LEAD) * rem;
+      const lead = (handheld.matches ? LEAD_PHONE : phone ? LEAD_MOBILE : LEAD) * rem;
       const travel = Math.max(1, wrapH - stagePx - lead * 2);
       const top = docTop - scrollY();
       const p = Math.min(1, Math.max(0, (stickPx - top - lead) / travel));
@@ -181,12 +199,15 @@ export default function AiExplorer({
       const f = Math.min(1, Math.max(0, raw - base));
       const hold = phone ? 0.28 : 0.34;
       let u = 0;
-      if (base < n - 1 && f > hold) {
+      if (handheld.matches) {
+        // no resting point between cards: they follow the finger, slowing a little as each one arrives
+        if (base < n - 1) u = (f + f * f * (3 - 2 * f)) / 2;
+      } else if (base < n - 1 && f > hold) {
         const g = Math.min(1, (f - hold) / (1 - hold));
         u = g * g * (3 - 2 * g);
       }
       target = Math.min(n - 1, base + u);
-      const alpha = 1 - Math.exp(-dt / (phone ? 0.09 : 0.14));
+      const alpha = 1 - Math.exp(-dt / (handheld.matches ? 0.05 : phone ? 0.09 : 0.14));
       cur += (target - cur) * alpha;
       if (Math.abs(target - cur) < 0.0005) cur = target;
       draw();
@@ -237,7 +258,7 @@ export default function AiExplorer({
     const stick = pinned ? parseFloat(getComputedStyle(pinned).top) || (phone ? 4.5 : 8) * rem : (phone ? 4.5 : 8) * rem;
     const top = el.getBoundingClientRect().top + window.scrollY;
     // the same lead the scroll loop uses (it goes by the stage width, not the window width), or a click lands on a neighbour
-    const lead = ((stage.current?.clientWidth || 600) < 768 ? LEAD_MOBILE : LEAD) * rem;
+    const lead = (phone ? LEAD_PHONE : (stage.current?.clientWidth || 600) < 768 ? LEAD_MOBILE : LEAD) * rem;
     const travel = el.offsetHeight - stagePx - lead * 2;
     const y = top - stick + lead + (travel * i) / Math.max(1, n - 1);
     const lenis = (window as unknown as { __nkLenis?: { scrollTo: (n: number, o?: object) => void } }).__nkLenis;
@@ -252,20 +273,20 @@ export default function AiExplorer({
   const stageH = mobile ? STAGE_MOBILE : STAGE;
 
   return (
-    <div ref={wrap} className="relative" style={{ height: `calc(${stageH} + ${(n - 1) * step + (mobile ? LEAD_MOBILE : LEAD) * 2}rem)` }}>
+    <div ref={wrap} className="relative" style={{ height: `calc(${stageH} + ${(n - 1) * step + (mobile ? LEAD_PHONE : LEAD) * 2}rem)` }}>
       <div className="sticky top-[max(4.5rem,calc(50svh-11rem))] flex h-[22rem] flex-col md:top-[max(7rem,calc((100svh-44rem)/2+2rem))] md:h-[clamp(30rem,calc(100svh-12rem),44rem)]">
         <div className="flex shrink-0 items-center justify-between px-1 pb-3">
-          <span className="font-mono text-xs tracking-[0.25em] text-ink/50">
+          <span className="shrink-0 whitespace-nowrap font-mono text-xs tracking-[0.15em] text-ink/50 md:tracking-[0.25em]">
             <b className="text-base text-ink">0{act + 1}</b> / 0{n}
           </span>
           <div className="flex items-center" role="tablist" aria-label="Capabilities">
             {items.map((it, i) => (
-              <button key={it} type="button" role="tab" aria-selected={i === act} aria-label={it} onClick={() => turnTo(i)} className="group grid h-6 min-w-6 place-items-center">
+              <button key={it} type="button" role="tab" aria-selected={i === act} aria-label={it} onClick={() => turnTo(i)} className="group grid h-6 min-w-5 place-items-center md:min-w-6">
                 <span className={`block h-1.5 rounded-full transition-all duration-300 ${i === act ? "w-7 bg-[#16a34a]" : "w-1.5 bg-ink/20 group-hover:bg-ink/40"}`} />
               </button>
             ))}
           </div>
-          <svg viewBox="0 0 40 40" className="h-8 w-8 -rotate-90" aria-hidden>
+          <svg viewBox="0 0 40 40" className="h-8 w-8 shrink-0 -rotate-90" aria-hidden>
             <circle cx="20" cy="20" r="16" fill="none" stroke="currentColor" strokeOpacity="0.12" strokeWidth="3" />
             <circle ref={ring} cx="20" cy="20" r="16" fill="none" stroke="#16a34a" strokeWidth="3" strokeLinecap="round" pathLength="100" strokeDasharray="100" strokeDashoffset="100" />
           </svg>
@@ -312,7 +333,7 @@ export default function AiExplorer({
                 <span aria-hidden className="pointer-events-none absolute inset-x-6 top-0 h-16 bg-gradient-to-b from-white/25 to-transparent" style={{ opacity: "var(--f, 0)" }} />
                 <span aria-hidden className="pointer-events-none absolute -right-2 -top-4 select-none font-display text-[4.5rem] leading-none text-white/10 md:text-[6rem]">0{i + 1}</span>
                 <span aria-hidden className="pointer-events-none absolute -bottom-16 -left-12 h-48 w-48 rounded-full" style={{ background: "radial-gradient(closest-side, rgba(255,255,255,0.16), transparent)" }} />
-                <div className="relative flex h-full flex-col" style={{ opacity: "calc(0.7 + var(--f, 0) * 0.3)", transform: "translateY(calc((1 - var(--f, 0)) * 16px))" }}>
+                <div className="relative flex h-full flex-col max-md:transition-[opacity,transform] max-md:duration-200" style={{ opacity: "calc(0.7 + var(--f, 0) * 0.3)", transform: "translateY(calc((1 - var(--f, 0)) * 16px))" }}>
                   <p className="font-mono text-[0.6rem] uppercase tracking-[0.18em] text-white/70 md:text-[0.68rem] md:tracking-[0.22em]">Capability 0{i + 1}</p>
                   <h3 className="mt-3 line-clamp-3 font-display text-[1.15rem] leading-[1.12] md:mt-5 md:line-clamp-none md:text-[1.7rem]">{it}</h3>
                   <p className="mt-2 line-clamp-3 text-[0.8rem] leading-snug text-white/80 md:mt-3 md:line-clamp-4 md:text-[0.95rem]">{NOTES[it] ?? ""}</p>
