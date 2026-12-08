@@ -348,10 +348,11 @@ export default function EcosystemArt({ className = "" }: { className?: string })
     };
   }, [live]);
 
-  // Intro tour: right after the opening of a full page load, each part shows its hover card in turn (once). Any hover, tap or focus ends it.
+  // Intro tour: right after the opening of a full page load, each part shows its hover card in turn (once). Phones skip it. Any hover, tap or focus ends it.
   useEffect(() => {
     const el = root.current;
     if (!el || !live || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (window.matchMedia("(max-width: 1023px)").matches) return; // the auto cards cover the picture on a phone
     const html = document.documentElement;
     if (!html.classList.contains("nk-eco-first")) return; // only on a fresh load, like the opening
     const btns = TOUR.map((k) => el.querySelector<HTMLElement>(`.eco-hs[data-k="${k}"]`)).filter((b): b is HTMLElement => !!b);

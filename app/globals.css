@@ -244,13 +244,14 @@ main [class*="backdrop-blur"]:is(.bg-white\/70, .bg-white\/75, .bg-white\/80, .b
   }
 }
 
-/* Marquee */
+/* Marquee. Distance is exactly one half (the two halves are identical). A variable inside the keyframe transform
+   never resolves in Safari, and a transform on the element itself freezes the animation there, so the band stays put. */
 @keyframes marquee {
   from {
     transform: translate3d(0, 0, 0);
   }
   to {
-    transform: translate3d(calc(var(--mq-w, 50%) * -1), 0, 0);
+    transform: translate3d(-50%, 0, 0);
   }
 }
 /* Two identical halves slide by exactly one half, so the loop is seamless. The track gets its own GPU layer and the
@@ -260,7 +261,6 @@ main [class*="backdrop-blur"]:is(.bg-white\/70, .bg-white\/75, .bg-white\/80, .b
   width: max-content;
   animation: marquee 38s linear infinite;
   will-change: transform;
-  transform: translate3d(0, 0, 0);
   backface-visibility: hidden;
 }
 /* soft fade at both edges, so items glide in and out instead of being cut. Two gradient strips laid over the band, not a mask: a mask
@@ -273,7 +273,8 @@ main [class*="backdrop-blur"]:is(.bg-white\/70, .bg-white\/75, .bg-white\/80, .b
 }
 .marquee-mask {
   position: relative;
-  contain: layout paint style;
+  overflow: hidden;
+  contain: layout;
 }
 .marquee-mask::before,
 .marquee-mask::after {
