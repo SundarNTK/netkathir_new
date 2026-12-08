@@ -1734,6 +1734,10 @@ html.nk-eco-first:not([data-eco-reveal]) .pc-net { transform: scaleX(0); }
   .lp .lp-card:nth-child(1) { --dx: -70px; --ry: 16deg; }
   .lp .lp-card:nth-child(2) { --dx: 0px; --ry: 0deg; }
   .lp .lp-card:nth-child(3) { --dx: 70px; --ry: -16deg; }
+  @media (max-width: 640px) {
+    .lp .lp-card:nth-child(1) { --dx: -24px; --ry: 8deg; }
+    .lp .lp-card:nth-child(3) { --dx: 24px; --ry: -8deg; }
+  }
   .lp .lp-card { animation: lp-s-card linear backwards; animation-timeline: view(); animation-range: entry calc(16% + var(--i, 0) * 7%) entry calc(60% + var(--i, 0) * 7%); }
   .lp .lp-phone { animation: lp-s-phone linear backwards; animation-timeline: view(); animation-range: entry calc(34% + var(--i, 0) * 4%) entry 96%; }
   .lp .lp-web { animation: lp-s-web linear backwards; animation-timeline: view(); animation-range: entry 14% entry 90%; }
@@ -1784,12 +1788,15 @@ html.nk-eco-first:not([data-eco-reveal]) .pc-net { transform: scaleX(0); }
 @media (prefers-reduced-motion: reduce) { .eco-glow-a, .eco-glow-b, .eco-rimglow ellipse { animation: none; } }
 
 /* ---- Projects reel cards: content comes alive as a card reaches the centre (--f 0..1 focus, --o -1..1 offset) ---- */
+/* Clients horizontal reel: fixed card shell; focus scales logo + fades in note */
 .rl-card { --f: 0; --o: 0; }
-.rl-card .rl-logo [data-rl-plate] { transform-origin: 50% 0; scale: calc(0.9 + var(--f) * 0.1); }
-.rl-card .rl-copy .rl-det { opacity: clamp(0, calc((var(--f) - 0.5) * 4), 1); translate: 0 calc((1 - var(--f)) * 18px); }
-.rl-card .rl-copy .rl-name { translate: 0 calc((1 - min(1, var(--f) / 0.5)) * 4.8rem); }
-.rl-card .rl-logo { translate: 0 calc((1 - min(1, var(--f) / 0.5)) * 3.4rem); }
-.rl-card .rl-name { letter-spacing: calc(0.02em - var(--f) * 0.02em); }
+.rl-card .rl-logo [data-rl-plate] { transform-origin: 50% 0; scale: calc(0.92 + var(--f) * 0.08); }
+.rl-card .rl-copy .rl-det { opacity: clamp(0.35, calc(0.35 + var(--f) * 0.65), 1); }
+.rl-card .rl-name { letter-spacing: calc(0.015em - var(--f) * 0.015em); }
+@media (prefers-reduced-motion: reduce) {
+  .rl-card .rl-copy .rl-det { opacity: 1; }
+  .rl-card .rl-logo [data-rl-plate] { scale: 1; }
+}
 
 /* ---- failsafe: if the opening cue is late (slow device, dev server), the hero still fills in by itself, never an empty page ---- */
 @keyframes pc-fs { to { opacity: 1; transform: none; } }

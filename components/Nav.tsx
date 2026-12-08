@@ -122,7 +122,7 @@ export default function Nav() {
                 setPending(i);
                 setHover(null);
               }}
-              className={`relative z-10 rounded-full px-5 py-2 text-sm font-medium transition-colors duration-300 ${
+              className={`relative z-10 rounded-full px-3 py-2 text-sm font-medium transition-colors duration-300 xl:px-5 ${
                 i === (hover ?? pending ?? activeIndex) ? "text-[#14532d]" : "text-ink/65"
               }`}
             >

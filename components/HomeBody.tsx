@@ -78,7 +78,9 @@ export default function HomeBody() {
               See all services →
             </Link>
           </div>
-          <AiExplorer items={ai.items} href={`/services#${areaSlug(ai.name)}`} />
+          <div className="min-w-0">
+            <AiExplorer items={ai.items} href={`/services#${areaSlug(ai.name)}`} />
+          </div>
         </div>
       </section>
 

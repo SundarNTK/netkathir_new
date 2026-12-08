@@ -117,7 +117,7 @@ export default function LiveProducts() {
                       <img src={web} alt={`${p.name} web`} loading="lazy" decoding="async" className="lp-web absolute inset-0 h-full w-full object-cover object-left-top" />
                     </div>
                   </div>
-                  <div className="relative mx-auto -mb-px h-2 w-[112%] -translate-x-[5.4%] rounded-b-xl bg-gradient-to-b from-[#d6dde5] to-[#a9b4c1]" />
+                  <div className="relative mx-auto -mb-px h-2 w-full max-w-full rounded-b-xl bg-gradient-to-b from-[#d6dde5] to-[#a9b4c1]" />
                   {phones[0] && (
                     <div className="lp-phone absolute -bottom-3 right-3 w-[22%] rotate-[5deg] rounded-[0.85rem] bg-[#0b1b2b] p-[3px] shadow-[0_18px_30px_-12px_rgba(10,36,23,0.7)] sm:right-4">
                       {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -98,8 +98,9 @@ export default function AiExplorer({ items, href }: { items: string[]; href: str
       const phone = W < 768;
       // Narrower than the column so the whole centre card sits inside, with a blurred card peeking each side.
       const cap = phone ? Math.min(26 * rem, Math.max(17.5 * rem, H * 0.58)) : Math.min(27 * rem, Math.max(21 * rem, H * 0.7));
-      const cw = Math.min(phone ? W * 0.7 : W * 0.62, cap, Math.max(200, H - 20) / 1.18);
-      const ch = Math.round(Math.min(Math.max(220, H - 44), cw * 1.15));
+      const cw = Math.min(phone ? W * 0.78 : W * 0.62, cap, Math.max(200, H - 20) / 1.12);
+      // Grow with stage height so title + note + CTA stay readable on short phones
+      const ch = Math.round(Math.min(Math.max(phone ? 248 : 220, H - (phone ? 28 : 44)), cw * (phone ? 1.28 : 1.15)));
       const size = `${cw}x${ch}`;
       const resize = size !== sized;
       sized = size;
@@ -292,10 +293,10 @@ export default function AiExplorer({ items, href }: { items: string[]; href: str
                 <span aria-hidden className="pointer-events-none absolute -bottom-16 -left-12 h-48 w-48 rounded-full" style={{ background: "radial-gradient(closest-side, rgba(255,255,255,0.16), transparent)" }} />
                 <div className="relative flex h-full flex-col" style={{ opacity: "calc(0.7 + var(--f, 0) * 0.3)", transform: "translateY(calc((1 - var(--f, 0)) * 16px))" }}>
                   <p className="font-mono text-[0.6rem] uppercase tracking-[0.18em] text-white/70 md:text-[0.68rem] md:tracking-[0.22em]">Capability 0{i + 1}</p>
-                  <h3 className="mt-4 font-display text-[1.25rem] leading-[1.12] md:mt-5 md:text-[1.7rem]">{it}</h3>
-                  <p className="mt-2 line-clamp-4 text-[0.84rem] leading-snug text-white/80 md:mt-3 md:text-[0.95rem]">{NOTES[it] ?? ""}</p>
-                  <Link href={href} tabIndex={-1} className="[[data-on='0']_&]:pointer-events-none mt-auto inline-flex w-fit items-center gap-2 whitespace-nowrap rounded-full bg-white/15 px-3.5 py-1.5 text-[0.75rem] font-semibold text-white ring-1 ring-white/25 transition hover:bg-white hover:text-[#0a2417] md:px-4 md:py-2 md:text-[0.82rem]">
-                    Explore this service <span aria-hidden>→</span>
+                  <h3 className="mt-3 line-clamp-3 font-display text-[1.15rem] leading-[1.12] md:mt-5 md:line-clamp-none md:text-[1.7rem]">{it}</h3>
+                  <p className="mt-2 line-clamp-3 text-[0.8rem] leading-snug text-white/80 md:mt-3 md:line-clamp-4 md:text-[0.95rem]">{NOTES[it] ?? ""}</p>
+                  <Link href={href} tabIndex={-1} className="[[data-on='0']_&]:pointer-events-none mt-auto inline-flex max-w-full items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-[0.7rem] font-semibold text-white ring-1 ring-white/25 transition hover:bg-white hover:text-[#0a2417] sm:gap-2 sm:px-3.5 sm:text-[0.75rem] md:px-4 md:py-2 md:text-[0.82rem]">
+                    <span className="truncate">Explore this service</span> <span aria-hidden>→</span>
                   </Link>
                 </div>
               </div>

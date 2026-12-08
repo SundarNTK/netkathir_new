@@ -17,7 +17,7 @@ export default function ProHero() {
             <ProHeroCopy mobileSlot={<EcosystemArt className="mx-auto my-5 w-[min(100%,34rem)] lg:hidden" />} />
           </div>
           {/* desktop: the artwork fills the right column and leans a little into the gap, so it is as big as the room allows */}
-          <EcosystemArt className="eco-desk pointer-events-none relative hidden w-[113%] lg:-ml-[5%] lg:-top-2 lg:block 2xl:-top-4" />
+          <EcosystemArt className="eco-desk pointer-events-none relative hidden w-full max-w-none lg:block xl:w-[min(113%,100%)] xl:-ml-[5%] xl:-top-2 2xl:-top-4" />
         </div>
 
         <div className="absolute bottom-4 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 font-mono text-[0.65rem] tracking-[0.3em] text-ink/40 lg:flex">

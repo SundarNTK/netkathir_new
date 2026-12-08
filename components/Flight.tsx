@@ -110,7 +110,7 @@ export function PlaneIcon({ className = "", style }: { className?: string; style
 }
 
 const PATH = "M0 358 C170 358 190 154 340 154 S 520 366 660 366 S 860 138 990 154 S 1130 268 1200 203";
-const STOP_X = [0.1, 0.3, 0.5, 0.7, 0.9]; // stages sit at even spacing across the width, so cards never collide
+const STOP_X = [0.14, 0.32, 0.5, 0.68, 0.86]; // inset edges so half-card overhang is not clipped on narrow desktop
 
 export type Stop = { k: string; t: string; d: string; tags: string[]; image?: string };
 
@@ -127,8 +127,11 @@ function MobileFlight({ stops }: { stops: Stop[] }) {
     if (!el) return;
     const max = el.scrollWidth - el.clientWidth;
     const v = max > 0 ? el.scrollLeft / max : 0;
-    if (bar.current) bar.current.style.width = `${v * 100}%`;
-    if (plane.current) plane.current.style.left = `${v * 100}%`;
+    if (bar.current) {
+      bar.current.style.left = "3%";
+      bar.current.style.width = `${v * 94}%`;
+    }
+    if (plane.current) plane.current.style.left = `${3 + v * 94}%`;
     const next = Math.min(n - 1, Math.round(v * (n - 1)));
     setCur((c) => (c === next ? c : next));
   };
@@ -151,12 +154,12 @@ function MobileFlight({ stops }: { stops: Stop[] }) {
             onClick={() => go(i)}
             aria-label={`Stage ${i + 1}: ${s.k}`}
             className={`absolute top-1/2 grid h-6 w-6 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 bg-white text-[0.6rem] font-bold transition-colors duration-200 ${i <= cur ? "border-[#16a34a] text-[#15803d]" : "border-[#14532d]/20 text-[#14532d]/40"}`}
-            style={{ left: `${(i / (n - 1)) * 100}%` }}
+            style={{ left: `${3 + (i / (n - 1)) * 94}%` }}
           >
             {i + 1}
           </button>
         ))}
-        <span ref={plane} aria-hidden className="pointer-events-none absolute left-0 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2">
+        <span ref={plane} aria-hidden className="pointer-events-none absolute left-[3%] top-1/2 z-10 -translate-x-1/2 -translate-y-1/2">
           <PlaneIcon className="h-7 w-7 drop-shadow-md" />
         </span>
       </div>
@@ -485,7 +488,7 @@ export function FlightJourney({ kicker, title, stops }: { kicker: string; title:
               <span key={`d${i}`} data-dot aria-hidden className="absolute z-10 grid h-6 w-6 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-[3px] border-white bg-[#16a34a] font-mono text-[0.62rem] font-bold leading-none text-white shadow-[0_0_0_6px_rgba(34,197,94,0.25)]">{i + 1}</span>
             ))}
             {stops.map((s, i) => (
-              <article key={s.k} data-stop className="absolute z-20 w-[16rem] rounded-2xl border border-[#14532d]/10 bg-white p-4 text-[#0a2417] shadow-[0_26px_60px_-30px_rgba(0,0,0,0.5)]">
+              <article key={s.k} data-stop className="absolute z-20 w-[min(16rem,28%)] rounded-2xl border border-[#14532d]/10 bg-white p-4 text-[#0a2417] shadow-[0_26px_60px_-30px_rgba(0,0,0,0.5)]">
                 {s.image && (
                   <div className="relative -mx-1 -mt-1 mb-3 h-24 overflow-hidden rounded-xl [@media(max-height:560px)]:hidden">
                     {/* eslint-disable-next-line @next/next/no-img-element */}

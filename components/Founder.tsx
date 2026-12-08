@@ -20,7 +20,7 @@ export default function Founder() {
             width={1000}
             height={1499}
             sizes="(min-width: 1024px) 20rem, 90vw"
-            className="fd-photo absolute bottom-[3.25rem] left-1/2 h-[90%] w-auto max-w-none object-cover object-top"
+            className="fd-photo absolute bottom-[3.25rem] left-1/2 h-[90%] w-auto max-w-[min(100%,22rem)] object-cover object-top sm:max-w-[min(100%,28rem)]"
           />
           <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[46%] bg-[linear-gradient(to_top,#04150c_0%,#04150c_52%,rgba(4,21,12,0.82)_70%,transparent_100%)]" />
 

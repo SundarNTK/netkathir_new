@@ -12,8 +12,8 @@ export default function ProjectDeck({ items, title }: { items: Client[]; title: 
   const no = (i: number) => String(i + 1).padStart(2, "0");
   return (
     <div className="mx-auto max-w-7xl px-6 py-16 md:py-24">
-      <div className="mb-10 flex items-end justify-between gap-6 md:mb-14">
-        <h2 data-split className="font-display text-[clamp(2.2rem,5vw,4.5rem)] leading-[1.02]">{title}</h2>
+      <div className="mb-10 flex flex-wrap items-end justify-between gap-3 md:mb-14 md:gap-6">
+        <h2 data-split className="min-w-0 font-display text-[clamp(2.2rem,5vw,4.5rem)] leading-[1.02]">{title}</h2>
         <span className="mb-2 shrink-0 font-mono text-xs uppercase tracking-[0.25em] text-ink/50">
           <b className="text-base text-ink">{no(items.length - 1)}</b> projects
         </span>

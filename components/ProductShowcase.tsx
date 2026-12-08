@@ -42,7 +42,7 @@ function Mark({ c, size }: { c: ProductCard; size: string }) {
 function Lockup({ line, small }: { line: string; small?: boolean }) {
   // same lockup as the HRMS story on /products (the heading resets keep it from inheriting the title's tight tracking)
   return (
-    <span className="flex w-fit max-w-full items-center gap-2.5 rounded-[1.4rem] bg-white p-2.5 pr-4 font-sans text-base font-normal normal-case leading-normal tracking-normal shadow-[0_24px_50px_-26px_rgba(10,36,23,0.5)] sm:gap-4 sm:rounded-[1.6rem] sm:p-3 sm:pr-6">
+    <span className="flex min-w-0 w-fit max-w-full items-center gap-2.5 rounded-[1.4rem] bg-white p-2.5 pr-4 font-sans text-base font-normal normal-case leading-normal tracking-normal shadow-[0_24px_50px_-26px_rgba(10,36,23,0.5)] sm:gap-4 sm:rounded-[1.6rem] sm:p-3 sm:pr-6">
       <span className={`grid shrink-0 place-items-center rounded-[1rem] border border-[#0a2417]/10 bg-white p-1.5 shadow-sm sm:rounded-[1.1rem] sm:p-2 ${small ? "h-12 w-12 sm:h-14 sm:w-14" : "h-14 w-14 sm:h-[4.5rem] sm:w-[4.5rem]"}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/images/brand/netkathir-icon-128.webp" alt="" className="h-full w-full object-contain" />
@@ -72,7 +72,8 @@ export default function ProductShowcase({ cards, soon }: { cards: ProductCard[];
     const id = window.setTimeout(() => {
       if (dead) return;
       mm = gsap.matchMedia();
-      mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
+      // lg and up only: between 768 and 1023 the two-column pin overlaps the tabs with the copy panel
+      mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
         const q = (sel: string) => Array.from(root.querySelectorAll<HTMLElement>(sel));
         const screens = q("[data-ps-screen]");
         const shots = q("[data-ps-shot]");
@@ -162,17 +163,17 @@ export default function ProductShowcase({ cards, soon }: { cards: ProductCard[];
   return (
     <div data-pin-wrap>
       <section ref={sec} data-nolift className="relative overflow-hidden bg-white">
-        {/* desktop: pinned showcase */}
-        <div className="relative hidden h-screen md:block">
+        {/* desktop: pinned showcase (lg+ — tablets use the swipe cards below) */}
+        <div className="relative hidden h-screen lg:block">
           <SkipBars target={sec} align="end" />
-          <div className="mx-auto grid h-full max-w-7xl grid-cols-[0.8fr_1.2fr] gap-10 px-6 pb-24 pt-[6.6rem] lg:gap-14">
-            <div className="flex min-h-0 flex-col">
+          <div className="mx-auto grid h-full max-w-7xl grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] gap-6 overflow-hidden px-5 pb-16 pt-[5.8rem] xl:gap-12 xl:px-6 xl:pb-20 xl:pt-[6.2rem]">
+            <div className="flex min-h-0 min-w-0 flex-col">
               <div>
                 <p className="inline-flex items-center gap-2 rounded-full border border-[#14532d]/10 bg-white px-3.5 py-1 text-[0.8rem] font-semibold text-[#15803d] shadow-sm">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#eab308]" />
                   Our products
                 </p>
-                <h2 className="mt-3 whitespace-nowrap font-display text-[clamp(1.6rem,2.5vw,2.3rem)] leading-[1.05] text-[#0a2417]">Software we build and run</h2>
+                <h2 className="mt-3 font-display text-[clamp(1.45rem,2.2vw,2.2rem)] leading-[1.05] text-[#0a2417]">Software we build and run</h2>
               </div>
 
               {/* the three products as tabs; the active one fills with its colour and shows its progress */}
@@ -199,40 +200,40 @@ export default function ProductShowcase({ cards, soon }: { cards: ProductCard[];
                 ))}
               </ol>
 
-              <div className="relative mt-4 min-h-0 flex-1">
+              <div className="relative mt-4 min-h-0 flex-1 overflow-hidden">
                 {cards.map((c, i) => (
-                  <div key={c.name} data-ps-copy className="absolute inset-0 flex flex-col justify-center">
-                    <div className="flex items-center gap-3">
+                  <div key={c.name} data-ps-copy className="absolute inset-0 flex flex-col justify-center overflow-hidden">
+                    <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                       <span className="font-mono text-xs font-bold tracking-[0.25em]" style={{ color: c.accent }}>0{i + 1} / 0{cards.length}</span>
                       <span className="inline-flex items-center gap-1.5 rounded-full bg-white/80 px-2.5 py-1 text-[0.66rem] font-bold uppercase tracking-wider text-[#15803d]">
                         <span className="h-1.5 w-1.5 rounded-full bg-[#16a34a]" />
                         {c.status}
                       </span>
                     </div>
-                    <h3 className="mt-3 flex items-center gap-4 font-display text-[clamp(2.4rem,4.4vw,3.9rem)] leading-[0.95] text-[#0a2417]">
+                    <h3 className="mt-2 flex max-w-full items-center gap-3 font-display text-[clamp(1.85rem,3.4vw,3.4rem)] leading-[0.95] text-[#0a2417] xl:mt-3 xl:gap-4">
                       {c.lockup ? (
                         <Lockup line={c.lockup} />
                       ) : c.wordmark && c.logo ? (
                         <>
                           {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img src={c.logo} alt={c.name} className={c.boxed ? "h-[1.45em] w-auto max-w-full rounded-2xl bg-white object-contain shadow-[0_10px_24px_-12px_rgba(10,36,23,0.45)] ring-1 ring-black/5" : "h-[1.9em] w-auto max-w-full object-contain object-left"} />
+                          <img src={c.logo} alt={c.name} className={c.boxed ? "h-[1.35em] w-auto max-w-full rounded-2xl bg-white object-contain shadow-[0_10px_24px_-12px_rgba(10,36,23,0.45)] ring-1 ring-black/5" : "h-[1.65em] w-auto max-w-full object-contain object-left"} />
                         </>
                       ) : (
                         <>
-                          <Mark c={c} size="h-[1.25em] w-[1.25em] text-[0.9em]" />
+                          <Mark c={c} size="h-[1.15em] w-[1.15em] text-[0.85em]" />
                           {c.name}
                         </>
                       )}
                     </h3>
-                    <p className="mt-3 max-w-md text-[1rem] leading-relaxed text-[#0a2417]/70">{c.text}</p>
-                    <span className="mt-4 flex flex-wrap gap-2 [@media(max-height:700px)]:hidden">
+                    <p className="mt-2 max-w-md text-[0.92rem] leading-relaxed text-[#0a2417]/70 xl:mt-3 xl:text-[1rem]">{c.text}</p>
+                    <span className="mt-3 hidden flex-wrap gap-2 xl:flex [@media(max-height:760px)]:!hidden">
                       {c.tags.map((t) => (
                         <span key={t} className="rounded-full bg-white/80 px-3 py-1 text-xs font-semibold text-[#0a2417]/70 ring-1 ring-[#0a2417]/10">{t}</span>
                       ))}
                     </span>
-                    <Link href={c.href} className="mt-5 inline-flex w-fit items-center gap-3 rounded-full py-2 pl-6 pr-2 text-[0.95rem] font-semibold text-white" style={{ background: `linear-gradient(110deg, ${c.accent}, color-mix(in srgb, ${c.accent} 70%, #000))`, boxShadow: `0 16px 28px -16px ${c.accent}` }}>
+                    <Link href={c.href} className="mt-4 inline-flex w-fit max-w-full items-center gap-3 rounded-full py-2 pl-5 pr-2 text-[0.9rem] font-semibold text-white xl:mt-5 xl:pl-6 xl:text-[0.95rem]" style={{ background: `linear-gradient(110deg, ${c.accent}, color-mix(in srgb, ${c.accent} 70%, #000))`, boxShadow: `0 16px 28px -16px ${c.accent}` }}>
                       Explore {c.name}
-                      <span className="grid h-9 w-9 place-items-center rounded-full bg-white/95" style={{ color: c.accent }} aria-hidden>→</span>
+                      <span className="grid h-8 w-8 place-items-center rounded-full bg-white/95 xl:h-9 xl:w-9" style={{ color: c.accent }} aria-hidden>→</span>
                     </Link>
                   </div>
                 ))}
@@ -249,12 +250,12 @@ export default function ProductShowcase({ cards, soon }: { cards: ProductCard[];
               </div>
             </div>
 
-            {/* right: the browser window and the phone (phone sits on the right edge, above the chat button) */}
-            <div className="relative min-h-0">
-              <div data-ps-frame className="absolute inset-x-0 top-0 h-full overflow-hidden rounded-[1.6rem] bg-white shadow-[0_40px_80px_-40px_rgba(10,36,23,0.6)] ring-1 ring-black/[0.06]">
+            {/* right: browser window + phone (kept inside the column so it never covers the copy) */}
+            <div className="relative min-h-0 min-w-0 overflow-hidden pr-1">
+              <div data-ps-frame className="absolute inset-x-0 top-0 bottom-2 overflow-hidden rounded-[1.4rem] bg-white shadow-[0_40px_80px_-40px_rgba(10,36,23,0.6)] ring-1 ring-black/[0.06] xl:rounded-[1.6rem]">
                 <div className="flex h-9 items-center gap-1.5 border-b border-black/5 bg-[#f6f8f7] px-4">
                   <span className="h-2.5 w-2.5 rounded-full bg-[#f87171]" /><span className="h-2.5 w-2.5 rounded-full bg-[#fbbf24]" /><span className="h-2.5 w-2.5 rounded-full bg-[#4ade80]" />
-                  <span className="ml-4 h-5 w-56 max-w-[50%] rounded-full bg-black/[0.05]" />
+                  <span className="ml-4 h-5 w-40 max-w-[45%] rounded-full bg-black/[0.05] xl:w-56" />
                 </div>
                 <div className="absolute inset-x-0 bottom-0 top-9 overflow-hidden">
                   {cards.map((c) => (
@@ -266,7 +267,7 @@ export default function ProductShowcase({ cards, soon }: { cards: ProductCard[];
                 </div>
               </div>
               {cards.map((c) => (
-                <div key={c.name} data-ps-phone className="pointer-events-none absolute -right-5 bottom-8 z-10 w-[24%] min-w-[7rem] max-w-[10.5rem] overflow-hidden rounded-[1.6rem] border-[5px] border-[#0a2417] bg-[#0a2417] shadow-[0_30px_50px_-20px_rgba(10,36,23,0.7)]">
+                <div key={c.name} data-ps-phone className="pointer-events-none absolute bottom-5 right-1 z-10 w-[20%] min-w-[5.75rem] max-w-[9rem] overflow-hidden rounded-[1.35rem] border-[4px] border-[#0a2417] bg-[#0a2417] shadow-[0_30px_50px_-20px_rgba(10,36,23,0.7)] xl:bottom-8 xl:right-3 xl:max-w-[10rem] xl:border-[5px] [@media(max-height:720px)]:hidden">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={c.phone} alt="" loading="lazy" decoding="async" className="block aspect-[9/19] w-full object-cover object-top" />
                 </div>
@@ -275,15 +276,15 @@ export default function ProductShowcase({ cards, soon }: { cards: ProductCard[];
           </div>
         </div>
 
-        {/* phones / reduced motion: tabs on top, then swipeable cards */}
-        <div className="py-12 md:hidden">
+        {/* phones / tablets / reduced motion: tabs on top, then swipeable cards */}
+        <div className="py-12 lg:hidden">
           <div className="px-4">
             <p className="inline-flex items-center gap-2 rounded-full border border-[#14532d]/10 bg-white px-4 py-1.5 text-sm font-semibold text-[#15803d] shadow-sm">
               <span className="h-1.5 w-1.5 rounded-full bg-[#eab308]" />
               Our products
             </p>
-            <h2 className="mt-4 font-display text-[clamp(2rem,8vw,2.6rem)] leading-[1.02] text-[#0a2417]">Software we build and run</h2>
-            <div role="tablist" className="mt-5 flex border-b border-[#0a2417]/15">
+            <h2 className="mt-4 font-display text-[clamp(1.85rem,7vw,2.6rem)] leading-[1.02] text-[#0a2417]">Software we build and run</h2>
+            <div role="tablist" className="mt-5 flex gap-1 border-b border-[#0a2417]/15">
               {cards.map((c, i) => (
                 <button
                   key={c.name}
@@ -292,10 +293,10 @@ export default function ProductShowcase({ cards, soon }: { cards: ProductCard[];
                   style={{ ["--ac" as string]: c.accent }}
                   data-on={cur === i ? "1" : "0"}
                   role="tab"
-                  className="relative -mb-px flex-1 overflow-hidden rounded-t-xl border border-b-0 border-transparent px-1 py-2.5 text-[0.85rem] font-semibold text-[#0a2417]/55 transition-colors data-[on='1']:border-[#0a2417]/15 data-[on='1']:bg-white data-[on='1']:text-[var(--ac)]"
+                  className="relative -mb-px min-w-0 flex-1 overflow-hidden rounded-t-xl border border-b-0 border-transparent px-1.5 py-2.5 text-center text-[0.78rem] font-semibold leading-tight text-[#0a2417]/55 transition-colors data-[on='1']:border-[#0a2417]/15 data-[on='1']:bg-white data-[on='1']:text-[var(--ac)] sm:text-[0.85rem]"
                 >
                   <span className="absolute inset-x-0 top-0 h-[3px] bg-[var(--ac)] opacity-0 [[data-on='1']>&]:opacity-100" />
-                  {c.name}
+                  <span className="relative line-clamp-2">{c.name}</span>
                 </button>
               ))}
             </div>
@@ -309,9 +310,9 @@ export default function ProductShowcase({ cards, soon }: { cards: ProductCard[];
             className="mt-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-3 [scrollbar-width:none]"
           >
             {cards.map((c, i) => (
-              <li key={c.name} className="w-[86%] shrink-0 snap-center">
+              <li key={c.name} className="w-[min(86%,22rem)] shrink-0 snap-center sm:w-[86%]">
                 <div className="flex h-full flex-col overflow-hidden rounded-3xl bg-white shadow-[0_24px_50px_-30px_rgba(10,36,23,0.55)] ring-1 ring-[#0a2417]/[0.08]">
-                  <div className="relative h-52 overflow-hidden px-4 pt-6" style={{ background: c.tint }}>
+                  <div className="relative h-48 overflow-hidden px-4 pt-5 sm:h-52 sm:pt-6" style={{ background: c.tint }}>
                     <div className="h-full overflow-hidden rounded-t-xl bg-white shadow-[0_18px_34px_-18px_rgba(10,36,23,0.5)] ring-1 ring-black/5">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={c.img} alt={`${c.name} screen`} loading="lazy" decoding="async" className="block h-full w-full object-cover object-top" />
@@ -322,19 +323,19 @@ export default function ProductShowcase({ cards, soon }: { cards: ProductCard[];
                     </div>
                   </div>
                   <div className="flex flex-1 flex-col p-5">
-                    <div className="flex items-center justify-between gap-3">
+                    <div className="flex flex-wrap items-center gap-2">
                       <span className="font-mono text-[0.7rem] font-bold tracking-[0.22em]" style={{ color: c.accent }}>0{i + 1} / 0{cards.length}</span>
                       <span className="inline-flex items-center gap-1.5 rounded-full bg-[#16a34a]/10 px-2.5 py-1 text-[0.62rem] font-bold uppercase tracking-wider text-[#15803d]"><span className="h-1.5 w-1.5 rounded-full bg-[#16a34a]" />{c.status}</span>
                     </div>
-                    <h3 className="mt-3 flex items-center gap-3 font-display text-3xl leading-none text-[#0a2417]">
+                    <h3 className="mt-3 flex items-center gap-3 font-display text-[1.75rem] leading-none text-[#0a2417] sm:text-3xl">
                       {c.lockup ? (
                         <Lockup line={c.lockup} small />
                       ) : c.wordmark && c.logo ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={c.logo} alt={c.name} className={c.boxed ? "h-12 w-auto max-w-full rounded-xl bg-white object-contain shadow-md ring-1 ring-black/5" : "h-14 w-auto max-w-full object-contain object-left"} />
+                        <img src={c.logo} alt={c.name} className={c.boxed ? "h-11 w-auto max-w-full rounded-xl bg-white object-contain shadow-md ring-1 ring-black/5 sm:h-12" : "h-12 w-auto max-w-full object-contain object-left sm:h-14"} />
                       ) : (
                         <>
-                          <Mark c={c} size="h-14 w-14 text-2xl" />
+                          <Mark c={c} size="h-12 w-12 text-xl sm:h-14 sm:w-14 sm:text-2xl" />
                           {c.name}
                         </>
                       )}

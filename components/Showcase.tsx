@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
@@ -8,14 +8,12 @@ import { TECH_ICONS } from "@/lib/techIcons";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SkipBars, hintSkip } from "@/components/Flight";
 import { areaSlug } from "@/lib/areaSlug";
-import type { Client } from "@/lib/data";
-
 gsap.registerPlugin(ScrollTrigger);
 
-/* ──────────────────────────────────────────────────────────────
-   ServiceReveal — a tile that grows into a full panel as you scroll,
+/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+   ServiceReveal â€” a tile that grows into a full panel as you scroll,
    then each service area opens in turn with its offering details.
-   ────────────────────────────────────────────────────────────── */
+   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 export type Area = { name: string; blurb: string; items: string[]; tags: string[]; image: string; bg: string; ink: string; accent: string; focus?: string };
 
 /** one icon per discipline, in SERVICE_GROUPS order: AI, Enterprise, Cloud, Digital transformation, Digital marketing, Digital marketing */
@@ -52,7 +50,7 @@ const AREA_PAL: [string, string][] = [
   ["#0284c7", "#38bdf8"], // Enterprise: azure, from the holographic software map
   ["#4f46e5", "#6366f1"], // Cloud & DevOps: deep indigo-blue
   ["#0f766e", "#14b8a6"], // Transformation: glass-and-teal boardroom
-  ["#7c3aed", "#3b82f6"], // Digital marketing: violet → blue, from the holo charts
+  ["#7c3aed", "#3b82f6"], // Digital marketing: violet â†’ blue, from the holo charts
 ];
 /** the panel's own icon per discipline (different from the tab's): robot, server stack, DevOps loop, rocket */
 const AREA_HERO_ICONS = [
@@ -262,8 +260,8 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
           <SkipBars target={sec} align="end" />
           {/* giant outlined words that slide past behind the small tile */}
           <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-[6vh] z-0 flex flex-col gap-3 overflow-hidden">
-            <div data-sr-row className="whitespace-nowrap will-change-transform font-display text-[clamp(6rem,15vw,14rem)] leading-[0.9] text-transparent [-webkit-text-stroke:2px_rgba(21,128,61,0.2)]">AI &amp; GenAI · Enterprise · Cloud · DevOps · Transformation · AI &amp; GenAI · Enterprise</div>
-            <div data-sr-row className="whitespace-nowrap will-change-transform font-display text-[clamp(6rem,15vw,14rem)] leading-[0.9] text-[rgba(21,128,61,0.1)]">Strategy · Build · Automate · Scale · Secure · Support · Strategy · Build · Automate</div>
+            <div data-sr-row className="whitespace-nowrap will-change-transform font-display text-[clamp(6rem,15vw,14rem)] leading-[0.9] text-transparent [-webkit-text-stroke:2px_rgba(21,128,61,0.2)]">AI &amp; GenAI Â· Enterprise Â· Cloud Â· DevOps Â· Transformation Â· AI &amp; GenAI Â· Enterprise</div>
+            <div data-sr-row className="whitespace-nowrap will-change-transform font-display text-[clamp(6rem,15vw,14rem)] leading-[0.9] text-[rgba(21,128,61,0.1)]">Strategy Â· Build Â· Automate Â· Scale Â· Secure Â· Support Â· Strategy Â· Build Â· Automate</div>
           </div>
           <div data-sr-head className="pointer-events-none absolute inset-x-0 top-[12vh] z-10 text-center">
             <p data-sr-kick className="mb-3 font-mono text-xs uppercase tracking-[0.3em] text-[#15803d]">What we offer</p>
@@ -318,7 +316,7 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
                 <div key={a.name} data-sr-chip className="absolute bottom-5 left-5 max-w-[16rem] rounded-2xl bg-white/95 px-4 py-3 shadow-xl">
                   <p className="font-mono text-[0.8rem] font-extrabold uppercase tracking-[0.2em] text-black">0{i + 1} / 0{areas.length}</p>
                   <p className="mt-1 font-display text-xl leading-tight" style={{ color: a.ink === "#ecfdf5" ? "#052e16" : a.ink }}>{a.name}</p>
-                  <p className="text-xs text-[#3f5a4a]">{a.items.length} services · {a.tags.slice(0, 4).join(" · ")}</p>
+                  <p className="text-xs text-[#3f5a4a]">{a.items.length} services Â· {a.tags.slice(0, 4).join(" Â· ")}</p>
                 </div>
               ))}
             </div>
@@ -381,7 +379,7 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
                       <TechChip key={t} name={t} data-sr-t="" />
                     ))}
                   </div>
-                  <Link data-sr-a href={contactHref({ service: AREA_SERVICE[a.name], message: `I'd like to discuss your ${a.name} services.` })} className="btn btn-solid relative mt-[clamp(0.7rem,2.2vh,1.3rem)] w-fit [@media(max-height:680px)]:!py-2.5">Discuss this →</Link>
+                  <Link data-sr-a href={contactHref({ service: AREA_SERVICE[a.name], message: `I'd like to discuss your ${a.name} services.` })} className="btn btn-solid relative mt-[clamp(0.7rem,2.2vh,1.3rem)] w-fit [@media(max-height:680px)]:!py-2.5">Discuss this â†’</Link>
                   </div>
                 </div>
               ))}
@@ -401,7 +399,7 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
                   <span className="sr-ico relative grid h-9 w-9 place-items-center rounded-xl text-white" style={{ ["--acc" as string]: AREA_PAL[i][0], ["--acc2" as string]: AREA_PAL[i][1] }}>
                     <svg viewBox="0 0 24 24" className="sr-herosvg h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={AREA_HERO_ICONS[i]} /></svg>
                   </span>
-                  0{i + 1} · {a.items.length} services
+                  0{i + 1} Â· {a.items.length} services
                 </p>
                 <h3 className="mt-1 font-display text-2xl">{a.name}</h3>
                 <p className="mt-2 text-sm opacity-75">{a.blurb}</p>
@@ -420,7 +418,7 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
                     <TechChip key={t} name={t} />
                   ))}
                 </div>
-                <Link href={contactHref({ service: AREA_SERVICE[a.name], message: `I'd like to discuss your ${a.name} services.` })} className="btn btn-solid mt-5">Discuss this →</Link>
+                <Link href={contactHref({ service: AREA_SERVICE[a.name], message: `I'd like to discuss your ${a.name} services.` })} className="btn btn-solid mt-5">Discuss this â†’</Link>
               </div>
             </div>
           ))}
@@ -559,11 +557,11 @@ export function GobytDevices({ web, shots, name = "GoByt", wide = false }: { web
   );
 }
 
-/* ──────────────────────────────────────────────────────────────
-   Collage — the GoByt product story, in GoByt's own colours (teal, navy, lighthouse orange).
+/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+   Collage â€” the GoByt product story, in GoByt's own colours (teal, navy, lighthouse orange).
    Signature motion: the lighthouse from the logo sweeps a soft beam across the section; a travel route draws itself
    between map pins as you scroll; the laptop opens and the website scrolls inside it; the phones rise in front; category chips orbit them.
-   ────────────────────────────────────────────────────────────── */
+   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 export function Collage({ tag, lines, text, cta, href, web, shots, mark, links }: { tag: string; lines: [string, string, string]; text: string; cta: string; href: string; web: string; shots: [string, string, string]; mark?: string; links?: { label: string; href: string; icon?: "play" | "web" }[] }) {
   const sec = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -632,7 +630,7 @@ export function Collage({ tag, lines, text, cta, href, web, shots, mark, links }
     return () => io.disconnect();
   }, []);
 
-  const [, name] = tag.includes(" · ") ? tag.split(" · ") : [tag, ""];
+  const [, name] = tag.includes(" Â· ") ? tag.split(" Â· ") : [tag, ""];
 
   return (
     <section ref={sec} data-nolift className="gb relative z-10 -mt-10 overflow-hidden rounded-[50%_50%_0_0/2.25rem_2.25rem_0_0] bg-[linear-gradient(160deg,#fff8ef_0%,#fbfaf5_45%,#eef5ff_100%)] pb-8 pt-16 sm:rounded-[50%_50%_0_0/3.5rem_3.5rem_0_0] md:rounded-[50%_50%_0_0/5rem_5rem_0_0] md:pb-12 md:pt-14">
@@ -692,7 +690,7 @@ export function Collage({ tag, lines, text, cta, href, web, shots, mark, links }
             <Link href={href} className="gb-cta group relative inline-flex items-center gap-3 overflow-hidden rounded-full bg-[linear-gradient(110deg,#0a3a7a,#15504f)] py-2 pl-6 pr-2 text-sm font-extrabold uppercase tracking-wide text-white shadow-[0_18px_36px_-14px_rgba(10,58,122,0.75)] transition-transform duration-500 hover:-translate-y-1">
               <span aria-hidden className="gb-cta-shine pointer-events-none absolute inset-y-0 left-0 w-1/3" />
               <span className="relative">{cta}</span>
-              <span className="relative grid h-9 w-9 place-items-center rounded-full bg-[#ff6a00] text-white transition-transform duration-500 group-hover:translate-x-1 group-hover:-rotate-45">→</span>
+              <span className="relative grid h-9 w-9 place-items-center rounded-full bg-[#ff6a00] text-white transition-transform duration-500 group-hover:translate-x-1 group-hover:-rotate-45">â†’</span>
             </Link>
             {links?.map((l) => (
               <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className="group/l inline-flex items-center gap-2 rounded-full border border-[#0a3a7a]/15 bg-white py-2 pl-2 pr-4 text-sm font-bold text-[#0a3a7a] shadow-[0_10px_24px_-16px_rgba(10,58,122,0.6)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#ff6a00]/50">
@@ -700,7 +698,7 @@ export function Collage({ tag, lines, text, cta, href, web, shots, mark, links }
                   {l.icon === "play" ? <PlayStoreIcon className="h-4 w-4" /> : <GlobeIcon className="h-4 w-4 text-[#15504f]" />}
                 </span>
                 {l.label}
-                <span aria-hidden className="text-[#0a3a7a]/40 transition-all duration-300 group-hover/l:translate-x-0.5 group-hover/l:-translate-y-0.5 group-hover/l:text-[#ff6a00]">↗</span>
+                <span aria-hidden className="text-[#0a3a7a]/40 transition-all duration-300 group-hover/l:translate-x-0.5 group-hover/l:-translate-y-0.5 group-hover/l:text-[#ff6a00]">â†—</span>
               </a>
             ))}
           </div>
@@ -777,7 +775,7 @@ function GlobeIcon({ className = "" }: { className?: string }) {
   );
 }
 
-/** GoByt's brand ramp across a word: teal → navy → lighthouse orange */
+/** GoByt's brand ramp across a word: teal â†’ navy â†’ lighthouse orange */
 function gbTone(t: number) {
   const stops: [number, number, number][] = [
     [21, 80, 79],
@@ -791,10 +789,10 @@ function gbTone(t: number) {
   return `rgb(${a.map((v, j) => Math.round(v + (b[j] - v) * f)).join(" ")})`;
 }
 
-/* ──────────────────────────────────────────────────────────────
-   LetterWall — opposing marquees behind the card. Each line is one
+/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+   LetterWall â€” opposing marquees behind the card. Each line is one
    word, looped so the gaps stay even, sliding left and right.
-   ────────────────────────────────────────────────────────────── */
+   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 function Ribbon({ word, reverse, duration, color }: { word: string; reverse: boolean; duration: number; color: string }) {
   const half = (id: string) =>
     Array.from({ length: 16 }, (_, k) => (
@@ -841,7 +839,7 @@ export function LetterWall({ rows, title, sub, stamp }: { rows: string[]; title:
             <p className="relative mt-4 text-sm text-[#3f5a4a]">{sub}</p>
             <Link href={contactHref({ message: `I'd like to start a project. ${title}` })} className="group/b relative mt-6 inline-flex items-center gap-3 rounded-full bg-[#06190e] py-2 pl-5 pr-2 text-sm font-bold text-[#fde68a] shadow-[0_14px_28px_-14px_rgba(6,25,14,0.9)] transition-transform duration-500 hover:-translate-y-0.5">
               Start a project
-              <span aria-hidden className="grid h-8 w-8 place-items-center rounded-full bg-[#fde68a] text-[#06190e] transition-transform duration-500 group-hover/b:translate-x-1 group-hover/b:-rotate-45">→</span>
+              <span aria-hidden className="grid h-8 w-8 place-items-center rounded-full bg-[#fde68a] text-[#06190e] transition-transform duration-500 group-hover/b:translate-x-1 group-hover/b:-rotate-45">â†’</span>
             </Link>
           </div>
         </div>
@@ -850,225 +848,4 @@ export function LetterWall({ rows, title, sub, stamp }: { rows: string[]; title:
   );
 }
 
-/* ──────────────────────────────────────────────────────────────
-   ClientReel — a pinned horizontal reel of big client cards. The cards glide sideways as you scroll,
-   turn and scale toward the centre, and the whole section tints to the card in focus.
-   ────────────────────────────────────────────────────────────── */
-const REEL_TONES: [string, string, string][] = [
-  ["#e3f8ec", "#a7f3d0", "#065f46"],
-  ["#fff6d8", "#fde68a", "#78350f"],
-  ["#e4f9ef", "#86efac", "#14532d"],
-  ["#e0f7f4", "#99f6e4", "#134e4a"],
-  ["#f0fbd8", "#d9f99d", "#365314"],
-  ["#fff3cf", "#fcd34d", "#713f12"],
-  ["#e5f7ea", "#bbf7d0", "#14532d"],
-  ["#e2f8f1", "#a7f3d0", "#064e3b"],
-  ["#fdf6c8", "#fde047", "#713f12"],
-];
-
-/** A client logo hanging on the wall: wire and nail, gold frame, cream mat, white picture area. */
-function LogoFrame({ src, alt }: { src: string; alt: string }) {
-  return (
-    <div className="relative">
-      <svg aria-hidden viewBox="0 0 160 40" className="absolute -top-9 left-1/2 h-10 w-40 -translate-x-1/2" fill="none">
-        <path d="M22 40 L80 8 L138 40" stroke="#a8761a" strokeWidth="2" strokeLinecap="round" />
-        <circle cx="80" cy="7" r="5" fill="#8a6414" />
-        <circle cx="78.5" cy="5.5" r="1.8" fill="#f6dc8a" />
-      </svg>
-      <div className="rounded-[6px] bg-[linear-gradient(145deg,#fbe9a8_0%,#d9ad3f_38%,#a97a1c_62%,#f1d27c_100%)] p-[10px] shadow-[0_34px_46px_-22px_rgba(0,0,0,0.55),0_2px_0_rgba(255,255,255,0.6)_inset]">
-        <div className="rounded-[3px] bg-[#fffaf0] p-[10px] shadow-[inset_0_0_0_1px_rgba(138,100,20,0.35),inset_0_6px_14px_rgba(0,0,0,0.12)]">
-          <div className="relative aspect-[16/10] bg-white shadow-[inset_0_0_14px_rgba(0,0,0,0.08)]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={src} alt={alt} className="absolute inset-3 h-[calc(100%-1.5rem)] w-[calc(100%-1.5rem)] object-contain" />
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-export function ClientReel({ clients }: { clients: Client[] }) {
-  const sec = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    const root = sec.current;
-    if (!root) return;
-    let mm: gsap.MatchMedia | undefined;
-    let dead = false;
-    const id = window.setTimeout(() => {
-    if (dead) return;
-    mm = gsap.matchMedia();
-    mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
-      const track = root.querySelector<HTMLElement>("[data-rl-track]")!;
-      const cards = Array.from(root.querySelectorAll<HTMLElement>("[data-rl-card]"));
-      const plates = Array.from(root.querySelectorAll<HTMLElement>("[data-rl-plate]"));
-      const counter = root.querySelector<HTMLElement>("[data-rl-now]");
-      const bar = root.querySelector<HTMLElement>("[data-rl-bar]");
-      const dist = () => Math.max(0, track.scrollWidth - window.innerWidth);
-      let current = -1;
-      // Card positions are measured once (and again whenever ScrollTrigger refreshes), never during the scroll: reading
-      // getBoundingClientRect for every card on every frame forced a layout each time, which is what made a long reel stutter.
-      let centers: number[] = [];
-      const live: boolean[] = cards.map(() => false);
-      const st = cards.map(() => ({ rot: NaN, sc: NaN, f: NaN, px: NaN }));
-      const measure = () => {
-        centers = cards.map((c) => c.offsetLeft + c.offsetWidth / 2);
-      };
-      measure();
-      const paint = () => {
-        const vw = window.innerWidth;
-        const tx = Number(gsap.getProperty(track, "x")) || 0;
-        let best = 0;
-        let bestD = 1e9;
-        cards.forEach((c, i) => {
-          const off = (centers[i] + tx - vw / 2) / vw; // -1 .. 1, 0 = centred
-          const a = Math.abs(off);
-          if (a < bestD) {
-            bestD = a;
-            best = i;
-          }
-          if (a > 1.15) {
-            // far off screen: nothing to draw, and no layer kept for it
-            if (live[i]) {
-              live[i] = false;
-              c.style.willChange = "auto";
-            }
-            return;
-          }
-          if (!live[i]) {
-            live[i] = true;
-            c.style.willChange = "transform";
-          }
-          // plain style writes (no tween objects), and only when the value really moved: one frame of scroll should cost almost nothing
-          const rot = Math.round(off * -16 * 20) / 20;
-          const sc = Math.round((1 - Math.min(0.2, a * 0.2)) * 500) / 500;
-          const f = Math.round(Math.max(0, 1 - a * 2.4) * 40) / 40;
-          if (rot !== st[i].rot || sc !== st[i].sc) {
-            st[i].rot = rot;
-            st[i].sc = sc;
-            c.style.transform = `perspective(1200px) rotateY(${rot}deg) scale(${sc})`;
-          }
-          if (f !== st[i].f) {
-            st[i].f = f;
-            c.style.setProperty("--f", String(f));
-          }
-          const px = Math.round(off * 70);
-          if (px !== st[i].px) {
-            st[i].px = px;
-            plates[i].style.transform = `translate3d(${px}px,0,0)`;
-          }
-        });
-        if (best !== current) {
-          current = best;
-          if (counter) counter.textContent = String(best + 1).padStart(2, "0");
-          gsap.to(root, { backgroundColor: REEL_TONES[best % REEL_TONES.length][0], duration: 0.7, ease: "power2.out", overwrite: "auto" });
-        }
-      };
-      gsap.set(root, { backgroundColor: REEL_TONES[0][0] });
-      const tween = gsap.to(track, {
-        x: () => {
-          measure();
-          return -dist();
-        },
-        ease: "none",
-        scrollTrigger: {
-          trigger: root,
-          start: "top top",
-          end: () => `+=${dist() + window.innerHeight * 0.5}`,
-          pin: true,
-          scrub: true,
-          anticipatePin: 1,
-          fastScrollEnd: true,
-          invalidateOnRefresh: true,
-          onEnter: () => hintSkip(root),
-          onEnterBack: () => hintSkip(root),
-          onUpdate: (self) => {
-            if (bar) bar.style.transform = `scaleX(${self.progress.toFixed(3)})`;
-            paint();
-          },
-        },
-      });
-      paint();
-      return () => {
-        tween.kill();
-        gsap.set(root, { clearProps: "backgroundColor" });
-      };
-    });
-    }, 220);
-    return () => {
-      dead = true;
-      window.clearTimeout(id);
-      mm?.revert();
-    };
-  }, [clients.length]);
-
-  return (
-    <div data-pin-wrap>
-      {/* pinned below: React hides this wrapper when the page is kept in the background; GSAP's pin-spacer stays inside it */}
-      <section ref={sec} data-nolift className="relative overflow-hidden bg-[#e3f8ec]">
-        {/* desktop: pinned reel */}
-        <SkipBars target={sec} topClass="min-[768px]:pl-[46%]" />
-        <div className="hidden h-screen flex-col justify-center md:flex">
-          <div className="mx-auto mb-8 flex w-full max-w-7xl items-end justify-between gap-6 px-6 pt-20">
-            <div>
-              <p className="mb-3 font-mono text-xs uppercase tracking-[0.3em] text-[#15803d]">Everyone we have worked with</p>
-              <h2 className="font-display text-[clamp(2.2rem,4.6vw,4.2rem)] leading-[1] text-[#0a2417]">Clients who trust us</h2>
-            </div>
-            <div className="text-right font-mono text-xs uppercase tracking-[0.3em] text-[#0a2417]/70">
-              <span data-rl-now className="font-display text-5xl normal-case tracking-normal text-[#0a2417]">01</span> / {String(clients.length).padStart(2, "0")}
-              <span className="mt-3 block h-[3px] w-40 overflow-hidden rounded bg-[#0a2417]/15">
-                <span data-rl-bar className="block h-full origin-left bg-gradient-to-r from-[#14532d] to-[#eab308]" style={{ transform: "scaleX(0)" }} />
-              </span>
-            </div>
-          </div>
-          <div data-rl-track className="flex w-max items-center gap-8 px-[max(1.5rem,calc((100vw-72rem)/2+1.5rem))] pb-10">
-            {clients.map((c, i) => {
-              const t = REEL_TONES[i % REEL_TONES.length];
-              return (
-                <article key={c.name} data-rl-card className="rl-card relative flex h-[clamp(26rem,calc(100vh-13rem),35rem)] w-[min(40rem,64vw)] shrink-0 flex-col overflow-hidden rounded-[2rem] border border-white/70 p-7 shadow-[0_40px_80px_-40px_rgba(20,83,45,0.55)]" style={{ background: `linear-gradient(145deg, #ffffff 0%, ${t[0]} 40%, ${t[1]} 100%)`, color: t[2] }}>
-                  <span aria-hidden className="pointer-events-none absolute -bottom-16 -right-6 font-display text-[18rem] font-bold leading-none opacity-[0.1]">{String(i + 1).padStart(2, "0")}</span>
-                  <span aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full border-2 border-current opacity-10" />
-                  <span aria-hidden className="pointer-events-none absolute -right-8 -top-8 h-44 w-44 rounded-full border border-current opacity-10" />
-                  <span className="absolute right-7 top-6 z-10 font-mono text-xs font-bold uppercase tracking-[0.25em] opacity-70">{String(i + 1).padStart(2, "0")} / {String(clients.length).padStart(2, "0")}</span>
-                  {/* the client logo hangs on the wall like a framed picture */}
-                  <div className="rl-logo relative flex min-h-0 flex-1 items-center justify-center pb-3 pt-11">
-                  <div data-rl-plate className="relative w-[min(20rem,60%,42vh)]">
-                    <LogoFrame src={c.logo} alt={c.name} />
-                  </div>
-                  </div>
-                  <div className="rl-copy relative shrink-0">
-                    <div className="rl-det mb-2 flex flex-wrap items-center gap-2">
-                      <span className="inline-block rounded-full px-3 py-1 text-[0.7rem] font-bold uppercase tracking-[0.18em] " style={{ background: "rgba(255,255,255,0.7)" }}>{c.sector}</span>
-                      {c.status && <span className="inline-block rounded-full bg-[#14532d] px-3 py-1 text-[0.7rem] font-bold uppercase tracking-[0.18em] text-white">{c.status}</span>}
-                    </div>
-                    <h3 className="rl-name font-display text-[clamp(1.7rem,2.8vw,2.6rem)] leading-[1.05]">{c.name}</h3>
-                    <p className="rl-det rl-note mt-2 line-clamp-3 max-w-xl text-[0.95rem] font-medium leading-relaxed">{c.note ?? "Delivered by Netkathir."}</p>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* mobile / reduced motion: a simple stack */}
-        <div className="space-y-4 px-4 py-14 md:hidden">
-          <p className="font-mono text-xs uppercase tracking-[0.3em] text-[#15803d]">Everyone we have worked with</p>
-          <h2 data-split className="font-display text-[clamp(2rem,8vw,3rem)] leading-none text-[#0a2417]">Clients who trust us</h2>
-          {clients.map((c, i) => {
-            const t = REEL_TONES[i % REEL_TONES.length];
-            return (
-              <div key={c.name} data-reveal className="rounded-3xl p-5 shadow-sm" style={{ background: `linear-gradient(145deg,#fff,${t[0]} 45%,${t[1]})`, color: t[2] }}>
-                <div className="mx-auto mb-2 mt-9 w-[min(15rem,78%)]">
-                  <LogoFrame src={c.logo} alt={c.name} />
-                </div>
-                <span className="mt-5 inline-block rounded-full bg-white/70 px-3 py-1 text-[0.68rem] font-bold uppercase tracking-[0.16em]">{c.sector}{c.status ? ` · ${c.status}` : ""}</span>
-                <h3 className="mt-2 font-display text-2xl">{c.name}</h3>
-                <p className="mt-1 text-sm opacity-80">{c.note ?? "Delivered by Netkathir."}</p>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-    </div>
-  );
-}
+export { default as ClientReel } from "@/components/ClientRolodex";

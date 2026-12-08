@@ -126,8 +126,8 @@ export default function ClientStories({ stories }: { stories: Story[] }) {
   }, []);
 
   return (
-    <div>
-      <div ref={wrap} className="relative">
+    <div className="overflow-x-clip">
+      <div ref={wrap} className="relative overflow-x-clip">
         {/* the spine: a faint track with a green fill that follows the scroll */}
         <span aria-hidden className="absolute bottom-6 top-6 left-10 w-[3px] -translate-x-1/2 rounded bg-[#14532d]/10 md:left-1/2">
           <span className="cs-spine absolute inset-x-0 top-0 block origin-top rounded bg-gradient-to-b from-[#22c55e] to-[#15803d]" />
