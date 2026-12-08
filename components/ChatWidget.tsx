@@ -152,7 +152,7 @@ export default function ChatWidget() {
   const onlyGreeting = msgs.length === 1;
 
   return (
-    <div className={`nk-chat pointer-events-none fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] right-3 z-[80] flex max-h-[calc(100svh-5.25rem)] w-[min(24rem,calc(100vw-1.5rem))] flex-col items-end gap-3 sm:right-6 sm:bottom-6 sm:max-h-[calc(100svh-6.5rem)] ${menuOpen ? "max-lg:hidden" : ""}`}>
+    <div className={`nk-chat pointer-events-none fixed right-3 z-[80] flex w-[min(24rem,calc(100vw-1.5rem))] flex-col items-end gap-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] sm:right-6 sm:bottom-6 ${open ? "top-[5.75rem] max-sm:max-h-none sm:top-auto sm:max-h-[calc(100svh-6.5rem)]" : ""} ${menuOpen ? "max-lg:hidden" : ""}`}>
       {/* panel */}
       <div
         role="dialog"
@@ -162,7 +162,7 @@ export default function ChatWidget() {
           open ? "is-open pointer-events-auto" : "pointer-events-none"
         }`}
       >
-        <div className="relative flex items-center gap-3 overflow-hidden bg-gradient-to-br from-[#0f3d22] via-[#15803d] to-[#22c55e] px-4 py-3.5 text-white">
+        <div className="relative flex shrink-0 items-center gap-3 overflow-x-hidden bg-gradient-to-br from-[#0f3d22] via-[#15803d] to-[#22c55e] px-4 py-3 text-white">
           <span aria-hidden className="chat-sheen" />
           <span className="relative h-14 w-14 shrink-0 rounded-full shadow-[0_8px_18px_-8px_rgba(0,0,0,0.5)] ring-2 ring-white/80">
             <span aria-hidden className="nk-face block h-full w-full rounded-full" />

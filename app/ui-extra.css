@@ -484,7 +484,7 @@
 
 /* ───────── AI chat widget ───────── */
 .chat-panel { height: 0; opacity: 0; transform: translateY(18px) scale(0.94); transform-origin: bottom right; transition: opacity 0.3s ease, transform 0.45s cubic-bezier(0.2, 0.9, 0.25, 1.15); visibility: hidden; }
-.chat-panel.is-open { height: auto; flex: 1 1 auto; min-height: 0; max-height: min(36rem, calc(100svh - 6.25rem)); opacity: 1; transform: none; visibility: visible; }
+.chat-panel.is-open { height: auto; flex: 1 1 auto; min-height: 0; max-height: 100%; opacity: 1; transform: none; visibility: visible; }
 @media (min-width: 640px) { .chat-panel.is-open { max-height: min(36rem, calc(100svh - 11rem)); } }
 .chat-msg { animation: chat-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 @keyframes chat-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
