@@ -152,16 +152,15 @@ export default function ChatWidget() {
   const onlyGreeting = msgs.length === 1;
 
   return (
-    <div className={`nk-chat pointer-events-none fixed bottom-5 right-5 z-[55] flex flex-col items-end gap-3 sm:bottom-6 sm:right-6 md:bottom-16 ${menuOpen ? "hidden" : ""}`}>
+    <div className={`nk-chat pointer-events-none fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] right-3 z-[80] flex max-h-[calc(100svh-5.25rem)] w-[min(24rem,calc(100vw-1.5rem))] flex-col items-end gap-3 sm:right-6 sm:bottom-6 sm:max-h-[calc(100svh-6.5rem)] ${menuOpen ? "max-lg:hidden" : ""}`}>
       {/* panel */}
       <div
         role="dialog"
         aria-label="Chat with NT Nova"
         aria-hidden={!open}
-        className={`chat-panel flex w-[min(24rem,calc(100vw-2.5rem))] flex-col overflow-hidden rounded-[1.5rem] border border-white/80 bg-white/95 shadow-[0_40px_90px_-30px_rgba(10,60,30,0.55)] backdrop-blur-xl ${
+        className={`chat-panel flex min-h-0 w-full flex-col overflow-hidden rounded-[1.5rem] border border-white/80 bg-white/95 shadow-[0_40px_90px_-30px_rgba(10,60,30,0.55)] backdrop-blur-xl ${
           open ? "is-open pointer-events-auto" : "pointer-events-none"
         }`}
-        style={{ height: "min(36rem, calc(100dvh - 7.5rem))" }}
       >
         <div className="relative flex items-center gap-3 overflow-hidden bg-gradient-to-br from-[#0f3d22] via-[#15803d] to-[#22c55e] px-4 py-3.5 text-white">
           <span aria-hidden className="chat-sheen" />
@@ -297,7 +296,7 @@ export default function ChatWidget() {
         onClick={() => setOpen((o) => !o)}
         aria-label={open ? "Close chat" : "Ask NT Nova"}
         aria-expanded={open}
-        className="chat-launcher nk-launch pointer-events-auto group relative h-[3.75rem] w-[3.75rem]"
+        className={`chat-launcher nk-launch pointer-events-auto group relative h-[3.75rem] w-[3.75rem] shrink-0 ${open ? "max-sm:hidden" : ""}`}
       >
         {!open && (
           <span aria-hidden className="nk-label">
