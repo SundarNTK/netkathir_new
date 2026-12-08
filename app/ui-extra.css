@@ -1639,7 +1639,8 @@ html:not(.nk-eco-first) .pc-l1, html[data-eco-reveal="play"] .pc-l1 { animation:
 .pc-trust { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.85rem 0.4rem 0.6rem; border-radius: 999px; border: 1px solid #fff; background: rgba(255, 255, 255, 0.78); box-shadow: 0 10px 24px -16px rgba(22, 101, 52, 0.55); transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease; }
 .pc-trust:hover { transform: translate3d(0, -3px, 0); box-shadow: 0 16px 30px -16px rgba(22, 101, 52, 0.7); }
 html:not(.nk-eco-first) .pc-check, html[data-eco-reveal="play"] .pc-check { animation: pc-pop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) calc(1.5s + var(--i) * 0.12s) both; }
-@media (prefers-reduced-motion: reduce) { .pc *, .pc { animation: none !important; opacity: 1 !important; transform: none !important; } .pc-l1, .pc-l3 { -webkit-text-fill-color: initial; } }
+/* the artwork (.eco) sits inside this column on phones: it must be left out, or every one of its hover cards is forced open */
+@media (prefers-reduced-motion: reduce) { .pc *:not(.eco, .eco *), .pc { animation: none !important; opacity: 1 !important; transform: none !important; } .pc-l1, .pc-l3 { -webkit-text-fill-color: initial; } }
 
 /* ───── the opening, element by element: the ground settles, then each object arrives in its own way and lands with a ring on its pad ───── */
 @keyframes eco-rv-ground { from { opacity: 0; transform: translate3d(0, 1.6cqw, 0); } to { opacity: 1; transform: none; } }
@@ -1959,6 +1960,9 @@ html.nk-navigating::after { content: ""; position: fixed; left: 0; top: 0; z-ind
   .eco-hs[data-tour] .eco-hs-ring,
   .eco-hs[data-tour] .eco-tip { opacity: 0; }
 }
+
+/* a card opened by a tap closes as soon as the page is scrolled (set by EcosystemArt until the next tap) */
+.eco[data-shut] .eco-hs .eco-tip { opacity: 0; }
 
 /* skip buttons: highlighted for a few seconds when a pinned section starts to scroll, then they settle back */
 @keyframes skip-hint { 0% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.45); } 100% { box-shadow: 0 0 0 9px rgba(22, 163, 74, 0); } }

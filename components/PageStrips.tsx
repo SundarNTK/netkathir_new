@@ -113,7 +113,7 @@ function Frame({ from, to, note, children, tone = "#16a34a", stripRef }: { from:
         </span>
         <div className="relative flex flex-wrap items-center justify-between gap-3">
           <span className="ps-from rounded-full bg-white px-3.5 py-1.5 text-xs font-bold uppercase tracking-widest text-[#14532d] shadow-sm ring-1 ring-[#14532d]/10">{from}</span>
-          <p className="ps-t ps-note order-last w-full text-center font-display text-lg text-[#14532d] sm:order-none sm:w-auto sm:text-2xl" style={win(0.85, 0.97)}>{note}</p>
+          <p className="ps-t ps-note order-last w-full text-center font-display text-lg text-[#14532d] sm:order-none sm:w-auto sm:text-2xl" style={win(0.66, 0.8)}>{note}</p>
           <span className="ps-to inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-bold uppercase tracking-widest text-white shadow-sm">
             <span className="ps-led h-2 w-2 rounded-full bg-white/70" />
             {to}

@@ -342,7 +342,20 @@ export default function EcosystemArt({ className = "" }: { className?: string })
     };
     el.addEventListener("pointerover", on, { passive: true });
     el.addEventListener("focusin", on);
+    // touch screens keep a tapped card "hovered" while the page moves: close it on scroll, allow it again on the next tap
+    const touch = window.matchMedia("(hover: none)").matches;
+    const shut = () => {
+      if (!el.dataset.shut) el.dataset.shut = "1";
+      (el.querySelector(".eco-hs:focus") as HTMLElement | null)?.blur();
+    };
+    const reopen = () => delete el.dataset.shut;
+    if (touch) {
+      window.addEventListener("scroll", shut, { passive: true });
+      el.addEventListener("click", reopen);
+    }
     return () => {
+      window.removeEventListener("scroll", shut);
+      el.removeEventListener("click", reopen);
       el.removeEventListener("pointerover", on);
       el.removeEventListener("focusin", on);
     };
