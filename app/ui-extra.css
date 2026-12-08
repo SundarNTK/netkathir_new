@@ -2132,8 +2132,6 @@ html.nk-navigating::after { content: ""; position: fixed; left: 0; top: 0; z-ind
   .aix-orbit-2 { width: 86%; }
   .aix-mote:nth-child(n + 9) { display: none; }
 }
-/* phones: the blurred glow, masked layer and drifting dots behind the cards cost more frames than they are worth */
-@media (max-width: 767px) { .aix-bg { display: none; } }
 @media (prefers-reduced-motion: reduce) { .aix-glow, .aix-orbit-2, .aix-mote { animation: none; } }
 
 /* ───────── Projects "Selected work": card grid. Cards rise in one by one (InView each), then lift with a gold ring on hover ───────── */
@@ -2266,4 +2264,44 @@ html.nk-navigating::after { content: ""; position: fixed; left: 0; top: 0; z-ind
   .aic .aic-picker ul { gap: 0.375rem; }
   .aic .aic-picker button { padding: 0.25rem; }
   .aic .aic-ico { width: 1.75rem; height: 1.75rem; }
+}
+
+/* contact header artwork (components/ContactArt.tsx) */
+@keyframes cx-float { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -2.2%, 0); } }
+@keyframes cx-turn { from { transform: rotate(45deg); } to { transform: rotate(405deg); } }
+@keyframes cx-turn-back { from { transform: rotate(-45deg); } to { transform: rotate(-405deg); } }
+@keyframes cx-pulse { from { opacity: 0.8; transform: scale(0.8); } to { opacity: 0; transform: scale(1.45); } }
+@keyframes cx-shut { from { transform: scaleY(1); } to { transform: scaleY(0); } }
+@keyframes cx-open { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes cx-letter { from { transform: translateY(86px); } to { transform: translateY(0); } }
+@keyframes cx-line { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes cx-fly {
+  0% { opacity: 0; transform: translate(268px, 128px) scale(0.3); }
+  10% { opacity: 1; }
+  28% { transform: translate(322px, 96px) rotate(-6deg) scale(0.95); }
+  44% { opacity: 1; }
+  55%, 100% { opacity: 0; transform: translate(388px, 24px) rotate(-14deg) scale(0.7); }
+}
+@keyframes cx-twinkle { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+/* everything starts from the stylesheet alone, so the artwork never waits for scripts */
+@keyframes cx-in { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: none; } }
+.cx { animation: cx-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.cx-float { animation: cx-float 5s ease-in-out infinite; }
+.cx-orbit { animation: cx-turn 38s linear infinite; }
+.cx-upright { animation: cx-turn-back 38s linear infinite; }
+.cx-pulse { opacity: 0; animation: cx-pulse 4s ease-out infinite; }
+.cx-flap-shut, .cx-flap-open, .cx-line { transform-box: fill-box; }
+.cx-flap-shut { transform-origin: 50% 0; animation: cx-shut 0.3s ease-in 0.45s both; }
+.cx-flap-open { transform-origin: 50% 100%; animation: cx-open 0.35s ease-out 0.75s both; }
+.cx-letter { animation: cx-letter 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.95s both; }
+.cx-line { transform-origin: 0 50%; animation: cx-line 0.5s ease-out both; }
+.cx-fly { opacity: 0; animation: cx-fly 5.2s ease-in-out 1.8s infinite; }
+.cx-fly-2 { animation-delay: 4.4s; }
+.cx-twinkle { animation: cx-twinkle 2.6s ease-in-out infinite; }
+/* room for the artwork below the fixed header */
+@media (min-width: 1024px) { section:has(.cx) { min-height: 34rem; } }
+@media (prefers-reduced-motion: reduce) {
+  .cx, .cx-float, .cx-pulse, .cx-flap-open, .cx-letter, .cx-line, .cx-fly, .cx-twinkle { animation: none; }
+  .cx-orbit, .cx-upright { animation-play-state: paused; }
+  .cx-flap-shut { display: none; }
 }

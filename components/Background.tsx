@@ -9,7 +9,7 @@ import ScrollBackdrop from "./ScrollBackdrop";
 const Scene = dynamic(() => import("./Scene"), { ssr: false });
 
 // The shared canvas only draws on these routes. Everywhere else (including the home page) it stays unloaded so the first screen can paint.
-const SCENE_ROUTES = new Set(["/home-v2", "/contact"]);
+const SCENE_ROUTES = new Set(["/home-v2"]);
 
 /** Tells everything that waits on the 3D scene (loader, robot entrance) that there is nothing to wait for. */
 function releaseWithout3D() {

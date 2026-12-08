@@ -3,6 +3,7 @@ import PageHero from "@/components/PageHero";
 import { FlightStrip } from "@/components/Flight";
 import ContactForm from "@/components/ContactForm";
 import ContactCards from "@/components/ContactCards";
+import ContactArt from "@/components/ContactArt";
 import { IMAGES } from "@/lib/data";
 
 export const metadata = { title: "Contact Us | Netkathir Technologies" };
@@ -15,7 +16,7 @@ export default function Contact() {
         accent={2}
         title="Let's Build Your Next Intelligent Solution"
         image={IMAGES.heroes.contact}
-        room
+        art={<ContactArt />}
       />
       <FlightStrip note="We reply within one working day" />
       <section className="pb-10 md:pb-14">

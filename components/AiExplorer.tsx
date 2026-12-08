@@ -57,14 +57,11 @@ export const ART: Record<string, { icon: string; points: string[] }> = {
 };
 
 const STEP = 14;
-const STEP_MOBILE = 6;
 // Extra pinned scroll before the first card moves and after the last card arrives, so both ends are read in place.
 const LEAD = 48;
-const LEAD_MOBILE = 24; // desktop, where the stage beside the copy is narrow
-const LEAD_PHONE = 3; // phones: the cards answer the swipe almost at once
+const LEAD_MOBILE = 24; // where the stage beside the copy is narrow
 // Pinned stage height: grows with tall / wide screens so the carousel fills the view instead of leaving a gap below it.
 const STAGE = "clamp(30rem, calc(100svh - 12rem), 44rem)";
-const STAGE_MOBILE = "22rem";
 export const HUES: [string, string][] = [
   ["#0e8f9c", "#064e5a"],
   ["#0284c7", "#0b3b66"],
@@ -103,15 +100,15 @@ export default function AiExplorer({
   const orbit = useRef<HTMLDivElement>(null);
   const beam = useRef<HTMLSpanElement>(null);
   const [act, setAct] = useState(0);
-  const [mobile, setMobile] = useState(false);
   const n = items.length;
-  const step = mobile ? STEP_MOBILE : STEP;
   const onActRef = useRef(onAct);
   onActRef.current = onAct;
 
+  // phones and tablets use the swipe cards below, so none of the scroll work runs there
+  const [wideScreen, setWideScreen] = useState(false);
   useEffect(() => {
-    const mq = window.matchMedia("(max-width: 767px)");
-    const apply = () => setMobile(mq.matches);
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const apply = () => setWideScreen(mq.matches);
     apply();
     mq.addEventListener("change", apply);
     return () => mq.removeEventListener("change", apply);
@@ -119,10 +116,8 @@ export default function AiExplorer({
 
   useEffect(() => {
     const el = wrap.current;
-    if (!el) return;
+    if (!el || !wideScreen) return;
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-    // phones get the light version: no blur, no per-frame shadows, no dead scrolling
-    const handheld = window.matchMedia("(max-width: 767px)");
     let target = 0;
     let cur = 0;
     let raf = 0;
@@ -166,7 +161,6 @@ export default function AiExplorer({
       const arc = phone ? 0.52 : 0.4;
       const radius = (cw * (phone ? 0.72 : 0.68)) / Math.sin(arc);
       const ringTilt = phone ? "rotateZ(-2deg) rotateX(5deg)" : "rotateZ(-3deg) rotateX(6deg)";
-      const lite = handheld.matches;
       cards.current.forEach((c, i) => {
         if (!c) return;
         const u = i - cur;
@@ -190,26 +184,12 @@ export default function AiExplorer({
           c.style.marginTop = `${-ch / 2}px`;
         }
         c.style.transform = `${ringTilt} translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, ${z.toFixed(2)}px) rotateY(${rot.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
-        if (lite) {
-          // only transform and opacity move each frame; the highlight is switched once, when a card reaches the front
-          const front = a < 0.5 ? "1" : "0";
-          if (c.dataset.front !== front) {
-            c.dataset.front = front;
-            c.style.setProperty("--f", front);
-            c.style.filter = "none";
-            c.style.boxShadow = front === "1"
-              ? "0 0 0 1.5px rgba(255,255,255,0.95), 0 0 0 5px rgba(234,179,8,0.55), 0 14px 24px -16px rgba(10,36,23,0.55)"
-              : "0 12px 20px -16px rgba(10,36,23,0.4)";
-          }
-        } else {
-        delete c.dataset.front;
         c.style.setProperty("--f", focus.toFixed(3));
         c.style.filter = blur < 0.35 ? "none" : `blur(${blur.toFixed(1)}px)`;
         c.style.boxShadow = focus < 0.04
           ? "0 18px 30px -22px rgba(10,36,23,0.4)"
           : `0 0 0 1.5px rgba(255,255,255,${(0.35 + focus * 0.6).toFixed(3)}), 0 0 0 ${(2 + focus * 5).toFixed(1)}px rgba(234,179,8,${(0.12 + focus * 0.5).toFixed(3)}), 0 ${18 + focus * 10}px ${36 + focus * 16}px -18px rgba(10,36,23,${(0.25 + focus * 0.35).toFixed(3)})`;
-        }
-        c.style.opacity = (lite ? fade : fade * (blur > 0 ? 0.78 + (1 - Math.min(a, 1)) * 0.15 : 1)).toFixed(3);
+        c.style.opacity = (fade * (blur > 0 ? 0.78 + (1 - Math.min(a, 1)) * 0.15 : 1)).toFixed(3);
         c.style.visibility = fade < 0.02 ? "hidden" : "visible";
         c.style.pointerEvents = a < 0.45 ? "auto" : "none";
         c.style.zIndex = String(120 - Math.round(a * 20));
@@ -217,8 +197,8 @@ export default function AiExplorer({
       });
       curRef.current = cur;
       ring.current?.setAttribute("stroke-dashoffset", String((100 - (cur / Math.max(1, n - 1)) * 100).toFixed(2)));
-      if (!lite && orbit.current) orbit.current.style.transform = `translate(-50%, -50%) rotateX(74deg) rotateZ(${(-cur * 40).toFixed(2)}deg)`;
-      if (!lite && beam.current) beam.current.style.transform = `translateX(-50%) rotate(${(Math.sin(cur * 1.3) * 9).toFixed(2)}deg)`;
+      if (orbit.current) orbit.current.style.transform = `translate(-50%, -50%) rotateX(74deg) rotateZ(${(-cur * 40).toFixed(2)}deg)`;
+      if (beam.current) beam.current.style.transform = `translateX(-50%) rotate(${(Math.sin(cur * 1.3) * 9).toFixed(2)}deg)`;
       const k = Math.round(cur);
       if (k !== last) {
         last = k;
@@ -237,7 +217,7 @@ export default function AiExplorer({
       const dt = lastTime ? Math.min(0.048, (now - lastTime) / 1000) : 0.016;
       lastTime = now;
       const phone = W < 768;
-      const lead = (handheld.matches ? LEAD_PHONE : phone ? LEAD_MOBILE : LEAD) * rem;
+      const lead = (phone ? LEAD_MOBILE : LEAD) * rem;
       const travel = Math.max(1, wrapH - stagePx - lead * 2);
       const top = docTop - scrollY();
       const p = Math.min(1, Math.max(0, (stickPx - top - lead) / travel));
@@ -246,15 +226,12 @@ export default function AiExplorer({
       const f = Math.min(1, Math.max(0, raw - base));
       const hold = phone ? 0.28 : 0.34;
       let u = 0;
-      if (handheld.matches) {
-        // no resting point between cards: they follow the finger, slowing a little as each one arrives
-        if (base < n - 1) u = (f + f * f * (3 - 2 * f)) / 2;
-      } else if (base < n - 1 && f > hold) {
+      if (base < n - 1 && f > hold) {
         const g = Math.min(1, (f - hold) / (1 - hold));
         u = g * g * (3 - 2 * g);
       }
       target = Math.min(n - 1, base + u);
-      const alpha = 1 - Math.exp(-dt / (handheld.matches ? 0.05 : phone ? 0.09 : 0.14));
+      const alpha = 1 - Math.exp(-dt / (phone ? 0.09 : 0.14));
       cur += (target - cur) * alpha;
       if (Math.abs(target - cur) < 0.0005) cur = target;
       draw();
@@ -293,19 +270,18 @@ export default function AiExplorer({
       window.removeEventListener("resize", measure);
       cancelAnimationFrame(raf);
     };
-  }, [n]);
+  }, [n, wideScreen]);
 
   const turnTo = (i: number) => {
     const el = wrap.current;
     if (!el) return;
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-    const phone = window.matchMedia("(max-width: 767px)").matches;
     const pinned = stage.current?.parentElement;
-    const stagePx = pinned?.offsetHeight || (phone ? 22 : 30) * rem;
-    const stick = pinned ? parseFloat(getComputedStyle(pinned).top) || (phone ? 4.5 : 8) * rem : (phone ? 4.5 : 8) * rem;
+    const stagePx = pinned?.offsetHeight || 30 * rem;
+    const stick = (pinned && parseFloat(getComputedStyle(pinned).top)) || 8 * rem;
     const top = el.getBoundingClientRect().top + window.scrollY;
     // the same lead the scroll loop uses (it goes by the stage width, not the window width), or a click lands on a neighbour
-    const lead = (phone ? LEAD_PHONE : (stage.current?.clientWidth || 600) < 768 ? LEAD_MOBILE : LEAD) * rem;
+    const lead = ((stage.current?.clientWidth || 600) < 768 ? LEAD_MOBILE : LEAD) * rem;
     const travel = el.offsetHeight - stagePx - lead * 2;
     const y = top - stick + lead + (travel * i) / Math.max(1, n - 1);
     const lenis = (window as unknown as { __nkLenis?: { scrollTo: (n: number, o?: object) => void } }).__nkLenis;
@@ -325,11 +301,11 @@ export default function AiExplorer({
     if (goRef) goRef.current = turnTo;
   });
 
-  const stageH = mobile ? STAGE_MOBILE : STAGE;
-
   return (
-    <div ref={wrap} className="relative max-lg:mb-12" style={{ height: `calc(${stageH} + ${(n - 1) * step + (mobile ? LEAD_PHONE : LEAD) * 2}rem)` }}>
-      <div className="sticky top-[max(4.5rem,calc(50svh-11rem))] flex h-[22rem] flex-col md:top-[max(7rem,calc((100svh-44rem)/2+2rem))] md:h-[clamp(30rem,calc(100svh-12rem),44rem)]">
+    <>
+    <SwipeCards items={items} href={href} />
+    <div ref={wrap} className="relative hidden lg:block" style={{ height: `calc(${STAGE} + ${(n - 1) * STEP + LEAD * 2}rem)` }}>
+      <div className="sticky top-[max(7rem,calc((100svh-44rem)/2+2rem))] flex h-[clamp(30rem,calc(100svh-12rem),44rem)] flex-col">
         <div className="flex shrink-0 items-center justify-between px-1 pb-3">
           <span className="shrink-0 whitespace-nowrap font-mono text-xs tracking-[0.15em] text-ink/50 md:tracking-[0.25em]">
             <b className="text-base text-ink">0{act + 1}</b> / 0{n}
@@ -388,7 +364,7 @@ export default function AiExplorer({
                 <span aria-hidden className="pointer-events-none absolute inset-x-6 top-0 h-16 bg-gradient-to-b from-white/25 to-transparent" style={{ opacity: "var(--f, 0)" }} />
                 <span aria-hidden className="pointer-events-none absolute -right-2 -top-4 select-none font-display text-[4.5rem] leading-none text-white/10 md:text-[6rem]">0{i + 1}</span>
                 <span aria-hidden className="pointer-events-none absolute -bottom-16 -left-12 h-48 w-48 rounded-full" style={{ background: "radial-gradient(closest-side, rgba(255,255,255,0.16), transparent)" }} />
-                <div className="relative flex h-full flex-col [container-type:size] max-md:transition-[opacity,transform] max-md:duration-200" style={{ opacity: "calc(0.7 + var(--f, 0) * 0.3)", transform: "translateY(calc((1 - var(--f, 0)) * 16px))" }}>
+                <div className="relative flex h-full flex-col [container-type:size]" style={{ opacity: "calc(0.7 + var(--f, 0) * 0.3)", transform: "translateY(calc((1 - var(--f, 0)) * 16px))" }}>
                   <p className="font-mono text-[0.6rem] uppercase tracking-[0.18em] text-white/70 md:text-[0.68rem] md:tracking-[0.22em]">Capability 0{i + 1}</p>
                   <div aria-hidden className="grid min-h-0 flex-1 place-items-center [container-type:size]">
                     <div className="relative grid aspect-square w-[min(88cqh,72cqw,17rem)] place-items-center rounded-full border border-white/15 [@container(max-height:64px)]:hidden">
@@ -415,12 +391,91 @@ export default function AiExplorer({
             );
           })}
         </div>
-        {/* one button for all the cards (they share a destination). On wide screens it sits with the copy instead. */}
-        <div className="absolute inset-x-0 top-full flex justify-center pt-3 lg:hidden">
-          <Link href={href} className="btn btn-solid">
-            Explore AI services →
-          </Link>
+      </div>
+    </div>
+    </>
+  );
+}
+
+/**
+ * Phones and tablets: the browser's own sideways scrolling with snap points, one card per swipe. Nothing is tied to the
+ * page scroll and no script draws the movement, so it stays smooth on slow phones.
+ */
+function SwipeCards({ items, href }: { items: string[]; href: string }) {
+  const rail = useRef<HTMLUListElement>(null);
+  const [act, setAct] = useState(0);
+  const n = items.length;
+
+  // distance between two neighbouring cards
+  const pitch = () => {
+    const c = rail.current?.children;
+    return c && c.length > 1 ? (c[1] as HTMLElement).offsetLeft - (c[0] as HTMLElement).offsetLeft : 1;
+  };
+  const onScroll = () => {
+    const el = rail.current;
+    if (!el) return;
+    const i = Math.max(0, Math.min(n - 1, Math.round(el.scrollLeft / pitch())));
+    if (i !== act) setAct(i);
+  };
+  const go = (i: number) => rail.current?.scrollTo({ left: Math.max(0, Math.min(n - 1, i)) * pitch(), behavior: "smooth" });
+
+  const arrow = "grid h-11 w-11 shrink-0 place-items-center rounded-full border border-[#14532d]/15 bg-white text-lg text-[#14532d] disabled:opacity-35";
+
+  return (
+    <div className="min-w-0 lg:hidden">
+      <div className="-mx-6">
+        <ul ref={rail} onScroll={onScroll} aria-label="Capabilities" className="flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain px-[calc(50%-min(41vw,11rem))] py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {items.map((it, i) => {
+            const [a, b] = HUES[i % HUES.length];
+            return (
+              <li key={it} className="relative flex min-h-[22rem] w-[min(82vw,22rem)] shrink-0 snap-center flex-col overflow-hidden rounded-[1.35rem] p-5 text-white [scroll-snap-stop:always]" style={{ background: `linear-gradient(150deg, ${a}, ${b})` }}>
+                <span aria-hidden className="pointer-events-none absolute inset-2.5 rounded-[0.95rem] border border-white/35" />
+                <span aria-hidden className="pointer-events-none absolute -right-2 -top-4 select-none font-display text-[4.5rem] leading-none text-white/10">0{i + 1}</span>
+                <p className="relative font-mono text-[0.62rem] uppercase tracking-[0.18em] text-white/75">Capability 0{i + 1}</p>
+                <span aria-hidden className="relative mx-auto my-auto grid h-24 w-24 shrink-0 place-items-center rounded-full border border-white/20">
+                  <span className="absolute inset-[16%] rounded-full bg-white/10 ring-1 ring-white/30" />
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" className="relative h-9 w-9">
+                    <path d={ART[it]?.icon} />
+                  </svg>
+                </span>
+                <h3 className="relative pt-4 font-display text-[1.3rem] leading-[1.15]">{it}</h3>
+                <p className="relative mt-2 text-[0.88rem] leading-snug text-white/85">{NOTES[it] ?? ""}</p>
+                <ul className="relative mt-3 flex flex-wrap gap-1.5">
+                  {ART[it]?.points.map((pt) => (
+                    <li key={pt} className="rounded-full bg-white/15 px-2.5 py-1 text-[0.7rem] font-semibold ring-1 ring-white/20">
+                      {pt}
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+
+      <div className="mx-auto mt-2 flex max-w-[22rem] items-center gap-3">
+        <button type="button" aria-label="Previous capability" disabled={act === 0} onClick={() => go(act - 1)} className={arrow}>
+          <span aria-hidden>←</span>
+        </button>
+        <div className="min-w-0 flex-1 text-center">
+          <p className="font-mono text-xs tracking-[0.2em] text-ink/55">
+            <b className="text-base text-ink">0{act + 1}</b> / 0{n}
+          </p>
+          <span aria-hidden className="mt-1.5 block h-1 overflow-hidden rounded-full bg-ink/10">
+            <span className="block h-full origin-left rounded-full bg-[#16a34a] transition-transform duration-300" style={{ transform: `scaleX(${(act + 1) / n})` }} />
+          </span>
         </div>
+        <button type="button" aria-label="Next capability" disabled={act === n - 1} onClick={() => go(act + 1)} className={arrow}>
+          <span aria-hidden>→</span>
+        </button>
+      </div>
+
+      <p className="mt-2 text-center text-xs text-ink/45">Swipe the cards sideways</p>
+      {/* one button for all the cards (they share a destination). On wide screens it sits with the copy instead. */}
+      <div className="mt-4 flex justify-center">
+        <Link href={href} className="btn btn-solid">
+          Explore AI services →
+        </Link>
       </div>
     </div>
   );

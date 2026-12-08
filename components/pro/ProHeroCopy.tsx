@@ -14,7 +14,7 @@ const DOMAINS = ["healthcare", "education", "eCommerce", "manufacturing", "HR", 
 export default function ProHeroCopy({ mobileSlot }: { mobileSlot: ReactNode }) {
   return (
     <div className="pc pc-simple relative max-w-[35rem]">
-      <h1 className="pc-r mt-4 font-display text-[clamp(1.85rem,min(3.55vw,6.6vh),3.4rem)] font-semibold leading-[1.02] tracking-[-0.03em] text-[#0a2417] lg:mt-0" aria-label={TITLE.join(" ")} style={d(0.1)}>
+      <h1 className="pc-r mt-8 font-display text-[clamp(1.85rem,min(3.55vw,6.6vh),3.4rem)] font-semibold leading-[1.02] tracking-[-0.03em] text-[#0a2417] lg:mt-0" aria-label={TITLE.join(" ")} style={d(0.1)}>
         {TITLE.map((l, i) => (
           <span key={l} aria-hidden className={`block ${i === TITLE.length - 1 ? "text-[#15803d]" : ""}`}>
             {l}
