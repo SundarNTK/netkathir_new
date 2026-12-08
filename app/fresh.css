@@ -506,11 +506,7 @@
   background: #fff;
   border: 1px solid rgba(20, 83, 45, 0.09);
   box-shadow: 0 30px 64px -38px rgba(20, 83, 45, 0.55);
-  transition: translate 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.5s;
-}
-.sc-card:hover {
-  translate: 0 -8px;
-  box-shadow: 0 44px 80px -36px rgba(20, 83, 45, 0.65);
+  /* hover lift lives only in ui-extra.css (transform). Mixing translate + transform here made the cards jump. */
 }
 .sc-vis {
   height: 12.5rem;

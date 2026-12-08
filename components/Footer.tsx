@@ -1,4 +1,5 @@
 import CookieSettingsButton from "@/components/CookieSettingsButton";
+import FooterNavLink from "@/components/FooterNavLink";
 import Link from "next/link";
 import { NAV, SITE } from "@/lib/data";
 import FooterCta from "./FooterCta";
@@ -19,9 +20,9 @@ export default function Footer() {
             <ul className="space-y-2">
               {NAV.map((n) => (
                 <li key={n.href}>
-                  <Link href={n.href} className="f-link">
+                  <FooterNavLink href={n.href} className="f-link">
                     {n.label}
-                  </Link>
+                  </FooterNavLink>
                 </li>
               ))}
             </ul>

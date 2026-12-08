@@ -2182,11 +2182,15 @@ html.nk-navigating::after { content: ""; position: fixed; left: 0; top: 0; z-ind
 .sc-card[data-in] {
   transition: opacity 0.6s ease, transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.4s ease;
   transition-delay: calc(var(--i, 0) * 120ms);
+  will-change: transform;
 }
 .sc-card[data-in="0"] { opacity: 0; transform: translate3d(0, 48px, 0) scale(0.95); }
-.sc-card[data-in="2"] { transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.4s ease; transition-delay: 0s; }
+.sc-card[data-in="2"] { transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.45s ease; transition-delay: 0s; }
 @media (hover: hover) {
-  .sc-card[data-in="2"]:hover { translate: none; transform: translate3d(0, -8px, 0); }
+  .sc-card[data-in="2"]:hover {
+    transform: translate3d(0, -6px, 0);
+    box-shadow: 0 44px 80px -36px rgba(20, 83, 45, 0.65);
+  }
 }
 .sc-card[data-in] .sc-body > * { transition: opacity 0.5s ease, translate 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); transition-delay: calc(var(--i, 0) * 120ms + 0.3s); }
 .sc-card[data-in] .sc-body > :nth-child(2) { transition-delay: calc(var(--i, 0) * 120ms + 0.4s); }

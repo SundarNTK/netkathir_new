@@ -79,7 +79,7 @@ export default function ContactCards() {
               <div className="min-w-0">
                 <p className="text-sm leading-relaxed text-muted">{o.address}</p>
                 <a
-                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.address)}`}
+                  href={o.maps ?? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.address)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-ice"

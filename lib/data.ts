@@ -31,12 +31,18 @@ export const SITE = {
   offices: [
     {
       country: "India · HQ",
-      address: "No.3, Jayanagar, 3rd Cross, Reddiyarpalayam, Puducherry 605010, India",
+      // Shown on the contact card and used as the Maps search text (not raw coordinates).
+      address: "No. 3, Third Cross Street, Jaya Nagar, Reddiyarpalayam, Puducherry 605010, India",
+      // Business name + street so Maps opens the place card, not a bare lat/lng pin.
+      maps:
+        "https://www.google.com/maps/search/?api=1&query=Netkathir%20Technologies%20Pvt%20Ltd%2C%20No.%203%2C%20Third%20Cross%20Street%2C%20Jaya%20Nagar%2C%20Reddiyarpalayam%2C%20Puducherry%20605010",
     },
     {
       country: "UAE",
       address:
         "Meydan Grandstand, Shared Desk, 6th Floor, Meydan Road, Nad Al Sheba, Dubai, United Arab Emirates",
+      maps:
+        "https://www.google.com/maps/search/?api=1&query=Meydan%20Grandstand%2C%20Nad%20Al%20Sheba%2C%20Dubai%2C%20United%20Arab%20Emirates",
     },
   ],
 };

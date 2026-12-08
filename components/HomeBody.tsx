@@ -37,7 +37,7 @@ export default function HomeBody() {
         <p className="mb-8 text-center font-mono text-xs uppercase tracking-[0.3em] text-ink/40">Trusted by teams across 8 countries</p>
         {/* py gives the hover lift and the card shadows room inside the fading mask */}
         <Live className="marquee-mask mq-hover-pause py-4">
-          <div className="marquee-track items-center" style={{ animationDuration: "52s" }}>
+          <div className="marquee-track items-center" style={{ animationDuration: "78s" }}>
             {[0, 1].map((half) => (
               <div key={half} className="flex shrink-0 items-center" aria-hidden={half === 1 || undefined}>
                 {logos.map((c, i) => (

@@ -261,6 +261,7 @@ main [class*="backdrop-blur"]:is(.bg-white\/70, .bg-white\/75, .bg-white\/80, .b
   animation: marquee 38s linear infinite;
   will-change: transform;
   transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
 }
 /* soft fade at both edges, so items glide in and out instead of being cut. Two gradient strips laid over the band, not a mask: a mask
    on the parent makes the browser composite the moving track through an off-screen surface on every frame. */
