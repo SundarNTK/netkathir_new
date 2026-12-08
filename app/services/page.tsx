@@ -1,7 +1,7 @@
 import Link from "next/link";
 import PageHero from "@/components/PageHero";
 import { ServicesArt } from "@/components/PageArts";
-import { PipelineStrip } from "@/components/PageStrips";
+import BuildStory from "@/components/BuildStory";
 import { ServiceReveal } from "@/components/Showcase";
 import { SERVICE_GROUPS } from "@/lib/data";
 import { contactHref } from "@/lib/contactLink";
@@ -27,7 +27,7 @@ export default function Services() {
         sub="Twenty-seven capabilities across five disciplines, with one team to take you from idea to scale."
         art={<ServicesArt />}
       />
-      <PipelineStrip from="Your idea" to="Live" note="Brief in. Working software out" />
+      <BuildStory />
 
       <ServiceReveal areas={AREAS} />
 

@@ -1292,7 +1292,7 @@ body:has(.nf404) nextjs-portal { display: none !important; }
   .sr-blurb { font-size: 0.85rem; }
 }
 
-/* ───── Services pipeline: stage cards + travelling orb (PageStrips › PipelineStrip) ───── */
+/* ───── Scroll strip parts: flowing line, travelling orb and stations (PageStrips › CommitStrip) ───── */
 @keyframes ps-flow { to { background-position: 28px 0; } }
 @keyframes ps-ripple-live { 0%, 100% { transform: scale(1); opacity: 0; } 50% { transform: scale(1.35); opacity: 0.55; } }
 .ps-flowline { background: linear-gradient(90deg, #14532d, #16a34a 55%, #eab308); }
@@ -1307,9 +1307,6 @@ body:has(.nf404) nextjs-portal { display: none !important; }
 .ps[data-done] .ps-live-node { background: #16a34a; box-shadow: 0 10px 22px -8px rgba(22, 163, 74, 0.85); transform: translateY(-50%) scale(1.1); }
 .ps[data-done] .ps-ripple-live { animation: ps-ripple-live 1.8s ease-out infinite; }
 /* stage cards: dim and low until the orb arrives, then lift, ring in the stage colour and fill the icon */
-.ps-card { opacity: calc(0.5 + 0.5 * var(--t)); transform: translateY(calc((1 - var(--t)) * 16px)) scale(calc(0.965 + 0.035 * var(--t))); box-shadow: 0 0 0 1px rgba(10, 36, 23, 0.07), 0 0 0 calc(var(--t) * 2px) color-mix(in srgb, var(--tc) calc(var(--t) * 45%), transparent), 0 calc(8px + var(--t) * 22px) calc(14px + var(--t) * 24px) -14px color-mix(in srgb, var(--tc) calc(var(--t) * 50%), rgba(10, 36, 23, 0.25)); }
-.ps-ico { background: color-mix(in srgb, var(--tc) 11%, #fff); color: color-mix(in srgb, #fff calc(var(--t) * 100%), var(--tc)); }
-.ps-ico-fill { background: linear-gradient(140deg, var(--tc), color-mix(in srgb, var(--tc) 55%, #fde68a)); transform: scale(var(--t)); }
 @media (prefers-reduced-motion: reduce) { .ps-flowline::after, .ps[data-done] .ps-ripple-live { animation: none; } }
 
 /* ───── Products launch board + Projects delivery line (PageStrips) ───── */
@@ -2305,3 +2302,52 @@ html.nk-navigating::after { content: ""; position: fixed; left: 0; top: 0; z-ind
   .cx-orbit, .cx-upright { animation-play-state: paused; }
   .cx-flap-shut { display: none; }
 }
+
+/* ───── Services: the app that builds itself while you scroll (components/BuildStory.tsx) ─────
+   --p (0 → 1) comes from the scroll. --m1..3 are the three changes (notes → wireframe → app → live), eased into --e1..3. */
+.bs {
+  --m1: clamp(0, calc((var(--p, 0) - 0.13) / 0.2), 1);
+  --m2: clamp(0, calc((var(--p, 0) - 0.4) / 0.19), 1);
+  --m3: clamp(0, calc((var(--p, 0) - 0.68) / 0.2), 1);
+  --e1: calc(var(--m1) * var(--m1) * (3 - 2 * var(--m1)));
+  --e2: calc(var(--m2) * var(--m2) * (3 - 2 * var(--m2)));
+  --e3: calc(var(--m3) * var(--m3) * (3 - 2 * var(--m3)));
+}
+.bs-stage { height: clamp(12.5rem, 36svh, 22rem); }
+@media (min-width: 1024px) { .bs-stage { height: clamp(21rem, 62svh, 29rem); } }
+.bs-glow { background: radial-gradient(closest-side, rgba(34, 197, 94, 0.2), rgba(253, 224, 71, 0.08) 60%, transparent); }
+.bs-window { box-shadow: 0 0 0 1px rgba(20, 83, 45, 0.1), 0 36px 60px -36px rgba(10, 36, 23, 0.55); transform: perspective(1400px) rotateX(calc((1 - var(--e1)) * 7deg)) scale(calc(1 - var(--e3) * 0.06)) translateY(calc(var(--e3) * 3%)); }
+.bs-copy { background: #fff; box-shadow: 0 0 0 1px rgba(20, 83, 45, 0.12), 0 20px 36px -26px rgba(10, 36, 23, 0.5); opacity: var(--e3); }
+.bs-copy-1 { transform: translateY(calc(var(--e3) * -3.5%)) scale(calc(1 - var(--e3) * 0.09)); }
+.bs-copy-2 { background: #f0fdf4; transform: translateY(calc(var(--e3) * -8%)) scale(calc(1 - var(--e3) * 0.16)); }
+.bs-canvas { container-type: size; }
+.bs-grid { background-image: radial-gradient(rgba(2, 132, 199, 0.28) 1px, transparent 1.3px); background-size: 18px 18px; opacity: calc(0.35 + 0.65 * var(--e1) * (1 - var(--e2))); }
+.bs-piece { transform: translate3d(calc(var(--x) * (1 - var(--e1)) * 1cqw), calc(var(--y) * (1 - var(--e1)) * 1cqh), 0); }
+/* a note is the same small square whatever the size of the piece it turns into */
+.bs-note { left: 50%; top: 50%; width: 24cqw; height: 28cqh; opacity: calc(1 - var(--e1)); box-shadow: 0 14px 22px -14px rgba(10, 36, 23, 0.6); transform: translate(-50%, -50%) rotate(calc(var(--r) * (1 - var(--e1)))) scale(calc(1 - var(--e1) * 0.3)); }
+.bs-wire { border: 1.5px dashed #0284c7; background: rgba(224, 242, 254, 0.55); opacity: calc(var(--e1) * (1 - var(--e2))); }
+.bs-wire::before, .bs-wire::after { content: ""; position: absolute; left: 12%; height: 8%; max-height: 7px; border-radius: 9px; background: rgba(2, 132, 199, 0.28); }
+.bs-wire::before { top: 28%; width: 52%; }
+.bs-wire::after { top: 52%; width: 34%; }
+/* each finished piece arrives a little after the one before it */
+.bs-ui { --u: clamp(0, calc(var(--e2) * 1.8 - var(--n) * 0.16), 1); background: #fff; box-shadow: 0 0 0 1px rgba(20, 83, 45, 0.1), 0 10px 20px -16px rgba(10, 36, 23, 0.5); opacity: var(--u); transform: scale(calc(0.9 + 0.1 * var(--u))); }
+.bs-bar { background: linear-gradient(180deg, #4ade80, #15803d); transform-origin: bottom; transform: scaleY(calc(0.3 + 0.22 * var(--e2) + var(--e3) * 0.48)); }
+.bs-bar:nth-child(n + 7) { background: linear-gradient(180deg, #fcd34d, #d97706); }
+.bs-cursor { opacity: calc(var(--e1) * (1 - var(--e2))); transform: translate3d(calc(12cqw + var(--m1) * 46cqw), calc(80cqh - var(--m1) * 48cqh), 0); }
+.bs-code { opacity: calc(var(--e2) * (1 - var(--e3))); transform: translate3d(0, calc((1 - var(--e2)) * 24px + var(--e3) * 24px), 0); }
+.bs-type { transform-origin: left; transform: scaleX(clamp(0, calc(var(--m2) * 2.4 - var(--n) * 0.3), 1)); }
+.bs-toast, .bs-live { --u: clamp(0, calc(var(--e3) * 2 - 0.9), 1); opacity: var(--u); }
+.bs-toast { transform: translate3d(0, calc((1 - var(--u)) * -14px), 0); }
+.bs[data-done] .bs-live i { animation: ps-led 1.6s ease-out infinite; }
+.bs-text { grid-area: 1 / 1; opacity: 0; visibility: hidden; transform: translate3d(0, 14px, 0); transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.35s; }
+.bs[data-stage="0"] .bs-text[data-i="0"], .bs[data-stage="1"] .bs-text[data-i="1"], .bs[data-stage="2"] .bs-text[data-i="2"], .bs[data-stage="3"] .bs-text[data-i="3"] { opacity: 1; visibility: visible; transform: none; transition-delay: 0.08s, 0.08s, 0s; }
+.bs-fill { background: var(--tc); transform: scaleX(clamp(0, calc(var(--p, 0) * 4.2 - var(--n)), 1)); }
+.bs-ico { background: color-mix(in srgb, var(--tc) 12%, #fff); color: var(--tc); transition: background-color 0.3s ease, color 0.3s ease, transform 0.3s ease; }
+.bs-step:hover .bs-ico { transform: translateY(-2px); }
+.bs[data-stage="0"] .bs-step[data-i="0"] .bs-ico, .bs[data-stage="1"] .bs-step[data-i="1"] .bs-ico, .bs[data-stage="2"] .bs-step[data-i="2"] .bs-ico, .bs[data-stage="3"] .bs-step[data-i="3"] .bs-ico { background: var(--tc); color: #fff; }
+/* no scroll story (reduced motion, or a very short screen): the finished app, with all four stages listed */
+.ps-scene[data-static] .bs-texts { gap: 1rem; }
+.ps-scene[data-static] .bs-text { grid-area: auto; opacity: 1; visibility: visible; transform: none; }
+.ps-scene[data-static] .bs-steps { display: none; }
+.ps-scene[data-static] .bs-stage { min-height: 18rem; }
+@media (prefers-reduced-motion: reduce) { .bs[data-done] .bs-live i { animation: none; } .bs-text { transition: none; } }

@@ -1,23 +1,22 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
-import { TechChip } from "./Showcase";
 
 /**
- * Scroll-scrubbed story strips for the Services, Products and Projects pages (each replaces the paper-plane strip there).
+ * Scroll-scrubbed story strips for the Services and Projects pages (each replaces the paper-plane strip there).
  * One rAF loop per strip writes a single smoothed CSS variable, --p (0 → 1), onto the strip as it scrolls through the
  * screen; every visual piece derives its own local progress in CSS:
  *   --t: clamp(0, (p - a) / (b - a), 1)       (each piece sets its own --a / --b window)
  * so nothing in React re-renders while scrolling, and only transform / opacity / stroke-dashoffset change.
  */
-function useScrub<T extends HTMLElement>(onFrame?: (p: number) => void, caps?: Cap[], capRef?: React.RefObject<HTMLParagraphElement | null>) {
+export function useScrub<T extends HTMLElement>(onFrame?: (p: number) => void, still?: string, caps?: Cap[], capRef?: React.RefObject<HTMLParagraphElement | null>) {
   const ref = useRef<T>(null);
   useEffect(() => {
     const el = ref.current;
     const scene = el?.closest<HTMLElement>("[data-ps-scene]");
     if (!el || !scene) return;
     const writeCap = caps && capRef ? captionWriter(caps, capRef) : null;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || (still && window.matchMedia(still).matches)) {
       scene.dataset.static = "1";
       el.style.setProperty("--p", "1");
       el.dataset.done = "1";
@@ -28,6 +27,7 @@ function useScrub<T extends HTMLElement>(onFrame?: (p: number) => void, caps?: C
     let shown = 0;
     let target = 0;
     let raf = 0;
+    let prev = 0;
     // The strip sticks while its scene scrolls past: progress runs from "the strip just stuck" (0) to "it is about
     // to be released" (1). Nothing plays before the visitor scrolls, so the page always opens on an unplayed scene.
     // The geometry is measured only when the layout changes; scrolling itself does no layout reads at all.
@@ -43,15 +43,19 @@ function useScrub<T extends HTMLElement>(onFrame?: (p: number) => void, caps?: C
     const measure = () => {
       target = Math.min(1, Math.max(0, (stick - (top0 - window.scrollY)) / travel));
     };
-    const frame = () => {
+    const frame = (now: number) => {
       raf = 0;
       const d = target - shown;
-      shown = Math.abs(d) < 0.0008 ? target : shown + d * 0.14; // eased toward the scroll position: glides, never jumps
+      // eased toward the scroll position: glides, never jumps. By elapsed time, so a slow phone does not trail behind.
+      const step = 1 - Math.pow(0.86, prev ? Math.min(12, (now - prev) / 16.7) : 1);
+      prev = now;
+      shown = Math.abs(d) < 0.0008 ? target : shown + d * step;
       el.style.setProperty("--p", shown.toFixed(4));
       el.toggleAttribute("data-done", shown > 0.965);
       onFrame?.(shown);
       writeCap?.(shown);
       if (shown !== target) raf = requestAnimationFrame(frame);
+      else prev = 0;
     };
     const kick = () => {
       measure();
@@ -127,90 +131,6 @@ function Frame({ from, to, note, children, tone = "#16a34a", stripRef }: { from:
   );
 }
 
-/* ───────────────────────── Services: the build pipeline ───────────────────────── */
-
-const PIPE = [
-  { k: "Discover", d: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zm10 3-5-5", c: "#059669", t: "We map your workflows, data and goals before a single line is written.", tags: ["Roadmaps", "Modernization"] },
-  { k: "Design", d: "M4 20l4-1 11-11-3-3L5 16l-1 4zM14 6l3 3", c: "#0284c7", t: "Architecture, interfaces and AI flows shaped around how your team really works.", tags: ["Architecture", "React"] },
-  { k: "Build", d: "M8 7l-5 5 5 5m8-10 5 5-5 5M14 4l-4 16", c: "#7c3aed", t: "Iterative delivery with testing and security built in from the first sprint.", tags: ["Python", "OpenAI", "n8n"] },
-  { k: "Scale", d: "M4 18l6-6 4 4 6-8M14 8h6v6", c: "#d97706", t: "Cloud, monitoring and continuous improvement so it keeps performing.", tags: ["AWS", "Kubernetes", "Docker"] },
-];
-
-const PIPE_CAPS: Cap[] = [
-  { at: 0, k: "Scroll", t: "Follow an idea through our process" },
-  { at: 0.17, k: "Stage 01 · Discover", t: "We map your workflows, data and goals before a single line is written." },
-  { at: 0.37, k: "Stage 02 · Design", t: "Architecture, interfaces and AI flows shaped around how your team really works." },
-  { at: 0.57, k: "Stage 03 · Build", t: "Iterative delivery with testing and security built in from the first sprint." },
-  { at: 0.77, k: "Stage 04 · Scale", t: "Cloud, monitoring and continuous improvement so it keeps performing." },
-  { at: 0.95, k: "Live", t: "Working software, running for your team." },
-];
-
-/** Services: an idea travels a glowing line; four stage cards light up as it reaches them, and it goes live at the end. */
-export function PipelineStrip({ from, to, note }: { from: string; to: string; note: string }) {
-  const cap = useRef<HTMLParagraphElement>(null);
-  const ref = useScrub<HTMLDivElement>(undefined, PIPE_CAPS, cap);
-  const n = PIPE.length;
-  const cx = (i: number) => (i + 0.5) / n; // column centre, 0..1 across the line
-  const start = (i: number) => 0.04 + 0.86 * cx(i) - 0.07; // when the orb gets to stage i
-  return (
-    <Frame from={from} to={to} note={note} stripRef={ref} caps={PIPE_CAPS} capRef={cap}>
-      {/* the line: nodes sit above their cards (wide screens) */}
-      <div className="relative hidden h-[4.2rem] sm:block">
-        <span className="absolute inset-x-[2%] top-1/2 h-[7px] -translate-y-1/2 rounded-full bg-[#14532d]/[0.09]" />
-        <span className="absolute inset-x-[2%] top-1/2 h-[7px] -translate-y-1/2 overflow-hidden rounded-full">
-          <span className="ps-t ps-grow ps-flowline absolute inset-0 origin-left rounded-full" style={win(0.02, 0.94)} />
-        </span>
-        {/* the travelling orb */}
-        <span className="pointer-events-none absolute inset-x-[2%] top-1/2 h-0">
-          <span className="ps-t ps-orb absolute top-0 h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full" style={win(0.02, 0.94)} />
-        </span>
-        {PIPE.map((s, i) => (
-          <span key={s.k} className="ps-t ps-node absolute top-1/2 grid h-11 w-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full font-display text-[0.95rem] font-bold" style={{ ...win(start(i), start(i) + 0.07), left: `${(0.02 + 0.96 * cx(i)) * 100}%`, ["--tc" as string]: s.c }}>
-            <span aria-hidden className="ps-ripple-h absolute -inset-[5px] rounded-full" />
-            <span aria-hidden className="ps-node-fill absolute inset-0 rounded-full" />
-            <span className="relative">{i + 1}</span>
-          </span>
-        ))}
-        {/* the finish */}
-        <span className="ps-live-node absolute right-0 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full text-white">
-          <span aria-hidden className="ps-ripple-live absolute -inset-[5px] rounded-full" />
-          <svg viewBox="0 0 24 24" className="relative h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 14l6-6 4 4 6-8M16 4h4v4" /><path d="M5 20h14" /></svg>
-        </span>
-      </div>
-
-      {/* the stages */}
-      <div className="mt-2 grid grid-cols-2 gap-3 sm:mt-1 sm:grid-cols-4 sm:gap-4">
-        {PIPE.map((s, i) => {
-          const a = start(i);
-          const nextA = i < n - 1 ? start(i + 1) : 0.95;
-          return (
-            <div key={s.k} className="ps-t ps-card relative overflow-hidden rounded-2xl bg-white p-3.5 sm:p-4" style={{ ...win(a, a + 0.08), ["--tc" as string]: s.c }}>
-              <span aria-hidden className="ps-t ps-grow absolute inset-x-0 top-0 h-[3px] origin-left" style={{ ...win(a + 0.02, nextA), background: `linear-gradient(90deg, ${s.c}, color-mix(in srgb, ${s.c} 40%, #fde68a))` }} />
-              <div className="flex items-center justify-between gap-2">
-                <span className="ps-ico relative grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-xl sm:h-11 sm:w-11">
-                  <span aria-hidden className="ps-ico-fill absolute inset-0" />
-                  <svg viewBox="0 0 24 24" className="relative h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path className="ps-draw" d={s.d} pathLength={1} /></svg>
-                </span>
-                <span className="ps-t ps-pop grid h-6 w-6 place-items-center rounded-full text-white" style={{ ...win(nextA - 0.03, nextA + 0.03), background: s.c }}>
-                  <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 13l4 4L19 7" /></svg>
-                </span>
-              </div>
-              <p className="mt-2.5 font-mono text-[0.58rem] font-bold uppercase tracking-[0.26em]" style={{ color: s.c }}>Stage 0{i + 1}</p>
-              <h4 className="font-display text-[1.05rem] font-semibold leading-tight text-[#0a2417] sm:text-lg">{s.k}</h4>
-              <p className="mt-1 hidden text-[0.78rem] leading-snug text-[#0a2417]/60 lg:block">{s.t}</p>
-              <div className="mt-2.5 hidden flex-wrap gap-1.5 sm:flex">
-                {s.tags.map((tg) => (
-                  <TechChip key={tg} name={tg} />
-                ))}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    </Frame>
-  );
-}
-
 /* ───────────────────────── Projects: the delivery line ───────────────────────── */
 
 const SECTORS = [
@@ -240,6 +160,7 @@ export function CommitStrip({ from, to, note }: { from: string; to: string; note
     (p) => {
       if (count.current) count.current.textContent = String(Math.round(Math.min(1, p / 0.94) * 50));
     },
+    undefined,
     COMMIT_CAPS,
     cap
   );
