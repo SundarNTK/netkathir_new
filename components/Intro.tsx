@@ -493,7 +493,7 @@ export default function Intro({ onClose, auto = false }: { onClose: () => void; 
       </div>
 
       {/* 1 — calendar page */}
-      <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-6">
+      <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-6 max-sm:pb-24">
         <div className="i-cal-glow pointer-events-none absolute h-[min(30rem,86vw)] w-[min(30rem,86vw)] rounded-full bg-[radial-gradient(circle,rgba(250,204,21,0.45),rgba(34,197,94,0.25)_45%,transparent_70%)] opacity-0" />
         <div ref={cardEl} className="i-cal relative z-40 w-[min(22rem,82vw)] rounded-[1.4rem] border border-white bg-white shadow-[0_40px_80px_-30px_rgba(20,83,45,0.45),0_2px_0_rgba(255,255,255,0.9)_inset] opacity-0">
           <div className="relative flex h-11 items-center justify-center rounded-t-[1.3rem] bg-gradient-to-r from-[#14532d] via-[#1f7a43] to-[#2f8f4e]">
@@ -673,7 +673,7 @@ export default function Intro({ onClose, auto = false }: { onClose: () => void; 
 
       <button
         onClick={dismiss}
-        className="group absolute bottom-6 right-6 z-[90] flex items-center gap-2 rounded-full bg-[#14532d] px-5 py-2.5 text-[0.75rem] font-bold uppercase tracking-[0.24em] text-white shadow-[0_10px_28px_-8px_rgba(20,83,45,0.7)] transition-all duration-300 hover:bg-[#166534] hover:shadow-[0_14px_34px_-8px_rgba(20,83,45,0.85)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16a34a] max-sm:bottom-auto max-sm:right-4 max-sm:top-4 sm:bottom-8 sm:right-8 [@media(max-height:700px)]:bottom-auto [@media(max-height:700px)]:top-4"
+        className="group absolute right-4 bottom-[max(1.25rem,env(safe-area-inset-bottom))] z-[90] flex items-center gap-2 rounded-full bg-[#14532d] px-5 py-2.5 text-[0.75rem] font-bold uppercase tracking-[0.24em] text-white shadow-[0_10px_28px_-8px_rgba(20,83,45,0.7)] transition-all duration-300 hover:bg-[#166534] hover:shadow-[0_14px_34px_-8px_rgba(20,83,45,0.85)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16a34a] sm:right-8 sm:bottom-8 [@media(min-width:640px)_and_(max-height:700px)]:bottom-auto [@media(min-width:640px)_and_(max-height:700px)]:top-4"
         aria-label="Skip the introduction"
       >
         Skip
