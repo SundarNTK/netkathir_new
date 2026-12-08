@@ -2,11 +2,21 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { NAV, SITE } from "@/lib/data";
 import { scrollY } from "@/lib/scroll";
 
 const LINKS = NAV.slice(0, 6);
+
+const MENU_ICONS: Record<string, ReactNode> = {
+  "/": <path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z" />,
+  "/services": <><rect x="3.5" y="3.5" width="7" height="7" rx="1.5" /><rect x="13.5" y="3.5" width="7" height="7" rx="1.5" /><rect x="3.5" y="13.5" width="7" height="7" rx="1.5" /><rect x="13.5" y="13.5" width="7" height="7" rx="1.5" /></>,
+  "/products": <><path d="M12 3 4 7.5 12 12l8-4.5L12 3z" /><path d="M4 7.5V16.5L12 21l8-4.5V7.5" /><path d="M12 12v9" /></>,
+  "/projects": <path d="M3 7.5A2 2 0 0 1 5 5.5h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />,
+  "/blogs": <><path d="M7 3.5h7l4 4V20a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1z" /><path d="M14 3.5V8h4.5M8 13h8M8 17h5" /></>,
+  "/about": <><circle cx="9" cy="8" r="3" /><path d="M3.5 19.5v-1.2A4.3 4.3 0 0 1 7.8 14h2.4a4.3 4.3 0 0 1 4.3 4.3v1.2" /><circle cx="17" cy="9" r="2.2" /><path d="M16.2 14.2a3.6 3.6 0 0 1 3.8 3.4V19.5" /></>,
+  "/contact": <><rect x="3.5" y="5.5" width="17" height="13" rx="2" /><path d="m4 7 8 6 8-6" /></>,
+};
 
 export default function Nav() {
   const path = usePathname();
@@ -179,7 +189,11 @@ export default function Nav() {
                     open ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"
                   } ${on ? "bg-[#f0fdf4]" : "bg-white active:bg-[#f7faf8]"}`}
                 >
-                  <span className={`w-6 shrink-0 font-mono text-[0.68rem] tabular-nums ${on ? "text-[#15803d]" : "text-[#6b8577]"}`}>0{i + 1}</span>
+                  <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${on ? "bg-[#dcfce7] text-[#15803d]" : "bg-[#f3f7f4] text-[#14532d]"}`}>
+                    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                      {MENU_ICONS[n.href]}
+                    </svg>
+                  </span>
                   <span className={`flex-1 text-[1.05rem] font-medium tracking-[-0.01em] ${on ? "text-[#14532d]" : "text-[#10231a]"}`}>{n.label}</span>
                   {on ? (
                     <span className="rounded-full bg-[#dcfce7] px-2 py-0.5 text-[0.62rem] font-semibold uppercase tracking-[0.14em] text-[#15803d]">Current</span>
