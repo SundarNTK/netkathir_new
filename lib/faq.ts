@@ -118,7 +118,7 @@ const TOPICS: Topic[] = [
   ...SERVICE_GROUPS.map((g) => ({
     id: `service:${g.name}`,
     keys: groupKeys[g.name] ?? [],
-    reply: `${g.name} — ${g.blurb}\nWhat we deliver:\n${list(g.items)}\n\nWant to discuss your requirement with our team?`,
+    reply: `${g.name}: ${g.blurb}\nWhat we deliver:\n${list(g.items)}\n\nWant to discuss your requirement with our team?`,
     actions: [{ label: `${g.name} services`, href: "/services" }, ENQUIRY, WHATSAPP],
   })),
   {
@@ -137,7 +137,7 @@ const TOPICS: Topic[] = [
     return {
       id: `product:${p.name}`,
       keys: keys[p.name] ?? [[p.name.toLowerCase(), 5]],
-      reply: `${p.name} — ${p.line}\n${p.text}${"detail" in p && p.detail ? `\n${p.detail}` : ""}${"site" in p && p.site ? `\nWebsite: ${p.site}` : ""}${"play" in p && p.play ? `\nGoogle Play: ${p.play}` : ""}\nStatus: ${p.tag}.${p.live && !("site" in p && p.site) ? " We'd be happy to show you a demo." : ""}`,
+      reply: `${p.name}: ${p.line}\n${p.text}${"detail" in p && p.detail ? `\n${p.detail}` : ""}${"site" in p && p.site ? `\nWebsite: ${p.site}` : ""}${"play" in p && p.play ? `\nGoogle Play: ${p.play}` : ""}\nStatus: ${p.tag}.${p.live && !("site" in p && p.site) ? " We'd be happy to show you a demo." : ""}`,
       actions: [
         { label: `About ${p.name}`, href: "/products" },
         ...("site" in p && p.site ? [{ label: `Visit ${p.name}`, href: p.site }] : []),

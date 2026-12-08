@@ -3,7 +3,7 @@ import LegalPage from "@/components/LegalPage";
 import { PRIVACY, TERMS } from "@/lib/legal";
 
 export const metadata: Metadata = {
-  title: "Terms and Conditions — Netkathir Technologies",
+  title: "Terms and Conditions | Netkathir Technologies",
   description: TERMS.description,
   alternates: { canonical: TERMS.href },
 };

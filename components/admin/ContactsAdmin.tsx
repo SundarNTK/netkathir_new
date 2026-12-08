@@ -121,9 +121,9 @@ export default function ContactsAdmin() {
       </PageHead>
 
       <div className="mt-7 grid gap-4 sm:grid-cols-3">
-        <Stat icon="inbox" label="Total enquiries" value={rows?.length ?? "–"} delay={60} />
-        <Stat icon="clock" label="Last 30 days" value={rows ? last30 : "–"} tone="blue" delay={120} />
-        <Stat icon="filter" label="Showing" value={rows ? shown.length : "–"} tone="amber" delay={180} />
+        <Stat icon="inbox" label="Total enquiries" value={rows?.length ?? "-"} delay={60} />
+        <Stat icon="clock" label="Last 30 days" value={rows ? last30 : "-"} tone="blue" delay={120} />
+        <Stat icon="filter" label="Showing" value={rows ? shown.length : "-"} tone="amber" delay={180} />
       </div>
 
       <div className="adm-rise mt-6 flex flex-wrap gap-3" style={{ animationDelay: "220ms" }}>
@@ -238,7 +238,7 @@ export default function ContactsAdmin() {
                     <span className="min-w-0">
                       <dt className="text-[0.68rem] font-bold uppercase tracking-wider text-[#8aa093]">{k}</dt>
                       <dd className="truncate font-semibold text-[#10231a]">
-                        {v ? href ? <a href={href} className="text-[#15803d] hover:underline">{v}</a> : v : "—"}
+                        {v ? href ? <a href={href} className="text-[#15803d] hover:underline">{v}</a> : v : "-"}
                       </dd>
                     </span>
                   </div>

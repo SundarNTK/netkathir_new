@@ -72,7 +72,7 @@ export default function HomeBody() {
               AI that connects to real workflows
             </h2>
             <p data-reveal className="mt-8 max-w-md text-lg text-muted">
-              {ai.blurb} From first prototype to production — secure, measurable and built around how your team already works.
+              {ai.blurb} From first prototype to production: secure, measurable and built around how your team already works.
             </p>
             <Link href="/services" data-magnetic className="btn btn-solid mt-10">
               See all services →

@@ -22,6 +22,29 @@ const I = {
   phone: "M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z",
   arrow: "M5 12h14M13 6l6 6-6 6",
 };
+// one icon per section title (both documents)
+const ICON_BY_TITLE: Record<string, string> = {
+  Introduction: I.shield,
+  "Information We Collect": I.doc,
+  "How We Use Your Information": I.data,
+  "Cookies and Analytics": I.cookie,
+  "Data Security": I.lock,
+  "Your Rights": I.user,
+  "Changes to This Policy": I.refresh,
+  "Use of This Website": I.globe,
+  "Intellectual Property": I.copyright,
+  "Service Descriptions": I.case,
+  "Third-Party Links": I.link,
+  "Limitation of Liability": I.scale,
+  "Changes to These Terms": I.refresh,
+  "Contact Us": I.mail,
+};
+
+/** one icon per "at a glance" point, in the order of each document's highlights (lib/legal.ts) */
+const GLANCE_ICONS: Record<string, string[]> = {
+  "privacy-policy": [I.shield, I.user, I.cookie],
+  "terms-and-conditions": [I.globe, I.case, I.copyright],
+};
 const Icon = ({ d, className = "h-6 w-6" }: { d: string; className?: string }) => (
   <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
     <path d={d} />
@@ -58,7 +81,7 @@ const vaultPath = (x: number, y: number) => {
  */
 function PrivacyVault() {
   return (
-    <div aria-hidden className="lgx-vault lg-rise relative mx-auto aspect-square w-[20rem] sm:w-[25rem] lg:w-[32rem]" style={{ ["--d" as string]: "0.35s" }}>
+    <div aria-hidden data-lgx-art className="lgx-vault lg-rise relative mx-auto aspect-square w-[20rem] sm:w-[25rem] lg:w-[32rem]" style={{ ["--d" as string]: "0.35s" }}>
       <span className="lgx-glow absolute -inset-[8%] rounded-full bg-[radial-gradient(circle,rgba(34,197,94,0.24),rgba(250,204,21,0.12)_45%,transparent_70%)]" />
 
       {/* orbits */}
@@ -199,7 +222,7 @@ export default function LegalPage({ doc, other }: { doc: LegalDoc; other: LegalD
       <LegalReader items={items} />
 
       {/* ───────────────────────── hero ───────────────────────── */}
-      <section data-lgx-hero className="relative px-5 pb-10 pt-[6.5rem] sm:px-6 sm:pt-32 lg:min-h-[min(92vh,56rem)] lg:pb-16">
+      <section data-lgx-hero className="relative px-5 pb-8 pt-[6.5rem] sm:px-6 sm:pt-32 lg:pb-5">
         <div className="relative mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-6">
           <div className="lgx-hero-copy relative z-10">
             <nav aria-label="Breadcrumb" className="lg-rise mb-6 flex flex-wrap items-center gap-2 font-mono text-[0.68rem] uppercase tracking-[0.26em] text-[#15803d]/80" style={{ ["--d" as string]: "0.05s" }}>
@@ -210,9 +233,9 @@ export default function LegalPage({ doc, other }: { doc: LegalDoc; other: LegalD
               <span className="text-[#14532d]">{doc.label}</span>
             </nav>
 
-            {/* switch between the two documents: the white pill slides in from the side you came from */}
+            {/* switch between the two documents: highlight and text colour change together, so no label is ever hidden */}
             <div className="lg-rise relative mb-8 inline-grid grid-cols-2 rounded-full border border-[#14532d]/10 bg-white p-1 shadow-[0_18px_40px_-24px_rgba(20,83,45,0.55)]" style={{ ["--d" as string]: "0.12s" }}>
-              <span aria-hidden className={`lgx-pill absolute inset-y-1 w-[calc(50%-0.25rem)] rounded-full bg-gradient-to-r from-[#14532d] to-[#22a559] shadow-[0_10px_24px_-10px_rgba(20,83,45,0.8)] ${privacy ? "left-1 [--from:100%]" : "left-1/2 [--from:-100%]"}`} />
+              <span aria-hidden className={`absolute inset-y-1 w-[calc(50%-0.25rem)] rounded-full bg-gradient-to-r from-[#14532d] to-[#22a559] shadow-[0_10px_24px_-10px_rgba(20,83,45,0.8)] ${privacy ? "left-1" : "left-1/2"}`} />
               {[PRIVACY, TERMS].map((d) => {
                 const on = d.slug === doc.slug;
                 return (
@@ -220,7 +243,7 @@ export default function LegalPage({ doc, other }: { doc: LegalDoc; other: LegalD
                     key={d.slug}
                     href={d.href}
                     aria-current={on ? "page" : undefined}
-                    className={`relative z-10 rounded-full px-4 py-2.5 text-center text-[0.8rem] font-semibold transition-colors duration-500 sm:px-6 sm:text-sm ${on ? "text-white" : "text-[#14532d]/70 hover:text-[#14532d]"}`}
+                    className={`relative z-10 rounded-full px-4 py-2.5 text-center text-[0.8rem] font-semibold sm:px-6 sm:text-sm ${on ? "text-white" : "text-[#14532d]/70 hover:text-[#14532d]"}`}
                   >
                     {d.label}
                   </Link>
@@ -264,7 +287,7 @@ export default function LegalPage({ doc, other }: { doc: LegalDoc; other: LegalD
             <PrivacyVault />
           ) : (
           /* the document stack: sheets fan apart and tilt as the hero scrolls away (--hp: 0 → 1) */
-          <div aria-hidden className="lgx-stack lg-rise relative mx-auto h-[17rem] w-[14rem] sm:h-[22rem] sm:w-[18rem] lg:h-[30rem] lg:w-[24rem]" style={{ ["--d" as string]: "0.35s" }}>
+          <div aria-hidden data-lgx-art className="lgx-stack lg-rise relative mx-auto mb-12 lg:mb-6 h-[17rem] w-[14rem] sm:h-[22rem] sm:w-[18rem] lg:h-[30rem] lg:w-[24rem]" style={{ ["--d" as string]: "0.35s" }}>
             <span className="lgx-glow absolute -inset-16 rounded-full bg-[radial-gradient(circle,rgba(250,204,21,0.30),rgba(34,197,94,0.16)_45%,transparent_70%)]" />
             {/* back sheets: the other document peeking out behind */}
             {[2, 1].map((n) => (
@@ -316,7 +339,7 @@ export default function LegalPage({ doc, other }: { doc: LegalDoc; other: LegalD
                       <span className="truncate text-[0.78em] font-medium text-[#0a2417]/80">{s.title}</span>
                     </span>
                   ))}
-                  {doc.sections.length > 6 && <span className="pl-[1.7em] text-[0.68em] font-semibold text-[#16a34a]">+ {doc.sections.length - 6} more sections</span>}
+                  {doc.sections.length > 6 && <span className="relative pl-[1.7em] text-[0.68em] font-semibold text-[#16a34a]">+ {doc.sections.length - 6} more sections</span>}
                 </span>
 
                 {/* approval line (the seal badge sits on the free bottom-right corner) */}
@@ -347,15 +370,21 @@ export default function LegalPage({ doc, other }: { doc: LegalDoc; other: LegalD
 
       {/* ───────────────────────── at a glance ───────────────────────── */}
       <section data-nolift className="relative px-4 sm:px-6">
-        <div className="mx-auto max-w-7xl border-y border-[#14532d]/10 py-8">
-          <p className="font-mono text-[0.7rem] font-bold uppercase tracking-[0.3em] text-[#15803d]">At a glance</p>
-          <ul className="mt-5 grid gap-5 md:grid-cols-3 md:gap-10">
-            {doc.highlights.map((h) => (
-              <li key={h} className="flex items-start gap-3">
-                <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#ecfdf3] text-[#15803d]">
-                  <Icon d={I.check} className="h-3.5 w-3.5" />
+        <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[1.75rem] border border-[#16a34a]/15 bg-[linear-gradient(120deg,#f2fbf5_0%,#ffffff_50%,#fdfaee_100%)] shadow-[0_24px_50px_-40px_rgba(20,83,45,0.5)]">
+          <div className="relative flex items-center gap-4 px-6 pt-7 sm:px-10">
+            <p className="font-mono text-[0.7rem] font-bold uppercase tracking-[0.3em] text-[#15803d]">At a glance</p>
+            <span aria-hidden className="h-px flex-1 bg-gradient-to-r from-[#16a34a]/30 to-transparent" />
+          </div>
+          <ul className="relative grid divide-y divide-[#14532d]/10 px-6 pb-3 pt-2 sm:px-10 md:grid-cols-3 md:divide-x md:divide-y-0 md:py-7">
+            {doc.highlights.map((h, i) => (
+              <li key={h} className="flex items-start gap-4 py-5 md:px-8 md:py-1 md:first:pl-0 md:last:pr-0">
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white text-[#15803d] ring-1 ring-[#16a34a]/15">
+                  <Icon d={GLANCE_ICONS[doc.slug]?.[i] ?? I.check} className="h-6 w-6" />
                 </span>
-                <span className="text-[1rem] font-medium leading-relaxed text-[#0a2417]">{h}</span>
+                <span>
+                  <span className="block font-mono text-[0.66rem] font-bold tracking-[0.25em] text-[#16a34a]">{pad(i + 1)}</span>
+                  <span className="mt-1 block text-[1.02rem] font-medium leading-relaxed text-[#0a2417]">{h}</span>
+                </span>
               </li>
             ))}
           </ul>
@@ -363,49 +392,77 @@ export default function LegalPage({ doc, other }: { doc: LegalDoc; other: LegalD
       </section>
 
       {/* ───────────────────────── reading area ───────────────────────── */}
-      <section data-nolift className="relative pb-14 pt-10 md:pb-20 md:pt-14">
-        <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-6 px-4 sm:px-6 lg:grid-cols-[18rem_minmax(0,1fr)] lg:gap-14">
+      <section data-nolift className="relative pb-12 pt-10 md:pt-14">
+        <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-6 px-4 sm:px-6 lg:grid-cols-[18rem_minmax(0,1fr)] lg:gap-12">
           <aside className="min-w-0 lg:sticky lg:top-28 lg:self-start">
             <LegalRail items={items} minutes={minutes} />
           </aside>
 
-          {/* one calm sheet, the sections separated by hairlines */}
-          <div className="min-w-0 divide-y divide-[#14532d]/10 rounded-3xl border border-[#14532d]/10 bg-white px-6 sm:px-10 lg:px-12">
+          {/* the whole document on one sheet: a single thread runs through the sections, the one being read lights up */}
+          <div className="min-w-0 self-start overflow-hidden rounded-[1.75rem] border border-[#16a34a]/15 bg-white shadow-[0_30px_60px_-45px_rgba(20,83,45,0.6)]">
+            <span aria-hidden className="block h-1 bg-gradient-to-r from-[#14532d] via-[#22c55e] to-[#eab308]" />
+            <div className="flex items-center gap-4 border-b border-[#14532d]/10 bg-[linear-gradient(120deg,#f2fbf5_0%,#ffffff_55%,#fdfaee_100%)] px-5 py-5 sm:px-8 sm:py-6">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white text-[#15803d] ring-1 ring-[#16a34a]/20">
+                <Icon d={I.doc} className="h-5 w-5" />
+              </span>
+              <p className="min-w-0">
+                <span className="block font-display text-lg font-semibold leading-tight text-[#0a2417] sm:text-xl">{doc.label}</span>
+                <span className="mt-1 block text-sm text-[#0a2417]/55">
+                  Netkathir Technologies Pvt. Ltd. · {doc.sections.length} sections · {minutes} min read
+                </span>
+              </p>
+            </div>
+
             {doc.sections.map((s, i) => (
-              <article key={s.title} id={items[i].id} data-lgx-chapter className="scroll-mt-28 py-8 sm:py-10">
-                <h2 className="flex items-baseline gap-3 font-display text-[clamp(1.35rem,2.4vw,1.75rem)] font-semibold leading-tight tracking-[-0.015em] text-[#0a2417]">
-                  <span className="font-mono text-sm font-bold text-[#16a34a]">{pad(i + 1)}</span>
-                  {s.title}
-                </h2>
-                <p className="mt-4 max-w-3xl text-[1.02rem] leading-[1.85] text-[#0a2417]/75">{s.text}</p>
+              <article
+                key={s.title}
+                id={items[i].id}
+                data-lgx-chapter
+                className="group relative scroll-mt-28 px-5 py-7 transition-colors duration-300 data-active:bg-[linear-gradient(90deg,#f2fbf5_0%,#ffffff_70%)] sm:px-8"
+              >
+                <span
+                  aria-hidden
+                  className={`absolute left-[3.375rem] hidden w-px bg-[#16a34a]/20 sm:block ${i === 0 ? "bottom-0 top-[3.125rem]" : i === last ? "top-0 h-[3.125rem]" : "inset-y-0"}`}
+                />
+                <div className="flex items-center gap-4">
+                  <span className="relative grid h-11 w-11 shrink-0 place-items-center rounded-full border border-[#16a34a]/25 bg-white text-[#15803d] transition-colors duration-300 group-data-active:border-[#15803d] group-data-active:bg-[#15803d] group-data-active:text-white">
+                    <Icon d={ICON_BY_TITLE[s.title] ?? I.doc} className="h-5 w-5" />
+                  </span>
+                  <h2 className="flex min-w-0 flex-1 items-baseline justify-between gap-4 font-display text-[clamp(1.2rem,2vw,1.5rem)] font-semibold leading-tight tracking-[-0.015em] text-[#0a2417]">
+                    {s.title}
+                    <span aria-hidden className="font-mono text-sm font-bold text-[#16a34a]/60">{pad(i + 1)}</span>
+                  </h2>
+                </div>
+                <p className="mt-3 max-w-3xl text-[1.02rem] leading-[1.85] text-[#0a2417]/75 sm:pl-[3.75rem]">{s.text}</p>
 
                 {s.title === "Cookies and Analytics" && (
-                  <CookieSettingsButton className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#15803d] px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-[#14532d]">
-                    <Icon d={I.cookie} className="h-4 w-4" />
-                    Manage cookie preferences
-                  </CookieSettingsButton>
+                  <div className="mt-5 sm:pl-[3.75rem]">
+                    <CookieSettingsButton className="inline-flex items-center gap-2 rounded-full bg-[#15803d] px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-[#14532d]">
+                      <Icon d={I.cookie} className="h-4 w-4" />
+                      Manage cookie preferences
+                    </CookieSettingsButton>
+                  </div>
                 )}
 
                 {i === last && (
-                  <ul className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-3 text-[0.95rem] font-semibold text-[#15803d]">
-                    <li>
-                      <Link href="/contact" className="inline-flex items-center gap-2 rounded-full bg-[#15803d] px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-[#14532d]">
-                        Contact us
-                        <Icon d={I.arrow} className="h-4 w-4" />
-                      </Link>
-                    </li>
-                    <li>
-                      <a href={`mailto:${SITE.email}`} className="inline-flex items-center gap-2 underline-offset-4 hover:underline">
-                        <Icon d={I.mail} className="h-4 w-4" />
-                        {SITE.email}
-                      </a>
-                    </li>
-                    <li>
-                      <a href={`tel:${SITE.phones[1].replace(/[^+\d]/g, "")}`} className="inline-flex items-center gap-2 underline-offset-4 hover:underline">
-                        <Icon d={I.phone} className="h-4 w-4" />
-                        {SITE.phones[1]}
-                      </a>
-                    </li>
+                  <ul className="mt-6 grid divide-y divide-[#14532d]/10 border-t border-[#14532d]/10 pt-2 sm:ml-[3.75rem] xl:grid-cols-3 xl:divide-x xl:divide-y-0 xl:pt-5">
+                    {[
+                      { href: "/contact", label: "Write to us", value: "Contact page", d: I.arrow },
+                      { href: `mailto:${SITE.email}`, label: "Email", value: SITE.email, d: I.mail },
+                      { href: `tel:${SITE.phones[1].replace(/[^+\d]/g, "")}`, label: "Call", value: SITE.phones[1], d: I.phone },
+                    ].map((c) => (
+                      <li key={c.label} className="min-w-0 py-3 xl:px-4 xl:py-0 xl:first:pl-0 xl:last:pr-0">
+                        <Link href={c.href} className="group/c flex items-center gap-3">
+                          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#ecfdf3] text-[#15803d] transition-colors group-hover/c:bg-[#15803d] group-hover/c:text-white">
+                            <Icon d={c.d} className="h-4 w-4" />
+                          </span>
+                          <span className="min-w-0">
+                            <span className="block font-mono text-[0.6rem] font-bold uppercase tracking-[0.22em] text-[#16a34a]">{c.label}</span>
+                            <span className="block truncate text-[0.9rem] font-semibold text-[#0a2417]">{c.value}</span>
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
                   </ul>
                 )}
               </article>
@@ -418,15 +475,18 @@ export default function LegalPage({ doc, other }: { doc: LegalDoc; other: LegalD
       <section data-nolift className="relative px-4 pb-16 sm:px-6 md:pb-24">
         <Link
           href={other.href}
-          className="group mx-auto flex max-w-7xl flex-col gap-4 rounded-3xl border border-[#14532d]/10 bg-white px-6 py-7 transition-colors hover:border-[#16a34a]/40 sm:flex-row sm:items-center sm:justify-between sm:px-10"
+          className="group relative mx-auto flex max-w-7xl flex-col gap-6 overflow-hidden rounded-[1.75rem] border border-[#16a34a]/15 bg-[linear-gradient(120deg,#fdfaee_0%,#ffffff_50%,#f2fbf5_100%)] px-6 py-8 shadow-[0_24px_50px_-40px_rgba(20,83,45,0.5)] transition-colors hover:border-[#16a34a]/40 sm:flex-row sm:items-center sm:justify-between sm:px-10 sm:py-10"
         >
-          <span>
+          <span className="relative">
             <span className="font-mono text-[0.68rem] font-bold uppercase tracking-[0.3em] text-[#15803d]">Also read</span>
-            <span className="mt-1.5 block font-display text-2xl font-semibold text-[#0a2417]">{other.label}</span>
-            <span className="mt-1 block max-w-xl text-[0.95rem] leading-relaxed text-[#0a2417]/65">{other.description}</span>
+            <span className="mt-2 block font-display text-[clamp(1.6rem,3vw,2.3rem)] font-semibold leading-tight text-[#0a2417]">{other.label}</span>
+            <span className="mt-2 block max-w-xl text-[0.98rem] leading-relaxed text-[#0a2417]/65">{other.description}</span>
           </span>
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-[#16a34a]/30 text-[#15803d] transition-colors group-hover:bg-[#15803d] group-hover:text-white">
-            <Icon d={I.arrow} className="h-4 w-4" />
+          <span className="relative inline-flex shrink-0 items-center gap-3 self-start rounded-full border border-[#16a34a]/20 bg-white py-2 pl-6 pr-2 text-sm font-bold text-[#14532d] transition-colors group-hover:bg-[#ecfdf3] sm:self-auto">
+            Read now
+            <span className="grid h-9 w-9 place-items-center rounded-full bg-[#15803d] text-white">
+              <Icon d={I.arrow} className="h-4 w-4" />
+            </span>
           </span>
         </Link>
       </section>

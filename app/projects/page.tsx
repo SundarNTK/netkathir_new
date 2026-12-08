@@ -5,7 +5,7 @@ import { CommitStrip } from "@/components/PageStrips";
 import { ClientReel } from "@/components/Showcase";
 import { CLIENTS } from "@/lib/data";
 
-export const metadata = { title: "Projects — Netkathir Technologies" };
+export const metadata = { title: "Projects | Netkathir Technologies" };
 
 export default function Projects() {
   const spotlight = CLIENTS.slice(0, 6);

@@ -6,7 +6,7 @@ import { ServiceReveal } from "@/components/Showcase";
 import { SERVICE_GROUPS } from "@/lib/data";
 import { contactHref } from "@/lib/contactLink";
 
-export const metadata = { title: "Services — Netkathir Technologies" };
+export const metadata = { title: "Services | Netkathir Technologies" };
 
 const AREAS = [
   { tags: ["OpenAI", "n8n", "LangGraph", "Python", "Vector DB", "Soil analysis", "Crop analysis"], image: "/images/hero/ai%26genAI.webp", focus: "50% center", bg: "#d3f3f1", ink: "#052b2e", accent: "#0e8f9c" },
@@ -24,7 +24,7 @@ export default function Services() {
         kicker="Services"
         accent
         title="Our Services"
-        sub="Twenty-seven capabilities across five disciplines — one team to take you from idea to scale."
+        sub="Twenty-seven capabilities across five disciplines, with one team to take you from idea to scale."
         art={<ServicesArt />}
       />
       <PipelineStrip from="Your idea" to="Live" note="Brief in. Working software out" />

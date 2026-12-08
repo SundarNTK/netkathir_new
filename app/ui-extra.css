@@ -790,7 +790,6 @@ li > .f-ico { margin-top: 0.1rem; color: #fde68a; }
 @property --lgx-a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 @keyframes lg-rise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
 @keyframes lgx-word { from { transform: translate3d(0, 110%, 0) rotate(4deg); } to { transform: none; } }
-@keyframes lgx-pill { from { transform: translateX(var(--from, 0)); } to { transform: none; } }
 @keyframes lgx-wheel { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(12px); opacity: 0; } 100% { transform: translateY(0); opacity: 0; } }
 @keyframes lgx-spin { to { transform: rotate(360deg); } }
 @keyframes lgx-turn { to { --lgx-a: 360deg; } }
@@ -816,7 +815,6 @@ li > .f-ico { margin-top: 0.1rem; color: #fde68a; }
   background-clip: text;
   color: transparent;
 }
-.lgx-pill { animation: lgx-pill 0.8s cubic-bezier(0.65, 0, 0.35, 1) 0.35s both; }
 .lgx-wheel { animation: lgx-wheel 1.8s ease-in-out infinite; }
 .lgx-hero-copy {
   transform: translate3d(0, calc(var(--hp, 0) * -70px), 0) scale(calc(1 - var(--hp, 0) * 0.05));
@@ -845,7 +843,7 @@ li > .f-ico { margin-top: 0.1rem; color: #fde68a; }
 .lgx-doc-scan { --scan-end: 11.2em; opacity: 0.9; animation: lgx-scan 4.2s cubic-bezier(0.65, 0, 0.35, 1) 2s infinite alternate both; }
 .lgx-doc-sign path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: lgx-draw 1.6s cubic-bezier(0.65, 0, 0.35, 1) 2s forwards; }
 .lgx-seal {
-  transform: translate3d(0, calc(var(--hp, 0) * 60px), 0) rotate(calc(var(--hp, 0) * 160deg));
+  transform: rotate(calc(var(--hp, 0) * 160deg)); /* turns in place: moving down would cover the panel below */
   animation: lgx-sway 5s ease-in-out infinite;
 }
 .lgx-seal-ring { animation: lgx-spin 22s linear infinite; }
@@ -876,8 +874,8 @@ li > .f-ico { margin-top: 0.1rem; color: #fde68a; }
 .lgx-shackle { transform: translateY(calc((1 - var(--hp, 0)) * -3.5px)); transition: transform 0.2s linear; }
 .lgx-vchip {
   /* each data chip is drawn into the shield as the hero scrolls away */
-  transform: translate3d(calc(var(--vx) * var(--hp, 0) * 0.9cqw), calc(var(--vy) * var(--hp, 0) * 0.9cqw), 0) scale(calc(1 - var(--hp, 0) * 0.55));
-  opacity: calc(1 - var(--hp, 0) * 1.15);
+  transform: translate3d(calc(var(--vx) * var(--hp, 0) * 0.45cqw), calc(var(--vy) * var(--hp, 0) * 0.45cqw), 0) scale(calc(1 - var(--hp, 0) * 0.4));
+  opacity: calc(1 - var(--hp, 0) * 1.6); /* gone before it can reach the lock label */
   animation: lgx-bob 4.6s ease-in-out infinite;
   animation-delay: calc(var(--k) * -0.9s);
 }
@@ -896,7 +894,7 @@ li > .f-ico { margin-top: 0.1rem; color: #fde68a; }
 
 @media (prefers-reduced-motion: reduce) {
   .lg-rise { opacity: 1; animation: none; }
-  .lgx-word, .lgx-pill, .lgx-wheel, .lgx-glow, .lgx-sheet, .lgx-seal, .lgx-seal-ring, .lgx-doc-shine, .lgx-doc-row, .lgx-doc-tick, .lgx-doc-scan,
+  .lgx-word, .lgx-wheel, .lgx-glow, .lgx-sheet, .lgx-seal, .lgx-seal-ring, .lgx-doc-shine, .lgx-doc-row, .lgx-doc-tick, .lgx-doc-scan,
   .lgx-orbit, .lgx-arc, .lgx-vpulse, .lgx-shscan, .lgx-iso, .lgx-shield, .lgx-vchip, .lgx-vbadge, .lgx-next-glow, .lgx-star, .lgx-glance-tint { animation: none; }
   .lgx-doc-sign path { animation: none; stroke-dashoffset: 0; }
   .lgx-hero-copy, .lgx-seal, .lgx-num, .lgx-marquee, .lgx-shield, .lgx-vchip { transform: none; opacity: 1; }

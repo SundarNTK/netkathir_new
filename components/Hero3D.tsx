@@ -340,7 +340,7 @@ function chatTexture() {
     bubble(270, 360, true, "Summarise my sales");
     bubble(390, 420, false, "Sales up 18% this week");
     bubble(510, 300, true, "Create the report");
-    bubble(630, 380, false, "Done — sent to your team");
+    bubble(630, 380, false, "Done, sent to your team");
   });
 }
 
@@ -519,7 +519,7 @@ function editorTexture() {
     });
     c.fillStyle = "#bbf7d0";
     c.font = "600 22px Arial";
-    c.fillText("project.ts  —  build passing", 140, 36);
+    c.fillText("project.ts  ·  build passing", 140, 36);
     const cols = ["#4ade80", "#facc15", "#e2e8f0", "#86efac", "#fde047"];
     let seed = 5;
     const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
@@ -872,7 +872,7 @@ function contactLetterTexture() {
     });
     c.fillStyle = "#8a6414";
     c.font = "italic 600 36px Georgia, serif";
-    c.fillText("— Team Netkathir", 60, 490);
+    c.fillText("Team Netkathir", 60, 490);
   }, 2);
 }
 
@@ -1019,7 +1019,7 @@ export function ContactScene({ palette, mobile = false }: { palette: RobotPalett
     () => ({
       call: chipCard(["Calling Netkathir…", "0413 2981038"], "#d97706", "phone", "left"),
       mine: chipCard(["Hi Netkathir 👋", "I need an AI chatbot"], "#16a34a", "", "right", "#dcfce7"),
-      reply: chipCard(["Hello! 😊", "How can we help you?"], "#16a34a", "", "left"),
+      reply: chipCard(["Sure, we can help! 😊", "What should your chatbot do?"], "#16a34a", "", "left"),
     }),
     []
   );

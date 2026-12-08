@@ -18,7 +18,7 @@ declare global {
 /** The whole anniversary note, shown in one go. `true` marks the phrases that get the gold highlight. */
 const NOTE: [string, boolean][] = [
   ["Eleven years", true],
-  [" of building AI-powered software and digital solutions — serving clients across ", false],
+  [" of building AI-powered software and digital solutions, serving clients across ", false],
   ["eight countries,", true],
   [" with heartfelt gratitude to every partner and team member on this journey.", false],
 ];
@@ -456,7 +456,7 @@ export default function Intro({ onClose, auto = false }: { onClose: () => void; 
   }, [state, dismiss, resume, auto, onClose]);
 
   return (
-    <div ref={root} data-nk-intro={auto ? "auto" : "replay"} className="fixed inset-0 z-[120] overflow-hidden bg-[#f6faf6] text-ink" role="dialog" aria-label="Netkathir Technologies — eleven years">
+    <div ref={root} data-nk-intro={auto ? "auto" : "replay"} className="fixed inset-0 z-[120] overflow-hidden bg-[#f6faf6] text-ink" role="dialog" aria-label="Netkathir Technologies, eleven years">
       {/* loader: shown until the page, fonts, images and 3D are ready */}
       <div className="ld absolute inset-0 z-[80] flex flex-col items-center justify-center bg-[#f6faf6] px-6">
         <div className="pointer-events-none absolute inset-0 [background:radial-gradient(ellipse_55%_45%_at_50%_42%,rgba(34,150,80,0.18),transparent_70%),radial-gradient(ellipse_60%_40%_at_50%_100%,rgba(217,185,106,0.22),transparent_70%)]" />

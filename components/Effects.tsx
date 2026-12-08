@@ -188,8 +188,8 @@ export default function Effects() {
         io.observe(el);
       });
     };
-    scan();
-    const t = window.setInterval(scan, 1500); // sections that mount late (lazy / after the intro)
+    // no immediate scan: marking a section before React has hydrated it raises a hydration mismatch
+    const t = window.setInterval(scan, 1500); // also picks up sections that mount late (lazy / after the intro)
     return () => {
       window.clearInterval(t);
       io.disconnect();

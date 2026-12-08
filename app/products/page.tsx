@@ -7,7 +7,7 @@ import GobytStory from "@/components/GobytStory";
 import { PRODUCTS } from "@/lib/data";
 import { contactHref } from "@/lib/contactLink";
 
-export const metadata = { title: "Products — Netkathir Technologies" };
+export const metadata = { title: "Products | Netkathir Technologies" };
 
 const mark = "relative z-10 h-[1.15rem] w-[1.15rem] shrink-0";
 
@@ -52,7 +52,7 @@ export default function Products() {
         kicker="Products"
         accent
         title="Products Built by Netkathir"
-        sub="GoByt, Garage Bill and HRMS — software we design, run and stand behind ourselves."
+        sub="GoByt, Garage Bill and HRMS: software we design, run and stand behind ourselves."
         art={<ProductsArt />}
       />
       <LiveProducts />

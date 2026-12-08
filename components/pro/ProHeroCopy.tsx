@@ -30,7 +30,7 @@ export default function ProHeroCopy({ mobileSlot }: { mobileSlot: ReactNode }) {
       </h2>
 
       <p className="pc-r mt-[clamp(0.5rem,1.8vh,1.4rem)] max-w-xl text-muted text-[clamp(0.9rem,2.1vh,1.1rem)]" style={d(0.3)}>
-        AI agents, GenAI and enterprise software that plug into real workflows — for{" "}
+        AI agents, GenAI and enterprise software that plug into real workflows for{" "}
         {DOMAINS.map((m, i) => (
           <span key={m}>
             <strong className="font-semibold text-ink/85">{m}</strong>

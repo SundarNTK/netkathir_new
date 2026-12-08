@@ -7,7 +7,7 @@ import { cachedPost, cachedPosts } from "@/lib/blogData";
 import { BodyReveal, Cta, ReadingProgress, Share, Toc } from "@/components/blog/ArticleFx";
 import { contactHref, serviceFromText } from "@/lib/contactLink";
 
-export const metadata = { title: "Blog — Netkathir Technologies" };
+export const metadata = { title: "Blog | Netkathir Technologies" };
 
 // every published article is prerendered at build time; new ones are cached on their first visit
 export async function generateStaticParams() {

@@ -5,7 +5,7 @@ import ContactForm from "@/components/ContactForm";
 import ContactCards from "@/components/ContactCards";
 import { IMAGES } from "@/lib/data";
 
-export const metadata = { title: "Contact Us — Netkathir Technologies" };
+export const metadata = { title: "Contact Us | Netkathir Technologies" };
 
 export default function Contact() {
   return (

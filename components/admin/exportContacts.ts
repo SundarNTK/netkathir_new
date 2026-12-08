@@ -34,7 +34,7 @@ export function buildContactsSheet(rows: ContactRow[]) {
   const border = { borderColor: LINE, borderStyle: "thin" as const };
   const title = [
     {
-      value: `Netkathir Technologies — Contact submissions  (exported ${new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}, ${rows.length} entries)`,
+      value: `Netkathir Technologies: Contact submissions  (exported ${new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}, ${rows.length} entries)`,
       fontWeight: "bold" as const,
       fontSize: 13,
       textColor: GREEN,

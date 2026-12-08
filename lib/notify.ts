@@ -26,7 +26,7 @@ function when() {
 export async function notifyTeams(c: ContactNotice) {
   const url = process.env.TEAMS_WEBHOOK_URL;
   if (!url) return;
-  const fact = (title: string, value: string | null) => ({ title, value: value?.trim() || "—" });
+  const fact = (title: string, value: string | null) => ({ title, value: value?.trim() || "-" });
   const card = {
     $schema: "http://adaptivecards.io/schemas/adaptive-card.json",
     type: "AdaptiveCard",
@@ -82,7 +82,7 @@ export async function emailTeam(c: ContactNotice) {
   const to = (process.env.CONTACT_TO_EMAIL || SITE.email).split(",").map((s) => s.trim()).filter(Boolean);
 
   const row = (k: string, v: string | null) =>
-    `<tr><td style="padding:8px 12px;color:#5b7366;font-size:13px;white-space:nowrap;vertical-align:top">${k}</td><td style="padding:8px 12px;color:#10231a;font-size:14px">${v ? esc(v) : "—"}</td></tr>`;
+    `<tr><td style="padding:8px 12px;color:#5b7366;font-size:13px;white-space:nowrap;vertical-align:top">${k}</td><td style="padding:8px 12px;color:#10231a;font-size:14px">${v ? esc(v) : "-"}</td></tr>`;
   const html = `<!doctype html><html><body style="margin:0;background:#f3f6f4;font-family:Arial,Helvetica,sans-serif">
   <div style="max-width:600px;margin:0 auto;padding:24px">
     <div style="background:linear-gradient(135deg,#15803d,#22c55e);border-radius:16px 16px 0 0;padding:22px 24px;color:#fff">
@@ -102,12 +102,12 @@ export async function emailTeam(c: ContactNotice) {
     </div>
   </div></body></html>`;
   const text = [
-    `New website enquiry — ${when()}`,
+    `New website enquiry: ${when()}`,
     `Name: ${c.full_name}`,
     `Email: ${c.email}`,
-    `Phone: ${c.phone || "—"}`,
-    `Company: ${c.company || "—"}`,
-    `Service: ${c.service || "—"}`,
+    `Phone: ${c.phone || "-"}`,
+    `Company: ${c.company || "-"}`,
+    `Service: ${c.service || "-"}`,
     "",
     c.message,
   ].join("\n");
@@ -119,7 +119,7 @@ export async function emailTeam(c: ContactNotice) {
       from,
       to,
       reply_to: c.email,
-      subject: `New enquiry: ${c.full_name}${c.service ? ` — ${c.service}` : ""}`,
+      subject: `New enquiry: ${c.full_name}${c.service ? ` - ${c.service}` : ""}`,
       html,
       text,
     }),

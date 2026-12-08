@@ -22,6 +22,8 @@ export default function LegalReader({ items }: { items: Item[] }) {
     if (!root) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const hero = root.querySelector<HTMLElement>("[data-lgx-hero]");
+    const art = root.querySelector<HTMLElement>("[data-lgx-art]");
+    const stacked = window.matchMedia("(max-width: 1023.9px)"); // the hero art sits below the title
     const chapters = Array.from(root.querySelectorAll<HTMLElement>("[data-lgx-chapter]"));
     const tocLinks = Array.from(root.querySelectorAll<HTMLElement>("[data-lgx-toc]"));
     const chips = Array.from(root.querySelectorAll<HTMLElement>("[data-lgx-chip]"));
@@ -81,7 +83,22 @@ export default function LegalReader({ items }: { items: Item[] }) {
       raf = 0;
       const vh = window.innerHeight;
       const y = window.scrollY;
+      // read before any style is written; null while the page is not laid out
+      const artBox = art && art.offsetParent ? art.getBoundingClientRect() : null;
       if (hero) put(hero, "hp", clamp((y - heroTop) / Math.max(1, heroH * 0.85)).toFixed(3));
+      // on phones and tablets the art keeps its own progress: it stays open while you look at it and only
+      // draws in once the shield (privacy) or the top sheet (terms) has reached the header, never mid screen
+      if (art) {
+        if (stacked.matches) {
+          if (artBox) {
+            const focusTop = artBox.top + artBox.height * (art.classList.contains("lgx-vault") ? 0.26 : 0);
+            put(art, "hp", clamp((84 - focusTop) / Math.max(1, artBox.height * 0.35)).toFixed(3));
+          }
+        } else if (art.dataset.hp !== undefined) {
+          delete art.dataset.hp;
+          art.style.removeProperty("--hp");
+        }
+      }
       const line = vh * 0.38;
       let cur = 0;
       let firstTop = 0;

@@ -3,7 +3,7 @@ import BlogScroll, { type Post } from "@/components/blog/BlogScroll";
 import { coverUrl, formatDate } from "@/lib/supabase";
 import { cachedPosts } from "@/lib/blogData";
 
-export const metadata = { title: "Blogs — Netkathir Technologies" };
+export const metadata = { title: "Blogs | Netkathir Technologies" };
 
 export default function Blogs() {
   return (
@@ -36,7 +36,7 @@ async function BlogBody() {
   if (!posts.length)
     return (
       <section className="grid min-h-[70vh] place-items-center px-6 pt-28">
-        <p className="text-center text-muted">{failed ? "We couldn't load the articles right now. Please try again shortly." : "No articles yet — check back soon."}</p>
+        <p className="text-center text-muted">{failed ? "We couldn't load the articles right now. Please try again shortly." : "No articles yet. Check back soon."}</p>
       </section>
     );
   return <BlogScroll posts={posts} />;

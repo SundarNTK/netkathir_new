@@ -33,7 +33,7 @@ export default function HomeHeroCopy({ mobileSlot }: { mobileSlot: ReactNode }) 
             Intelligence engineered into every line
           </h2>
           <p className="nk-up mt-[clamp(0.5rem,1.8vh,1.4rem)] max-w-xl text-muted text-[clamp(0.9rem,2.1vh,1.1rem)]" style={{ animationDelay: "0.4s" }}>
-            AI agents, GenAI and enterprise software that plug into real workflows — for healthcare, education, eCommerce, manufacturing, HR and agriculture.
+            AI agents, GenAI and enterprise software that plug into real workflows for healthcare, education, eCommerce, manufacturing, HR and agriculture.
           </p>
           <div className="nk-up mt-[clamp(0.9rem,3.6vh,2.6rem)] flex flex-wrap gap-4" style={{ animationDelay: "0.5s" }}>
             <Link href="/services" data-magnetic className="btn btn-solid">

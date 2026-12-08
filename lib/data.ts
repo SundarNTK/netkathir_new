@@ -54,7 +54,7 @@ export const NAV = [
 export const SERVICE_GROUPS = [
   {
     name: "AI & GenAI",
-    blurb: "Intelligence that connects to real workflows — including soil analysis and crop analysis.",
+    blurb: "Intelligence that connects to real workflows, including soil analysis and crop analysis.",
     items: [
       "AI & Machine Learning Solutions",
       "Enterprise AI Chatbots & Virtual Assistants",
@@ -113,7 +113,7 @@ export const PRODUCTS = [
     name: "GoByt",
     tag: "Available Now",
     line: "Discover More. Experience More.",
-    text: "A smart city discovery and travel experience platform for destinations, activities, events, food and travel services — starting with Pondicherry.",
+    text: "A smart city discovery and travel experience platform for destinations, activities, events, food and travel services, starting with Pondicherry.",
     detail:
       "GoByt brings tourist attractions, hidden places, activities, local events, restaurants and travel services into one place. Tourists and residents can browse by category, plan a trip, save favourites and get navigation, with Tamil and French phrase help for the journey. It is built to connect travellers, local communities, event organisers and businesses, beginning with Pondicherry and the places around it. The Android app is on Google Play.",
     live: true,

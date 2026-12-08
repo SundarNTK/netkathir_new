@@ -49,7 +49,7 @@ function toLocal(iso: string | null) {
   return new Date(d.getTime() - off).toISOString().slice(0, 16);
 }
 function fmt(iso: string | null) {
-  return iso ? new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "—";
+  return iso ? new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "-";
 }
 const blank = (): Draft => ({ title: "", slug: "", excerpt: "", cover_image_url: "", tags: "", body_html: "", status: "draft", published_at: "" });
 
@@ -66,7 +66,7 @@ async function upload(f: File) {
 const SORTS = [
   { value: "new", label: "Newest first", icon: "clock" as const },
   { value: "old", label: "Oldest first", icon: "calendar" as const },
-  { value: "az", label: "Title A–Z", icon: "sort" as const },
+  { value: "az", label: "Title A-Z", icon: "sort" as const },
 ];
 
 export default function BlogsAdmin() {
@@ -203,9 +203,9 @@ export default function BlogsAdmin() {
       </PageHead>
 
       <div className="mt-7 grid gap-4 sm:grid-cols-3">
-        <Stat icon="doc" label="Total posts" value={posts ? counts.all : "–"} delay={60} />
-        <Stat icon="globe" label="Live on website" value={posts ? counts.published : "–"} delay={120} />
-        <Stat icon="pencil" label="Drafts" value={posts ? counts.draft : "–"} tone="amber" delay={180} />
+        <Stat icon="doc" label="Total posts" value={posts ? counts.all : "-"} delay={60} />
+        <Stat icon="globe" label="Live on website" value={posts ? counts.published : "-"} delay={120} />
+        <Stat icon="pencil" label="Drafts" value={posts ? counts.draft : "-"} tone="amber" delay={180} />
       </div>
 
       <div className="adm-rise mt-6 flex flex-wrap items-center gap-3" style={{ animationDelay: "220ms" }}>

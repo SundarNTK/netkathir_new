@@ -8,7 +8,7 @@ type Msg = { role: "user" | "assistant"; content: string; actions?: Action[] };
 const KEY = "nk-chat";
 const GREETING: Msg = {
   role: "assistant",
-  content: "Hi! I'm NT Nova, Netkathir's AI assistant. Ask me about our AI, software, cloud or product services — or how to start a project with us.",
+  content: "Hi! I'm NT Nova, Netkathir's AI assistant. Ask me about our AI, software, cloud or product services, or how to start a project with us.",
 };
 const SUGGESTIONS = ["What services do you offer?", "Tell me about GoByt", "How do I start a project?", "Where are your offices?"];
 

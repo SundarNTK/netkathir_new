@@ -21,7 +21,7 @@ const sans = Geist({ variable: "--font-body", subsets: ["latin"] });
 const mono = Geist_Mono({ variable: "--font-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Experience Next-Generation Management Software & AI Solutions — Netkathir Technologies",
+  title: "Experience Next-Generation Management Software & AI Solutions | Netkathir Technologies",
   description:
     "AI-first software company delivering real-world solutions: AI & GenAI, enterprise software, cloud & DevOps, and digital transformation. ISO 27001 certified.",
   // shared links (WhatsApp, LinkedIn, Facebook, X) show this title and line instead of falling back to the bare page title

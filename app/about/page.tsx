@@ -7,7 +7,7 @@ import Founder from "@/components/Founder";
 import WorldMap from "@/components/WorldMap";
 import { IMAGES, VALUES } from "@/lib/data";
 
-export const metadata = { title: "About Us — Netkathir Technologies" };
+export const metadata = { title: "About Us | Netkathir Technologies" };
 
 export default function About() {
   return (
@@ -27,7 +27,7 @@ export default function About() {
             <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#14532d]/10 bg-white px-4 py-1.5 text-sm font-semibold text-[#15803d] shadow-sm"><span className="h-1.5 w-1.5 rounded-full bg-[#eab308]" />Who we are</p>
             <h2 data-split className="font-display text-[clamp(2.4rem,5vw,4.4rem)] leading-[1.02]">Founded 2015. AI-first today</h2>
             <p data-reveal className="mt-7 max-w-xl text-[clamp(1.08rem,1.5vw,1.3rem)] leading-relaxed text-ink/80">
-              Netkathir was founded in 2015 to build custom ERP and CRM systems, AI automation and enterprise applications — and today we also run our own products, GoByt, Garage Bill and HRMS.
+              Netkathir was founded in 2015 to build custom ERP and CRM systems, AI automation and enterprise applications, and today we also run our own products, GoByt, Garage Bill and HRMS.
             </p>
             <p data-reveal className="mt-7 max-w-xl font-display text-[clamp(1.4rem,2.2vw,2rem)] font-semibold leading-snug text-[#14532d]">
               We connect AI to <span className="hl">real business workflows</span>, not demos.
@@ -74,8 +74,7 @@ export default function About() {
                   <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.2" /></svg>
                 </span>
                 Puducherry, India
-              </span>{" "}
-              — building for clients across four continents. Point at a country to see its route from our HQ.
+              </span>, building for clients across four continents. Point at a country to see its route from our HQ.
             </p>
           </div>
 
