@@ -1,6 +1,5 @@
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
-import IntroLauncher from "../IntroLauncher";
 
 /**
  * The Home hero's left column, kept simple: badge-free title, subtitle, copy, buttons and trust list. The only motion is one gentle
@@ -59,8 +58,6 @@ export default function ProHeroCopy({ mobileSlot }: { mobileSlot: ReactNode }) {
           </li>
         ))}
       </ul>
-
-      <IntroLauncher className="mt-3" />
     </div>
   );
 }
