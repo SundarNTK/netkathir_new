@@ -130,9 +130,12 @@ async function Post({ params }: { params: Promise<{ slug: string }> }) {
           {cover && (
             <div className="ar-cover relative">
               <div aria-hidden className="absolute -inset-6 rounded-[2.5rem] bg-gradient-to-br from-[#22c55e]/25 via-[#facc15]/15 to-[#38bdf8]/20 blur-2xl" />
-              <div className="relative overflow-hidden rounded-[1.75rem] border border-white/80 bg-white shadow-[0_50px_100px_-45px_rgba(20,83,45,0.75)]">
-                <div className="relative aspect-[16/10] w-full">
-                  <Image src={cover} alt="" fill priority quality={68} sizes="(min-width: 1024px) 560px, 92vw" className="object-cover" />
+              {/* frame: a fine brand-coloured edge, a white mat, then a hairline around the picture */}
+              <div className="relative rounded-[1.75rem] bg-gradient-to-br from-[#15803d]/70 via-[#86efac]/60 to-[#eab308]/70 p-[1.5px] shadow-[0_50px_100px_-45px_rgba(20,83,45,0.75)]">
+                <div className="rounded-[calc(1.75rem-1.5px)] bg-white p-2 sm:p-3">
+                  <div className="overflow-hidden rounded-[1.15rem] border border-[#14532d]/15">
+                    <Image src={cover} alt="" width={1200} height={675} priority quality={68} sizes="(min-width: 1024px) 560px, 92vw" className="block h-auto max-h-[32rem] w-full object-contain" />
+                  </div>
                 </div>
               </div>
             </div>
@@ -170,7 +173,7 @@ async function Post({ params }: { params: Promise<{ slug: string }> }) {
               return (
                 <Link key={b.id} href={`/blogs/${b.slug}`} className="bl-card group flex flex-col overflow-hidden rounded-[1.5rem] border border-[#14532d]/10 bg-white">
                   <div className="relative aspect-[16/9] overflow-hidden bg-[#14532d]/8">
-                    {c && <Image src={c} alt="" fill loading="lazy" quality={60} sizes="(min-width: 1024px) 360px, (min-width: 640px) 46vw, 92vw" className="bl-img object-cover" />}
+                    {c && <Image src={c} alt="" fill loading="lazy" quality={60} sizes="(min-width: 1024px) 360px, (min-width: 640px) 46vw, 92vw" className="bl-img object-contain" />}
                   </div>
                   <div className="flex flex-1 flex-col p-5">
                     <p className="font-mono text-xs text-[#a16207]">{formatDate(b.published_at)}</p>

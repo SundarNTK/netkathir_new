@@ -17,7 +17,7 @@ const NOTES: Record<string, string> = {
 };
 
 // Middle of each card: a line icon for the topic, and three points taken from its note.
-const ART: Record<string, { icon: string; points: string[] }> = {
+export const ART: Record<string, { icon: string; points: string[] }> = {
   "AI & Machine Learning Solutions": {
     icon: "M4 4v16h16M8 15l3.5-4 3 2.5L20 7M20 7h-3.5M20 7v3.5",
     points: ["Forecasting", "Classification", "Decisions"],
@@ -65,7 +65,7 @@ const LEAD_PHONE = 3; // phones: the cards answer the swipe almost at once
 // Pinned stage height: grows with tall / wide screens so the carousel fills the view instead of leaving a gap below it.
 const STAGE = "clamp(30rem, calc(100svh - 12rem), 44rem)";
 const STAGE_MOBILE = "22rem";
-const HUES: [string, string][] = [
+export const HUES: [string, string][] = [
   ["#0e8f9c", "#064e5a"],
   ["#0284c7", "#0b3b66"],
   ["#4f46e5", "#262a7a"],
@@ -95,6 +95,8 @@ export default function AiExplorer({
   const wrap = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const curRef = useRef(0);
+  const jump = useRef<(i: number) => void>(() => {});
+  const jumpTimer = useRef(0);
   const cards = useRef<(HTMLDivElement | null)[]>([]);
   const ring = useRef<SVGCircleElement>(null);
   const glow = useRef<HTMLSpanElement>(null);
@@ -225,6 +227,11 @@ export default function AiExplorer({
         if (glow.current) glow.current.style.backgroundColor = HUES[k % HUES.length][0];
       }
     };
+    // put a card in front without turning through the ones between
+    jump.current = (i: number) => {
+      target = cur = i;
+      draw();
+    };
     let ticking = false;
     const tick = (now: number) => {
       const dt = lastTime ? Math.min(0.048, (now - lastTime) / 1000) : 0.016;
@@ -302,8 +309,16 @@ export default function AiExplorer({
     const travel = el.offsetHeight - stagePx - lead * 2;
     const y = top - stick + lead + (travel * i) / Math.max(1, n - 1);
     const lenis = (window as unknown as { __nkLenis?: { scrollTo: (n: number, o?: object) => void } }).__nkLenis;
-    if (lenis) lenis.scrollTo(y, { duration: 1.05 });
-    else window.scrollTo({ top: y, behavior: "smooth" });
+    // a click goes straight to its card: fade the stage, move there at once, fade back
+    const s = stage.current;
+    window.clearTimeout(jumpTimer.current);
+    if (s) s.style.opacity = "0";
+    jumpTimer.current = window.setTimeout(() => {
+      if (lenis) lenis.scrollTo(y, { immediate: true, force: true });
+      else window.scrollTo({ top: y, behavior: "instant" });
+      jump.current(i);
+      if (s) s.style.opacity = "1";
+    }, 160);
   };
 
   useEffect(() => {
@@ -331,7 +346,7 @@ export default function AiExplorer({
             <circle ref={ring} cx="20" cy="20" r="16" fill="none" stroke="#16a34a" strokeWidth="3" strokeLinecap="round" pathLength="100" strokeDasharray="100" strokeDashoffset="100" />
           </svg>
         </div>
-        <div ref={stage} className="relative min-h-0 flex-1 overflow-hidden" style={{ perspective: "1100px", perspectiveOrigin: "50% 45%" }}>
+        <div ref={stage} className="relative min-h-0 flex-1 overflow-hidden transition-opacity duration-150" style={{ perspective: "1100px", perspectiveOrigin: "50% 45%" }}>
           <div aria-hidden className="aix-bg pointer-events-none absolute inset-0">
             <span ref={glow} className="aix-glow" style={{ backgroundColor: HUES[0][0] }} />
             <span ref={beam} className="aix-beam" />

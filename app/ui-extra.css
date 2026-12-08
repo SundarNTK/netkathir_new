@@ -2243,3 +2243,18 @@ html.nk-navigating::after { content: ""; position: fixed; left: 0; top: 0; z-ind
   .eco svg *, .eco svg *::before, .eco svg *::after { animation: none !important; }
   .eco .eco-signal { display: none; }
 }
+
+/* Home AI block: on laptop-height screens the left column tightens so every capability button stays in view */
+@media (min-width: 1024px) and (max-height: 860px) {
+  .aic { top: 5.75rem; }
+  .aic .aic-eyebrow { margin-bottom: 0.4rem; }
+  .aic h2 { font-size: clamp(1.9rem, min(4.2vw, 6.2vh), 3.8rem); }
+  .aic .aic-text { margin-top: 0.75rem; max-width: 30rem; font-size: 0.93rem; line-height: 1.5; }
+  .aic .aic-actions { margin-top: 1rem; }
+  .aic .aic-actions .btn { padding-top: 0.7rem; padding-bottom: 0.7rem; }
+  .aic .aic-picker { margin-top: 1rem; padding-top: 0.75rem; }
+  .aic .aic-picker > p { margin-bottom: 0.5rem; }
+  .aic .aic-picker ul { gap: 0.375rem; }
+  .aic .aic-picker button { padding: 0.25rem; }
+  .aic .aic-ico { width: 1.75rem; height: 1.75rem; }
+}
