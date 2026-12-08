@@ -164,29 +164,40 @@ export default function Nav() {
           open ? "opacity-100 pointer-events-auto [clip-path:circle(150%_at_90%_5%)]" : "opacity-0 pointer-events-none [clip-path:circle(0%_at_90%_5%)]"
         }`}
       >
-        <div className="mx-auto flex min-h-full max-w-lg flex-col justify-center gap-3 px-8 pb-12 pt-28">
-        {NAV.map((n, i) => {
-          const on = n.href === "/" ? path === "/" : path.startsWith(n.href);
-          return (
-          <Link
-            key={n.href}
-            href={n.href}
-            onClick={() => setOpen(false)}
-            style={{ transitionDelay: `${open ? 120 + i * 45 : 0}ms` }}
-            className={`flex items-baseline gap-4 font-display text-[clamp(1.7rem,7vw,2.6rem)] leading-none transition-all duration-700 ${
-              open ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"
-            } ${on ? "text-[#15803d]" : "text-ink"}`}
-          >
-            <span className="w-7 shrink-0 font-mono text-xs text-ice">0{i + 1}</span>
-            {n.label}
-          </Link>
-          );
-        })}
-        <p
-          className={`mt-6 font-mono text-xs text-ink/50 transition-opacity duration-700 delay-500 ${open ? "opacity-100" : "opacity-0"}`}
-        >
-          {SITE.email}
-        </p>
+        <div className="mx-auto flex min-h-full max-w-lg flex-col px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-24">
+          <p className={`font-mono text-[0.68rem] font-semibold uppercase tracking-[0.28em] text-[#15803d] transition-opacity duration-500 ${open ? "opacity-100" : "opacity-0"}`}>Menu</p>
+          <nav className="mt-4 overflow-hidden rounded-2xl border border-[#14532d]/10 bg-white shadow-[0_18px_40px_-28px_rgba(20,83,45,0.55)]">
+            {NAV.map((n, i) => {
+              const on = n.href === "/" ? path === "/" : path.startsWith(n.href);
+              return (
+                <Link
+                  key={n.href}
+                  href={n.href}
+                  onClick={() => setOpen(false)}
+                  style={{ transitionDelay: `${open ? 80 + i * 35 : 0}ms` }}
+                  className={`flex items-center gap-3 border-b border-[#14532d]/10 px-4 py-3.5 transition-all duration-500 last:border-b-0 ${
+                    open ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"
+                  } ${on ? "bg-[#f0fdf4]" : "bg-white active:bg-[#f7faf8]"}`}
+                >
+                  <span className={`w-6 shrink-0 font-mono text-[0.68rem] tabular-nums ${on ? "text-[#15803d]" : "text-[#6b8577]"}`}>0{i + 1}</span>
+                  <span className={`flex-1 text-[1.05rem] font-medium tracking-[-0.01em] ${on ? "text-[#14532d]" : "text-[#10231a]"}`}>{n.label}</span>
+                  {on ? (
+                    <span className="rounded-full bg-[#dcfce7] px-2 py-0.5 text-[0.62rem] font-semibold uppercase tracking-[0.14em] text-[#15803d]">Current</span>
+                  ) : (
+                    <span aria-hidden className="text-sm text-[#14532d]/35">→</span>
+                  )}
+                </Link>
+              );
+            })}
+          </nav>
+          <div className={`mt-auto border-t border-[#14532d]/10 pt-5 transition-opacity duration-700 delay-300 ${open ? "opacity-100" : "opacity-0"}`}>
+            <p className="font-mono text-[0.68rem] font-semibold uppercase tracking-[0.22em] text-[#6b8577]">Get in touch</p>
+            <a href={`mailto:${SITE.email}`} className="mt-3 block text-sm font-semibold text-[#14532d]">{SITE.email}</a>
+            <a href={`tel:${SITE.phones[1].replace(/\s/g, "")}`} className="mt-1 block text-sm text-[#10231a]">{SITE.phones[1]}</a>
+            <Link href="/contact" onClick={() => setOpen(false)} className="btn btn-solid mt-4 w-full text-sm">
+              Start a project <span aria-hidden>→</span>
+            </Link>
+          </div>
         </div>
       </div>
     </>

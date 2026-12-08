@@ -37,9 +37,17 @@ export default function ChatWidget() {
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [teaser, setTeaser] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const list = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
   const abort = useRef<AbortController | null>(null);
+
+  // the full-screen menu should not sit under the launcher
+  useEffect(() => {
+    const onMenu = (e: Event) => setMenuOpen(Boolean((e as CustomEvent<boolean>).detail));
+    window.addEventListener("nk:menu", onMenu);
+    return () => window.removeEventListener("nk:menu", onMenu);
+  }, []);
 
   // restore this tab's conversation; show a one-time teaser bubble
   useEffect(() => {
@@ -144,7 +152,7 @@ export default function ChatWidget() {
   const onlyGreeting = msgs.length === 1;
 
   return (
-    <div className="nk-chat pointer-events-none fixed bottom-5 right-5 z-[80] flex flex-col items-end gap-3 sm:bottom-6 sm:right-6 md:bottom-16">
+    <div className={`nk-chat pointer-events-none fixed bottom-5 right-5 z-[80] flex flex-col items-end gap-3 sm:bottom-6 sm:right-6 md:bottom-16 ${menuOpen ? "hidden" : ""}`}>
       {/* panel */}
       <div
         role="dialog"
