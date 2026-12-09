@@ -230,7 +230,7 @@ export const PRODUCTS = [
 export type Client = { name: string; logo: string; sector: string; note?: string; status?: string };
 const L = "/images/clients/trim/";
 export const CLIENTS: Client[] = [
-  { name: "WhyScience", logo: `${L}why-science.webp`, sector: "Education", note: "An online education platform built to inspire curious learners worldwide." },
+  { name: "WhyScience", logo: `${L}why-science.webp`, sector: "Education", note: "“We were looking for a technology partner who could serve as a virtual IT department who would help us with our online education platform. Netkathir has offered several best-fit solutions tailored to our needs and priorities. Netkathir's systematic, empathetic and professional approach to delivering services is outstanding.”" },
   { name: "Nurtem", logo: `${L}nurtem.webp`, sector: "Education · Marketplace", note: "A learning marketplace for classes, camps and NEET/JEE coaching, with booking, assessments, attendance and payments." },
   { name: "Vigilnz", logo: `${L}vigilnz.svg`, sector: "Cybersecurity · AI", note: "Finds and reduces risk across code, containers, infrastructure and AI systems, from SBOM to agent protection." },
   { name: "Bastion Data Solutions", logo: `${L}bastion-data-solutions.webp`, sector: "Cloud · Cybersecurity", note: "A WordPress site for Bastion’s cloud, DevOps, cybersecurity and AI security services, with a consultation form." },
@@ -261,7 +261,7 @@ export const TESTIMONIALS = [
     title: "A programme portal, delivered end to end",
     place: "Malaysia",
     metric: { value: "End to end", label: "from first workshop to live portal" },
-    text: "A web-based project management app for Malaysia's social-impact programmes, delivered end to end.",
+    text: "“We had the privilege of collaborating with Netkathir Technologies in the development of a web-based project management application for a Malaysia-based social impact initiative. From project initiation through to deployment, the Netkathir team demonstrated a high level of professionalism, technical competence, and commitment to delivery excellence. We highly recommend Netkathir Technologies as a reliable and capable technology partner, particularly for organizations managing complex, impact-driven digital solutions.”",
     who: "Buvna, APPGM",
   },
   {
@@ -270,7 +270,7 @@ export const TESTIMONIALS = [
     title: "Bookings that held up under load",
     place: "Singapore",
     metric: { value: "1,000+", label: "concurrent bookings handled without a hitch" },
-    text: "A firewalking booking system that handled 1,000+ concurrent bookings without a hitch.",
+    text: "“The firewalking system went live yesterday with over 1,000 bookings done as of now, a fantastic milestone. A big thank you for your hard work and sustained efforts in getting the system into shape. Your commitment, positive attitude, and character throughout the development cycle have been truly commendable. Together with the HEB IT Team, you have delivered a smooth, reliable, and flawless system of such high complexity, an achievement to be proud of.”",
     who: "Tirupura Sundaram Shanmugam, HEB",
   },
   {
@@ -279,7 +279,7 @@ export const TESTIMONIALS = [
     title: "A learning platform for curious minds",
     place: "Worldwide",
     metric: { value: "Global", label: "online platform for curious learners" },
-    text: "An online education platform built to inspire curious learners worldwide.",
+    text: "“We were looking for a technology partner who could serve as a virtual IT department who would help us with our online education platform. Netkathir has offered several best-fit solutions tailored to our needs and priorities. Netkathir's systematic, empathetic and professional approach to delivering services is outstanding.”",
     who: "Yvonne Kielhorn, Ph.D., WhyScience",
   },
 ];

@@ -63,6 +63,9 @@ const AREA_HERO_ICONS = [
 ];
 
 const hexA = (hex: string, a: number) => `${hex}${Math.round(a * 255).toString(16).padStart(2, "0")}`;
+/** the panel's background for a discipline: its tint with soft glows in its accent colour and a fine dot grid */
+const meshBg = (a: { accent: string; ink: string; bg: string }) =>
+  `radial-gradient(ellipse 34% 42% at 52% 4%, ${hexA(a.accent, 0.3)}, transparent 70%), radial-gradient(ellipse 36% 40% at 4% 2%, rgba(255,255,255,0.95), transparent 70%), radial-gradient(ellipse 40% 55% at 6% 100%, ${hexA(a.accent, 0.32)}, transparent 72%), radial-gradient(ellipse 30% 40% at 44% 96%, rgba(255,255,255,0.7), transparent 70%), radial-gradient(${hexA(a.ink, 0.1)} 1px, transparent 1.2px) 0 0 / 24px 24px, ${a.bg}`;
 
 export function ServiceReveal({ areas }: { areas: Area[] }) {
   const sec = useRef<HTMLElement>(null);
@@ -321,10 +324,10 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
               <p className="mt-1 font-display text-xl leading-tight">{areas[0].name}</p>
             </div>
           </div>
-          <div data-sr-panel className="relative mt-16 h-[calc(100vh-7rem)] w-full max-w-[84rem] overflow-hidden" style={{ backgroundColor: areas[0].bg, clipPath: "inset(36% 30% 8% 30% round 3rem)", ["--sr-ink" as string]: areas[0].ink, color: "var(--sr-ink)" }}>
+          <div data-sr-panel className="relative mt-16 h-[calc(100vh-7rem)] w-full max-w-[84rem] overflow-hidden" style={{ background: meshBg(areas[0]), clipPath: "inset(36% 30% 8% 30% round 3rem)", ["--sr-ink" as string]: areas[0].ink, color: "var(--sr-ink)" }}>
             {/* colour ripples (one per step after the first) and two drifting lights */}
             {areas.slice(1).map((a) => (
-              <div key={a.name} data-sr-wipe aria-hidden className="absolute inset-0" style={{ background: `radial-gradient(ellipse 60% 55% at 8% 0%, rgba(255,255,255,0.85), transparent 70%), radial-gradient(ellipse 55% 60% at 70% 100%, ${hexA(a.accent, 0.24)}, transparent 70%), radial-gradient(${hexA(a.ink, 0.13)} 1.1px, transparent 1.3px) 0 0 / 22px 22px, ${a.bg}` }} />
+              <div key={a.name} data-sr-wipe aria-hidden className="absolute inset-0" style={{ background: meshBg(a) }} />
             ))}
             {/* right: pictures wipe over each other */}
             <div data-sr-imgbox className="absolute inset-y-0 right-0 w-[40%] overflow-hidden">
@@ -345,21 +348,17 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
             {/* step tabs with progress lines */}
             <ol className="absolute left-0 top-0 z-30 flex w-[60%] gap-3 px-8 pt-7 lg:px-12">
               {areas.map((a, i) => (
-                <li key={a.name} data-sr-i data-on="0" className="group min-w-0 flex-1 opacity-65 transition-opacity duration-300 hover:opacity-90 data-[on='1']:opacity-100" style={{ ["--acc" as string]: AREA_PAL[i][0], ["--acc2" as string]: AREA_PAL[i][1] }}>
-                  <button type="button" onClick={() => goTo.current(i)} aria-label={`Go to ${a.name}`} className="block w-full cursor-pointer pointer-events-auto text-left">
-                    <span className="flex min-h-[2.9rem] min-w-0 items-center gap-2">
-                      <span className="sr-tabico relative grid h-8 w-8 shrink-0 place-items-center rounded-xl">
-                        <span aria-hidden className="sr-tabring absolute -inset-[3px] rounded-[0.9rem]" />
-                        <svg viewBox="0 0 24 24" className="sr-tabsvg relative h-[1.1rem] w-[1.1rem]" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={AREA_ICONS[i]} /></svg>
+                <li key={a.name} data-sr-i data-on="0" className="group min-w-0 flex-[1_1_0]" style={{ ["--acc" as string]: AREA_PAL[i][0], ["--acc2" as string]: AREA_PAL[i][1] }}>
+                  <button type="button" onClick={() => goTo.current(i)} aria-label={`Go to ${a.name}`} className="sr-tabcard block h-full w-full cursor-pointer pointer-events-auto text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--acc)]">
+                    <span className="sr-tabrow relative flex min-w-0 items-center gap-1.5">
+                      <span className="sr-tabico relative grid h-6 w-6 shrink-0 place-items-center rounded-lg">
+                        <span aria-hidden className="sr-tabring absolute -inset-[3px] rounded-[0.7rem]" />
+                        <svg viewBox="0 0 24 24" className="sr-tabsvg relative h-[0.95rem] w-[0.95rem]" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={AREA_ICONS[i]} /></svg>
                       </span>
-                      <span className="min-w-0 leading-tight">
-                        <span className="block font-mono text-[0.58rem] font-bold uppercase tracking-widest opacity-60">0{i + 1}</span>
-                        <span className="block text-[0.76rem] font-semibold leading-[1.15]">{a.name}</span>
-                      </span>
+                      <span className="sr-tabname min-w-0 flex-1 text-[0.68rem] font-bold leading-[1.1]">{a.name}</span>
                     </span>
-                    <span className="relative mt-2.5 block h-[3px] overflow-hidden rounded bg-current/20 transition-all group-hover:h-[5px]">
-                      <span data-sr-fill className="absolute inset-0 origin-left rounded bg-current" />
-                    </span>
+                    {/* progress: the card fills with the tab's colour as the step plays */}
+                    <span data-sr-fill aria-hidden className="sr-tabfill absolute inset-0 origin-left" />
                   </button>
                 </li>
               ))}
@@ -369,6 +368,10 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
             <div className="absolute bottom-0 left-0 top-[5.4rem] w-[60%]">
               {areas.map((a, gi) => (
                 <div key={a.name} data-sr-g className="sr-g absolute inset-0 flex flex-col px-8 pt-1 lg:px-12" style={{ color: a.ink }}>
+                  {/* soft rings and the discipline's number as an outlined watermark, all behind the content */}
+                  <span aria-hidden className="pointer-events-none absolute -bottom-24 -left-20 h-[22rem] w-[22rem] rounded-full border" style={{ borderColor: hexA(a.accent, 0.22) }} />
+                  <span aria-hidden className="pointer-events-none absolute -bottom-10 -left-6 h-[13rem] w-[13rem] rounded-full border border-dashed" style={{ borderColor: hexA(a.accent, 0.3) }} />
+                  <span aria-hidden className="pointer-events-none absolute -bottom-6 right-2 select-none font-display text-[clamp(9rem,26vh,15rem)] font-bold leading-none" style={{ color: "transparent", WebkitTextStroke: `1.5px ${hexA(a.accent, 0.2)}` }}>0{gi + 1}</span>
                   <div data-sr-fit className="my-auto origin-left">
                   <div data-sr-a className="relative flex items-center gap-4">
                     <span className="sr-ico relative grid h-[3.1rem] w-[3.1rem] shrink-0 place-items-center rounded-2xl text-white" style={{ ["--acc" as string]: AREA_PAL[gi][0], ["--acc2" as string]: AREA_PAL[gi][1] }}>
@@ -379,18 +382,19 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
                       <h3 className="sr-title relative mt-2.5 font-display text-[clamp(1.7rem,min(3.6vw,5.6vh),3.2rem)] leading-[1]">{a.name}</h3>
                     </div>
                   </div>
-                  <p data-sr-a className="sr-blurb relative mt-[clamp(0.5rem,1.6vh,1rem)] max-w-xl text-[clamp(0.84rem,1.95vh,0.98rem)] leading-snug opacity-90">{a.blurb}</p>
+                  <p data-sr-a className="sr-blurb relative mt-[clamp(0.5rem,1.6vh,1rem)] max-w-xl border-l-[3px] pl-3.5 text-[clamp(0.84rem,1.95vh,0.98rem)] leading-snug opacity-90" style={{ borderColor: hexA(a.accent, 0.55) }}>{a.blurb}</p>
 
                   {/* the services: tidy rows with a check disc in the area's accent */}
-                  <ul className="sr-list relative mt-[clamp(0.7rem,2.2vh,1.2rem)] grid max-w-2xl grid-cols-1 gap-[clamp(0.25rem,0.8vh,0.45rem)] min-[1100px]:grid-cols-2 min-[1100px]:gap-x-10">
+                  <ul className="sr-list relative mt-[clamp(0.7rem,2.2vh,1.2rem)] grid max-w-2xl grid-cols-1 gap-[clamp(0.25rem,0.8vh,0.45rem)] min-[1100px]:grid-cols-2 min-[1100px]:gap-x-4">
                     {a.items.map((s, si) => (
                       <li key={s} data-sr-x className="sr-li text-[clamp(0.8rem,1.9vh,0.95rem)] font-semibold leading-snug">
-                        <Link href={servicePath(s)} aria-label={`${s}: read more`} className="group/row relative flex h-full items-baseline gap-3 py-[clamp(0.35rem,1.2vh,0.7rem)] pr-1">
-                          <span className="font-mono text-[0.68rem] font-bold tabular-nums opacity-70 transition-opacity duration-200 group-hover/row:opacity-100" style={{ color: a.accent }}>{String(si + 1).padStart(2, "0")}</span>
-                          <span className="flex-1 transition-[transform,color] duration-300 group-hover/row:translate-x-1 group-hover/row:text-[var(--acc-h)]" style={{ ["--acc-h" as string]: a.accent }}>{s.replace(/ \(.*\)/, "")}</span>
-                          <svg aria-hidden viewBox="0 0 24 24" className="h-4 w-4 shrink-0 self-center -translate-x-1 opacity-60 transition-all duration-300 group-hover/row:translate-x-0.5 group-hover/row:opacity-100" fill="none" stroke={a.accent} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
-                          <span aria-hidden className="absolute inset-x-0 bottom-0 h-px" style={{ background: hexA(a.ink, 0.16) }} />
-                          <span aria-hidden className="absolute bottom-0 left-0 h-[2px] w-full origin-left scale-x-0 transition-transform duration-500 ease-out group-hover/row:scale-x-100" style={{ background: a.accent }} />
+                        <Link href={servicePath(s)} aria-label={`${s}: read more`} className="sr-row group/row relative flex h-full items-center gap-3 rounded-2xl py-[clamp(0.3rem,1vh,0.55rem)] pl-2 pr-2" style={{ ["--ra" as string]: a.accent }}>
+                          <span aria-hidden className="sr-rowbg absolute inset-0 rounded-2xl" />
+                          <span className="sr-rownum relative grid h-8 w-8 shrink-0 place-items-center rounded-full font-mono text-[0.68rem] font-bold tabular-nums">{String(si + 1).padStart(2, "0")}</span>
+                          <span className="relative flex-1 transition-transform duration-300 group-hover/row:translate-x-0.5">{s.replace(/ \(.*\)/, "")}</span>
+                          <span className="sr-rowgo relative grid h-7 w-7 shrink-0 place-items-center rounded-full">
+                            <svg aria-hidden viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+                          </span>
                         </Link>
                       </li>
                     ))}

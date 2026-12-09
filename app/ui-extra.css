@@ -2477,3 +2477,25 @@ html.nk-navigating::after { content: ""; position: fixed; left: 0; top: 0; z-ind
 
 /* footer legal links: a comfortable touch target on phones, so a tap always lands on the link */
 @media (pointer: coarse) { .f-link-sm { display: inline-flex; align-items: center; min-height: 2.5rem; } }
+
+/* Services showcase: the five tabs as real cards, dark text on a light card so they read on every tint */
+.sr-tabcard { position: relative; border-radius: 1rem; padding: 0.7rem 0.75rem 0.65rem; color: #0a2417; background: rgba(255,255,255,0.62); border: 1px solid rgba(255,255,255,0.9); box-shadow: 0 10px 24px -18px rgba(10,36,23,0.5), inset 0 1px 0 rgba(255,255,255,0.9); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); transition: transform 0.35s cubic-bezier(0.22,1,0.36,1), box-shadow 0.35s ease, background-color 0.3s ease, border-color 0.3s ease; }
+.sr-tabcard::before { content: ""; position: absolute; left: 0.9rem; right: 0.9rem; top: 0; height: 3px; border-radius: 0 0 4px 4px; background: linear-gradient(90deg, var(--acc), var(--acc2)); opacity: 0; transition: opacity 0.3s ease; }
+[data-sr-i]:hover .sr-tabcard { transform: translateY(-2px); background: rgba(255,255,255,0.85); }
+[data-sr-i][data-on="1"] .sr-tabcard { background: #fff; border-color: color-mix(in srgb, var(--acc) 45%, white); box-shadow: 0 18px 32px -16px color-mix(in srgb, var(--acc) 70%, transparent), 0 2px 0 rgba(255,255,255,0.9) inset; transform: translateY(-3px); }
+[data-sr-i][data-on="1"] .sr-tabcard::before { opacity: 1; }
+[data-sr-i][data-on="0"] .sr-tabname { color: rgba(10,36,23,0.82); }
+
+/* tabs: compact, and the card itself fills as progress */
+.sr-tabcard { overflow: hidden; padding: 0.5rem 0.45rem; }
+.sr-tabcard::before { left: 0; right: 0; border-radius: 0; height: 2px; z-index: 2; }
+.sr-tabfill { z-index: 0; background: linear-gradient(to top, var(--acc) 0 3px, transparent 3px), linear-gradient(90deg, color-mix(in srgb, var(--acc) 26%, transparent), color-mix(in srgb, var(--acc2) 12%, transparent)); border-right: 2px solid color-mix(in srgb, var(--acc) 70%, transparent); }
+.sr-tabrow { z-index: 1; min-height: 2.1rem; }
+/* service rows: clear numbered badge, tint sweep on hover, arrow chip that fills */
+.sr-rowbg { background: linear-gradient(90deg, color-mix(in srgb, var(--ra) 16%, transparent), color-mix(in srgb, var(--ra) 4%, transparent)); opacity: 0; transform: scaleX(0.92); transform-origin: left; transition: opacity 0.3s ease, transform 0.4s cubic-bezier(0.22,1,0.36,1); }
+.sr-row:hover .sr-rowbg, .sr-row:focus-visible .sr-rowbg { opacity: 1; transform: none; }
+.sr-rownum { background: color-mix(in srgb, var(--ra) 14%, white); color: var(--ra); transition: background-color 0.3s ease, color 0.3s ease, transform 0.4s cubic-bezier(0.34,1.56,0.64,1); }
+.sr-row:hover .sr-rownum { background: var(--ra); color: #fff; transform: scale(1.08); }
+.sr-rowgo { color: var(--ra); background: color-mix(in srgb, var(--ra) 12%, white); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ra) 28%, transparent); transition: background-color 0.3s ease, color 0.3s ease, transform 0.35s ease; }
+.sr-row:hover .sr-rowgo { background: var(--ra); color: #fff; transform: translateX(3px); }
+.sr-row:focus-visible { outline: 2px solid var(--ra); outline-offset: 2px; }
