@@ -11,7 +11,7 @@ export function useScrub<T extends HTMLElement>(
   onFrame?: (p: number) => void,
   still?: string,
   writeP = true,
-  /** on iPhone/iPad the scene does not follow the scroll frame by frame: it steps between these values (CSS eases the change) */
+  /** the scene does not follow the scroll frame by frame: it steps between these values as the scroll crosses the cuts (CSS eases the change) */
   snap?: { cuts: number[]; to: number[] },
 ) {
   const ref = useRef<T>(null);
@@ -27,7 +27,8 @@ export function useScrub<T extends HTMLElement>(
       return;
     }
     const ios = document.documentElement.classList.contains("nk-ios");
-    const stepped = ios && !!snap;
+    // the scene moves in steps (CSS eases each one) instead of following every scroll frame: that is what keeps it from shaking
+    const stepped = !!snap;
     let at = 0;
     const pick = (t: number) => {
       // a small margin stops it flickering between two steps right at a cut

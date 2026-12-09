@@ -1,15 +1,13 @@
-import { IMAGES } from "@/lib/data";
-
 /**
  * Right-hand artwork for a service page header: a photo card for the service's discipline, with the service's own
  * deliverables floating around it and a slowly turning orbit. Transform + opacity only, server-rendered.
  */
 const AREAS: { c: string; img: string; d: string }[] = [
-  { c: "#16a34a", img: IMAGES.heroes.services, d: "M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4L12 3z" },
-  { c: "#d97706", img: IMAGES.heroes.products, d: "M8 7l-5 5 5 5m8-10 5 5-5 5M14 4l-4 16" },
-  { c: "#0e7490", img: IMAGES.heroes.projects, d: "M7 18a4 4 0 0 1-.6-7.96A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9H7z" },
-  { c: "#7c3aed", img: IMAGES.heroes.about, d: "M4 18l6-6 4 4 6-8M14 8h6v6" },
-  { c: "#e11d48", img: IMAGES.heroes.contact, d: "M3 11v3l12 5V6L3 11zM15 8a4 4 0 0 1 0 8M7 14v5" },
+  { c: "#16a34a", img: "/images/hero/ai%26genAI-800.webp", d: "M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4L12 3z" },
+  { c: "#d97706", img: "/images/hero/EnterpriseSoftware-800.webp", d: "M8 7l-5 5 5 5m8-10 5 5-5 5M14 4l-4 16" },
+  { c: "#0e7490", img: "/images/hero/Cloud%26DevOps-800.webp", d: "M7 18a4 4 0 0 1-.6-7.96A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9H7z" },
+  { c: "#7c3aed", img: "/images/hero/DigitalTransformation-800.webp", d: "M4 18l6-6 4 4 6-8M14 8h6v6" },
+  { c: "#e11d48", img: "/images/hero/Futuristic%20Digital%20Marketing%20Teamwork-800.webp", d: "M3 11v3l12 5V6L3 11zM15 8a4 4 0 0 1 0 8M7 14v5" },
 ];
 
 const POS = [
@@ -22,7 +20,7 @@ const POS = [
 export default function ServiceArt({ area, name, items, group }: { area: number; name: string; items: string[]; group: string }) {
   const a = AREAS[Math.max(0, Math.min(AREAS.length - 1, area))];
   return (
-    <div aria-hidden className="pa-enter relative mx-auto aspect-[5/4] w-full">
+    <div aria-hidden className="pa-enter relative mx-auto aspect-[5/3.9] w-full lg:mt-[4.5rem]">
       <span className="pa-sun absolute left-1/2 top-1/2 aspect-square w-[85%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(250,204,21,0.26),rgba(34,197,94,0.12)_65%,transparent)]" />
       <svg viewBox="0 0 200 200" className="sa-spin absolute left-1/2 top-1/2 w-[88%] -translate-x-1/2 -translate-y-1/2" fill="none">
         <circle cx="100" cy="100" r="96" stroke={a.c} strokeOpacity="0.28" strokeDasharray="2 7" strokeWidth="1.2" />
@@ -32,7 +30,7 @@ export default function ServiceArt({ area, name, items, group }: { area: number;
       <div className="absolute left-1/2 top-1/2 w-[42%] -translate-x-1/2 -translate-y-1/2">
         <div className="relative aspect-[4/5] overflow-hidden rounded-[1.6rem] border border-white bg-[#0a2417] shadow-[0_34px_60px_-26px_rgba(10,36,23,0.75)]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={a.img.replace(".webp", "-card.webp")} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover opacity-80" />
+          <img src={a.img} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover opacity-80" />
           <span className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,36,23,0.05)_15%,rgba(10,36,23,0.9))]" />
           <span className="absolute inset-x-0 top-0 h-1" style={{ background: a.c }} />
           <span className="absolute left-4 top-4 grid h-11 w-11 place-items-center rounded-xl text-white shadow-lg" style={{ background: a.c }}>

@@ -10,6 +10,7 @@ const GROUP_ICONS: Record<string, React.ReactNode> = {
   "Enterprise Software": <path d="M4 5h16v11H4zM8 20h8M12 16v4" />,
   "Cloud & DevOps": <path d="M7 18a4 4 0 01-.6-8 6 6 0 0111.4 1.5A3.5 3.5 0 0117.5 18z" />,
   "Digital Transformation": <path d="M4 17l5-5 4 4 7-8M15 8h5v5" />,
+  "Digital Marketing": <path d="M3 11v3l12 5V6L3 11zM15 8a4 4 0 010 8M7 14v5" />,
   Other: <path d="M12 8v4M12 16h.01M12 3a9 9 0 100 18 9 9 0 000-18z" />,
 };
 
@@ -132,7 +133,7 @@ export default function ServiceSelect({ name = "Service", initial = "" }: { name
         className={`ss-trigger ${open ? "is-open" : ""} ${invalid ? "is-invalid" : ""}`}
       >
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="ss-lead h-5 w-5">
-          {value ? GROUP_ICONS[options.find((o) => o.value === value)?.group ?? "Other"] : <path d="M4 6h16M4 12h16M4 18h10" />}
+          {value ? (GROUP_ICONS[options.find((o) => o.value === value)?.group ?? "Other"] ?? GROUP_ICONS.Other) : <path d="M4 6h16M4 12h16M4 18h10" />}
         </svg>
         <span className="min-w-0 flex-1 text-left">
           <span className={`block transition-all duration-300 ${value ? "text-[11px] text-ice" : "text-sm text-muted"}`}>
@@ -176,7 +177,7 @@ export default function ServiceSelect({ name = "Service", initial = "" }: { name
                 {header && (
                   <p className="ss-group">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5">
-                      {GROUP_ICONS[o.group]}
+                      {GROUP_ICONS[o.group] ?? GROUP_ICONS.Other}
                     </svg>
                     {o.group}
                   </p>

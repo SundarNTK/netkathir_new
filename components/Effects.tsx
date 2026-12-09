@@ -105,6 +105,9 @@ export default function Effects() {
     ScrollTrigger.config({ ignoreMobileResize: true });
     // Phones and tablets scroll natively (Lenis only smooths a wheel or trackpad), so they skip its frame loop altogether.
     if (window.matchMedia("(pointer: coarse)").matches && !window.matchMedia("(any-pointer: fine)").matches) return;
+    // Safari (desktop too) scrolls natively: its own smooth scrolling runs on the compositor, while a JS-driven smooth scroll
+    // moves the page from the main thread, and the two disagree on every frame, which makes sticky/pinned sections vibrate.
+    if (document.documentElement.classList.contains("nk-webkit")) return;
     // Keep a pinned scene from being flicked past, but never by throwing wheel ticks away.
     // Dropped ticks are what made Firefox (big line-sized deltas) and the pinned pages in Chrome stutter.
     const MAX_LEAD = 900;

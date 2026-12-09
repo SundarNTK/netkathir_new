@@ -382,15 +382,23 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
                   <p data-sr-a className="sr-blurb relative mt-[clamp(0.5rem,1.6vh,1rem)] max-w-xl text-[clamp(0.84rem,1.95vh,0.98rem)] leading-snug opacity-90">{a.blurb}</p>
 
                   {/* the services: tidy rows with a check disc in the area's accent */}
-                  <ul className="sr-list relative mt-[clamp(0.7rem,2.2vh,1.2rem)] grid max-w-2xl grid-cols-1 gap-[clamp(0.25rem,0.8vh,0.45rem)] min-[1100px]:grid-cols-2 min-[1100px]:gap-x-9">
+                  <ul className="sr-list relative mt-[clamp(0.7rem,2.2vh,1.2rem)] grid max-w-2xl grid-cols-1 gap-[clamp(0.25rem,0.8vh,0.45rem)] min-[1100px]:grid-cols-2 min-[1100px]:gap-x-3">
                     {a.items.map((s, si) => (
-                      <li key={s} data-sr-x className="sr-li text-[clamp(0.8rem,1.9vh,0.95rem)] font-medium leading-snug">
-                        <Link href={servicePath(s)} className="group/row relative flex h-full items-baseline gap-3 py-[clamp(0.3rem,1.1vh,0.6rem)] pr-2" aria-label={`${s}: read more`}>
-                          <span className="font-mono text-[0.68rem] font-bold tabular-nums" style={{ color: a.accent }}>{String(si + 1).padStart(2, "0")}</span>
-                          <span className="flex-1 transition-transform duration-300 group-hover/row:translate-x-1">{s.replace(/ \(.*\)/, "")}</span>
-                          <span aria-hidden className="translate-x-[-6px] text-sm opacity-0 transition-all duration-300 group-hover/row:translate-x-0 group-hover/row:opacity-100" style={{ color: a.accent }}>→</span>
-                          <span aria-hidden className="absolute inset-x-0 bottom-0 h-px" style={{ background: hexA(a.ink, 0.14) }} />
-                          <span aria-hidden className="absolute bottom-0 left-0 h-[2px] w-full origin-left scale-x-0 transition-transform duration-500 ease-out group-hover/row:scale-x-100" style={{ background: a.accent }} />
+                      <li key={s} data-sr-x className="sr-li text-[clamp(0.78rem,1.85vh,0.9rem)] font-semibold leading-snug">
+                        <Link
+                          href={servicePath(s)}
+                          aria-label={`${s}: read more`}
+                          className="group/row relative flex h-full items-center gap-3 overflow-hidden rounded-full bg-white/80 py-[clamp(0.25rem,0.9vh,0.45rem)] pl-[clamp(0.3rem,0.9vh,0.45rem)] pr-[clamp(0.3rem,0.9vh,0.45rem)] shadow-[0_10px_24px_-16px_rgba(10,36,23,0.6)] transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_32px_-16px_rgba(10,36,23,0.65)] active:scale-[0.99]"
+                        >
+                          {/* the fill that sweeps in on hover */}
+                          <span aria-hidden className="absolute inset-0 -translate-x-full transition-transform duration-500 ease-out group-hover/row:translate-x-0" style={{ background: `linear-gradient(100deg, ${a.accent}, ${hexA(a.accent, 0.82)})` }} />
+                          <span className="relative grid h-7 w-7 shrink-0 place-items-center rounded-full font-mono text-[0.64rem] font-bold tabular-nums text-white shadow-sm transition-colors duration-300 group-hover/row:bg-white" style={{ background: a.accent }}>
+                            <span className="transition-colors duration-300 group-hover/row:text-[var(--acc-t)]" style={{ ["--acc-t" as string]: a.accent }}>{String(si + 1).padStart(2, "0")}</span>
+                          </span>
+                          <span className="relative flex-1 pr-1 transition-colors duration-300 group-hover/row:text-white">{s.replace(/ \(.*\)/, "")}</span>
+                          <span aria-hidden className="relative grid h-7 w-7 shrink-0 place-items-center rounded-full transition-all duration-300 group-hover/row:translate-x-0.5 group-hover/row:bg-white" style={{ background: hexA(a.accent, 0.14) }}>
+                            <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 transition-colors duration-300" fill="none" stroke={a.accent} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+                          </span>
                         </Link>
                       </li>
                     ))}

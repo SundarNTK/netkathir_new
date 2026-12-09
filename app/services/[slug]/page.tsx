@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import PageHero from "@/components/PageHero";
 import ServiceArt from "@/components/ServiceArt";
+import ServiceTag from "@/components/ServiceTag";
 import { SERVICE_GROUPS } from "@/lib/data";
 import { SERVICE_DETAILS, serviceBySlug, servicePath } from "@/lib/serviceDetails";
 import { areaSlug } from "@/lib/areaSlug";
@@ -21,7 +22,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: `${s.title} | Netkathir Technologies`, description: s.summary, alternates: { canonical: `/services/${s.slug}` } };
 }
 
-const card = "rounded-[1.5rem] border border-[#14532d]/10 bg-white shadow-[0_24px_60px_-40px_rgba(20,83,45,0.55)]";
 
 function Heading({ kicker, children }: { kicker: string; children: React.ReactNode }) {
   return (
@@ -82,34 +82,15 @@ export default async function ServicePage({ params }: Props) {
         </nav>
       </div>
 
-      {/* at a glance */}
-      <section className="pt-4 md:pt-6">
-        <div className="mx-auto max-w-7xl px-6">
-          <dl data-reveal className="grid grid-cols-2 gap-px overflow-hidden rounded-[1.4rem] border border-[#14532d]/10 bg-[#14532d]/10 shadow-[0_24px_60px_-44px_rgba(20,83,45,0.6)] md:grid-cols-4">
-            {[
-              [String(s.features.length), "Core deliverables"],
-              [String(s.useCases.length), "Proven use cases"],
-              [String(s.techStack.length), "Technologies"],
-              [String(s.industries.length), "Industries served"],
-            ].map(([n, l]) => (
-              <div key={l} className="bg-white px-5 py-5 text-center md:py-6">
-                <dd className="font-display text-3xl font-semibold tracking-tight text-[#15803d] md:text-4xl">{n}</dd>
-                <dt className="mt-1 text-xs font-semibold uppercase tracking-[0.16em] text-[#5b7566]">{l}</dt>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </section>
-
       {/* overview */}
-      <section className="py-6 md:py-9">
-        <div className="mx-auto grid max-w-7xl gap-8 px-6 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12">
+      <section className="pb-8 pt-6 md:pb-12 md:pt-8">
+        <div className="mx-auto grid max-w-7xl gap-8 px-6 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
           <div data-reveal>
             <Heading kicker="Overview">Built around your business, not a template</Heading>
             <p className="max-w-2xl text-[1.08rem] leading-relaxed text-[#2f4a3b]">{s.description}</p>
             <div className="mt-6 flex flex-wrap gap-2">
               {s.tags.map((t) => (
-                <span key={t} className="rounded-full border border-[#14532d]/10 bg-[#f1f8f3] px-3 py-1 text-xs font-semibold text-[#14532d]">{t}</span>
+                <span key={t} className="rounded-full bg-[#ecfdf3] px-3 py-1 text-xs font-semibold text-[#14532d]">{t}</span>
               ))}
             </div>
             <div className="mt-8 flex flex-wrap items-center gap-4">
@@ -119,37 +100,30 @@ export default async function ServicePage({ params }: Props) {
               <Link href="/services" className="text-sm font-semibold text-[#15803d] underline-offset-4 hover:underline">All services</Link>
             </div>
           </div>
-          <div data-reveal data-delay="0.1" className="relative self-start overflow-hidden rounded-[1.8rem] border border-[#14532d]/10 bg-[linear-gradient(155deg,#ffffff,#eef8f1)] p-7 shadow-[0_30px_70px_-46px_rgba(20,83,45,0.6)] md:p-9">
-            <span aria-hidden className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-[radial-gradient(circle,rgba(34,165,89,0.22),transparent_70%)]" />
-            <span aria-hidden className="absolute inset-y-6 left-0 w-1 rounded-r-full bg-gradient-to-b from-[#16a34a] to-[#facc15]" />
-            <p className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.28em] text-[#15803d]">
-              <span className="grid h-6 w-6 place-items-center rounded-full bg-[#dcfce7] text-[0.8rem]">?</span>
-              What is it?
-            </p>
-            <p className="relative mt-4 text-[1.04rem] leading-relaxed text-[#2f4a3b]">{s.whatIsIt}</p>
+          <div data-reveal data-delay="0.1" className="relative self-center">
+            <span aria-hidden className="absolute inset-y-1 left-0 w-[3px] rounded-full bg-gradient-to-b from-[#16a34a] via-[#84b43a] to-[#facc15]" />
+            <div className="pl-7 md:pl-9">
+              <p className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.28em] text-[#15803d]">What is it?</p>
+              <p className="mt-4 font-display text-[1.15rem] leading-relaxed text-[#1f3a2c] md:text-[1.25rem]">{s.whatIsIt}</p>
+            </div>
           </div>
         </div>
       </section>
 
       {/* what we deliver */}
-      <section className="py-6 md:py-9">
+      <section className="py-8 md:py-12">
         <div className="mx-auto max-w-7xl px-6">
           <Heading kicker="What we deliver">Everything you need, from first call to go-live</Heading>
-          <div className="grid gap-5 sm:grid-cols-2">
+          <div className="grid gap-x-14 sm:grid-cols-2">
             {s.features.map((f, i) => (
-              <article
-                key={f.title}
-                data-reveal
-                data-delay={String((i % 2) * 0.08)}
-                className="group relative overflow-hidden rounded-[1.6rem] border border-[#14532d]/10 bg-white p-6 shadow-[0_24px_60px_-42px_rgba(20,83,45,0.55)] transition duration-300 hover:-translate-y-1 hover:border-[#16a34a]/40 hover:shadow-[0_34px_70px_-40px_rgba(20,83,45,0.7)] md:p-8"
-              >
-                <span aria-hidden className="pointer-events-none absolute -right-2 -top-6 select-none font-display text-[7rem] font-bold leading-none text-[#14532d]/[0.05] transition-colors duration-300 group-hover:text-[#16a34a]/[0.12]">0{i + 1}</span>
-                <span aria-hidden className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-gradient-to-r from-[#16a34a] to-[#facc15] transition-transform duration-500 group-hover:scale-x-100" />
-                <span className="relative grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br from-[#14532d] to-[#22a559] text-white shadow-[0_10px_24px_-10px_rgba(20,83,45,0.8)]">
-                  <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m5 12 5 5 9-10" /></svg>
-                </span>
-                <h3 className="relative mt-5 font-display text-xl font-semibold text-[#0a2417]">{f.title}</h3>
-                <p className="relative mt-2 leading-relaxed text-[#3f5a4a]">{f.description}</p>
+              <article key={f.title} data-reveal data-delay={String((i % 2) * 0.08)} className="group relative flex gap-5 py-6 md:py-7">
+                <span aria-hidden className="absolute inset-x-0 top-0 h-px bg-[#14532d]/12" />
+                <span aria-hidden className="absolute left-0 top-0 h-px w-full origin-left scale-x-0 bg-gradient-to-r from-[#16a34a] to-[#facc15] transition-transform duration-500 group-hover:scale-x-100" />
+                <span className="text-grad font-display text-4xl font-semibold leading-none tracking-tight md:text-5xl">0{i + 1}</span>
+                <div className="min-w-0">
+                  <h3 className="font-display text-xl font-semibold text-[#0a2417] transition-transform duration-300 group-hover:translate-x-0.5">{f.title}</h3>
+                  <p className="mt-2 leading-relaxed text-[#3f5a4a]">{f.description}</p>
+                </div>
               </article>
             ))}
           </div>
@@ -157,55 +131,44 @@ export default async function ServicePage({ params }: Props) {
       </section>
 
       {/* benefits */}
-      <section className="py-6 md:py-9">
-        <div className="mx-auto max-w-7xl px-6">
-          <div data-reveal className="relative overflow-hidden rounded-[2rem] border border-[#14532d]/10 bg-[linear-gradient(120deg,#ffffff_0%,#f3faf5_55%,#fdf8e4_100%)] p-8 shadow-[0_34px_80px_-50px_rgba(20,83,45,0.6)] md:p-12">
-            <span aria-hidden className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(34,165,89,0.16),transparent_70%)]" />
-            <span aria-hidden className="pointer-events-none absolute -bottom-28 -right-20 h-80 w-80 rounded-full bg-[radial-gradient(circle,rgba(250,204,21,0.2),transparent_70%)]" />
-            <div className="relative grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14">
-              <div>
-                <p className="mb-3 flex items-center gap-3 font-mono text-xs font-semibold uppercase tracking-[0.3em] text-[#15803d]">
-                  <span aria-hidden className="h-px w-10 bg-gradient-to-r from-[#16a34a] to-[#84b43a]" />
-                  Business benefits
-                </p>
-                <h2 className="font-display text-[clamp(1.8rem,3.2vw,2.7rem)] font-semibold leading-[1.05] tracking-[-0.02em] text-[#0a2417]">
-                  Why it <span className="text-grad">pays off</span>
-                </h2>
-                <p className="mt-4 max-w-sm leading-relaxed text-[#3f5a4a]">The outcomes teams usually see once this is live and running in the business.</p>
-                <Link href={contactHref({ service: s.name })} className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#15803d] underline-offset-4 hover:underline">
-                  Talk through your goals <span aria-hidden>→</span>
-                </Link>
-              </div>
-              <ul className="space-y-4">
-                {benefitPoints.map((t, i) => (
-                  <li key={i} data-reveal data-delay={String(i * 0.1)} className="flex gap-4 rounded-2xl border border-[#14532d]/10 bg-white/80 p-4 backdrop-blur-sm md:p-5">
-                    <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#16a34a] to-[#22a559] text-white">
-                      <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m5 12 5 5 9-10" /></svg>
-                    </span>
-                    <p className={`leading-relaxed text-[#1f3a2c] ${i === 0 ? "text-[1.08rem] font-medium" : "text-[1rem]"}`}>{t}</p>
-                  </li>
-                ))}
-              </ul>
+      <section className="py-8 md:py-12">
+        <div className="relative mx-auto max-w-7xl px-6">
+          <span aria-hidden className="pointer-events-none absolute -left-10 top-0 h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(34,165,89,0.14),transparent_70%)]" />
+          <div className="relative grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+            <div data-reveal className="lg:sticky lg:top-28 lg:self-start">
+              <Heading kicker="Business benefits">
+                Why it <span className="text-grad">pays off</span>
+              </Heading>
+              <p className="-mt-2 max-w-sm leading-relaxed text-[#3f5a4a]">The outcomes teams usually see once this is live and running in the business.</p>
+              <Link href={contactHref({ service: s.name })} className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#15803d] underline-offset-4 hover:underline">
+                Talk through your goals <span aria-hidden>→</span>
+              </Link>
             </div>
+            <ul className="divide-y divide-[#14532d]/10 border-y border-[#14532d]/10">
+              {benefitPoints.map((t, i) => (
+                <li key={i} data-reveal data-delay={String(i * 0.08)} className="flex gap-4 py-5">
+                  <span className="mt-1 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#16a34a] to-[#22a559] text-white">
+                    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m5 12 5 5 9-10" /></svg>
+                  </span>
+                  <p className={`leading-relaxed text-[#1f3a2c] ${i === 0 ? "text-[1.1rem] font-medium" : "text-[1.02rem]"}`}>{t}</p>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>
 
       {/* use cases */}
-      <section className="py-6 md:py-9">
+      <section className="py-8 md:py-12">
         <div className="mx-auto max-w-7xl px-6">
           <Heading kicker="Example use cases">Where it makes a difference</Heading>
-          <div className="grid gap-5 md:grid-cols-3">
+          <div className="grid gap-x-10 gap-y-8 md:grid-cols-3">
             {s.useCases.map((u, i) => (
-              <article
-                key={u.title}
-                data-reveal
-                data-delay={String(i * 0.08)}
-                className="group relative overflow-hidden rounded-[1.6rem] border border-[#14532d]/10 bg-[linear-gradient(180deg,#ffffff,#f6fbf7)] p-6 shadow-[0_24px_60px_-42px_rgba(20,83,45,0.55)] transition duration-300 hover:-translate-y-1 hover:border-[#16a34a]/40 md:p-7"
-              >
-                <span aria-hidden className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#16a34a] via-[#84b43a] to-[#facc15]" />
-                <p className="font-mono text-xs font-bold tracking-[0.2em] text-[#16a34a]">USE CASE 0{i + 1}</p>
-                <h3 className="mt-3 font-display text-xl font-semibold text-[#0a2417]">{u.title}</h3>
+              <article key={u.title} data-reveal data-delay={String(i * 0.08)} className="group relative pt-6">
+                <span aria-hidden className="absolute inset-x-0 top-0 h-[2px] bg-[#14532d]/10" />
+                <span aria-hidden className="absolute left-0 top-0 h-[2px] w-1/3 rounded-full bg-gradient-to-r from-[#16a34a] to-[#facc15] transition-all duration-500 group-hover:w-full" />
+                <p className="font-mono text-xs font-bold tracking-[0.22em] text-[#16a34a]">0{i + 1}</p>
+                <h3 className="mt-2 font-display text-xl font-semibold text-[#0a2417]">{u.title}</h3>
                 <p className="mt-3 leading-relaxed text-[#3f5a4a]">{u.description}</p>
               </article>
             ))}
@@ -214,27 +177,27 @@ export default async function ServicePage({ params }: Props) {
       </section>
 
       {/* tech + industries */}
-      <section className="py-6 md:py-9">
-        <div className="mx-auto grid max-w-7xl gap-5 px-6 md:grid-cols-2">
-          <div data-reveal className={`${card} p-6 md:p-8`}>
-            <p className="font-mono text-xs font-semibold uppercase tracking-[0.28em] text-[#15803d]">Tech stack and tools</p>
-            <h3 className="mt-2 font-display text-xl font-semibold text-[#0a2417]">Built with technologies we trust</h3>
-            <ul className="mt-5 flex flex-wrap gap-2">
+      <section className="py-8 md:py-12">
+        <div className="mx-auto grid max-w-7xl gap-10 px-6 md:grid-cols-2 md:gap-16">
+          <div data-reveal>
+            <p className="flex items-center gap-3 font-mono text-xs font-semibold uppercase tracking-[0.28em] text-[#15803d]">
+              <span aria-hidden className="h-px w-8 bg-gradient-to-r from-[#16a34a] to-[#84b43a]" />Tech stack and tools
+            </p>
+            <h3 className="mt-3 font-display text-2xl font-semibold text-[#0a2417]">Built with technologies we trust</h3>
+            <ul className="mt-6 flex flex-wrap gap-2.5">
               {s.techStack.map((t) => (
-                <li key={t} className="inline-flex items-center gap-2 rounded-full border border-[#14532d]/10 bg-[#f1f8f3] px-3.5 py-1.5 text-sm font-semibold text-[#14532d] transition hover:-translate-y-0.5 hover:bg-[#dcfce7]">
-                  <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#16a34a]" />{t}
-                </li>
+                <li key={t}><ServiceTag name={t} kind="tech" /></li>
               ))}
             </ul>
           </div>
-          <div data-reveal data-delay="0.08" className={`${card} p-6 md:p-8`}>
-            <p className="font-mono text-xs font-semibold uppercase tracking-[0.28em] text-[#15803d]">Industries</p>
-            <h3 className="mt-2 font-display text-xl font-semibold text-[#0a2417]">Where we apply it</h3>
-            <ul className="mt-5 flex flex-wrap gap-2">
+          <div data-reveal data-delay="0.08">
+            <p className="flex items-center gap-3 font-mono text-xs font-semibold uppercase tracking-[0.28em] text-[#15803d]">
+              <span aria-hidden className="h-px w-8 bg-gradient-to-r from-[#16a34a] to-[#84b43a]" />Industries
+            </p>
+            <h3 className="mt-3 font-display text-2xl font-semibold text-[#0a2417]">Where we apply it</h3>
+            <ul className="mt-6 flex flex-wrap gap-2.5">
               {s.industries.map((t) => (
-                <li key={t} className="inline-flex items-center gap-2 rounded-full border border-[#ca8a04]/25 bg-[#fefce8] px-3.5 py-1.5 text-sm font-semibold text-[#713f12] transition hover:-translate-y-0.5 hover:bg-[#fef9c3]">
-                  <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#eab308]" />{t}
-                </li>
+                <li key={t}><ServiceTag name={t} kind="industry" /></li>
               ))}
             </ul>
           </div>
@@ -242,17 +205,26 @@ export default async function ServicePage({ params }: Props) {
       </section>
 
       {/* faq */}
-      <section className="py-10 md:py-14">
-        <div className="mx-auto max-w-4xl px-6">
-          <Heading kicker="FAQ">Questions we are often asked</Heading>
-          <div className="space-y-3">
-            {s.faqs.map((f) => (
-              <details key={f.question} data-reveal className={`${card} group p-5 open:shadow-[0_30px_70px_-40px_rgba(20,83,45,0.7)] md:p-6`}>
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-lg font-semibold text-[#0a2417] [&::-webkit-details-marker]:hidden">
-                  {f.question}
-                  <span aria-hidden className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#dcfce7] text-[#15803d] transition-transform duration-300 group-open:rotate-45">+</span>
+      <section className="py-8 md:py-12">
+        <div className="mx-auto grid max-w-7xl gap-8 px-6 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+          <div data-reveal className="lg:sticky lg:top-28 lg:self-start">
+            <Heading kicker="FAQ">Questions we are often asked</Heading>
+            <p className="-mt-2 max-w-sm leading-relaxed text-[#3f5a4a]">Straight answers about how {s.title.toLowerCase()} works with us. Still unsure about something?</p>
+            <Link href={contactHref({ service: s.name })} className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#15803d] underline-offset-4 hover:underline">
+              Ask us directly <span aria-hidden>→</span>
+            </Link>
+          </div>
+          <div className="divide-y divide-[#14532d]/10 border-y border-[#14532d]/10">
+            {s.faqs.map((f, i) => (
+              <details key={f.question} data-reveal data-delay={String(i * 0.07)} className="sv-faq group">
+                <summary className="flex cursor-pointer list-none items-center gap-4 py-5 md:py-6 [&::-webkit-details-marker]:hidden">
+                  <span className="font-mono text-sm font-bold tabular-nums text-[#16a34a]">0{i + 1}</span>
+                  <span className="flex-1 font-display text-[1.05rem] font-semibold leading-snug text-[#0a2417] transition-colors group-open:text-[#15803d] md:text-lg">{f.question}</span>
+                  <span aria-hidden className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#ecfdf3] text-[#15803d] transition-all duration-300 group-open:rotate-45 group-open:bg-[#16a34a] group-open:text-white">
+                    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
+                  </span>
                 </summary>
-                <p className="mt-3 leading-relaxed text-[#3f5a4a]">{f.answer}</p>
+                <p className="sv-faq-a pb-6 pl-[2.6rem] pr-12 leading-relaxed text-[#3f5a4a]">{f.answer}</p>
               </details>
             ))}
           </div>

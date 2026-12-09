@@ -2436,10 +2436,10 @@ html.nk-navigating::after { content: ""; position: fixed; left: 0; top: 0; z-ind
    makes it shake. So here the panel gets its own layer, nothing inside it runs forever, and How we build moves in
    four steps that CSS eases (--p is a real number property so it can be eased) instead of following every scroll frame. */
 @property --p { syntax: "<number>"; inherits: true; initial-value: 0; }
-.nk-ios .ps { transform: translate3d(0, 0, 0); backface-visibility: hidden; }
-.nk-ios .bs { transition: --p 0.9s cubic-bezier(0.4, 0, 0.2, 1); }
-.nk-ios .iw-marker::after, .nk-ios .bs[data-done] .bs-live i { animation: none; }
-@media (prefers-reduced-motion: reduce) { .nk-ios .bs { transition: none; } }
+.ps { transform: translate3d(0, 0, 0); backface-visibility: hidden; }
+.bs { transition: --p 0.9s cubic-bezier(0.4, 0, 0.2, 1); }
+.iw-marker::after, .bs[data-done] .bs-live i { animation: none; }
+@media (prefers-reduced-motion: reduce) { .bs { transition: none; } }
 
 /* phones and tablets: How we build and the industry wheel are plain stacked content, no pinned scroll animation */
 @media (max-width: 1023px) {
@@ -2456,3 +2456,21 @@ html.nk-navigating::after { content: ""; position: fixed; left: 0; top: 0; z-ind
 .sa-chip { animation: sa-float 6s ease-in-out infinite; will-change: transform; }
 .sa-spin { animation: sa-spin 48s linear infinite; will-change: transform; }
 @media (prefers-reduced-motion: reduce) { .sa-chip, .sa-spin { animation: none; } }
+
+/* service page FAQ answer eases in when opened */
+@keyframes sv-faq-in { from { opacity: 0; transform: translate3d(0, -6px, 0); } to { opacity: 1; transform: none; } }
+.sv-faq[open] .sv-faq-a { animation: sv-faq-in 0.35s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .sv-faq[open] .sv-faq-a { animation: none; } }
+
+
+/* How we build / industries: cards that rise into place once as they come into view (no pinning, no scroll coupling) */
+.bs2-card, .iw2-card { opacity: 0; transform: translate3d(0, 34px, 0); transition: opacity 0.7s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1); transition-delay: calc(var(--n, 0) * 110ms); will-change: transform, opacity; }
+.iw2-card { transition: opacity 0.7s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease; }
+.bs2-card[data-in="1"], .bs2-card[data-in="2"], .iw2-card[data-in="1"], .iw2-card[data-in="2"] { opacity: 1; transform: none; }
+/* once settled, hover answers at once */
+.iw2-card[data-in="2"] { transition: transform 0.3s ease, box-shadow 0.3s ease; transition-delay: 0s; will-change: auto; }
+.bs2-card[data-in="2"] { transition-delay: 0s; will-change: auto; }
+.bs2.bs2 .bs2-card[data-in="1"] .bs2-pop, .bs2 .bs2-card[data-in="2"] .bs2-pop, .bs2 .bs2-card[data-in="1"] .bs2-bar, .bs2 .bs2-card[data-in="2"] .bs2-bar,
+.bs2 .bs2-card[data-in="1"] .bs2-type, .bs2 .bs2-card[data-in="2"] .bs2-type, .bs2 .bs2-card[data-in="1"] .bs2-cursor, .bs2 .bs2-card[data-in="2"] .bs2-cursor { opacity: 1; transform: none; }
+.bs2 .bs2-card[data-in="1"] .bs2-arrow, .bs2 .bs2-card[data-in="2"] .bs2-arrow { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .bs2-card, .iw2-card, .bs2-pop, .bs2-bar, .bs2-type, .bs2-cursor, .bs2-arrow { opacity: 1; transform: none; transition: none; } }

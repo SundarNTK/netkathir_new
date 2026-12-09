@@ -23,7 +23,7 @@ export const SERVICE_DETAILS: ServiceDetail[] = [
   "slug": "ai-machine-learning-solutions",
   "name": "AI & Machine Learning Solutions",
   "title": "AI & Machine Learning Solutions",
-  "summary": "Custom ML models trained on your business data, forecasting, classification, and recommendations, not generic off-the-shelf AI. See a demo.",
+  "summary": "Custom ML models trained on your business data, forecasting, classification, and recommendations, not generic off-the-shelf AI.",
   "description": "We design and build machine learning systems shaped around your actual data and decisions, forecasting demand, detecting anomalies, scoring leads, or recommending next-best actions. Every model is trained, validated, and deployed against your real business context, not a generic template.",
   "tags": [
    "AI & ML"
@@ -73,11 +73,10 @@ export const SERVICE_DETAILS: ServiceDetail[] = [
   ],
   "industries": [
    "Retail",
-   "Finance",
+   "Banking & lending",
    "Manufacturing",
    "Healthcare",
-   "Logistics",
-   "E-commerce"
+   "Logistics"
   ],
   "faqs": [
    {
@@ -149,10 +148,10 @@ export const SERVICE_DETAILS: ServiceDetail[] = [
   "industries": [
    "E-commerce",
    "Banking",
-   "Healthcare",
    "Education",
-   "Real Estate",
-   "Technology"
+   "Real estate",
+   "Hospitality",
+   "Telecom"
   ],
   "faqs": [
    {
@@ -173,7 +172,7 @@ export const SERVICE_DETAILS: ServiceDetail[] = [
   "slug": "retrieval-augmented-generation-solutions",
   "name": "Retrieval-Augmented Generation (RAG) Solutions",
   "title": "Retrieval-Augmented Generation (RAG) Solutions",
-  "summary": "AI that answers from your own documents: accurate, current, and grounded. Connects LLMs to your knowledge base, not generic training data. Talk to us.",
+  "summary": "AI that answers from your own documents: accurate, current, and grounded. Connects LLMs to your knowledge base, not generic training data.",
   "description": "We build RAG pipelines that connect large language models to your own knowledge base, documents, databases, and internal systems, so answers are grounded in your actual, current information rather than generic training data.",
   "tags": [
    "AI & ML",
@@ -223,11 +222,10 @@ export const SERVICE_DETAILS: ServiceDetail[] = [
   ],
   "industries": [
    "Legal",
-   "Financial services",
-   "Healthcare",
-   "Technology",
    "Insurance",
-   "Government"
+   "Government",
+   "Pharma & life sciences",
+   "Consulting firms"
   ],
   "faqs": [
    {
@@ -248,7 +246,7 @@ export const SERVICE_DETAILS: ServiceDetail[] = [
   "slug": "llm-integration-fine-tuning",
   "name": "LLM Integration & Fine-Tuning",
   "title": "LLM Integration & Fine-Tuning",
-  "summary": "Integrate and fine-tune large language models to match your workflows, tone, and business rules, not one-size-fits-all responses. Talk to Netkathir today.",
+  "summary": "Integrate and fine-tune large language models to match your workflows, tone, and business rules, not one-size-fits-all responses.",
   "description": "We integrate leading LLMs into your products and internal tools, and fine-tune them where needed so outputs match your domain, tone, and business rules, rather than relying on generic, one-size-fits-all responses.",
   "tags": [
    "AI & ML",
@@ -297,12 +295,11 @@ export const SERVICE_DETAILS: ServiceDetail[] = [
    "Docker"
   ],
   "industries": [
-   "Legal",
-   "Healthcare",
+   "Media & publishing",
+   "Customer support",
+   "Software companies",
    "Financial services",
-   "Media",
-   "Technology",
-   "E-commerce"
+   "Legal"
   ],
   "faqs": [
    {
@@ -323,7 +320,7 @@ export const SERVICE_DETAILS: ServiceDetail[] = [
   "slug": "ai-workflow-process-automation",
   "name": "AI Workflow & Process Automation",
   "title": "AI Workflow & Process Automation",
-  "summary": "Automate multi-step processes with AI workflows. From document intake to approval, work moves forward without manual re-entry. Talk to Netkathir.",
+  "summary": "Automate multi-step processes with AI workflows. From document intake to approval, work moves forward without manual re-entry.",
   "description": "We design AI-powered automation that handles entire business processes end-to-end, not just single tasks, reading documents, making decisions, and triggering downstream actions across your existing systems.",
   "tags": [
    "AI & ML",
@@ -372,12 +369,11 @@ export const SERVICE_DETAILS: ServiceDetail[] = [
    "PostgreSQL"
   ],
   "industries": [
-   "Finance",
    "Insurance",
-   "Manufacturing",
-   "Healthcare",
-   "Logistics",
-   "HR"
+   "Accounting & finance ops",
+   "HR & recruitment",
+   "Shared services",
+   "Logistics"
   ],
   "faqs": [
    {
@@ -447,12 +443,11 @@ export const SERVICE_DETAILS: ServiceDetail[] = [
    "Grafana"
   ],
   "industries": [
-   "Retail",
-   "Manufacturing",
-   "Finance",
-   "Healthcare",
-   "Logistics",
-   "Technology"
+   "Retail chains",
+   "Supply chain",
+   "FMCG",
+   "Energy & utilities",
+   "Telecom"
   ],
   "faqs": [
    {
@@ -514,20 +509,18 @@ export const SERVICE_DETAILS: ServiceDetail[] = [
    }
   ],
   "techStack": [
-   "Anthropic Claude",
    "OpenAI API",
    "LangChain",
-   "Python",
    "REST APIs",
-   "AWS"
+   "Node.js",
+   "PostgreSQL"
   ],
   "industries": [
-   "Technology",
-   "Finance",
-   "E-commerce",
    "Professional services",
-   "Logistics",
-   "Healthcare"
+   "Sales teams",
+   "IT operations",
+   "Customer success",
+   "Research"
   ],
   "faqs": [
    {
@@ -598,13 +591,11 @@ export const SERVICE_DETAILS: ServiceDetail[] = [
    "REST APIs"
   ],
   "industries": [
-   "Healthcare",
-   "Finance",
-   "Education",
-   "Retail",
-   "Manufacturing",
-   "E-commerce",
-   "Technology"
+   "Start-ups",
+   "Healthtech",
+   "Edtech",
+   "Fintech",
+   "HR tech"
   ],
   "faqs": [
    {
@@ -625,7 +616,7 @@ export const SERVICE_DETAILS: ServiceDetail[] = [
   "slug": "enterprise-application-development",
   "name": "Enterprise Application Development",
   "title": "Enterprise Application Development",
-  "summary": "Large-scale internal applications built to fit how your organization runs, integrated with existing systems, not a rip-and-replace. Talk to Netkathir.",
+  "summary": "Large-scale internal applications built to fit how your organization runs, integrated with existing systems, not a rip-and-replace.",
   "description": "We build enterprise applications for complex internal operations, the systems your teams depend on daily, designed around your actual processes and integrated with the tools you already run, not a rip-and-replace approach.",
   "tags": [
    "Enterprise"
@@ -669,16 +660,14 @@ export const SERVICE_DETAILS: ServiceDetail[] = [
    "ASP.NET Core",
    "Node.js",
    "SQL Server",
-   "PostgreSQL",
    "Microsoft Azure"
   ],
   "industries": [
    "Manufacturing",
-   "Healthcare",
    "Government",
-   "Logistics",
-   "Finance",
-   "Education"
+   "Utilities",
+   "Healthcare networks",
+   "Universities"
   ],
   "faqs": [
    {
@@ -749,11 +738,10 @@ export const SERVICE_DETAILS: ServiceDetail[] = [
   ],
   "industries": [
    "E-commerce",
-   "Finance",
-   "Healthcare",
-   "Education",
-   "Real Estate",
-   "Technology"
+   "Real estate",
+   "Travel portals",
+   "Membership communities",
+   "Marketplaces"
   ],
   "faqs": [
    {
@@ -822,12 +810,11 @@ export const SERVICE_DETAILS: ServiceDetail[] = [
    "AWS"
   ],
   "industries": [
-   "Retail",
-   "Logistics",
+   "On-demand delivery",
+   "Field services",
+   "Retail & loyalty",
    "Healthcare",
-   "Hospitality",
-   "Real Estate",
-   "E-commerce"
+   "Hospitality"
   ],
   "faqs": [
    {
@@ -890,19 +877,16 @@ export const SERVICE_DETAILS: ServiceDetail[] = [
   ],
   "techStack": [
    "ASP.NET Core",
-   "React",
    "SQL Server",
-   "PostgreSQL",
    "REST APIs",
-   "Microsoft Azure"
+   "PostgreSQL"
   ],
   "industries": [
-   "Manufacturing",
-   "Retail",
    "Distribution",
-   "Healthcare",
-   "Finance",
-   "Real Estate"
+   "Manufacturing",
+   "Trading & wholesale",
+   "Construction",
+   "Services firms"
   ],
   "faqs": [
    {
@@ -971,12 +955,11 @@ export const SERVICE_DETAILS: ServiceDetail[] = [
    "Node.js"
   ],
   "industries": [
-   "Manufacturing",
-   "Logistics",
-   "Agriculture",
-   "Real Estate",
+   "Smart factories",
+   "Cold chain",
    "Energy",
-   "Healthcare"
+   "Agriculture",
+   "Smart buildings"
   ],
   "faqs": [
    {
@@ -1045,12 +1028,11 @@ export const SERVICE_DETAILS: ServiceDetail[] = [
    "Kubernetes"
   ],
   "industries": [
-   "Finance",
+   "Banking",
    "Healthcare",
-   "Retail",
-   "Technology",
-   "Manufacturing",
-   "Education"
+   "Education",
+   "SaaS companies",
+   "Media streaming"
   ],
   "faqs": [
    {
@@ -1119,12 +1101,11 @@ export const SERVICE_DETAILS: ServiceDetail[] = [
    "Grafana"
   ],
   "industries": [
-   "Technology",
-   "Finance",
-   "E-commerce",
-   "Healthcare",
-   "Media",
-   "Education"
+   "Software product companies",
+   "Fintech",
+   "E-commerce platforms",
+   "Gaming",
+   "Digital agencies"
   ],
   "faqs": [
    {
@@ -1185,19 +1166,17 @@ export const SERVICE_DETAILS: ServiceDetail[] = [
    }
   ],
   "techStack": [
-   "Microsoft Azure",
-   "AWS",
-   "Power BI",
    "Microsoft 365",
-   "REST APIs"
+   "Power BI",
+   "Microsoft Azure",
+   "Notion"
   ],
   "industries": [
-   "Manufacturing",
-   "Healthcare",
-   "Retail",
-   "Finance",
-   "Government",
-   "Education"
+   "Mid-size enterprises",
+   "Family-owned businesses",
+   "Public sector",
+   "Healthcare groups",
+   "Education groups"
   ],
   "faqs": [
    {
@@ -1266,12 +1245,11 @@ export const SERVICE_DETAILS: ServiceDetail[] = [
    "PostgreSQL"
   ],
   "industries": [
-   "Finance",
-   "Healthcare",
-   "Technology",
-   "Manufacturing",
+   "Banks",
+   "Insurance",
+   "Telecom",
    "Government",
-   "Insurance"
+   "Large enterprises"
   ],
   "faqs": [
    {
@@ -1333,20 +1311,18 @@ export const SERVICE_DETAILS: ServiceDetail[] = [
    }
   ],
   "techStack": [
-   "ASP.NET Core",
    "React",
-   "SQL Server",
    "PostgreSQL",
+   "Docker",
    "Microsoft Azure",
-   "Docker"
+   "ASP.NET Core"
   ],
   "industries": [
-   "Government",
-   "Finance",
-   "Healthcare",
-   "Manufacturing",
+   "Public sector",
+   "Core banking",
    "Insurance",
-   "Education"
+   "Manufacturing",
+   "Hospitals"
   ],
   "faqs": [
    {
@@ -1408,18 +1384,17 @@ export const SERVICE_DETAILS: ServiceDetail[] = [
    }
   ],
   "techStack": [
-   "Microsoft Azure",
    "AWS",
-   "Power BI",
-   "REST APIs"
+   "Google Cloud Platform",
+   "REST APIs",
+   "Terraform"
   ],
   "industries": [
-   "Finance",
-   "Manufacturing",
-   "Healthcare",
-   "Retail",
-   "Technology",
-   "Education"
+   "Scale-ups",
+   "Private equity portfolios",
+   "Retail groups",
+   "Logistics",
+   "Founders & CTOs"
   ],
   "faqs": [
    {
@@ -1490,11 +1465,11 @@ export const SERVICE_DETAILS: ServiceDetail[] = [
    "Cloud (AWS)"
   ],
   "industries": [
-   "Agriculture",
-   "Agri-tech",
    "Agri input retail",
    "Plantations",
-   "Research"
+   "Agri-tech",
+   "Fertilizer & seed companies",
+   "Research farms"
   ],
   "faqs": [
    {
@@ -1565,11 +1540,11 @@ export const SERVICE_DETAILS: ServiceDetail[] = [
    "Cloud (AWS)"
   ],
   "industries": [
-   "Agriculture",
-   "Agri-tech",
-   "Plantations",
-   "Food & Beverage supply chains",
-   "Research"
+   "Large farms",
+   "Food & beverage supply chains",
+   "Agri insurers",
+   "Cooperatives",
+   "Government agriculture programmes"
   ],
   "faqs": [
    {
@@ -1641,11 +1616,10 @@ export const SERVICE_DETAILS: ServiceDetail[] = [
   ],
   "industries": [
    "B2B services",
-   "E-commerce",
-   "Healthcare",
-   "Education",
-   "Hospitality",
-   "Local businesses"
+   "Local businesses",
+   "Healthcare clinics",
+   "Education institutes",
+   "Hospitality"
   ],
   "faqs": [
    {
@@ -1715,12 +1689,11 @@ export const SERVICE_DETAILS: ServiceDetail[] = [
    "Buffer / Hootsuite"
   ],
   "industries": [
-   "Technology",
-   "Retail",
-   "Healthcare",
-   "Education",
+   "Consumer brands",
+   "Real estate",
    "Hospitality",
-   "Real estate"
+   "Education",
+   "Technology start-ups"
   ],
   "faqs": [
    {
@@ -1790,12 +1763,11 @@ export const SERVICE_DETAILS: ServiceDetail[] = [
    "Looker Studio"
   ],
   "industries": [
-   "Technology",
    "E-commerce",
-   "Education",
-   "Healthcare",
-   "Real estate",
-   "Travel & hospitality"
+   "Lead-generation services",
+   "Travel",
+   "Admissions campaigns",
+   "Real estate"
   ],
   "faqs": [
    {
@@ -1865,12 +1837,11 @@ export const SERVICE_DETAILS: ServiceDetail[] = [
    "Headless CMS"
   ],
   "industries": [
-   "Technology",
    "Professional services",
-   "Healthcare",
-   "Education",
    "Manufacturing",
-   "Finance"
+   "Finance",
+   "Technology",
+   "Healthcare"
   ],
   "faqs": [
    {
@@ -1940,12 +1911,11 @@ export const SERVICE_DETAILS: ServiceDetail[] = [
    "Zoho Campaigns"
   ],
   "industries": [
-   "E-commerce",
-   "Healthcare",
-   "Education",
    "Retail",
+   "Subscription businesses",
    "Automotive services",
-   "Subscription businesses"
+   "Healthcare clinics",
+   "Education"
   ],
   "faqs": [
    {
@@ -2015,12 +1985,11 @@ export const SERVICE_DETAILS: ServiceDetail[] = [
    "VWO"
   ],
   "industries": [
-   "E-commerce",
-   "B2B services",
    "SaaS",
-   "Education",
-   "Healthcare",
-   "Travel & hospitality"
+   "D2C brands",
+   "B2B services",
+   "Marketplaces",
+   "Travel"
   ],
   "faqs": [
    {

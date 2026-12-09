@@ -8,6 +8,16 @@ import { servicePath } from "@/lib/serviceSlugs";
 import { areaSlug } from "@/lib/areaSlug";
 import { scrollY } from "@/lib/scroll";
 
+/** one accent and one glyph per discipline in the services menu, in SERVICE_GROUPS order */
+const MEGA_PAL = ["#16a34a", "#d97706", "#0e7490", "#7c3aed", "#e11d48"];
+const MEGA_ICONS = [
+  "M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4L12 3zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z",
+  "M8 7l-5 5 5 5m8-10 5 5-5 5M14 4l-4 16",
+  "M7 18a4 4 0 0 1-.6-7.96A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9H7z",
+  "M4 18l6-6 4 4 6-8M14 8h6v6",
+  "M3 11v3l12 5V6L3 11zM15 8a4 4 0 0 1 0 8M7 14v5",
+];
+
 const LINKS = NAV.slice(0, 6);
 
 const MENU_ICONS: Record<string, ReactNode> = {
@@ -209,39 +219,63 @@ export default function Nav() {
           className={`mx-auto max-w-7xl px-6 transition-[opacity,transform] duration-200 ease-out ${mega ? "translate-y-0 opacity-100" : "-translate-y-2 opacity-0"}`}
           aria-hidden={!mega}
         >
-          <div data-lenis-prevent className="max-h-[calc(100svh-6.5rem)] overflow-y-auto overscroll-contain rounded-b-[1.6rem] border border-t-0 border-[#14532d]/10 bg-white p-6 shadow-[0_40px_80px_-30px_rgba(10,36,23,0.45)]">
-            <div className="grid grid-cols-5 gap-x-6 gap-y-4">
-              {SERVICE_GROUPS.map((g) => (
-                <div key={g.name} className="min-w-0">
-                  <Link
-                    href={`/services#${areaSlug(g.name)}`}
-                    tabIndex={mega ? 0 : -1}
-                    onClick={() => setMega(false)}
-                    className="mb-3 block border-b border-[#14532d]/10 pb-2 font-mono text-[0.68rem] font-bold uppercase tracking-[0.18em] text-[#15803d] hover:text-[#14532d]"
+          <div data-lenis-prevent className="relative max-h-[calc(100svh-6.5rem)] overflow-y-auto overscroll-contain rounded-b-[1.8rem] border border-t-0 border-[#14532d]/10 bg-[linear-gradient(180deg,#ffffff,#f5faf6)] p-7 shadow-[0_40px_80px_-30px_rgba(10,36,23,0.45)]">
+            <span aria-hidden className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-[radial-gradient(circle,rgba(250,204,21,0.18),transparent_70%)]" />
+            <span aria-hidden className="pointer-events-none absolute -left-16 bottom-0 h-64 w-64 rounded-full bg-[radial-gradient(circle,rgba(34,165,89,0.14),transparent_70%)]" />
+            <div className="relative grid grid-cols-5 gap-x-7 gap-y-4">
+              {SERVICE_GROUPS.map((g, gi) => {
+                const c = MEGA_PAL[gi % MEGA_PAL.length];
+                return (
+                  <div
+                    key={g.name}
+                    className={`min-w-0 transition-[opacity,transform] duration-500 ease-out ${mega ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"}`}
+                    style={{ transitionDelay: mega ? `${60 + gi * 55}ms` : "0ms" }}
                   >
-                    {g.name}
-                  </Link>
-                  <ul className="space-y-0.5">
-                    {g.items.map((it) => (
-                      <li key={it}>
-                        <Link
-                          href={servicePath(it)}
-                          tabIndex={mega ? 0 : -1}
-                          onClick={() => setMega(false)}
-                          className="group/it flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-[0.82rem] font-medium leading-snug text-[#10231a] transition-all duration-200 hover:translate-x-0.5 hover:bg-[#f0fdf4] hover:text-[#15803d]"
-                        >
-                          <span>{it.replace(/ \(.*\)/, "")}</span>
-                          <span aria-hidden className="shrink-0 -translate-x-1 text-[#15803d] opacity-0 transition-all duration-200 group-hover/it:translate-x-0 group-hover/it:opacity-100">→</span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
+                    <Link
+                      href={`/services#${areaSlug(g.name)}`}
+                      tabIndex={mega ? 0 : -1}
+                      onClick={() => setMega(false)}
+                      className="group/hd mb-3 flex min-h-[3.9rem] items-center gap-3 border-b pb-3"
+                      style={{ borderColor: `${c}30` }}
+                    >
+                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-white shadow-[0_8px_18px_-8px] transition-transform duration-300 group-hover/hd:-rotate-6 group-hover/hd:scale-105" style={{ background: c, boxShadow: `0 8px 18px -8px ${c}` }}>
+                        <svg viewBox="0 0 24 24" className="h-[1.1rem] w-[1.1rem]" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                          <path d={MEGA_ICONS[gi % MEGA_ICONS.length]} />
+                        </svg>
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block font-mono text-[0.66rem] font-bold uppercase leading-tight tracking-[0.16em]" style={{ color: c }}>{g.name}</span>
+                        <span className="block text-[0.7rem] text-[#5b7566]">{g.items.length} services</span>
+                      </span>
+                    </Link>
+                    <ul className="space-y-0.5">
+                      {g.items.map((it) => (
+                        <li key={it}>
+                          <Link
+                            href={servicePath(it)}
+                            tabIndex={mega ? 0 : -1}
+                            onClick={() => setMega(false)}
+                            className="group/it relative flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-[0.83rem] font-medium leading-snug text-[#10231a] transition-all duration-200 hover:translate-x-0.5 hover:bg-white hover:shadow-[0_10px_24px_-14px_rgba(10,36,23,0.5)]"
+                          >
+                            <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full opacity-50 transition-all duration-200 group-hover/it:scale-150 group-hover/it:opacity-100" style={{ background: c }} />
+                            <span className="flex-1 transition-colors duration-200 group-hover/it:text-[var(--mc)]" style={{ ["--mc" as string]: c }}>{it.replace(/ \(.*\)/, "")}</span>
+                            <svg aria-hidden viewBox="0 0 24 24" className="h-3.5 w-3.5 shrink-0 -translate-x-1 opacity-0 transition-all duration-200 group-hover/it:translate-x-0 group-hover/it:opacity-100" fill="none" stroke={c} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                );
+              })}
             </div>
-            <div className="mt-4 flex items-center justify-between border-t border-[#14532d]/10 pt-3 text-sm">
-              <span className="text-[#3f5a4a]">Five disciplines, one team.</span>
-              <Link href="/services" onClick={() => setMega(false)} className="font-semibold text-[#15803d] hover:underline">View all services →</Link>
+            <div className="relative mt-5 flex items-center justify-between gap-4 border-t border-[#14532d]/10 pt-4 text-sm">
+              <span className="text-[#3f5a4a]">Five disciplines, one team. Pick a service to see how we work.</span>
+              <div className="flex items-center gap-3">
+                <Link href="/contact" onClick={() => setMega(false)} className="rounded-full px-4 py-2 font-semibold text-[#14532d] transition hover:bg-[#ecfdf3]">Talk to an expert</Link>
+                <Link href="/services" onClick={() => setMega(false)} className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#14532d] to-[#22a559] px-5 py-2 font-semibold text-white shadow-[0_12px_24px_-12px_rgba(20,83,45,0.8)] transition hover:-translate-y-0.5">
+                  View all services <span aria-hidden>→</span>
+                </Link>
+              </div>
             </div>
           </div>
         </div>

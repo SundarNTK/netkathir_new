@@ -214,7 +214,7 @@ export default function ContactsAdmin() {
               <div className="flex items-center gap-4">
                 <Avatar name={open.full_name} size="h-14 w-14" />
                 <div className="min-w-0">
-                  <h2 className="truncate text-xl font-extrabold">{open.full_name}</h2>
+                  <h2 className="break-words text-xl font-extrabold">{open.full_name}</h2>
                   <p className="mt-0.5 flex items-center gap-1.5 text-sm text-white/80">
                     <Icon name="clock" className="h-3.5 w-3.5" /> {when(open.created_at)}
                   </p>
@@ -231,13 +231,13 @@ export default function ContactsAdmin() {
                     ["spark", "Service", open.service, ""],
                   ] as const
                 ).map(([icon, k, v, href]) => (
-                  <div key={k} className="flex items-center gap-3 rounded-2xl bg-[#f6faf7] p-3">
+                  <div key={k} className="flex min-w-0 items-center gap-3 rounded-2xl bg-[#f6faf7] p-3">
                     <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white text-[#15803d] shadow-sm">
                       <Icon name={icon} className="h-[1.05rem] w-[1.05rem]" />
                     </span>
-                    <span className="min-w-0">
+                    <span className="min-w-0 flex-1">
                       <dt className="text-[0.68rem] font-bold uppercase tracking-wider text-[#8aa093]">{k}</dt>
-                      <dd className="truncate font-semibold text-[#10231a]">
+                      <dd className="break-words [overflow-wrap:anywhere] font-semibold leading-snug text-[#10231a]">
                         {v ? href ? <a href={href} className="text-[#15803d] hover:underline">{v}</a> : v : "-"}
                       </dd>
                     </span>
