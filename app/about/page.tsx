@@ -33,7 +33,7 @@ export default function About() {
               We connect AI to <span className="hl">real business workflows</span>, not demos.
             </p>
             <div data-reveal className="mt-9 flex flex-wrap gap-3">
-              {["Custom ERP & CRM", "AI automation", "Soil analysis", "Crop analysis", "Enterprise applications", "GoByt", "Garage Bill", "HRMS"].map((t) => (
+              {["Custom ERP & CRM", "AI automation", "Enterprise applications", "GoByt", "Garage Bill", "HRMS"].map((t) => (
                 <span key={t} className="rounded-full border border-[#14532d]/10 bg-white px-4 py-2 text-sm font-semibold text-[#14532d] shadow-sm transition-transform duration-300 hover:-translate-y-1">{t}</span>
               ))}
             </div>

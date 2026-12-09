@@ -82,6 +82,7 @@ export default function BuildStory() {
         <InView each settle={1800} className="bs2 relative grid gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
           {STAGES.map((s, i) => (
             <article key={s.k} className="bs2-card group relative flex flex-col" style={vars({ "--tc": s.c, "--n": i, "--cn": i })}>
+              <div className="relative">
               <div className="relative overflow-hidden rounded-[1.4rem] border border-[#14532d]/10 bg-white p-3 shadow-[0_24px_50px_-34px_rgba(10,36,23,0.55)] transition-transform duration-500 group-hover:-translate-y-1">
                 <div className="mb-2 flex items-center gap-1.5">
                   <i className="h-2 w-2 rounded-full bg-[#f87171]" />
@@ -93,6 +94,9 @@ export default function BuildStory() {
                   <Screen k={s.k} />
                 </div>
                 <span aria-hidden className="absolute inset-x-0 top-0 h-1" style={{ background: s.c }} />
+              </div>
+              {/* centred in the gap between this screen and the next, and level with the middle of the screen */}
+              {i < STAGES.length - 1 && <span aria-hidden className="bs2-arrow absolute right-[-1.625rem] top-1/2 z-10 hidden h-7 w-7 -translate-y-1/2 place-items-center rounded-full bg-white text-sm leading-none shadow-md lg:grid" style={{ color: s.c }}>→</span>}
               </div>
               <div className="mt-5 flex items-center gap-3">
                 <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-white shadow-[0_10px_20px_-10px_var(--tc)]" style={{ background: s.c }}>
@@ -109,7 +113,6 @@ export default function BuildStory() {
                   <TechChip key={tg} name={tg} />
                 ))}
               </div>
-              {i < STAGES.length - 1 && <span aria-hidden className="bs2-arrow absolute -right-4 top-[7.2rem] z-10 hidden h-7 w-7 place-items-center rounded-full bg-white text-sm shadow-md lg:grid" style={{ color: s.c }}>→</span>}
             </article>
           ))}
         </InView>

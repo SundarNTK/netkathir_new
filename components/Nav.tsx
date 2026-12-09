@@ -107,8 +107,20 @@ export default function Nav() {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setMega(false);
     };
+    // a click or tap anywhere outside the menu and its "Services" link closes it (on touch screens there is no mouse-leave to do that)
+    const onDown = (e: PointerEvent) => {
+      const t = e.target as Element | null;
+      if (t?.closest("[data-mega]") || t?.closest("a[aria-haspopup]")) return;
+      window.clearTimeout(megaTimer.current);
+      setMega(false);
+      (document.activeElement as HTMLElement | null)?.blur?.();
+    };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onDown);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onDown);
+    };
   }, [mega]);
 
   useEffect(() => {
@@ -211,6 +223,7 @@ export default function Nav() {
       </div>
       {/* every service, grouped, each opening its own page */}
       <div
+        data-mega
         onMouseEnter={openMega}
         onMouseLeave={closeMega}
         className={`absolute inset-x-0 top-full hidden lg:block ${mega ? "pointer-events-auto" : "pointer-events-none"}`}

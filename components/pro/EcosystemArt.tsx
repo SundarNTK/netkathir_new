@@ -171,7 +171,7 @@ const HOT: { k: string; x: number; y: number; w: number; h: number; side: "top" 
   { k: "cloud", x: 275, y: 165, w: 250, h: 190, side: "right", t: "Cloud & DevOps", d: "AWS, Azure and GCP, shipped with Kubernetes and CI/CD.", tags: ["AWS", "Azure", "GCP"] },
   { k: "db", x: 1358, y: 175, w: 190, h: 230, side: "left", t: "Data & Vector DB", d: "Your data made searchable and ready for AI.", tags: ["Vector DB", "RAG"] },
   { k: "shield", x: 1428, y: 490, w: 180, h: 230, side: "left", t: "Security", d: "ISO 27001 certified practices, built into delivery.", tags: ["ISO 27001"] },
-  { k: "mag", x: 440, y: 665, w: 250, h: 200, side: "right", t: "AI Search & Analysis", d: "RAG search, soil and crop analysis over your data.", tags: ["RAG", "Soil", "Crop"] },
+  { k: "mag", x: 440, y: 665, w: 250, h: 200, side: "right", t: "AI Search & Analysis", d: "RAG search and analysis over your own data.", tags: ["RAG", "Search", "Analysis"] },
   { k: "srv", x: 220, y: 470, w: 190, h: 200, side: "right", t: "Infrastructure", d: "Kubernetes, OKD, Docker and AWS IoT, run for you.", tags: ["Kubernetes", "OKD", "Docker"] },
   { k: "blk", x: 1215, y: 735, w: 210, h: 160, side: "top", t: "Enterprise Software", d: ".NET, Java, React, Angular and Flutter products.", tags: ["HRMS", "ERP", "Mobile"] },
   { k: "gears", x: 800, y: 790, w: 140, h: 100, side: "top", t: "Automation", d: "n8n and LangGraph workflows that run the routine work.", tags: ["n8n", "LangGraph"] },

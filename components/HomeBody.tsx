@@ -21,7 +21,7 @@ const SERVICE_IMG = [
 const JOURNEY = [
   { k: "Discover", image: "/images/hero/DigitalTransformation.webp", t: "We map your workflow", d: "Sit with your team, find the slow, manual steps worth automating.", tags: ["Workshops", "Process maps"] },
   { k: "Design", image: "/images/hero/EnterpriseSoftware.webp", t: "Architecture & UX", d: "Clear screens and a system that fits how you already work.", tags: ["Next.js", "Figma"] },
-  { k: "Build AI", image: "/images/hero/ai%26genAI.webp", t: "Agents, RAG & LLMs", d: "Chatbots, soil analysis and crop analysis wired into your own data, with LangGraph and n8n workflows.", tags: ["LLMs", "RAG", "LangGraph", "n8n", "Soil analysis", "Crop analysis"] },
+  { k: "Build AI", image: "/images/hero/ai%26genAI.webp", t: "Agents, RAG & LLMs", d: "Chatbots, assistants and automations wired into your own data, with LangGraph and n8n workflows.", tags: ["LLMs", "RAG", "LangGraph", "n8n"] },
   { k: "Deploy", image: "/images/hero/Cloud%26DevOps.webp", t: "Cloud & DevOps", d: "Secure releases on AWS, Azure and GCP, with Kubernetes, OKD and AWS IoT.", tags: ["AWS", "AWS IoT", "GCP", "Kubernetes", "OKD"] },
   { k: "Support", image: "/images/hero/Futuristic%20Digital%20Marketing%20Teamwork.webp", t: "Run it, improve it", d: "Monitoring and a team that stays after launch. ISO 27001.", tags: ["24/7", "ISO 27001"] },
 ];
@@ -64,7 +64,7 @@ export default function HomeBody() {
       </section>
 
       {/* ───────────── AI CAPABILITIES ───────────── */}
-      <AiSection blurb={ai.blurb} items={ai.items.filter((n) => n !== "Soil Analysis" && n !== "Crop Analysis")} href={`/services#${areaSlug(ai.name)}`} />
+      <AiSection blurb={ai.blurb} items={ai.items} href={`/services#${areaSlug(ai.name)}`} />
 
       <FlightJourney kicker="How we deliver" title="From idea to AI, in flight" stops={JOURNEY} />
 

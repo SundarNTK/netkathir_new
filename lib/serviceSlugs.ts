@@ -19,8 +19,6 @@ export const SERVICE_SLUGS: Record<string, string> = {
   "Enterprise Architecture Consulting": "enterprise-architecture-consulting",
   "Legacy Application Modernization": "legacy-application-modernization",
   "Technology Strategy Consulting": "technology-strategy-consulting",
-  "Soil Analysis": "soil-analysis",
-  "Crop Analysis": "crop-analysis",
   "Search Engine Optimization (SEO)": "search-engine-optimization-seo",
   "Social Media Marketing": "social-media-marketing",
   "Performance Marketing & Paid Ads": "performance-marketing-paid-ads",

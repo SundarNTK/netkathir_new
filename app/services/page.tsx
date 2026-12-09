@@ -9,7 +9,7 @@ import { contactHref } from "@/lib/contactLink";
 export const metadata = { title: "Services | Netkathir Technologies" };
 
 const AREAS = [
-  { tags: ["OpenAI", "n8n", "LangGraph", "Python", "Vector DB", "Soil analysis", "Crop analysis"], image: "/images/hero/ai%26genAI.webp", focus: "50% center", bg: "#d3f3f1", ink: "#052b2e", accent: "#0e8f9c" },
+  { tags: ["OpenAI", "n8n", "LangGraph", "Python", "Vector DB"], image: "/images/hero/ai%26genAI.webp", focus: "50% center", bg: "#d3f3f1", ink: "#052b2e", accent: "#0e8f9c" },
   { tags: [".NET", "Java", "React", "Angular", "Flutter"], image: "/images/hero/EnterpriseSoftware.webp", focus: "50% center", bg: "#d9eef9", ink: "#0a2a3d", accent: "#0284c7" },
   { tags: ["AWS", "AWS IoT", "Azure", "GCP", "Kubernetes", "OKD", "Docker", "Jenkins"], image: "/images/hero/Cloud%26DevOps.webp", focus: "50% center", bg: "#dde4fa", ink: "#12163d", accent: "#4f46e5" },
   { tags: ["Roadmaps", "Architecture", "Modernization"], image: "/images/hero/DigitalTransformation.webp", focus: "50% center", bg: "#dfe9ec", ink: "#12262e", accent: "#0f766e" },
@@ -24,7 +24,7 @@ export default function Services() {
         kicker="Services"
         accent
         title="Our Services"
-        sub="Twenty-seven capabilities across five disciplines, with one team to take you from idea to scale."
+        sub="Twenty-five capabilities across five disciplines, with one team to take you from idea to scale."
         art={<ServicesArt />}
       />
       <BuildStory />

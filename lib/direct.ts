@@ -155,8 +155,6 @@ const SERVICES: Service[] = [
   { re: /\b(workflow automation|process automation|automat\w+|n8n|langgraph)\b/, label: "AI workflow and process automation", group: AI, about: "Repetitive steps go to agents and workflows, so your people do the thinking." },
   { re: /\b(business analytics|ai analytics|dashboards?|predictive|forecast\w*)\b/, label: "business analytics with AI", group: AI, about: "Dashboards that explain what changed and why it matters." },
   { re: /\bml\b/, label: "AI and machine learning solutions", group: AI, about: "Models trained on your own data for forecasting, classification and decisions.", meaning: "Machine learning is software that learns patterns from data to predict or classify." },
-  { re: /\bsoil\b/, label: "soil analysis", group: AI, about: "Soil readings are turned into clear, field-level recommendations." },
-  { re: /\b(crops?|agricultur\w*|farm\w*)\b/, label: "crop analysis", group: AI, about: "Crop images and data are turned into health and yield insight." },
   { re: /\b(mobileapp|android app|ios app|flutter app|mobile development)\b/, label: "mobile app development", group: SW, about: "We build mobile apps with Flutter." },
   { re: /\b(website|web ?apps?|web application|web development|web portal)\b/, label: "web application development", group: SW, about: "We build with React, Angular, .NET and Java." },
   { re: /\bsaas\b/, label: "SaaS product development", group: SW, about: "We build the product from idea to a running service.", meaning: "SaaS is software people use online by subscription, with nothing to install." },

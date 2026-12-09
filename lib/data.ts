@@ -60,7 +60,7 @@ export const NAV = [
 export const SERVICE_GROUPS = [
   {
     name: "AI & GenAI",
-    blurb: "Intelligence that connects to real workflows, including soil analysis and crop analysis.",
+    blurb: "Intelligence that connects to real workflows, from chatbots and RAG to agents and automation.",
     items: [
       "AI & Machine Learning Solutions",
       "Enterprise AI Chatbots & Virtual Assistants",
@@ -69,8 +69,6 @@ export const SERVICE_GROUPS = [
       "AI Workflow & Process Automation",
       "Intelligent Business Analytics with AI",
       "AI Agent Development",
-      "Soil Analysis",
-      "Crop Analysis",
     ],
   },
   {
