@@ -110,7 +110,7 @@ export default function Nav() {
     // a click or tap anywhere outside the menu and its "Services" link closes it (on touch screens there is no mouse-leave to do that)
     const onDown = (e: PointerEvent) => {
       const t = e.target as Element | null;
-      if (t?.closest("[data-mega]") || t?.closest("a[aria-haspopup]")) return;
+      if (t?.closest("[data-mega-panel]") || t?.closest("a[aria-haspopup]")) return;
       window.clearTimeout(megaTimer.current);
       setMega(false);
       (document.activeElement as HTMLElement | null)?.blur?.();
@@ -226,10 +226,11 @@ export default function Nav() {
         data-mega
         onMouseEnter={openMega}
         onMouseLeave={closeMega}
-        className={`absolute inset-x-0 top-full hidden lg:block ${mega ? "pointer-events-auto" : "pointer-events-none"}`}
+        className="pointer-events-none absolute inset-x-0 top-full hidden lg:block"
       >
         <div
-          className={`mx-auto max-w-7xl px-6 transition-[opacity,transform] duration-200 ease-out ${mega ? "translate-y-0 opacity-100" : "-translate-y-2 opacity-0"}`}
+          data-mega-panel
+          className={`mx-auto max-w-7xl px-6 transition-[opacity,transform] duration-200 ease-out ${mega ? "pointer-events-auto translate-y-0 opacity-100" : "pointer-events-none -translate-y-2 opacity-0"}`}
           aria-hidden={!mega}
         >
           <div data-lenis-prevent className="relative max-h-[calc(100svh-6.5rem)] overflow-y-auto overscroll-contain rounded-b-[1.8rem] border border-t-0 border-[#14532d]/10 bg-[linear-gradient(180deg,#ffffff,#f5faf6)] p-7 shadow-[0_40px_80px_-30px_rgba(10,36,23,0.45)]">
