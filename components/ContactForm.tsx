@@ -141,7 +141,7 @@ export default function ContactForm() {
   }
 
   return (
-    <div data-reveal className="ct-border flex h-full flex-col rounded-[2rem] p-[1.5px]">
+    <div data-reveal className="ct-border flex h-full min-w-0 flex-col rounded-[2rem] p-[1.5px]">
       <form
         id="contact-form"
         onSubmit={submit}
@@ -169,7 +169,7 @@ export default function ContactForm() {
           </span>
         </div>
 
-        <div className="relative grid flex-1 content-start gap-4 md:grid-cols-2 md:gap-5 lg:grid-rows-[auto_auto_auto_1fr]">
+        <div className="relative grid min-w-0 flex-1 grid-cols-1 content-start gap-4 md:grid-cols-2 md:gap-5 lg:grid-rows-[auto_auto_auto_1fr]">
           {[
             ["Full Name", "text", true],
             ["Email", "email", true],

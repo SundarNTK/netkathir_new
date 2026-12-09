@@ -64,7 +64,7 @@ export default function HomeBody() {
       </section>
 
       {/* ───────────── AI CAPABILITIES ───────────── */}
-      <AiSection blurb={ai.blurb} items={ai.items} href={`/services#${areaSlug(ai.name)}`} />
+      <AiSection blurb={ai.blurb} items={ai.items.filter((n) => n !== "Soil Analysis" && n !== "Crop Analysis")} href={`/services#${areaSlug(ai.name)}`} />
 
       <FlightJourney kicker="How we deliver" title="From idea to AI, in flight" stops={JOURNEY} />
 

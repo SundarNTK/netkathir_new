@@ -8,6 +8,7 @@ import { TECH_ICONS } from "@/lib/techIcons";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SkipBars, hintSkip } from "@/components/Flight";
 import { areaSlug } from "@/lib/areaSlug";
+import { servicePath } from "@/lib/serviceSlugs";
 gsap.registerPlugin(ScrollTrigger);
 
 /* ──────────────────────────────────────────────────────────────
@@ -323,7 +324,7 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
           <div data-sr-panel className="relative mt-16 h-[calc(100vh-7rem)] w-full max-w-[84rem] overflow-hidden" style={{ backgroundColor: areas[0].bg, clipPath: "inset(36% 30% 8% 30% round 3rem)", ["--sr-ink" as string]: areas[0].ink, color: "var(--sr-ink)" }}>
             {/* colour ripples (one per step after the first) and two drifting lights */}
             {areas.slice(1).map((a) => (
-              <div key={a.name} data-sr-wipe aria-hidden className="absolute inset-0" style={{ background: a.bg }} />
+              <div key={a.name} data-sr-wipe aria-hidden className="absolute inset-0" style={{ background: `radial-gradient(ellipse 60% 55% at 8% 0%, rgba(255,255,255,0.85), transparent 70%), radial-gradient(ellipse 55% 60% at 70% 100%, ${hexA(a.accent, 0.24)}, transparent 70%), radial-gradient(${hexA(a.ink, 0.13)} 1.1px, transparent 1.3px) 0 0 / 22px 22px, ${a.bg}` }} />
             ))}
             {/* right: pictures wipe over each other */}
             <div data-sr-imgbox className="absolute inset-y-0 right-0 w-[40%] overflow-hidden">
@@ -381,24 +382,20 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
                   <p data-sr-a className="sr-blurb relative mt-[clamp(0.5rem,1.6vh,1rem)] max-w-xl text-[clamp(0.84rem,1.95vh,0.98rem)] leading-snug opacity-90">{a.blurb}</p>
 
                   {/* the services: tidy rows with a check disc in the area's accent */}
-                  <ul className="sr-list relative mt-[clamp(0.7rem,2.2vh,1.2rem)] grid max-w-2xl grid-cols-1 gap-[clamp(0.25rem,0.8vh,0.45rem)] min-[1100px]:grid-cols-2">
-                    {a.items.map((s) => (
-                      <li key={s} data-sr-x className="sr-li flex items-center gap-2.5 rounded-xl px-2.5 py-[clamp(0.2rem,0.85vh,0.4rem)] text-[clamp(0.78rem,1.85vh,0.88rem)] font-medium leading-snug" style={{ background: "rgba(255,255,255,0.72)", boxShadow: `inset 0 0 0 1px ${hexA(a.accent, 0.28)}` }}>
-                        <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full text-white" style={{ background: a.accent }}>
-                          <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 13l4 4L19 7" /></svg>
-                        </span>
-                        {s.replace(/ \(.*\)/, "")}
+                  <ul className="sr-list relative mt-[clamp(0.7rem,2.2vh,1.2rem)] grid max-w-2xl grid-cols-1 gap-[clamp(0.25rem,0.8vh,0.45rem)] min-[1100px]:grid-cols-2 min-[1100px]:gap-x-9">
+                    {a.items.map((s, si) => (
+                      <li key={s} data-sr-x className="sr-li text-[clamp(0.8rem,1.9vh,0.95rem)] font-medium leading-snug">
+                        <Link href={servicePath(s)} className="group/row relative flex h-full items-baseline gap-3 py-[clamp(0.3rem,1.1vh,0.6rem)] pr-2" aria-label={`${s}: read more`}>
+                          <span className="font-mono text-[0.68rem] font-bold tabular-nums" style={{ color: a.accent }}>{String(si + 1).padStart(2, "0")}</span>
+                          <span className="flex-1 transition-transform duration-300 group-hover/row:translate-x-1">{s.replace(/ \(.*\)/, "")}</span>
+                          <span aria-hidden className="translate-x-[-6px] text-sm opacity-0 transition-all duration-300 group-hover/row:translate-x-0 group-hover/row:opacity-100" style={{ color: a.accent }}>→</span>
+                          <span aria-hidden className="absolute inset-x-0 bottom-0 h-px" style={{ background: hexA(a.ink, 0.14) }} />
+                          <span aria-hidden className="absolute bottom-0 left-0 h-[2px] w-full origin-left scale-x-0 transition-transform duration-500 ease-out group-hover/row:scale-x-100" style={{ background: a.accent }} />
+                        </Link>
                       </li>
                     ))}
                   </ul>
 
-                  {/* tools and technologies, each with its mark */}
-                  <p data-sr-a className="sr-toolslabel relative mt-[clamp(0.6rem,1.8vh,1.1rem)] font-mono text-[0.62rem] font-bold uppercase tracking-[0.28em] opacity-70">Tools &amp; technologies</p>
-                  <div className="relative mt-[clamp(0.3rem,1vh,0.5rem)] flex flex-wrap gap-[clamp(0.3rem,1vh,0.5rem)]">
-                    {a.tags.map((t) => (
-                      <TechChip key={t} name={t} data-sr-t="" />
-                    ))}
-                  </div>
                   <Link data-sr-a href={contactHref({ service: AREA_SERVICE[a.name], message: `I'd like to discuss your ${a.name} services.` })} className="btn btn-solid relative mt-[clamp(0.7rem,2.2vh,1.3rem)] w-fit [@media(max-height:680px)]:!py-2.5">Discuss this →</Link>
                   </div>
                 </div>
@@ -425,11 +422,14 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
                 <p className="mt-2 text-sm opacity-75">{a.blurb}</p>
                 <ul className="mt-4 space-y-1.5 text-sm">
                   {a.items.map((s) => (
-                    <li key={s} className="flex items-center gap-2.5 rounded-xl px-2.5 py-1.5 font-medium" style={{ background: hexA(a.ink, 0.05) }}>
-                      <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full text-white" style={{ background: a.accent }}>
-                        <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 13l4 4L19 7" /></svg>
-                      </span>
-                      {s.replace(/ \(.*\)/, "")}
+                    <li key={s} className="rounded-xl font-medium" style={{ background: hexA(a.ink, 0.05) }}>
+                      <Link href={servicePath(s)} className="flex items-center gap-2.5 rounded-xl px-2.5 py-1.5">
+                        <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full text-white" style={{ background: a.accent }}>
+                          <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 13l4 4L19 7" /></svg>
+                        </span>
+                        <span className="flex-1">{s.replace(/ \(.*\)/, "")}</span>
+                        <span aria-hidden className="text-xs opacity-50">→</span>
+                      </Link>
                     </li>
                   ))}
                 </ul>

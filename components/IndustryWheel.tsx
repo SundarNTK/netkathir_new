@@ -11,7 +11,7 @@ import { useScrub } from "./useScrub";
  * is the same smooth one on every device and always ends centred in the marker.
  */
 const SECTORS = [
-  { k: "Healthcare", c: "#e11d48", d: "M3 12h4l2-5 4 10 2-5h6", t: "Clinical systems, diet ordering and clinic integrations that keep care running.", who: ["MedConnect AI", "Aafiya PDOMS", "Marsden Eye Care"] },
+  { k: "Healthcare", c: "#e11d48", d: "M3 12h4l2-5 4 10 2-5h6", t: "Clinical systems, diet ordering and clinic integrations that keep care running.", who: ["MedConnect AI", "Marsden Eye Care"] },
   { k: "Education", c: "#0284c7", d: "M12 4 2 9l10 5 10-5-10-5zM6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5", t: "Learning platforms and marketplaces with classes, bookings and assessments.", who: ["WhyScience", "Nurtem", "Auroville Learning"] },
   { k: "eCommerce", c: "#7c3aed", d: "M3 4h2l2 11h10l2-8H7M9 20h.01M16 20h.01", t: "Marketplaces and delivery platforms with synced stock, orders and payments.", who: ["ExpressBazaar", "SwiftGoo", "Dressi"] },
   { k: "Manufacturing", c: "#d97706", d: "M3 21V10l6 4V10l6 4V6h6v15H3z", t: "ERP for orders, procurement, inventory and production, connected end to end.", who: ["Meena Fiberglas Industries", "Azibo", "Everest Engineering Group"] },

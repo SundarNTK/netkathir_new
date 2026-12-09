@@ -8,7 +8,9 @@ import { CLIENTS } from "@/lib/data";
 export const metadata = { title: "Projects | Netkathir Technologies" };
 
 export default function Projects() {
-  const spotlight = CLIENTS.slice(0, 6);
+  // Aafiya PDOMS stays on the Home page logos and carousel, but is not shown on this page
+  const shown = CLIENTS.filter((c) => c.name !== "Aafiya PDOMS");
+  const spotlight = shown.slice(0, 5);
   return (
     <div className="relative isolate">
       <PageHero
@@ -21,7 +23,7 @@ export default function Projects() {
 
       <ProjectDeck items={spotlight} title="Selected work" />
 
-      <ClientReel clients={CLIENTS} />
+      <ClientReel clients={shown} />
     </div>
   );
 }

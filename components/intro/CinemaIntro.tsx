@@ -135,7 +135,7 @@ export default function CinemaIntro({ onClose, auto = false }: { onClose: () => 
         .to(".ci-years", { opacity: 0, scale: 1.35, duration: 0.75, ease: "power2.in" }, 4.25);
 
       // ---- 2. the curtains draw back onto the celebration
-      t.to(stage, { open: 1, duration: 2.7, ease: "power2.inOut" }, 4.7)
+      t.to(stage, { open: 1, duration: 3.4, ease: "sine.inOut" }, 4.7)
         .to(stage, { light: 1, duration: 1.8, ease: "power2.inOut" }, 4.7)
         .fromTo(".ci-stage", { scale: 1.12 }, { scale: 1, duration: 4, ease: "power2.out" }, 4.7)
         .fromTo(".ci-beam", { opacity: 0, rotate: (i: number) => (i ? -32 : 32) }, { opacity: 1, rotate: (i: number) => (i ? -17 : 17), duration: 2.4, ease: "power2.out" }, 5.1)
@@ -147,7 +147,7 @@ export default function CinemaIntro({ onClose, auto = false }: { onClose: () => 
         .fromTo(".ci-flat11", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 1.2, ease: "power3.out" }, 7.0)
         .to(stage, { confetti: 1, duration: 1.4 }, 7.6)
         .fromTo(".ci-th", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 7.9)
-        .fromTo(".ci-year", { "--rv": 0 }, { "--rv": 1, duration: 1.2, ease: "power1.inOut" }, 7.9)
+        .fromTo(".ci-year", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.65, ease: "power2.out" }, 7.9)
         .fromTo(".ci-anni", { opacity: 0, scaleX: 1.14 }, { opacity: 1, scaleX: 1, duration: 1.2, ease: "power3.out" }, 8.4)
         .fromTo(stage, { sweep: 0 }, { sweep: 1, duration: 1.5, ease: "power1.inOut", immediateRender: false }, 8.9)
         .fromTo(".ci-band", { clipPath: "inset(0 50% 0 50%)" }, { clipPath: "inset(0 0% 0 0%)", duration: 0.9, ease: "power3.inOut" }, 9.1)

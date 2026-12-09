@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { NAV, SITE } from "@/lib/data";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
+import { NAV, SERVICE_GROUPS, SITE } from "@/lib/data";
+import { servicePath } from "@/lib/serviceSlugs";
+import { areaSlug } from "@/lib/areaSlug";
 import { scrollY } from "@/lib/scroll";
 
 const LINKS = NAV.slice(0, 6);
@@ -24,6 +26,17 @@ export default function Nav() {
   const [scrolled, setScrolled] = useState(false);
   const [ready, setReady] = useState(false);
   const [hover, setHover] = useState<number | null>(null);
+  const [mega, setMega] = useState(false); // the Services menu
+  const [mobSvc, setMobSvc] = useState(false);
+  const megaTimer = useRef(0);
+  const openMega = () => {
+    window.clearTimeout(megaTimer.current);
+    setMega(true);
+  };
+  const closeMega = () => {
+    window.clearTimeout(megaTimer.current);
+    megaTimer.current = window.setTimeout(() => setMega(false), 140);
+  };
   const [pending, setPending] = useState<number | null>(null); // the tab just clicked, selected at once while its page loads
   const [pill, setPill] = useState({ x: 0, w: 0, o: 0 });
   const wrap = useRef<HTMLDivElement>(null);
@@ -35,6 +48,7 @@ export default function Nav() {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- close the menu / settle the selection after navigation
     setOpen(false);
     setPending(null);
+    setMega(false);
   }, [path]);
 
   // wait for the anniversary intro before sliding in
@@ -79,6 +93,15 @@ export default function Nav() {
   }, [open]);
 
   useEffect(() => {
+    if (!mega) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMega(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [mega]);
+
+  useEffect(() => {
     const f = () => {
       if (window.matchMedia("(min-width: 1024px)").matches) setOpen(false);
     };
@@ -94,7 +117,7 @@ export default function Nav() {
           ready ? "translate-y-0 opacity-100" : "-translate-y-full opacity-0"
         }`}
       >
-      <div className="absolute inset-0 border-b border-white/80 bg-white/95 shadow-[0_10px_40px_-24px_rgba(22,101,52,0.45)]" />
+      <div className="absolute inset-0 border-b border-white/80 bg-white shadow-[0_10px_40px_-24px_rgba(22,101,52,0.45)]" />
       <div className="relative mx-auto flex max-w-7xl items-center justify-between px-6 py-3.5">
         <Link href="/" className="relative z-[60] flex items-center gap-3" aria-label="Netkathir home">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -127,16 +150,30 @@ export default function Nav() {
               ref={(el) => {
                 items.current[i] = el;
               }}
-              onMouseEnter={() => setHover(i)}
+              onMouseEnter={() => {
+                setHover(i);
+                if (n.href === "/services") openMega();
+                else closeMega();
+              }}
+              onMouseLeave={n.href === "/services" ? closeMega : undefined}
+              onFocus={n.href === "/services" ? openMega : undefined}
+              aria-haspopup={n.href === "/services" ? "true" : undefined}
+              aria-expanded={n.href === "/services" ? mega : undefined}
               onClick={() => {
                 setPending(i);
                 setHover(null);
+                setMega(false);
               }}
               className={`relative z-10 rounded-full px-3 py-2 text-sm font-medium transition-colors duration-300 xl:px-5 ${
                 i === (hover ?? pending ?? activeIndex) ? "text-[#14532d]" : "text-ink/65"
               }`}
             >
               {n.label}
+              {n.href === "/services" && (
+                <svg aria-hidden viewBox="0 0 24 24" className={`ml-1 inline-block h-3.5 w-3.5 -translate-y-px transition-transform duration-300 ${mega ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              )}
             </Link>
           ))}
         </nav>
@@ -162,6 +199,53 @@ export default function Nav() {
           </button>
         </div>
       </div>
+      {/* every service, grouped, each opening its own page */}
+      <div
+        onMouseEnter={openMega}
+        onMouseLeave={closeMega}
+        className={`absolute inset-x-0 top-full hidden lg:block ${mega ? "pointer-events-auto" : "pointer-events-none"}`}
+      >
+        <div
+          className={`mx-auto max-w-7xl px-6 transition-[opacity,transform] duration-200 ease-out ${mega ? "translate-y-0 opacity-100" : "-translate-y-2 opacity-0"}`}
+          aria-hidden={!mega}
+        >
+          <div data-lenis-prevent className="max-h-[calc(100svh-6.5rem)] overflow-y-auto overscroll-contain rounded-b-[1.6rem] border border-t-0 border-[#14532d]/10 bg-white p-6 shadow-[0_40px_80px_-30px_rgba(10,36,23,0.45)]">
+            <div className="grid grid-cols-5 gap-x-6 gap-y-4">
+              {SERVICE_GROUPS.map((g) => (
+                <div key={g.name} className="min-w-0">
+                  <Link
+                    href={`/services#${areaSlug(g.name)}`}
+                    tabIndex={mega ? 0 : -1}
+                    onClick={() => setMega(false)}
+                    className="mb-3 block border-b border-[#14532d]/10 pb-2 font-mono text-[0.68rem] font-bold uppercase tracking-[0.18em] text-[#15803d] hover:text-[#14532d]"
+                  >
+                    {g.name}
+                  </Link>
+                  <ul className="space-y-0.5">
+                    {g.items.map((it) => (
+                      <li key={it}>
+                        <Link
+                          href={servicePath(it)}
+                          tabIndex={mega ? 0 : -1}
+                          onClick={() => setMega(false)}
+                          className="group/it flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-[0.82rem] font-medium leading-snug text-[#10231a] transition-all duration-200 hover:translate-x-0.5 hover:bg-[#f0fdf4] hover:text-[#15803d]"
+                        >
+                          <span>{it.replace(/ \(.*\)/, "")}</span>
+                          <span aria-hidden className="shrink-0 -translate-x-1 text-[#15803d] opacity-0 transition-all duration-200 group-hover/it:translate-x-0 group-hover/it:opacity-100">→</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+            <div className="mt-4 flex items-center justify-between border-t border-[#14532d]/10 pt-3 text-sm">
+              <span className="text-[#3f5a4a]">Five disciplines, one team.</span>
+              <Link href="/services" onClick={() => setMega(false)} className="font-semibold text-[#15803d] hover:underline">View all services →</Link>
+            </div>
+          </div>
+        </div>
+      </div>
       </div>
     </header>
 
@@ -169,6 +253,7 @@ export default function Nav() {
           transform on an ancestor traps position:fixed and the panel never covers the page. */}
       <div
         id="mobile-nav"
+        data-lenis-prevent
         inert={!open}
         className={`lg:hidden fixed inset-0 z-[60] overflow-y-auto overscroll-contain bg-[#f6fbf7] transition-[clip-path,opacity] duration-700 ease-[cubic-bezier(.7,0,.2,1)] ${
           open ? "opacity-100 pointer-events-auto [clip-path:circle(150%_at_90%_5%)]" : "opacity-0 pointer-events-none [clip-path:circle(0%_at_90%_5%)]"
@@ -180,8 +265,8 @@ export default function Nav() {
             {NAV.map((n, i) => {
               const on = n.href === "/" ? path === "/" : path.startsWith(n.href);
               return (
+                <Fragment key={n.href}>
                 <Link
-                  key={n.href}
                   href={n.href}
                   onClick={() => setOpen(false)}
                   style={{ transitionDelay: `${open ? 80 + i * 35 : 0}ms` }}
@@ -201,6 +286,41 @@ export default function Nav() {
                     <span aria-hidden className="text-sm text-[#14532d]/35">→</span>
                   )}
                 </Link>
+                {n.href === "/services" && (
+                  <div className="border-b border-[#14532d]/10 bg-[#f7faf8]">
+                    <button
+                      type="button"
+                      aria-expanded={mobSvc}
+                      onClick={() => setMobSvc((v) => !v)}
+                      className="flex w-full items-center justify-between px-4 py-2.5 text-left text-sm font-semibold text-[#15803d]"
+                    >
+                      Browse every service
+                      <svg aria-hidden viewBox="0 0 24 24" className={`h-4 w-4 transition-transform duration-300 ${mobSvc ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="m6 9 6 6 6-6" />
+                      </svg>
+                    </button>
+                    {mobSvc && (
+                      <div className="space-y-4 px-4 pb-4 pt-1">
+                        {SERVICE_GROUPS.map((g) => (
+                          <div key={g.name}>
+                            <p className="mb-2 mt-1 font-mono text-[0.64rem] font-bold uppercase tracking-[0.2em] text-[#15803d]">{g.name}</p>
+                            <ul>
+                              {g.items.map((it) => (
+                                <li key={it}>
+                                  <Link href={servicePath(it)} onClick={() => setOpen(false)} className="mb-1.5 flex items-center justify-between gap-3 rounded-xl border border-[#14532d]/10 bg-white px-3.5 py-2.5 text-[0.9rem] font-medium text-[#10231a] shadow-[0_1px_0_rgba(20,83,45,0.04)] transition-colors active:bg-[#f0fdf4] active:text-[#15803d]">
+                                    <span>{it.replace(/ \(.*\)/, "")}</span>
+                                    <svg aria-hidden viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-[#15803d]" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 6 6 6-6 6" /></svg>
+                                  </Link>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+                </Fragment>
               );
             })}
           </nav>

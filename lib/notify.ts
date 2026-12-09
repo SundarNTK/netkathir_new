@@ -20,57 +20,38 @@ function when() {
   return new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" }) + " IST";
 }
 
+const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
 /* ---------------------------------- Teams ---------------------------------- */
 
-/** Posts an Adaptive Card to the Teams channel behind TEAMS_WEBHOOK_URL (Power Automate "Teams webhook" trigger). */
+/**
+ * Posts the enquiry to the Teams channel behind TEAMS_WEBHOOK_URL: a Power Automate flow ("When a Teams webhook request is received" ->
+ * "Post message in a chat or channel"). Same contract as the previous Netkathir site: the flow's Message field reads `triggerBody()?['text']`,
+ * and Teams renders the basic HTML in it (<b>, <br>). The values are escaped first, so a visitor cannot inject markup into the channel.
+ */
 export async function notifyTeams(c: ContactNotice) {
   const url = process.env.TEAMS_WEBHOOK_URL;
   if (!url) return;
-  const fact = (title: string, value: string | null) => ({ title, value: value?.trim() || "-" });
-  const card = {
-    $schema: "http://adaptivecards.io/schemas/adaptive-card.json",
-    type: "AdaptiveCard",
-    version: "1.4",
-    msteams: { width: "Full" },
-    body: [
-      {
-        type: "Container",
-        style: "good",
-        bleed: true,
-        items: [
-          { type: "TextBlock", text: "📬 New website enquiry", weight: "Bolder", size: "Large", wrap: true },
-          { type: "TextBlock", text: `${c.full_name}${c.company ? ` · ${c.company}` : ""}`, size: "Medium", wrap: true, spacing: "Small" },
-          { type: "TextBlock", text: when(), isSubtle: true, size: "Small", spacing: "None", wrap: true },
-        ],
-      },
-      {
-        type: "FactSet",
-        spacing: "Medium",
-        facts: [fact("Name", c.full_name), fact("Email", c.email), fact("Phone", c.phone), fact("Company", c.company), fact("Service", c.service)],
-      },
-      { type: "TextBlock", text: "Message", weight: "Bolder", spacing: "Medium" },
-      { type: "TextBlock", text: c.message, wrap: true, spacing: "Small" },
-    ],
-    actions: [
-      { type: "Action.OpenUrl", title: "Reply by email", url: `mailto:${c.email}?subject=${encodeURIComponent("Re: your enquiry to Netkathir Technologies")}` },
-      ...(c.phone ? [{ type: "Action.OpenUrl", title: "Call", url: `tel:${c.phone.replace(/[^\d+]/g, "")}` }] : []),
-      { type: "Action.OpenUrl", title: "Open admin", url: `${SITE_URL}${ADMIN_PANEL}/contacts` },
-    ],
-  };
+  const h = (v: string | null | undefined) => (v ? esc(v.trim()).replace(/\r?\n/g, "<br>") : "");
+  const lines = [
+    `<b>New contact form submission</b>`,
+    `<br>Name: ${h(c.full_name)}`,
+    `<br>Email: ${h(c.email)}`,
+    c.phone ? `<br>Phone: ${h(c.phone)}` : null,
+    c.company ? `<br>Company: ${h(c.company)}` : null,
+    c.service ? `<br>Service: ${h(c.service)}` : null,
+    `<br><br>${h(c.message)}`,
+    `<br><br>Received: ${when()}`,
+  ].filter((l): l is string => l !== null);
   const res = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      type: "message",
-      attachments: [{ contentType: "application/vnd.microsoft.card.adaptive", contentUrl: null, content: card }],
-    }),
+    body: JSON.stringify({ text: lines.join("") }),
   });
   if (!res.ok) throw new Error(`Teams webhook ${res.status}: ${(await res.text()).slice(0, 300)}`);
 }
 
 /* ---------------------------------- Email ---------------------------------- */
-
-const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /** Emails the submission to the team through Resend; "Reply" goes straight to the visitor. */
 export async function emailTeam(c: ContactNotice) {

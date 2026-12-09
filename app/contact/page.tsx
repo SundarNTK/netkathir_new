@@ -20,7 +20,7 @@ export default function Contact() {
       />
       <FlightStrip note="We reply within one working day" />
       <section className="pb-10 md:pb-14">
-        <div className="mx-auto grid max-w-7xl items-start gap-6 px-4 sm:px-6 md:gap-8 lg:grid-cols-[1.3fr_1fr] lg:items-stretch lg:gap-10">
+        <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] items-start gap-6 px-4 sm:px-6 md:gap-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-stretch lg:gap-10">
           <Suspense fallback={null}>
             <ContactForm />
           </Suspense>
