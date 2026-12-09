@@ -348,17 +348,21 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
             {/* step tabs with progress lines */}
             <ol className="absolute left-0 top-0 z-30 flex w-[60%] gap-3 px-8 pt-7 lg:px-12">
               {areas.map((a, i) => (
-                <li key={a.name} data-sr-i data-on="0" className="group min-w-0 flex-[1_1_0]" style={{ ["--acc" as string]: AREA_PAL[i][0], ["--acc2" as string]: AREA_PAL[i][1] }}>
-                  <button type="button" onClick={() => goTo.current(i)} aria-label={`Go to ${a.name}`} className="sr-tabcard block h-full w-full cursor-pointer pointer-events-auto text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--acc)]">
-                    <span className="sr-tabrow relative flex min-w-0 items-center gap-1.5">
-                      <span className="sr-tabico relative grid h-6 w-6 shrink-0 place-items-center rounded-lg">
-                        <span aria-hidden className="sr-tabring absolute -inset-[3px] rounded-[0.7rem]" />
-                        <svg viewBox="0 0 24 24" className="sr-tabsvg relative h-[0.95rem] w-[0.95rem]" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={AREA_ICONS[i]} /></svg>
+                <li key={a.name} data-sr-i data-on="0" className="group min-w-0 flex-1 opacity-90 transition-opacity duration-300 hover:opacity-100 data-[on='1']:opacity-100" style={{ ["--acc" as string]: AREA_PAL[i][0], ["--acc2" as string]: AREA_PAL[i][1] }}>
+                  <button type="button" onClick={() => goTo.current(i)} aria-label={`Go to ${a.name}`} className="block w-full cursor-pointer pointer-events-auto text-left">
+                    <span className="flex min-h-[2.9rem] min-w-0 items-center gap-2">
+                      <span className="sr-tabico relative grid h-8 w-8 shrink-0 place-items-center rounded-xl">
+                        <span aria-hidden className="sr-tabring absolute -inset-[3px] rounded-[0.9rem]" />
+                        <svg viewBox="0 0 24 24" className="sr-tabsvg relative h-[1.1rem] w-[1.1rem]" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={AREA_ICONS[i]} /></svg>
                       </span>
-                      <span className="sr-tabname min-w-0 flex-1 text-[0.68rem] font-bold leading-[1.1]">{a.name}</span>
+                      <span className="min-w-0 leading-tight">
+                        <span className="block font-mono text-[0.64rem] font-extrabold uppercase tracking-widest" style={{ color: "var(--acc)" }}>0{i + 1}</span>
+                        <span className="block text-[0.84rem] font-bold leading-[1.15] group-data-[on='0']:opacity-80">{a.name}</span>
+                      </span>
                     </span>
-                    {/* progress: the card fills with the tab's colour as the step plays */}
-                    <span data-sr-fill aria-hidden className="sr-tabfill absolute inset-0 origin-left" />
+                    <span className="relative sr-ptrack mt-2.5 block h-[5px] overflow-hidden rounded-full transition-all group-hover:h-[7px]">
+                      <span data-sr-fill className="sr-pfill absolute inset-0 origin-left rounded-full" />
+                    </span>
                   </button>
                 </li>
               ))}
@@ -378,7 +382,7 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
                       <svg viewBox="0 0 24 24" className="relative h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={AREA_HERO_ICONS[gi]} /></svg>
                     </span>
                     <div>
-                      <span className="inline-flex items-center rounded-full px-4 py-1.5 font-mono text-[0.7rem] font-bold uppercase leading-none tracking-[0.18em]" style={{ background: hexA(a.accent, 0.16), color: a.accent }}>{a.items.length} services</span>
+                      <span className="inline-flex items-center gap-2 rounded-full py-2 pl-3 pr-4 font-mono text-[0.76rem] font-extrabold uppercase leading-none tracking-[0.16em] text-white shadow-[0_10px_22px_-10px_var(--tg)]" style={{ background: `linear-gradient(120deg, ${AREA_PAL[gi][0]}, ${AREA_PAL[gi][1]})`, ["--tg" as string]: AREA_PAL[gi][0] }}><span aria-hidden className="h-2 w-2 rounded-full bg-white shadow-[0_0_0_3px_rgba(255,255,255,0.3)]" />{a.items.length} services</span>
                       <h3 className="sr-title relative mt-2.5 font-display text-[clamp(1.7rem,min(3.6vw,5.6vh),3.2rem)] leading-[1]">{a.name}</h3>
                     </div>
                   </div>
