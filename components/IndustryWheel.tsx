@@ -38,7 +38,8 @@ export default function IndustryWheel() {
       el.style.setProperty("--stage", String(active));
       el.style.setProperty("--now", SECTORS[active].c);
     },
-    "(max-height: 520px)"
+    "(max-height: 520px)",
+    false, // CSS here reads only --stage; writing --p every frame restyled the whole panel and made it shake on iPhone
   );
 
   /** picking an industry on the wheel scrolls to where it sits at the marker */
@@ -134,7 +135,7 @@ export default function IndustryWheel() {
         </div>
       </div>
       {/* the scroll distance over which the wheel stays in place and turns */}
-      <div aria-hidden className="ps-track h-[260vh]" />
+      <div aria-hidden className="ps-track h-[165vh] lg:h-[260vh]" />
     </section>
   );
 }

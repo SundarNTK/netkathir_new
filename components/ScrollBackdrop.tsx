@@ -32,7 +32,7 @@ export default function ScrollBackdrop() {
     veil();
     if (home) window.addEventListener("scroll", veil, { passive: true });
     // on phones the backdrop is drawn but holds still: moving eight large layers on every swipe costs the scroll its frames
-    if (window.matchMedia("(prefers-reduced-motion: reduce), (max-width: 767px)").matches) return () => window.removeEventListener("scroll", veil);
+    if (window.matchMedia("(prefers-reduced-motion: reduce), (max-width: 767px), (pointer: coarse)").matches) return () => window.removeEventListener("scroll", veil);
     const blobs = Array.from(el.querySelectorAll<HTMLElement>("[data-b]"));
     const rings = Array.from(el.querySelectorAll<HTMLElement>("[data-r]"));
     const grid = el.querySelector<HTMLElement>("[data-g]");

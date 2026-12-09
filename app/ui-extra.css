@@ -1451,8 +1451,8 @@ body:has(.nf404) nextjs-portal { display: none !important; }
   .pp-roll, .pp-dot { animation: none; }
 }
 @media (max-width: 1023px) and (min-height: 521px) and (prefers-reduced-motion: no-preference), (pointer: coarse) and (min-height: 521px) and (prefers-reduced-motion: no-preference) {
-  .pp, .ps-scene[data-static] .pp { gap: 24svh; } /* room to read one poster before the next reaches it */
-  .pp::after { content: ""; height: 1px; margin-top: -16svh; } /* the last poster is held a moment too */
+  .pp, .ps-scene[data-static] .pp { gap: 12svh; } /* room to read one poster before the next reaches it, and one swipe brings the next */
+  .pp::after { content: ""; height: 1px; margin-top: -6svh; } /* the last poster is held a moment too */
   .pp-slot { position: sticky; top: 5.25rem; }
 }
 /* each poster is its own layer, so landing it moves a picture instead of repainting it (this doubled the frame rate on a slow phone) */
@@ -2335,8 +2335,8 @@ html.nk-navigating::after { content: ""; position: fixed; left: 0; top: 0; z-ind
 .iw-hub b { font-size: calc(var(--d) * 0.17); }
 /* each industry sits on the ring at its own angle; --turn rolls them all round to the marker at --base */
 /* the ring of icons turns as one piece, and each icon turns back by the same amount to stay upright */
-.iw-orbit { transform: rotate(calc(var(--stage) * -60deg)); transition: transform var(--glide); pointer-events: none; }
-.iw-icon { transform: rotate(calc(var(--stage) * 60deg)); transition: transform var(--glide); }
+.iw-orbit { transform: rotate(calc(var(--stage) * -60deg)); transition: transform var(--glide); pointer-events: none; will-change: transform; }
+.iw-icon { transform: rotate(calc(var(--stage) * 60deg)); transition: transform var(--glide); will-change: transform; }
 .iw-node { --ang: calc(var(--base) + var(--i) * 60deg); pointer-events: auto; left: calc(50% - var(--n) / 2); top: calc(50% - var(--n) / 2); width: var(--n); height: var(--n); background: #fff; color: var(--tc); box-shadow: 0 0 0 2px color-mix(in srgb, var(--tc) 22%, transparent), 0 10px 18px -12px rgba(10, 36, 23, 0.5); transform: rotate(var(--ang)) translate(calc(var(--d) / 2 - var(--n) / 2)) rotate(calc(-1 * var(--ang))) scale(var(--s, 1)); transition: background-color 0.45s ease, color 0.45s ease, transform 0.45s ease; }
 .iw-marker { left: calc(50% - var(--n) * 0.8); top: calc(50% - var(--n) * 0.8); width: calc(var(--n) * 1.6); height: calc(var(--n) * 1.6); border-radius: 50%; background: color-mix(in srgb, var(--now) 11%, transparent); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--now) 45%, transparent); transform: rotate(var(--base)) translate(calc(var(--d) / 2 - var(--n) / 2)); transition: background-color 0.45s ease, box-shadow 0.45s ease; }
 .iw-marker::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--now) 40%, transparent); animation: iw-ping 2s ease-out infinite; }
@@ -2421,3 +2421,12 @@ html.nk-navigating::after { content: ""; position: fixed; left: 0; top: 0; z-ind
   .cs-spin, .cs-rocket, .cs-flame, .cs-dot, .cs-letter, .cs-load, .cs-orbit, .cs-block, .cs-scan, .cs-ask { animation: none; }
   .cs-phone { animation: none; transform: translateX(-50%) rotate(-4deg); }
 }
+
+/* the line under the home picture: tells the visitor its parts open (Tap on a touch screen, Hover with a mouse) */
+.eco-hint { display: flex; align-items: center; justify-content: center; gap: 0.5rem; width: fit-content; max-width: 100%; margin-inline: auto; padding: 0.42rem 0.9rem; border-radius: 999px; font-size: 0.78rem; font-weight: 600; line-height: 1.25; text-align: center; color: #0f766e; background: rgba(240, 253, 250, 0.9); box-shadow: inset 0 0 0 1px rgba(20, 184, 166, 0.3); animation: eco-hint-in 0.7s ease 2.4s both; }
+.eco-hint svg { width: 1.05rem; height: 1.05rem; flex: none; animation: eco-hint-tap 2.4s ease-in-out infinite; }
+.eco-hint-hover { display: none; }
+@media (hover: hover) and (pointer: fine) { .eco-hint-tap { display: none; } .eco-hint-hover { display: inline; } }
+@keyframes eco-hint-in { from { opacity: 0; transform: translate3d(0, 6px, 0); } to { opacity: 1; transform: none; } }
+@keyframes eco-hint-tap { 0%, 60%, 100% { transform: translate3d(0, 0, 0); } 75% { transform: translate3d(0, -3px, 0); } 88% { transform: translate3d(0, 1px, 0); } }
+@media (prefers-reduced-motion: reduce) { .eco-hint, .eco-hint svg { animation: none; } }

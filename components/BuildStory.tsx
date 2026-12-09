@@ -202,7 +202,7 @@ export default function BuildStory() {
         </ol>
       </div>
       {/* the scroll distance over which the panel stays in place and plays */}
-      <div aria-hidden className="ps-track h-[220vh]" />
+      <div aria-hidden className="ps-track h-[150vh] lg:h-[220vh]" />
     </section>
   );
 }

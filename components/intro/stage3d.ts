@@ -292,7 +292,10 @@ export function createStage(canvas: HTMLCanvasElement, state: StageState, slot: 
    * here, behind the loading mark, and wiped before anyone sees them.
    */
   const warm = async () => {
-    await renderer.compileAsync(scene, camera).catch(() => undefined);
+    // compileAsync never reports "ready" in a browser without this extension (older Safari), so it is only used where it exists
+    if (renderer.getContext().getExtension("KHR_parallel_shader_compile")) {
+      await Promise.race([renderer.compileAsync(scene, camera).catch(() => undefined), new Promise((r) => setTimeout(r, 2500))]);
+    }
     const shown = [eleven.visible, foil.visible, ties.visible];
     eleven.visible = foil.visible = ties.visible = true;
     eleven.scale.setScalar(H * 0.3);

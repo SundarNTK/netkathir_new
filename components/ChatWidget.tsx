@@ -14,11 +14,12 @@ const SUGGESTIONS = ["What services do you offer?", "Tell me about GoByt", "How 
 
 /** turns bare URLs, emails and site paths into links (the reply is plain text) */
 function linkify(text: string) {
-  const parts = text.split(/(https?:\/\/[^\s)]+|[\w.+-]+@[\w-]+\.[\w.]+|(?<![\w/])\/(?:contact|services|products|projects|blogs|about)\b)/g);
+  const parts = text.split(/(https?:\/\/[^\s)]+|[\w.+-]+@[\w-]+\.[\w.]+|\/(?:contact|services|products|projects|blogs|about)\b)/g);
   return parts.map((p, i) => {
     if (/^https?:\/\//.test(p)) return <a key={i} href={p} target="_blank" rel="noreferrer" className="underline">{p}</a>;
     if (/^[\w.+-]+@[\w-]+\.[\w.]+$/.test(p)) return <a key={i} href={`mailto:${p}`} className="underline">{p}</a>;
-    if (/^\/(contact|services|products|projects|blogs|about)$/.test(p)) return <a key={i} href={p} className="font-semibold underline">{p}</a>;
+    // a path is a link only when it does not continue a word or another path (no look-behind: older iPhones cannot read it)
+    if (/^\/(contact|services|products|projects|blogs|about)$/.test(p) && !/[\w/]$/.test(parts[i - 1] ?? "")) return <a key={i} href={p} className="font-semibold underline">{p}</a>;
     return p;
   });
 }

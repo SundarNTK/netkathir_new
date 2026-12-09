@@ -39,6 +39,11 @@ export function useScrub<T extends HTMLElement>(onFrame?: (p: number) => void, s
     const measure = () => {
       target = Math.min(1, Math.max(0, (stick - (top0 - window.scrollY)) / travel));
     };
+    const apply = () => {
+      if (writeP) el.style.setProperty("--p", shown.toFixed(4));
+      el.toggleAttribute("data-done", shown > 0.965);
+      onFrame?.(shown);
+    };
     const frame = (now: number) => {
       raf = 0;
       const d = target - shown;
@@ -46,13 +51,15 @@ export function useScrub<T extends HTMLElement>(onFrame?: (p: number) => void, s
       const step = 1 - Math.pow(0.86, prev ? Math.min(12, (now - prev) / 16.7) : 1);
       prev = now;
       shown = Math.abs(d) < 0.0008 ? target : shown + d * step;
-      if (writeP) el.style.setProperty("--p", shown.toFixed(4));
-      el.toggleAttribute("data-done", shown > 0.965);
-      onFrame?.(shown);
+      apply();
       if (shown !== target) raf = requestAnimationFrame(frame);
       else prev = 0;
     };
+    // a scene more than a screen away is not touched while the page scrolls past other things (on a phone every write
+    // restyles the pinned panel, which then shakes); it is put in its finished state once, as it leaves
+    let near = true;
     const kick = () => {
+      if (!near) return;
       measure();
       if (!raf) raf = requestAnimationFrame(frame);
     };
@@ -63,11 +70,26 @@ export function useScrub<T extends HTMLElement>(onFrame?: (p: number) => void, s
     const ro = new ResizeObserver(remeasure);
     ro.observe(scene);
     ro.observe(document.body);
+    const io = new IntersectionObserver(
+      ([e]) => {
+        near = e.isIntersecting;
+        if (near) return kick();
+        cancelAnimationFrame(raf);
+        raf = 0;
+        prev = 0;
+        measure();
+        shown = target;
+        apply();
+      },
+      { rootMargin: "100% 0px" },
+    );
+    io.observe(scene);
     remeasure();
     window.addEventListener("scroll", kick, { passive: true });
     window.addEventListener("resize", remeasure);
     return () => {
       ro.disconnect();
+      io.disconnect();
       window.removeEventListener("scroll", kick);
       window.removeEventListener("resize", remeasure);
       cancelAnimationFrame(raf);

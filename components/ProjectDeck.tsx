@@ -35,7 +35,7 @@ export default function ProjectDeck({ items, title }: { items: Client[]; title: 
   const list = useRef<HTMLOListElement>(null);
   const [active, setActive] = useState(0);
   // each project owns an equal share of the scroll, the last one included
-  const panel = useScrub<HTMLDivElement>((p) => setActive(Math.min(items.length - 1, Math.floor(p * items.length))), "(max-width: 1023px), (max-height: 520px)");
+  const panel = useScrub<HTMLDivElement>((p) => setActive(Math.min(items.length - 1, Math.floor(p * items.length))), "(max-width: 1023px), (max-height: 520px)", false);
 
   useEffect(() => {
     const ol = list.current;
