@@ -392,7 +392,7 @@ export function startFlow(canvas: HTMLCanvasElement) {
   let raf = 0;
   let last = 0;
   // phones draw the light pipes at 30 fps: the slow glows look the same and the main thread gets every other frame back
-  const minGap = window.matchMedia("(pointer: coarse)").matches ? 1000 / 31 : 0;
+  const minGap = 1000 / 31; // slow drifting light: 30 pictures a second looks the same and leaves the page its frames
   const frame = (now: number) => {
     raf = requestAnimationFrame(frame);
     if (now - last < minGap) return;

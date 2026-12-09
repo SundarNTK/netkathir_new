@@ -24,6 +24,8 @@ const NOTE: [string, boolean][] = [
   [" with heartfelt gratitude to every partner and team member on this journey.", false],
 ];
 const LOGO = "/images/brand/netkathir-logo-hd-1100.webp";
+/** the page behind the film is drawn again (see html.nk-film in globals.css) */
+const uncover = () => document.documentElement.classList.remove("nk-film");
 
 /**
  * The anniversary film (≈21 s, skippable):
@@ -49,6 +51,7 @@ export default function CinemaIntro({ onClose, auto = false }: { onClose: () => 
     closed.current = true;
     if (auto) rememberIntro();
     tl.current?.kill();
+    uncover();
     window.__nkIntro = "done";
     document.documentElement.style.overflow = "";
     window.dispatchEvent(new Event("nk:intro-reveal"));
@@ -58,6 +61,7 @@ export default function CinemaIntro({ onClose, auto = false }: { onClose: () => 
 
   const skip = useCallback(() => {
     tl.current?.pause();
+    uncover();
     gsap.to(root.current, { opacity: 0, duration: 0.45, ease: "power2.out", onComplete: finish });
     window.dispatchEvent(new Event("nk:intro-reveal"));
   }, [finish]);
@@ -75,6 +79,7 @@ export default function CinemaIntro({ onClose, auto = false }: { onClose: () => 
     window.__nkIntro = "playing";
     window.dispatchEvent(new CustomEvent("nk:menu", { detail: true })); // hold the smooth scroll while the film covers the page
     document.documentElement.style.overflow = "hidden";
+    document.documentElement.classList.add("nk-film");
     gsap.ticker.lagSmoothing(0);
 
     const stage: StageState = { light: 0, spot: 0, open: 0, eleven: 0, sweep: 0, confetti: 0, fade: 0 };
@@ -88,8 +93,18 @@ export default function CinemaIntro({ onClose, auto = false }: { onClose: () => 
       .catch(() => setFlat(true)); // no WebGL, or the file did not arrive
     const ai = createPortal2D(aiEl.current!, portal, el);
 
+    // a device that cannot keep up gets a softer 3D picture instead of a stuttering one
+    let frames = 0;
+    let spent = 0;
     const tick = (_: number, ms: number) => {
       const dt = Math.min(0.05, ms / 1000);
+      if (gl && tl.current?.isActive()) {
+        spent += Math.min(ms, 100);
+        if (++frames === 30) {
+          if (spent / frames > 20) gl.soften();
+          frames = spent = 0;
+        }
+      }
       if (stage.fade < 0.999) gl?.render(dt);
       ai.render(dt);
     };
@@ -111,7 +126,6 @@ export default function CinemaIntro({ onClose, auto = false }: { onClose: () => 
         .to(stage, { spot: 1, duration: 1.2, ease: "power2.inOut" }, 0.15)
         .fromTo(".ci-years", { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.9, ease: "power3.out" }, 0.35)
         .fromTo(".ci-reel", { yPercent: 0 }, { yPercent: -(100 * (YEARS.length - 1)) / YEARS.length, duration: 2.7, ease: "power3.inOut" }, 1.0)
-        .fromTo(".ci-reel", { filter: "blur(0px)" }, { filter: "blur(5px)", duration: 1.35, ease: "power2.in", yoyo: true, repeat: 1, immediateRender: false }, 1.0)
         .fromTo(".ci-rail i", { scaleX: 0 }, { scaleX: 1, duration: 2.7, ease: "power3.inOut" }, 1.0)
         .fromTo(".ci-cap-a", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.6 }, 0.6)
         .to(".ci-cap-a", { opacity: 0, duration: 0.35 }, 2.7)
@@ -132,7 +146,7 @@ export default function CinemaIntro({ onClose, auto = false }: { onClose: () => 
         .to(stage, { confetti: 1, duration: 1.4 }, 7.6)
         .fromTo(".ci-th", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 7.9)
         .fromTo(".ci-year", { "--rv": 0 }, { "--rv": 1, duration: 1.2, ease: "power1.inOut" }, 7.9)
-        .fromTo(".ci-anni", { opacity: 0, letterSpacing: "0.16em" }, { opacity: 1, letterSpacing: "0.01em", duration: 1.2, ease: "power3.out" }, 8.4)
+        .fromTo(".ci-anni", { opacity: 0, scaleX: 1.14 }, { opacity: 1, scaleX: 1, duration: 1.2, ease: "power3.out" }, 8.4)
         .fromTo(stage, { sweep: 0 }, { sweep: 1, duration: 1.5, ease: "power1.inOut", immediateRender: false }, 8.9)
         .fromTo(".ci-band", { clipPath: "inset(0 50% 0 50%)" }, { clipPath: "inset(0 0% 0 0%)", duration: 0.9, ease: "power3.inOut" }, 9.1)
         .fromTo(".ci-note", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 1, ease: "power3.out" }, 9.6);
@@ -140,7 +154,8 @@ export default function CinemaIntro({ onClose, auto = false }: { onClose: () => 
       // ---- 3. into the network, and through it to the home page
       const X = 16.6; // the anniversary poster stays until here, long enough to read
       t.call(() => ai.seed(logoEl.current, slotEl.current), undefined, X)
-        .to(".ci-stage", { opacity: 0, scale: 1.06, filter: "blur(8px)", duration: 0.8, ease: "power2.in" }, X + 0.05)
+        .to(".ci-stage", { opacity: 0, scale: 1.08, duration: 0.8, ease: "power2.in" }, X + 0.05)
+        .set(".ci-stage", { visibility: "hidden" }, X + 0.9)
         .to(portal, { veil: 1, duration: 0.9, ease: "power2.inOut" }, X + 0.05)
         .to(stage, { fade: 1, duration: 0.7, ease: "power2.in" }, X + 0.05)
         .set(".ci-gl", { opacity: 0 }, X + 0.8)
@@ -149,7 +164,14 @@ export default function CinemaIntro({ onClose, auto = false }: { onClose: () => 
         .fromTo(".ci-ai i", { scaleX: 0 }, { scaleX: 1, duration: 1.1, ease: "power1.inOut" }, X + 1.3)
         .to(".ci-ai", { opacity: 0, scale: 1.3, duration: 0.4, ease: "power2.in" }, X + 2.45)
         .to(portal, { warp: 1, duration: 1.2, ease: "power1.in" }, X + 2.35)
-        .call(() => window.dispatchEvent(new Event("nk:intro-reveal")), undefined, X + 3.0)
+        .call(
+          () => {
+            uncover();
+            window.dispatchEvent(new Event("nk:intro-reveal"));
+          },
+          undefined,
+          X + 2.7,
+        )
         .to(".ci-skip", { opacity: 0, duration: 0.3 }, X + 2.8)
         .set(el, { backgroundColor: "transparent" }, X + 2.9)
         .set(".ci-base", { opacity: 0 }, X + 2.9)
@@ -180,6 +202,7 @@ export default function CinemaIntro({ onClose, auto = false }: { onClose: () => 
       ctx.revert();
       gl?.dispose();
       el.style.maskImage = "";
+      uncover();
       document.documentElement.style.overflow = "";
       if (!closed.current) {
         window.__nkIntro = "done";

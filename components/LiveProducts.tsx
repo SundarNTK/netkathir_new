@@ -96,7 +96,7 @@ export default function LiveProducts() {
       slot.style.setProperty("--in", arrived[i].toFixed(3));
       slot.style.setProperty("--out", arrived.slice(i + 1).reduce((sum, n) => sum + n, 0).toFixed(3));
     });
-  }, "(max-height: 520px)");
+  }, "(max-height: 520px)", false); // nothing here reads --p
 
   const go = (id: string) => (e: React.MouseEvent) => {
     const t = document.getElementById(id);

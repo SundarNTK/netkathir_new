@@ -100,7 +100,8 @@ function oneShape() {
 export function createStage(canvas: HTMLCanvasElement, state: StageState, slot: () => HTMLElement | null) {
   const small = window.innerWidth < 800;
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 1.5 : 1.75));
+  let ratio = Math.min(window.devicePixelRatio || 1, 1.25);
+  renderer.setPixelRatio(ratio);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
   const scene = new THREE.Scene();
@@ -133,7 +134,7 @@ export function createStage(canvas: HTMLCanvasElement, state: StageState, slot: 
   });
 
   // ---- gold
-  const goldMat = new THREE.MeshPhysicalMaterial({ color: 0xdda23a, metalness: 1, roughness: 0.17, clearcoat: 0.6, clearcoatRoughness: 0.15, envMapIntensity: 1.15, transparent: true });
+  const goldMat = new THREE.MeshStandardMaterial({ color: 0xdda23a, metalness: 1, roughness: 0.17, envMapIntensity: 1.2, transparent: true });
   const eleven = new THREE.Group();
   const oneGeo = new THREE.ExtrudeGeometry(oneShape(), { depth: 0.13, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.022, bevelSegments: 6, curveSegments: 24 });
   oneGeo.translate(0, -0.5, -0.065);
@@ -277,5 +278,13 @@ export function createStage(canvas: HTMLCanvasElement, state: StageState, slot: 
     renderer.dispose();
   };
 
-  return { render, resize, dispose };
+  /** fewer pixels, for a device that is dropping frames */
+  const soften = () => {
+    if (ratio <= 0.7) return;
+    ratio = Math.max(0.7, ratio * 0.8);
+    renderer.setPixelRatio(ratio);
+    renderer.setSize(W, H, false);
+  };
+
+  return { render, resize, soften, dispose };
 }

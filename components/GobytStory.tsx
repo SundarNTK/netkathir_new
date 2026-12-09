@@ -6,6 +6,7 @@ import { PRODUCTS } from "@/lib/data";
 import { contactHref } from "@/lib/contactLink";
 import ProductBenefits from "./ProductBenefits";
 import { GobytDevices, PlayStoreIcon } from "./Showcase";
+import { scrollRoute } from "./scrollRoute";
 
 const GOBYT = PRODUCTS.find((p) => p.name === "GoByt")!;
 
@@ -70,25 +71,10 @@ export default function GobytStory() {
 
     // the itinerary route draws with the scroll: 0 when its top reaches 70% of the screen, 1 at its bottom
     const trip = el.querySelector<HTMLElement>("[data-gbs-trip]");
-    let raf = 0;
-    const update = () => {
-      raf = 0;
-      if (!trip) return;
-      const r = trip.getBoundingClientRect();
-      const p = Math.min(1, Math.max(0, (window.innerHeight * 0.7 - r.top) / Math.max(1, r.height)));
-      trip.style.setProperty("--route", reduce ? "1" : p.toFixed(4));
-    };
-    const kick = () => {
-      if (!raf) raf = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener("scroll", kick, { passive: true });
-    window.addEventListener("resize", kick);
+    const stopRoute = trip ? scrollRoute(trip, reduce) : undefined;
     return () => {
       io?.disconnect();
-      window.removeEventListener("scroll", kick);
-      window.removeEventListener("resize", kick);
-      cancelAnimationFrame(raf);
+      stopRoute?.();
       el.classList.remove("gbs-js");
     };
   }, []);
@@ -142,7 +128,7 @@ export default function GobytStory() {
               <span aria-hidden className="gb-sonar gb-sonar-b pointer-events-none absolute inset-0 rounded-[inherit]" />
               <span className="gb-beam-plate relative grid shrink-0 place-items-center overflow-hidden rounded-[1.1rem] bg-[#fff8ef] px-3 py-2">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={p.image} alt={`${p.name} logo`} width={180} height={73} className="h-14 w-auto sm:h-[4.5rem]" />
+                <img src={p.image} alt={`${p.name} logo`} width={180} height={73} loading="lazy" decoding="async" className="h-14 w-auto sm:h-[4.5rem]" />
               </span>
             </div>
 

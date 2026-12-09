@@ -42,12 +42,16 @@ export default function NextPage() {
     let touchY = 0;
     const GRACE = 400; // the scroll that arrives at the bottom does not count
 
-    const metrics = () => {
-      const el = document.scrollingElement || document.documentElement;
-      const max = Math.max(0, el.scrollHeight - window.innerHeight);
-      const y = window.scrollY || el.scrollTop;
-      return { at: max > 24 && y >= max - 12 };
+    // reading scrollHeight forces the browser to lay the page out, so it is read only when the page's size changes
+    let max = 0;
+    const size = () => {
+      max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
     };
+    const sizer = new ResizeObserver(size);
+    sizer.observe(document.body);
+    window.addEventListener("resize", size);
+    size();
+    const metrics = () => ({ at: max > 24 && window.scrollY >= max - 12 });
     const paint = () => {
       p += (target - p) * 0.2;
       if (Math.abs(target - p) < 0.002) p = target;
@@ -122,6 +126,8 @@ export default function NextPage() {
     window.addEventListener("keydown", onKey);
     onScroll();
     return () => {
+      sizer.disconnect();
+      window.removeEventListener("resize", size);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("wheel", onWheel);
       window.removeEventListener("touchstart", onTouchStart);

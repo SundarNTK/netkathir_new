@@ -125,7 +125,7 @@ export const PRODUCTS = [
     live: true,
     site: "https://www.gobyt.in/",
     logo: true,
-    image: "/gobyt_logo_full_without_text.webp",
+    image: "/gobyt_logo_full_without_text-520.webp",
     icon: "",
     web: "/images/gobyt/gobyt_web_1280.webp",
     shots: ["/images/gobyt/explore.jpg", "/images/gobyt/place.jpg", "/images/gobyt/itinerary.jpg"],

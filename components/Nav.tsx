@@ -94,7 +94,7 @@ export default function Nav() {
           ready ? "translate-y-0 opacity-100" : "-translate-y-full opacity-0"
         }`}
       >
-      <div className="absolute inset-0 border-b border-white/80 bg-white/75 shadow-[0_10px_40px_-24px_rgba(22,101,52,0.45)] backdrop-blur-xl" />
+      <div className="absolute inset-0 border-b border-white/80 bg-white/95 shadow-[0_10px_40px_-24px_rgba(22,101,52,0.45)]" />
       <div className="relative mx-auto flex max-w-7xl items-center justify-between px-6 py-3.5">
         <Link href="/" className="relative z-[60] flex items-center gap-3" aria-label="Netkathir home">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -110,9 +110,9 @@ export default function Nav() {
           onMouseLeave={() => setHover(null)}
           className={`hidden lg:flex relative items-center rounded-full p-1.5 border transition-all duration-500 ${
             scrolled
-              ? "bg-white/85 border-white shadow-[0_14px_50px_-14px_rgba(22,101,52,0.45)]"
-              : "bg-white/60 border-white shadow-[0_8px_30px_-14px_rgba(22,101,52,0.3)]"
-          } backdrop-blur-md`}
+              ? "bg-white/95 border-white shadow-[0_14px_50px_-14px_rgba(22,101,52,0.45)]"
+              : "bg-white/85 border-white shadow-[0_8px_30px_-14px_rgba(22,101,52,0.3)]"
+          }`}
         >
           {/* one underline that glides between tabs (hover, click and the current page all move the same line) */}
           <span
@@ -151,7 +151,7 @@ export default function Nav() {
             <span className="inline-block transition-transform duration-300 group-hover:translate-x-1">→</span>
           </Link>
           <button
-            className="lg:hidden w-11 h-11 rounded-full border border-ink/10 bg-white/80 backdrop-blur-xl flex flex-col items-center justify-center gap-1.5"
+            className="lg:hidden w-11 h-11 rounded-full border border-ink/10 bg-white/95 flex flex-col items-center justify-center gap-1.5"
             onClick={() => setOpen(!open)}
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}

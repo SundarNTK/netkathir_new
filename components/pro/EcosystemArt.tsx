@@ -278,12 +278,11 @@ export default function EcosystemArt({ className = "" }: { className?: string })
     let scrollEnd = 0;
     let bandShown = false; // the client logo band is on screen
     const sync = () => {
-      const run = on && !bandShown && !document.hidden && !scrolling;
+      const run = on && !bandShown && !document.hidden && !scrolling && window.__nkIntro !== "playing";
       if (run) buildFlow();
       el.dataset.run = run ? "1" : "0";
       flow?.setActive(run);
-      const smil = run && !window.matchMedia("(max-width: 1023px) and (pointer: coarse)").matches; // matches the CSS rule that rests the SVG loops
-      el.querySelectorAll("svg").forEach((v) => (smil ? v.unpauseAnimations() : v.pauseAnimations()));
+      el.querySelectorAll("svg").forEach((v) => v.pauseAnimations()); // matches the CSS rule that rests the SVG loops
     };
     const io = new IntersectionObserver(
       (es) => {
@@ -305,6 +304,7 @@ export default function EcosystemArt({ className = "" }: { className?: string })
     );
     if (band) bandIo.observe(band);
     document.addEventListener("visibilitychange", sync);
+    window.addEventListener("nk:intro-done", sync);
     // while the page is being scrolled the artwork holds still (its canvas and SVG would otherwise compete with the scroll for every frame)
     const onScroll = () => {
       if (!on) return;
@@ -329,6 +329,7 @@ export default function EcosystemArt({ className = "" }: { className?: string })
       window.removeEventListener("scroll", onScroll);
       window.clearTimeout(scrollEnd);
       document.removeEventListener("visibilitychange", sync);
+      window.removeEventListener("nk:intro-done", sync);
     };
   }, [live]);
 

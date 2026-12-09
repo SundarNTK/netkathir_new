@@ -953,7 +953,7 @@ html.nk-navigating .adm-bg *::after,
   background-size: 88%;
 }
 .nk-orb--bare { background: transparent; box-shadow: none; }
-.nk-nova-launch { width: 4.6rem; height: 4.6rem; max-width: none; filter: drop-shadow(0 10px 14px rgba(10, 60, 30, 0.35)); }
+.nk-nova-launch { width: 4.6rem; height: 4.6rem; max-width: none; }
 .nk-ico {
   animation: nk-wiggle 5s ease-in-out infinite;
   transform-origin: 50% 70%;
@@ -988,11 +988,19 @@ html.nk-navigating .adm-bg *::after,
   border-radius: 9999px;
   background: #bef264;
   border: 2.5px solid #fff;
-  box-shadow: 0 0 0 0 rgba(190, 242, 100, 0.8);
+}
+.nk-online::after {
+  content: "";
+  position: absolute;
+  inset: -2.5px;
+  border-radius: inherit;
+  background: rgba(190, 242, 100, 0.6);
+  z-index: -1;
   animation: nk-online 2s ease-out infinite;
 }
 @keyframes nk-online {
-  70%, 100% { box-shadow: 0 0 0 7px rgba(190, 242, 100, 0); }
+  from { transform: scale(1); opacity: 1; }
+  70%, 100% { transform: scale(2); opacity: 0; }
 }
 .nk-label {
   position: absolute;

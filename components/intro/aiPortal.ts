@@ -36,7 +36,7 @@ export function createPortal2D(canvas: HTMLCanvasElement, state: PortalState, ro
   let irisOn = false;
 
   const resize = () => {
-    const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+    const ratio = Math.min(window.devicePixelRatio || 1, 1); // glowing points are soft: no need for a sharp canvas
     W = window.innerWidth;
     H = window.innerHeight;
     canvas.width = Math.round(W * ratio);
@@ -113,11 +113,15 @@ export function createPortal2D(canvas: HTMLCanvasElement, state: PortalState, ro
     }
   };
 
+  let drawn = false;
   const render = (dt: number) => {
     t += dt;
+    // nothing to show before the transition: leave the canvas alone, clearing it would re-send it to the screen each frame
+    if (state.veil <= 0.001 && !drawn) return;
+    drawn = state.veil > 0.001;
     ctx.globalCompositeOperation = "source-over";
     ctx.clearRect(0, 0, W, H);
-    if (state.veil <= 0.001) return;
+    if (!drawn) return;
 
     const cx = W / 2;
     const cy = H / 2;

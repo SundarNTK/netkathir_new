@@ -9,7 +9,6 @@
 .ct-border {
   position: relative;
   background: conic-gradient(from var(--ct-angle), #15803d, #84cc16, #facc15, #22c55e, #15803d);
-  animation: ct-spin-border 8s linear infinite;
   box-shadow: 0 30px 70px -40px rgba(20, 83, 45, 0.55);
 }
 @keyframes ct-spin-border {
@@ -859,7 +858,7 @@ li > .f-ico { margin-top: 0.1rem; color: #fde68a; }
   background: conic-gradient(from var(--lgx-a), rgba(34, 197, 94, 0) 0deg, rgba(34, 197, 94, 0.55) 70deg, rgba(250, 204, 21, 0.6) 110deg, rgba(34, 197, 94, 0) 150deg);
   -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
   mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
-  animation: lgx-turn 9s linear infinite;
+  animation: lgx-spin 9s linear infinite;
 }
 .lgx-vpulse { animation: lgx-pulse 3.4s ease-out infinite; }
 .lgx-vlines { opacity: calc(1 - var(--hp, 0) * 1.2); }
@@ -870,7 +869,6 @@ li > .f-ico { margin-top: 0.1rem; color: #fde68a; }
   animation: lgx-sway 6s ease-in-out infinite;
 }
 /* the ISO seal inside the shield catches a soft gold glow now and then */
-.lgx-iso { animation: lgx-isoglow 4s ease-in-out infinite; }
 @keyframes lgx-isoglow { 0%, 100% { box-shadow: 0 10px 22px -8px rgba(0, 0, 0, 0.55), 0 0 0 0 rgba(250, 204, 21, 0); } 50% { box-shadow: 0 10px 22px -8px rgba(0, 0, 0, 0.55), 0 0 18px 4px rgba(250, 204, 21, 0.45); } }
 .lgx-shackle { transform: translateY(calc((1 - var(--hp, 0)) * -3.5px)); transition: transform 0.2s linear; }
 .lgx-vchip {
@@ -1320,7 +1318,7 @@ body:has(.nf404) nextjs-portal { display: none !important; }
 .ab-orbit { animation: ab-spin 60s linear infinite; }
 .ab-glow { animation: ab-breathe 7s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .ab-card, .ab-flow, .ab-ping, .ab-orbit, .ab-glow { animation: none; } }
-.ab-ring { background: conic-gradient(from var(--lgx-a), transparent 0deg, #22c55e 90deg, #fde68a 160deg, transparent 230deg); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px)); mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px)); animation: lgx-turn 5s linear infinite; }
+.ab-ring { background: conic-gradient(from var(--lgx-a), transparent 0deg, #22c55e 90deg, #fde68a 160deg, transparent 230deg); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px)); mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px)); animation: lgx-spin 5s linear infinite; }
 .ab-accent { background: linear-gradient(90deg, var(--c), color-mix(in srgb, var(--c) 30%, #fde68a)); transform-origin: left; animation: ab-accent 6s ease-in-out infinite; }
 @keyframes ab-accent { 0%, 100% { transform: scaleX(0.25); } 50% { transform: scaleX(1); } }
 .ab-shine { background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.7), transparent); transform: translateX(-140%) skewX(-18deg); animation: ab-shine 6s ease-in-out infinite; }
@@ -1377,7 +1375,7 @@ body:has(.nf404) nextjs-portal { display: none !important; }
 .cb-orbit { animation: cb-orbit 40s linear infinite; }
 .cb-sat-in { animation: cb-counter 40s linear infinite; }
 .cb-ping { animation: cb-ping 3s ease-out infinite; }
-.cb-ring { background: conic-gradient(from var(--lgx-a), transparent 0deg, #22c55e 90deg, #fde68a 160deg, transparent 230deg); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px)); mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px)); animation: lgx-turn 5s linear infinite; }
+.cb-ring { background: conic-gradient(from var(--lgx-a), transparent 0deg, #22c55e 90deg, #fde68a 160deg, transparent 230deg); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px)); mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px)); animation: lgx-spin 5s linear infinite; }
 .cb-shine { background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent); animation: cb-shine 4.5s ease-in-out 1.5s infinite; }
 .cb-glow { animation: cb-breathe 8s ease-in-out infinite; }
 .cb-live { animation: cb-live 1.8s ease-out infinite; }
@@ -1443,6 +1441,13 @@ body:has(.nf404) nextjs-portal { display: none !important; }
 .ps-scene[data-static] .pp-slot { --in: 1 !important; --out: 0 !important; }
 @media (scripting: none) { .pp { display: flex; flex-direction: column; gap: 1.5rem; } .pp-slot { --in: 1 !important; } .ps-scene:has(.pp) .ps-track { display: none; } }
 @media (prefers-reduced-motion: reduce) { .pp-dot, .pp-roll { animation: none; } }
+/* each poster is its own layer, so landing it moves a picture instead of repainting it (this doubled the frame rate on a slow phone) */
+.ps-scene:not([data-static]) .pp-slot, .ps-scene:not([data-static]) .pp-card { will-change: transform; }
+/* touch screens: the few loops that repaint on every frame (not transform/opacity) hold still */
+@media (pointer: coarse) {
+  .map-arc, .map-dot, .ab-flow, .wm-live, .pd-name { animation: none !important; }
+  .map-arc, .map-arc.is-on { stroke-dasharray: none; } /* whole lines, not a frozen dash */
+}
 
 /* ───── AI technology ecosystem hero art (components/pro/EcosystemArt) ───── */
 @keyframes eco-float { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -9px, 0); } }
@@ -2191,12 +2196,11 @@ html.nk-navigating::after { content: ""; position: fixed; left: 0; top: 0; z-ind
   .sc-card .sc-crowd svg.sc-gold { animation: none; }
 }
 
-/* Phones and tablets: the artwork is only a few hundred pixels wide, and its dozens of tiny SVG loops (flickers, node pulses, particles) repaint
-   on the main thread every frame. They rest there; the floating objects, gears, opening and light pipes keep moving. */
-@media (max-width: 1023px) and (pointer: coarse) {
-  .eco svg *, .eco svg *::before, .eco svg *::after { animation: none !important; }
-  .eco .eco-signal { display: none; }
-}
+/* The artwork's dozens of tiny SVG loops (flickers, node pulses, particles) repaint it on the main thread every frame, which
+   held the home page near 20 frames a second. They rest on every screen; the floating objects and light pipes keep moving. */
+.eco svg *, .eco svg *::before, .eco svg *::after { animation: none !important; }
+.eco .eco-signal { display: none; }
+.eco svg .eco-check { stroke-dasharray: 100 0; }
 
 /* Home AI block: on laptop-height screens the left column tightens so every capability button stays in view */
 @media (min-width: 1024px) and (max-height: 860px) {
@@ -2311,6 +2315,8 @@ html.nk-navigating::after { content: ""; position: fixed; left: 0; top: 0; z-ind
 .iw-trail { transform: rotate(var(--base)); }
 /* 307.88 is the circle's own length (2π × 49): Firefox does not apply pathLength to a calculated dash */
 .iw-progress { stroke-dasharray: 307.88px 307.88px; stroke-dashoffset: calc((1 - var(--stage) / 6) * 307.88px); transition: stroke-dashoffset var(--glide); }
+/* on the last industry the trail closes the whole ring */
+.iw[data-stage="5"] .iw-progress { stroke-dashoffset: 0px; }
 .iw-hub { inset: 23%; background: radial-gradient(circle, #fff 60%, #f0fdf4); box-shadow: 0 18px 40px -24px rgba(20, 83, 45, 0.55), 0 0 0 1px rgba(20, 83, 45, 0.08); }
 .iw-hub b { font-size: calc(var(--d) * 0.17); }
 /* each industry sits on the ring at its own angle; --turn rolls them all round to the marker at --base */

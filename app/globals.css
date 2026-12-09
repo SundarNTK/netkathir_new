@@ -42,6 +42,15 @@ html {
 html.nk-intro-seen [data-nk-intro="auto"] {
   display: none !important;
 }
+/* while the film covers the screen the page behind it is neither painted nor animated, so the film gets every frame */
+html.nk-film body > :not([data-nk-intro]) {
+  visibility: hidden;
+}
+html.nk-film body > :not([data-nk-intro]) *,
+html.nk-film body > :not([data-nk-intro]) *::before,
+html.nk-film body > :not([data-nk-intro]) *::after {
+  animation-play-state: paused !important;
+}
 html.lenis,
 html.lenis body {
   height: auto;
@@ -182,8 +191,7 @@ main [class*="backdrop-blur"]:is(.bg-white\/70, .bg-white\/75, .bg-white\/80, .b
   overflow: hidden;
   color: var(--ink);
   border: 1.5px solid rgba(10, 36, 23, 0.14);
-  background: rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(10px);
+  background: rgba(255, 255, 255, 0.85);
   transition: color 0.45s, border-color 0.45s, box-shadow 0.45s, transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 /* outline button: colour floods in from below on hover */
@@ -194,12 +202,12 @@ main [class*="backdrop-blur"]:is(.bg-white\/70, .bg-white\/75, .bg-white\/80, .b
   z-index: -1;
   background: linear-gradient(110deg, #14532d, #15803d, #22c55e, #15803d, #14532d);
   background-size: 300% 100%;
-  animation: btn-flow 5s linear infinite;
   transform: translateY(102%);
   transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .btn:hover::before {
   transform: translateY(0);
+  animation: btn-flow 5s linear infinite;
 }
 .btn:hover {
   color: #fff;
@@ -214,7 +222,6 @@ main [class*="backdrop-blur"]:is(.bg-white\/70, .bg-white\/75, .bg-white\/80, .b
   border-color: transparent;
   background: linear-gradient(110deg, #14532d, #15803d, #22c55e, #15803d, #14532d);
   background-size: 300% 100%;
-  animation: btn-flow 5s linear infinite;
   box-shadow: 0 12px 36px -12px rgba(22, 163, 74, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 .btn-solid::before {
@@ -232,6 +239,8 @@ main [class*="backdrop-blur"]:is(.bg-white\/70, .bg-white\/75, .bg-white\/80, .b
 }
 .btn-solid:hover {
   color: #fff;
+  /* the flowing colour repaints every frame, so it runs only on the button being pointed at */
+  animation: btn-flow 5s linear infinite;
   transform: translateY(-3px) scale(1.02);
   box-shadow: 0 20px 50px -12px rgba(202, 138, 4, 0.55), 0 0 0 4px rgba(250, 204, 21, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.4);
 }

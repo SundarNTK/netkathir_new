@@ -6,6 +6,7 @@ import { PRODUCTS } from "@/lib/data";
 import { contactHref } from "@/lib/contactLink";
 import ProductBenefits from "./ProductBenefits";
 import { GobytDevices } from "./Showcase";
+import { scrollRoute } from "./scrollRoute";
 
 type Spec = {
   id: string;
@@ -104,25 +105,10 @@ export default function ProductStory({ name }: { name: "Garage Bill" | "HRMS" })
       targets.forEach((t) => (t.getBoundingClientRect().top < window.innerHeight * 0.95 ? show(t) : io!.observe(t)));
     }
     const trip = el.querySelector<HTMLElement>("[data-gbs-trip]");
-    let raf = 0;
-    const update = () => {
-      raf = 0;
-      if (!trip) return;
-      const r = trip.getBoundingClientRect();
-      const q = Math.min(1, Math.max(0, (window.innerHeight * 0.7 - r.top) / Math.max(1, r.height)));
-      trip.style.setProperty("--route", reduce ? "1" : q.toFixed(4));
-    };
-    const kick = () => {
-      if (!raf) raf = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener("scroll", kick, { passive: true });
-    window.addEventListener("resize", kick);
+    const stopRoute = trip ? scrollRoute(trip, reduce) : undefined;
     return () => {
       io?.disconnect();
-      window.removeEventListener("scroll", kick);
-      window.removeEventListener("resize", kick);
-      cancelAnimationFrame(raf);
+      stopRoute?.();
       el.classList.remove("gbs-js");
     };
   }, []);

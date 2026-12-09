@@ -7,7 +7,7 @@ import { useEffect, useRef } from "react";
  * One rAF loop writes a smoothed CSS variable, --p (0 → 1), onto the panel; the visuals derive from it in CSS, so
  * nothing re-renders while scrolling. `still` is a media query under which the finished state is shown instead.
  */
-export function useScrub<T extends HTMLElement>(onFrame?: (p: number) => void, still?: string) {
+export function useScrub<T extends HTMLElement>(onFrame?: (p: number) => void, still?: string, writeP = true) {
   const ref = useRef<T>(null);
   useEffect(() => {
     const el = ref.current;
@@ -46,7 +46,7 @@ export function useScrub<T extends HTMLElement>(onFrame?: (p: number) => void, s
       const step = 1 - Math.pow(0.86, prev ? Math.min(12, (now - prev) / 16.7) : 1);
       prev = now;
       shown = Math.abs(d) < 0.0008 ? target : shown + d * step;
-      el.style.setProperty("--p", shown.toFixed(4));
+      if (writeP) el.style.setProperty("--p", shown.toFixed(4));
       el.toggleAttribute("data-done", shown > 0.965);
       onFrame?.(shown);
       if (shown !== target) raf = requestAnimationFrame(frame);
