@@ -38,7 +38,7 @@ export default function IndustryWheel() {
       el.style.setProperty("--stage", String(active));
       el.style.setProperty("--now", SECTORS[active].c);
     },
-    "(max-height: 520px)",
+    "(max-width: 1023px), (max-height: 520px)",
     false, // CSS here reads only --stage; writing --p every frame restyled the whole panel and made it shake on iPhone
   );
 

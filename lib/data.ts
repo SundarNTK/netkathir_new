@@ -26,7 +26,7 @@ export const SITE = {
   social: {
     Facebook: "https://www.facebook.com/profile.php?id=61568604344718",
     Instagram: "https://www.instagram.com/netkathir_technologies/",
-    LinkedIn: "https://www.linkedin.com/company/14452775/",
+    LinkedIn: "https://in.linkedin.com/company/netkathirtechnologies",
   },
   offices: [
     {

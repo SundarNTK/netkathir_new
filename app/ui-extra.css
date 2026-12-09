@@ -2440,3 +2440,9 @@ html.nk-navigating::after { content: ""; position: fixed; left: 0; top: 0; z-ind
 .nk-ios .bs { transition: --p 0.9s cubic-bezier(0.4, 0, 0.2, 1); }
 .nk-ios .iw-marker::after, .nk-ios .bs[data-done] .bs-live i { animation: none; }
 @media (prefers-reduced-motion: reduce) { .nk-ios .bs { transition: none; } }
+
+/* phones and tablets: How we build and the industry wheel are plain stacked content, no pinned scroll animation */
+@media (max-width: 1023px) {
+  .ps-scene:has(.bs, .iw) .ps-track { display: none; }
+  .ps-scene:has(.bs, .iw) .ps { position: relative; top: auto; }
+}
