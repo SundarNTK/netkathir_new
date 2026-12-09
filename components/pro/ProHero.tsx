@@ -30,7 +30,9 @@ export default function ProHero() {
               mobileSlot={
                 <>
                   <EcosystemArt className="mx-auto mt-5 w-[min(100%,34rem)] lg:hidden" />
-                  <EcoHint className="mb-5 mt-2 lg:hidden" />
+                  <div className="mb-5 mt-2 lg:hidden">
+                    <EcoHint />
+                  </div>
                 </>
               }
             />
