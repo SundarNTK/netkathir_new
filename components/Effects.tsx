@@ -171,11 +171,24 @@ export default function Effects() {
   // they resume the moment the section comes back into view, and the browser stops painting and styling them in between.
   useEffect(() => {
     if (typeof IntersectionObserver === "undefined") return;
+    // Phones and tablets pause the animations themselves: switching an attribute restyles every element of the section,
+    // a freeze of a few hundred milliseconds in the middle of a scroll on a slow phone.
+    const touch = window.matchMedia("(max-width: 1023px), (pointer: coarse)").matches && "getAnimations" in Element.prototype;
+    const held = new Map<Element, Animation[]>();
     const io = new IntersectionObserver(
       (entries) => {
         entries.forEach((e) => {
-          if (e.isIntersecting) e.target.removeAttribute("data-offscreen");
-          else e.target.setAttribute("data-offscreen", "");
+          if (!touch) {
+            if (e.isIntersecting) e.target.removeAttribute("data-offscreen");
+            else e.target.setAttribute("data-offscreen", "");
+          } else if (e.isIntersecting) {
+            held.get(e.target)?.forEach((a) => a.play());
+            held.delete(e.target);
+          } else {
+            const loops = e.target.getAnimations({ subtree: true }).filter((a) => a.playState === "running" && a.effect?.getTiming().iterations === Infinity);
+            loops.forEach((a) => a.pause());
+            held.set(e.target, loops);
+          }
         });
       },
       { rootMargin: "300px 0px 300px 0px" },
@@ -193,6 +206,7 @@ export default function Effects() {
     return () => {
       window.clearInterval(t);
       io.disconnect();
+      held.forEach((loops) => loops.forEach((a) => a.play()));
       document.querySelectorAll("[data-offscreen]").forEach((el) => el.removeAttribute("data-offscreen"));
     };
   }, [path]);

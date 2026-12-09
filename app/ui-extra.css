@@ -1441,6 +1441,20 @@ body:has(.nf404) nextjs-portal { display: none !important; }
 .ps-scene[data-static] .pp-slot { --in: 1 !important; --out: 0 !important; }
 @media (scripting: none) { .pp { display: flex; flex-direction: column; gap: 1.5rem; } .pp-slot { --in: 1 !important; } .ps-scene:has(.pp) .ps-track { display: none; } }
 @media (prefers-reduced-motion: reduce) { .pp-dot, .pp-roll { animation: none; } }
+/* Phones and tablets: no script moves the posters. They follow one another and each stays under the header while the next
+   slides over it. That is the browser's own scrolling, so it stays smooth on a slow device. */
+@media (max-width: 1023px), (pointer: coarse), (max-height: 520px) {
+  .ps-scene:has(.pp) .ps-track { display: none; }
+  .ps-scene:has(.pp) .ps { position: relative; top: auto; }
+  .pp { display: flex; flex-direction: column; gap: 1.5rem; }
+  .pp-slot { --in: 1 !important; --out: 0 !important; }
+  .pp-roll, .pp-dot { animation: none; }
+}
+@media (max-width: 1023px) and (min-height: 521px) and (prefers-reduced-motion: no-preference), (pointer: coarse) and (min-height: 521px) and (prefers-reduced-motion: no-preference) {
+  .pp, .ps-scene[data-static] .pp { gap: 24svh; } /* room to read one poster before the next reaches it */
+  .pp::after { content: ""; height: 1px; margin-top: -16svh; } /* the last poster is held a moment too */
+  .pp-slot { position: sticky; top: 5.25rem; }
+}
 /* each poster is its own layer, so landing it moves a picture instead of repainting it (this doubled the frame rate on a slow phone) */
 .ps-scene:not([data-static]) .pp-slot, .ps-scene:not([data-static]) .pp-card { will-change: transform; }
 /* touch screens: the few loops that repaint on every frame (not transform/opacity) hold still */

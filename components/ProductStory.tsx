@@ -114,15 +114,6 @@ export default function ProductStory({ name }: { name: "Garage Bill" | "HRMS" })
   }, []);
 
 
-  // sections that are off screen do not animate (every product section runs floating phones, orbiting rings and sweeping light all the time otherwise)
-  useEffect(() => {
-    const el = root.current;
-    if (!el) return;
-    const io = new IntersectionObserver(([e]) => { el.dataset.live = e.isIntersecting ? "1" : "0"; }, { rootMargin: "160px" });
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
   const phones = (p.phones ?? []) as string[];
   const web = p.web ?? "";
 

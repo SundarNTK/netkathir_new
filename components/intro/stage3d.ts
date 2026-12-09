@@ -286,5 +286,27 @@ export function createStage(canvas: HTMLCanvasElement, state: StageState, slot: 
     renderer.setSize(W, H, false);
   };
 
-  return { render, resize, soften, dispose };
+  /**
+   * The 11, the foil and the tie-backs are first seen in the middle of the film, and the graphics card prepares each one
+   * the first time it is drawn: a pause of a few hundred milliseconds, longest in Firefox. So they are all drawn once
+   * here, behind the loading mark, and wiped before anyone sees them.
+   */
+  const warm = async () => {
+    await renderer.compileAsync(scene, camera).catch(() => undefined);
+    const shown = [eleven.visible, foil.visible, ties.visible];
+    eleven.visible = foil.visible = ties.visible = true;
+    eleven.scale.setScalar(H * 0.3);
+    dummy.position.set(0, 0, 0);
+    dummy.rotation.set(0, 0, 0);
+    dummy.scale.setScalar(8);
+    dummy.updateMatrix();
+    for (let i = 0; i < N; i++) foil.setMatrixAt(i, dummy.matrix);
+    foil.instanceMatrix.needsUpdate = true;
+    renderer.render(scene, camera);
+    renderer.getContext().finish();
+    [eleven.visible, foil.visible, ties.visible] = shown;
+    renderer.clear();
+  };
+
+  return { render, resize, soften, warm, dispose };
 }

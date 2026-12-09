@@ -52,6 +52,8 @@ const TONES: Record<string, { id: string; bg: string; glow: string; accent: stri
 };
 
 const vars = (v: Record<string, string | number>) => v as CSSProperties;
+// where the scroll-driven landing is not used (same condition as in ui-extra.css)
+const PLAIN = "(max-width: 1023px), (pointer: coarse), (max-height: 520px)";
 const pill = "relative inline-flex items-center gap-2 rounded-full px-4 py-2 text-[0.82rem] font-bold transition";
 
 /**
@@ -71,6 +73,14 @@ export default function LiveProducts() {
     const el = panel.current;
     if (!el) return;
     const place = () => {
+      const slots = Array.from(list.current?.children ?? []) as HTMLElement[];
+      if (window.matchMedia(PLAIN).matches) {
+        // each poster sticks under the header; one taller than the screen sticks higher, so its buttons can still be seen
+        el.style.top = "";
+        slots.forEach((slot, i) => (slot.style.top = `${Math.round(Math.min(84 + i * 12, window.innerHeight - slot.offsetHeight - 8))}px`));
+        return;
+      }
+      slots.forEach((slot) => (slot.style.top = ""));
       const free = window.innerHeight - el.offsetHeight;
       el.style.top = `${Math.round(Math.min(Math.max(88, free / 2), free - 8))}px`;
     };
@@ -96,7 +106,7 @@ export default function LiveProducts() {
       slot.style.setProperty("--in", arrived[i].toFixed(3));
       slot.style.setProperty("--out", arrived.slice(i + 1).reduce((sum, n) => sum + n, 0).toFixed(3));
     });
-  }, "(max-height: 520px)", false); // nothing here reads --p
+  }, PLAIN, false); // nothing here reads --p
 
   const go = (id: string) => (e: React.MouseEvent) => {
     const t = document.getElementById(id);

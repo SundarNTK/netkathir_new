@@ -87,8 +87,10 @@ export default function CinemaIntro({ onClose, auto = false }: { onClose: () => 
     let dead = false;
     let gl: ReturnType<typeof import("./stage3d").createStage> | null = null;
     const stageReady = import("./stage3d")
-      .then((m) => {
-        if (!dead && !closed.current) gl = m.createStage(glEl.current!, stage, () => slotEl.current);
+      .then(async (m) => {
+        if (dead || closed.current) return;
+        gl = m.createStage(glEl.current!, stage, () => slotEl.current);
+        await gl.warm();
       })
       .catch(() => setFlat(true)); // no WebGL, or the file did not arrive
     const ai = createPortal2D(aiEl.current!, portal, el);
@@ -98,7 +100,7 @@ export default function CinemaIntro({ onClose, auto = false }: { onClose: () => 
     let spent = 0;
     const tick = (_: number, ms: number) => {
       const dt = Math.min(0.05, ms / 1000);
-      if (gl && tl.current?.isActive()) {
+      if (gl && tl.current?.isActive() && tl.current.time() < 6.4) {
         spent += Math.min(ms, 100);
         if (++frames === 30) {
           if (spent / frames > 20) gl.soften();
