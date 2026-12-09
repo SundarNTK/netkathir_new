@@ -1,15 +1,19 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { introInSeason } from "@/lib/consent";
 
 const Intro = dynamic(() => import("./intro/CinemaIntro"), { ssr: false });
 
 /** The button that replays the anniversary opening. */
 export default function IntroLauncher({ className = "" }: { className?: string }) {
   const [open, setOpen] = useState(false);
+  const [inSeason, setInSeason] = useState(false);
   const close = useCallback(() => setOpen(false), []); // stable: a new function would restart the film
+  useEffect(() => setInSeason(introInSeason()), []);
+  if (!inSeason) return null;
 
   return (
     <>

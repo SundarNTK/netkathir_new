@@ -4,7 +4,7 @@ import "./cinema.css";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Great_Vibes } from "next/font/google";
 import gsap from "gsap";
-import { introSeen, rememberIntro } from "@/lib/consent";
+import { introInSeason, introSeen, rememberIntro } from "@/lib/consent";
 import type { StageState } from "./stage3d";
 import { createPortal2D, type PortalState } from "./aiPortal";
 
@@ -68,7 +68,7 @@ export default function CinemaIntro({ onClose, auto = false }: { onClose: () => 
 
   useEffect(() => {
     const query = new URLSearchParams(window.location.search);
-    if (auto && !query.has("introAt") && (introSeen() || document.documentElement.classList.contains("nk-intro-seen") || window.matchMedia("(prefers-reduced-motion: reduce)").matches)) {
+    if (auto && !query.has("introAt") && (!introInSeason() || introSeen() || document.documentElement.classList.contains("nk-intro-seen") || window.matchMedia("(prefers-reduced-motion: reduce)").matches)) {
       window.__nkIntro = "done";
       window.dispatchEvent(new Event("nk:intro-done"));
       onClose();

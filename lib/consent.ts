@@ -16,6 +16,11 @@ export type Consent = Choice & { v: string; id: string; ts: number; necessary: t
 
 // Change the number when a new film replaces the old one: every visitor then sees it once. Keep layout.tsx in step.
 const INTRO_KEY = "nk-intro-seen-2";
+
+/** The anniversary film plays from 9 December 2026 through 31 January 2027. It stays off from 1 February 2027. */
+export function introInSeason(now = new Date()): boolean {
+  return now >= new Date(2026, 11, 9) && now < new Date(2027, 1, 1);
+}
 const OLD_INTRO_KEY = "nk-intro-seen";
 
 function rawCookie(): Partial<Consent> | null {
