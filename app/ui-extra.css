@@ -2430,3 +2430,13 @@ html.nk-navigating::after { content: ""; position: fixed; left: 0; top: 0; z-ind
 @keyframes eco-hint-in { from { opacity: 0; transform: translate3d(0, 6px, 0); } to { opacity: 1; transform: none; } }
 @keyframes eco-hint-tap { 0%, 60%, 100% { transform: translate3d(0, 0, 0); } 75% { transform: translate3d(0, -3px, 0); } 88% { transform: translate3d(0, 1px, 0); } }
 @media (prefers-reduced-motion: reduce) { .eco-hint, .eco-hint svg { animation: none; } }
+
+/* ───── iPhone / iPad only: the two pinned scenes (How we build, industry wheel) ─────
+   Safari moves a sticky panel on its own thread while the page thread restyles it; any per-frame change inside it
+   makes it shake. So here the panel gets its own layer, nothing inside it runs forever, and How we build moves in
+   four steps that CSS eases (--p is a real number property so it can be eased) instead of following every scroll frame. */
+@property --p { syntax: "<number>"; inherits: true; initial-value: 0; }
+.nk-ios .ps { transform: translate3d(0, 0, 0); backface-visibility: hidden; }
+.nk-ios .bs { transition: --p 0.9s cubic-bezier(0.4, 0, 0.2, 1); }
+.nk-ios .iw-marker::after, .nk-ios .bs[data-done] .bs-live i { animation: none; }
+@media (prefers-reduced-motion: reduce) { .nk-ios .bs { transition: none; } }

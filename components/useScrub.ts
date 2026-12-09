@@ -7,7 +7,13 @@ import { useEffect, useRef } from "react";
  * One rAF loop writes a smoothed CSS variable, --p (0 → 1), onto the panel; the visuals derive from it in CSS, so
  * nothing re-renders while scrolling. `still` is a media query under which the finished state is shown instead.
  */
-export function useScrub<T extends HTMLElement>(onFrame?: (p: number) => void, still?: string, writeP = true) {
+export function useScrub<T extends HTMLElement>(
+  onFrame?: (p: number) => void,
+  still?: string,
+  writeP = true,
+  /** on iPhone/iPad the scene does not follow the scroll frame by frame: it steps between these values (CSS eases the change) */
+  snap?: { cuts: number[]; to: number[] },
+) {
   const ref = useRef<T>(null);
   useEffect(() => {
     const el = ref.current;
@@ -20,6 +26,17 @@ export function useScrub<T extends HTMLElement>(onFrame?: (p: number) => void, s
       onFrame?.(1);
       return;
     }
+    const ios = document.documentElement.classList.contains("nk-ios");
+    const stepped = ios && !!snap;
+    let at = 0;
+    const pick = (t: number) => {
+      // a small margin stops it flickering between two steps right at a cut
+      let i = at;
+      while (i < snap!.cuts.length && t > snap!.cuts[i] + 0.015) i++;
+      while (i > 0 && t < snap!.cuts[i - 1] - 0.015) i--;
+      at = i;
+      return snap!.to[i];
+    };
     let shown = 0;
     let target = 0;
     let raf = 0;
@@ -61,11 +78,27 @@ export function useScrub<T extends HTMLElement>(onFrame?: (p: number) => void, s
     const kick = () => {
       if (!near) return;
       measure();
+      if (stepped) {
+        // iPhone: no per-frame work while scrolling, only a change when the scroll crosses into the next step
+        const v = pick(target);
+        if (v !== shown) {
+          shown = v;
+          apply();
+        }
+        return;
+      }
       if (!raf) raf = requestAnimationFrame(frame);
     };
     const remeasure = () => {
       geom();
       kick();
+    };
+    // the iPhone toolbar sliding away resizes the window by height only; nothing here depends on that, so skip the layout work mid-scroll
+    let width = window.innerWidth;
+    const onResize = () => {
+      if (ios && window.innerWidth === width) return;
+      width = window.innerWidth;
+      remeasure();
     };
     const ro = new ResizeObserver(remeasure);
     ro.observe(scene);
@@ -78,7 +111,7 @@ export function useScrub<T extends HTMLElement>(onFrame?: (p: number) => void, s
         raf = 0;
         prev = 0;
         measure();
-        shown = target;
+        shown = stepped ? pick(target) : target;
         apply();
       },
       { rootMargin: "100% 0px" },
@@ -86,12 +119,12 @@ export function useScrub<T extends HTMLElement>(onFrame?: (p: number) => void, s
     io.observe(scene);
     remeasure();
     window.addEventListener("scroll", kick, { passive: true });
-    window.addEventListener("resize", remeasure);
+    window.addEventListener("resize", onResize);
     return () => {
       ro.disconnect();
       io.disconnect();
       window.removeEventListener("scroll", kick);
-      window.removeEventListener("resize", remeasure);
+      window.removeEventListener("resize", onResize);
       cancelAnimationFrame(raf);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- onFrame is a stable per-strip writer

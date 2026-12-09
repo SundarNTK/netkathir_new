@@ -79,7 +79,10 @@ export default function BuildStory() {
       if (url.current) url.current.textContent = STAGES[i].file;
     },
     // a screen too short to hold the panel (a phone on its side) shows the finished app and all four stages
-    "(max-height: 520px)"
+    "(max-height: 520px)",
+    true,
+    // on iPhone the four steps are shown one by one (CSS eases between them) instead of following every scroll frame
+    { cuts: [0.25, 0.5, 0.75], to: [0.06, 0.36, 0.62, 1] },
   );
 
   /** a step button scrolls to the point where its stage is complete */
