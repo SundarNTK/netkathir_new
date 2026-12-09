@@ -193,8 +193,10 @@ export function createStage(canvas: HTMLCanvasElement, state: StageState, slot: 
   const dummy = new THREE.Object3D();
 
   const resize = () => {
-    W = window.innerWidth;
-    H = window.innerHeight;
+    // the size of the canvas as drawn, not window.innerHeight: on iPhone the two differ while the toolbar is moving,
+    // and the 11 would then be placed against a different height than the text it sits between
+    W = canvas.clientWidth || window.innerWidth;
+    H = canvas.clientHeight || window.innerHeight;
     renderer.setSize(W, H, false);
     camera.aspect = W / H;
     // one world unit is one CSS pixel at z = 0
@@ -214,6 +216,8 @@ export function createStage(canvas: HTMLCanvasElement, state: StageState, slot: 
 
   let t = 0;
   const render = (dt: number) => {
+    // follows the real canvas size even when the browser did not send a resize event (iPhone toolbar)
+    if (canvas.clientHeight && (canvas.clientHeight !== H || canvas.clientWidth !== W)) resize();
     t += dt;
     curtains.forEach((m) => {
       m.uniforms.uTime.value = t;
@@ -228,12 +232,13 @@ export function createStage(canvas: HTMLCanvasElement, state: StageState, slot: 
 
     const el = slot();
     const box = el?.getBoundingClientRect();
+    const org = canvas.getBoundingClientRect();
     eleven.visible = !!box && state.eleven > 0.001 && state.fade < 0.99;
     if (eleven.visible && box) {
       const e = state.eleven;
       const size = box.height * 0.94;
       eleven.scale.setScalar(size * (0.82 + 0.18 * e) * (1 + state.fade * 0.5));
-      eleven.position.set(box.left + box.width / 2 - W / 2, H / 2 - (box.top + box.height / 2) - (1 - e) * size * 0.55, 0);
+      eleven.position.set(box.left - org.left + box.width / 2 - W / 2, H / 2 - (box.top - org.top + box.height / 2) - (1 - e) * size * 0.55, 0);
       eleven.rotation.y = (1 - e) * -1.9 + Math.sin(t * 0.6) * 0.17;
       eleven.rotation.x = (1 - e) * 0.5 - 0.04 + Math.sin(t * 0.43) * 0.035;
       goldMat.opacity = Math.min(1, e * 3) * (1 - state.fade);

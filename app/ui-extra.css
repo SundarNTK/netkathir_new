@@ -2446,3 +2446,6 @@ html.nk-navigating::after { content: ""; position: fixed; left: 0; top: 0; z-ind
   .ps-scene:has(.bs, .iw) .ps-track { display: none; }
   .ps-scene:has(.bs, .iw) .ps { position: relative; top: auto; }
 }
+
+/* phones and tablets: the stacked posters are all the same height (set in LiveProducts), so none peeks out below the one on top */
+@media (max-width: 1023px), (pointer: coarse), (max-height: 520px) { .pp-card { min-height: var(--pph, 0px); } }

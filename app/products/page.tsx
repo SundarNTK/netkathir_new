@@ -20,7 +20,7 @@ export default function Products() {
       />
       <LiveProducts />
 
-      <div className="space-y-6 pb-16 md:space-y-10">
+      <div className="space-y-0 pb-8 md:pb-12">
         {PRODUCTS.map((p) => {
           // GoByt has its own story section in its brand colours
           if (p.name === "GoByt") return <GobytStory key={p.name} />;

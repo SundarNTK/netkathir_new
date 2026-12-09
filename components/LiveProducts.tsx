@@ -77,9 +77,14 @@ export default function LiveProducts() {
       if (window.matchMedia(PLAIN).matches) {
         // each poster sticks under the header; one taller than the screen sticks higher, so its buttons can still be seen
         el.style.top = "";
+        // every poster is as tall as the tallest, so the one underneath never shows below the one on top of it
+        list.current?.style.removeProperty("--pph");
+        const tallest = Math.max(0, ...slots.map((slot) => slot.offsetHeight));
+        if (tallest) list.current?.style.setProperty("--pph", `${tallest}px`);
         slots.forEach((slot, i) => (slot.style.top = `${Math.round(Math.min(84 + i * 12, window.innerHeight - slot.offsetHeight - 8))}px`));
         return;
       }
+      list.current?.style.removeProperty("--pph");
       slots.forEach((slot) => (slot.style.top = ""));
       const free = window.innerHeight - el.offsetHeight;
       el.style.top = `${Math.round(Math.min(Math.max(88, free / 2), free - 8))}px`;

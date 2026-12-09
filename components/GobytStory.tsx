@@ -87,7 +87,7 @@ export default function GobytStory() {
   const [lineA, lineB] = p.line.split(". ").map((s, i, a) => (i < a.length - 1 ? `${s}.` : s));
 
   return (
-    <section data-nolift ref={root} id="gobyt" className="gbs relative scroll-mt-28 px-3 py-10 sm:px-6 md:py-16">
+    <section data-nolift ref={root} id="gobyt" className="gbs relative scroll-mt-28 px-3 py-3 sm:px-6 md:py-6">
       <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] border border-[#15504f]/10 bg-[linear-gradient(160deg,#fff8ef_0%,#fbfaf5_45%,#eef5ff_100%)] shadow-[0_50px_100px_-60px_rgba(10,58,122,0.6)] sm:rounded-[2.75rem]">
         {/* map contours + lighthouse beam */}
         <svg aria-hidden className="pointer-events-none absolute inset-0 h-full w-full opacity-70" viewBox="0 0 1200 800" fill="none" preserveAspectRatio="none">

@@ -118,7 +118,7 @@ export default function ProductStory({ name }: { name: "Garage Bill" | "HRMS" })
   const web = p.web ?? "";
 
   return (
-    <section data-nolift ref={root} id={spec.id} className="gbs pd relative scroll-mt-28 px-3 py-10 sm:px-6 md:py-16" style={{ ["--pa" as string]: spec.a, ["--pb" as string]: spec.b }}>
+    <section data-nolift ref={root} id={spec.id} className="gbs pd relative scroll-mt-28 px-3 py-3 sm:px-6 md:py-6" style={{ ["--pa" as string]: spec.a, ["--pb" as string]: spec.b }}>
       <div className="pd-panel relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] border border-[color:var(--pa)]/15 shadow-[0_50px_100px_-60px_rgba(10,36,23,0.6)] sm:rounded-[2.75rem]">
         <span aria-hidden className="pointer-events-none absolute inset-0 opacity-50 [background-image:radial-gradient(rgba(10,36,23,0.1)_1px,transparent_1.2px)] [background-size:24px_24px] [mask-image:radial-gradient(ellipse_at_72%_40%,#000,transparent_72%)]" />
 
