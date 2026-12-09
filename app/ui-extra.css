@@ -1012,7 +1012,7 @@ li > .f-ico { margin-top: 0.1rem; color: #fde68a; }
 /* a reset only: kept in the components layer so utility classes passed to CookieSettingsButton (e.g. the styled button
    on the Privacy Policy) can override it; unlayered, it beat every utility and stripped that button bare */
 @layer components {
-  .f-btn { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; }
+  .f-btn { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 }
 
 /* ───── Contact: success popup ───── */
@@ -2474,3 +2474,6 @@ html.nk-navigating::after { content: ""; position: fixed; left: 0; top: 0; z-ind
 .bs2 .bs2-card[data-in="1"] .bs2-type, .bs2 .bs2-card[data-in="2"] .bs2-type, .bs2 .bs2-card[data-in="1"] .bs2-cursor, .bs2 .bs2-card[data-in="2"] .bs2-cursor { opacity: 1; transform: none; }
 .bs2 .bs2-card[data-in="1"] .bs2-arrow, .bs2 .bs2-card[data-in="2"] .bs2-arrow { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .bs2-card, .iw2-card, .bs2-pop, .bs2-bar, .bs2-type, .bs2-cursor, .bs2-arrow { opacity: 1; transform: none; transition: none; } }
+
+/* footer legal links: a comfortable touch target on phones, so a tap always lands on the link */
+@media (pointer: coarse) { .f-link-sm { display: inline-flex; align-items: center; min-height: 2.5rem; } }

@@ -86,9 +86,9 @@ export default function Footer() {
 
         <NextPage />
 
-        <div className="mt-16 pt-6 border-t border-white/10 flex flex-wrap gap-4 justify-between text-xs text-muted">
+        <div className="mt-16 pt-6 pb-24 sm:pb-0 border-t border-white/10 flex flex-wrap gap-4 justify-between text-xs text-muted">
           <p>Copyright © 2026 Netkathir Technologies. All rights reserved.</p>
-          <p className="flex flex-wrap gap-x-5 gap-y-2">
+          <p className="flex flex-wrap gap-x-5 gap-y-1">
             <Link href="/privacy-policy" className="f-link f-link-sm">Privacy Policy</Link>
             <Link href="/terms-and-conditions" className="f-link f-link-sm">Terms &amp; Conditions</Link>
               <CookieSettingsButton />

@@ -80,8 +80,17 @@ export default function CookieConsent() {
   const [saved, setSaved] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const armed = useRef(false);
+  // timers that could undo a deliberate tap on "Cookie settings": the scroll-triggered opening and the closing animation
+  const askTimer = useRef(0);
+  const leaveTimer = useRef(0);
 
   const show = useCallback((fromUser: boolean) => {
+    if (fromUser) {
+      // a tap on "Cookie settings" wins over everything pending: no late auto-open resets the view, no closing timer shuts it again
+      armed.current = false;
+      window.clearTimeout(askTimer.current);
+    }
+    window.clearTimeout(leaveTimer.current);
     const c = readConsent();
     setPrefs(c ? { functional: c.functional, analytics: c.analytics, marketing: c.marketing } : { functional: false, analytics: false, marketing: false });
     setSaved(false);
@@ -101,7 +110,7 @@ export default function CookieConsent() {
       if (!armed.current || window.__nkIntro === "playing") return; // never on top of the welcome intro
       armed.current = false;
       cleanup();
-      window.setTimeout(() => show(false), 450);
+      askTimer.current = window.setTimeout(() => show(false), 450);
     };
     const onScroll = () => window.scrollY > 24 && trigger();
     const onWheel = (e: WheelEvent) => e.deltaY > 0 && trigger();
@@ -167,7 +176,8 @@ export default function CookieConsent() {
     setPrefs(choice);
     setSaved(true);
     setLeaving(true);
-    window.setTimeout(() => setOpen(false), 420);
+    window.clearTimeout(leaveTimer.current);
+    leaveTimer.current = window.setTimeout(() => setOpen(false), 420);
   }, []);
 
   const onKeyDown = (e: React.KeyboardEvent) => {
