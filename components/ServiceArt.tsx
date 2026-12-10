@@ -11,23 +11,23 @@ const AREAS: { c: string; img: string; d: string }[] = [
 ];
 
 const POS = [
-  "left-[-5%] top-[8%]",
-  "right-[-4%] top-[22%]",
-  "left-[-5%] bottom-[8%]",
-  "right-[-4%] bottom-[6%]",
+  "xl:left-[-5%] xl:top-[8%]",
+  "xl:right-[-4%] xl:top-[22%]",
+  "xl:left-[-5%] xl:bottom-[8%]",
+  "xl:right-[-4%] xl:bottom-[6%]",
 ];
 
 export default function ServiceArt({ area, name, items, group }: { area: number; name: string; items: string[]; group: string }) {
   const a = AREAS[Math.max(0, Math.min(AREAS.length - 1, area))];
   return (
-    <div aria-hidden className="pa-enter relative mx-auto aspect-[5/3.9] w-full lg:mt-[4.5rem]">
-      <span className="pa-sun absolute left-1/2 top-1/2 aspect-square w-[85%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(250,204,21,0.26),rgba(34,197,94,0.12)_65%,transparent)]" />
-      <svg viewBox="0 0 200 200" className="sa-spin absolute left-1/2 top-1/2 w-[88%] -translate-x-1/2 -translate-y-1/2" fill="none">
+    <div aria-hidden className="pa-enter relative mx-auto w-full lg:mt-[4.5rem] xl:aspect-[5/3.9]">
+      <span className="pa-sun absolute max-xl:hidden left-1/2 top-1/2 aspect-square w-[85%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(250,204,21,0.26),rgba(34,197,94,0.12)_65%,transparent)]" />
+      <svg viewBox="0 0 200 200" className="sa-spin absolute max-xl:hidden left-1/2 top-1/2 w-[88%] -translate-x-1/2 -translate-y-1/2" fill="none">
         <circle cx="100" cy="100" r="96" stroke={a.c} strokeOpacity="0.28" strokeDasharray="2 7" strokeWidth="1.2" />
         <circle cx="100" cy="4" r="3.5" fill={a.c} />
         <circle cx="196" cy="100" r="2.5" fill="#facc15" />
       </svg>
-      <div className="absolute left-1/2 top-1/2 w-[42%] -translate-x-1/2 -translate-y-1/2">
+      <div className="relative mx-auto w-[min(62%,15rem)] xl:absolute xl:left-1/2 xl:top-1/2 xl:w-[42%] xl:-translate-x-1/2 xl:-translate-y-1/2">
         <div className="relative aspect-[4/5] overflow-hidden rounded-[1.6rem] border border-white bg-[#0a2417] shadow-[0_34px_60px_-26px_rgba(10,36,23,0.75)]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={a.img} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover opacity-80" />
@@ -42,16 +42,18 @@ export default function ServiceArt({ area, name, items, group }: { area: number;
           </span>
         </div>
       </div>
+      <div className="mt-4 grid grid-cols-2 gap-2.5 xl:contents">
       {items.slice(0, 4).map((t, i) => (
         <span
           key={t}
-          className={`sa-chip absolute ${POS[i]} flex w-[34%] items-center gap-2 rounded-2xl border border-white bg-white/95 px-2.5 py-2 shadow-[0_18px_34px_-18px_rgba(10,36,23,0.55)]`}
+          className={`sa-chip relative xl:absolute ${POS[i]} flex min-w-0 items-center xl:w-[34%] gap-2 rounded-2xl border border-white bg-white/95 px-2.5 py-2.5 shadow-[0_18px_34px_-18px_rgba(10,36,23,0.55)]`}
           style={{ animationDelay: `${-i * 1.3}s` }}
         >
           <span className="grid h-6 w-6 shrink-0 place-items-center rounded-lg font-mono text-[0.6rem] font-bold text-white" style={{ background: a.c }}>0{i + 1}</span>
-          <span className="text-[0.72rem] font-semibold leading-tight text-[#0a2417]">{t}</span>
+          <span className="text-[0.78rem] font-semibold leading-tight text-[#0a2417] xl:text-[0.72rem]">{t}</span>
         </span>
       ))}
+      </div>
     </div>
   );
 }
