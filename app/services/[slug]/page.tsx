@@ -86,7 +86,7 @@ export default async function ServicePage({ params }: Props) {
       <section className="pb-8 pt-6 md:pb-12 md:pt-8">
         <div className="mx-auto grid max-w-7xl gap-8 px-6 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
           <div data-reveal>
-            <Heading kicker="Overview">Built around your business, not a template</Heading>
+            <Heading kicker="Overview">{`How ${s.title.replace(/ \(.*\)/, "")} fits your business`}</Heading>
             <p className="max-w-2xl text-[1.08rem] leading-relaxed text-[#2f4a3b]">{s.description}</p>
             <div className="mt-6 flex flex-wrap gap-2">
               {s.tags.map((t) => (

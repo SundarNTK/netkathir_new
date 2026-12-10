@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import { serviceIconPath } from "@/lib/serviceIcons";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
@@ -394,7 +395,7 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
                       <li key={s} data-sr-x className="sr-li text-[clamp(0.8rem,1.9vh,0.95rem)] font-semibold leading-snug">
                         <Link href={servicePath(s)} aria-label={`${s}: read more`} className="sr-row group/row relative flex h-full items-center gap-3 rounded-2xl py-[clamp(0.3rem,1vh,0.55rem)] pl-2 pr-2" style={{ ["--ra" as string]: a.accent }}>
                           <span aria-hidden className="sr-rowbg absolute inset-0 rounded-2xl" />
-                          <span className="sr-rownum relative grid h-8 w-8 shrink-0 place-items-center rounded-full font-mono text-[0.68rem] font-bold tabular-nums">{String(si + 1).padStart(2, "0")}</span>
+                          <span className="sr-rownum relative grid h-8 w-8 shrink-0 place-items-center rounded-full font-mono text-[0.68rem] font-bold tabular-nums"><svg aria-hidden viewBox="0 0 24 24" className="h-[1.1rem] w-[1.1rem]" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d={serviceIconPath(s)} /></svg></span>
                           <span className="relative flex-1 transition-transform duration-300 group-hover/row:translate-x-0.5">{s.replace(/ \(.*\)/, "")}</span>
                           <span className="sr-rowgo relative grid h-7 w-7 shrink-0 place-items-center rounded-full">
                             <svg aria-hidden viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>

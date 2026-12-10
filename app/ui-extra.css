@@ -2502,3 +2502,4 @@ html.nk-navigating::after { content: ""; position: fixed; left: 0; top: 0; z-ind
 .sr-pfill { background: linear-gradient(90deg, var(--acc), var(--acc2), var(--acc)); background-size: 250% 100%; animation: sr-pflow 3.2s linear infinite; box-shadow: 0 0 10px color-mix(in srgb, var(--acc) 70%, transparent); }
 @keyframes sr-pflow { to { background-position: -250% 0; } }
 @media (prefers-reduced-motion: reduce) { .sr-pfill { animation: none !important; } }
+.sr-rownum { width: 2.1rem; height: 2.1rem; }
