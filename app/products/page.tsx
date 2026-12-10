@@ -4,7 +4,6 @@ import LiveProducts from "@/components/LiveProducts";
 import ProductStory from "@/components/ProductStory";
 import GobytStory from "@/components/GobytStory";
 import { PRODUCTS } from "@/lib/data";
-import ComingSoon from "@/components/ComingSoon";
 
 export const metadata = { title: "Products | Netkathir Technologies" };
 
@@ -25,7 +24,7 @@ export default function Products() {
           // GoByt has its own story section in its brand colours
           if (p.name === "GoByt") return <GobytStory key={p.name} />;
           if (p.name === "Garage Bill" || p.name === "HRMS") return <ProductStory key={p.name} name={p.name} />;
-          return <ComingSoon key={p.name} id={p.name.toLowerCase()} name={p.name} line={p.line} text={p.text} />;
+          return null;
         })}
       </div>
     </div>

@@ -47,6 +47,5 @@ const CARDS: Omit<ProductCard, "status">[] = [
 
 export default function HomeProducts() {
   const cards: ProductCard[] = CARDS.map((c) => ({ ...c, status: PRODUCTS.find((p) => p.name === c.name)?.tag ?? "" }));
-  const soon = PRODUCTS.filter((p) => !p.live).map((p) => ({ name: p.name, tag: p.tag }));
-  return <ProductShowcase cards={cards} soon={soon} />;
+  return <ProductShowcase cards={cards} />;
 }

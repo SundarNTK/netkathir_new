@@ -212,16 +212,6 @@ export const PRODUCTS = [
       "Configured and supported by Netkathir.",
     ],
   },
-  {
-    name: "Coolie",
-    tag: "Coming Soon",
-    line: "Something new is on its way",
-    text: "Our next product is in the works. Stay tuned.",
-    live: false,
-    image: IMAGES.heroes.garage,
-    icon: "",
-    shots: [] as string[],
-  },
 ];
 
 /** Selected client work: the first six get the large cards on the Projects page, and all of them ride in the pinned reel. */

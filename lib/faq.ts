@@ -141,7 +141,6 @@ const TOPICS: Topic[] = [
       GoByt: [["gobyt", 5], ["go byt", 5], ["gobyte", 4], ["travel", 3], ["tourism", 3], ["tourist", 3], ["puducherry", 2], ["destination", 3], ["things to do", 3], ["city discovery", 3]],
       "Garage Bill": [["garage bill", 5], ["garage", 4], ["workshop", 3], ["mechanic", 3], ["service centre", 3], ["service center", 3], ["billing", 2], ["invoice", 2], ["invoicing", 2], ["vehicle", 2], ["car", 1], ["bike", 1]],
       HRMS: [["hrms", 5], ["payroll", 4], ["attendance", 3], ["leave", 2], ["recruitment", 3], ["employee management", 3], ["hr", 3], ["performance", 1], ["iot", 2]],
-      Coolie: [["coolie", 5], ["coming soon", 2], ["new product", 2], ["upcoming", 2]],
     };
     return {
       id: `product:${p.name}`,

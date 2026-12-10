@@ -33,7 +33,6 @@ const PRODUCT_RE: Record<string, RegExp> = {
   GoByt: /\b(gobyt|go byt|gobyte)\b/,
   "Garage Bill": /\b(garage bill|garagebill|garage billing|garage software)\b/,
   HRMS: /\b(hrms|hr software|hr system|hr management)\b/,
-  Coolie: /\bcoolie\b/,
 };
 
 const FILLER = new Set(
@@ -52,7 +51,6 @@ function product(name: string, t: string): Direct | null {
   const features: { title: string; text: string }[] = "features" in p && p.features ? p.features : [];
   const id = `product:${p.name}`;
 
-  if (!p.live) return say(id, `${p.name} is coming soon. Details aren't published yet; our team can tell you when it's ready.`, ENQUIRY, about);
   if (ASK.price.test(t))
     return say(id, `There's no published price for ${p.name}. Tell us how you plan to use it and the team will share the cost.`, { label: "Ask for pricing", href: "/contact" }, WHATSAPP);
   if (ASK.demo.test(t)) return say(id, `Yes, you can ask for a demo of ${p.name}. Send an enquiry or message us on WhatsApp and the team will set it up.`, { label: "Request a demo", href: "/contact" }, WHATSAPP);
@@ -295,7 +293,7 @@ function fact(t: string): Direct | null {
   if (/\bhow many countries\b/.test(t)) return f(`We work with clients in ${COUNTRIES.length} countries: ${COUNTRIES.join(", ")}.`);
   if (/\bhow many offices\b/.test(t)) return f("We have two offices: Puducherry, India (headquarters) and Dubai, UAE.", { label: "Contact & directions", href: "/contact" });
   if (/\bhow many (projects|clients)\b/.test(t)) return f(`Our Projects page features ${CLIENTS.length} selected projects.`, PROJECTS, ENQUIRY);
-  if (/\bhow many products\b/.test(t)) return f(`Three are available now (${and(PRODUCTS.filter((p) => p.live).map((p) => p.name))}) and ${and(PRODUCTS.filter((p) => !p.live).map((p) => p.name))} is coming soon.`, { label: "See products", href: "/products" });
+  if (/\bhow many products\b/.test(t)) return f(`There are three: ${and(PRODUCTS.map((p) => p.name))}.`, { label: "See products", href: "/products" });
   if (/\biso\b|\b27001\b/.test(t)) return f("Yes, Netkathir is ISO 27001 certified (information security management).");
   if (/\bnda\b|\bnon disclosure\b/.test(t)) return f("Yes, we're happy to sign an NDA before you share your idea.", ENQUIRY, WHATSAPP);
   if (/\b(working hours|office hours|timings?|what time|open on|weekend|sunday|saturday)\b/.test(t)) return f("Our working hours aren't published. Message us any time by email or WhatsApp; the team replies within 24 hours.", WHATSAPP, ENQUIRY);

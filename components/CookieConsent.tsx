@@ -65,9 +65,9 @@ function Switch({ on, locked, label, onChange }: { on: boolean; locked?: boolean
       aria-label={label}
       disabled={locked}
       onClick={() => onChange?.(!on)}
-      className={`ck-switch ${on ? "is-on" : ""}`}
+      className={`pv-switch ${on ? "is-on" : ""}`}
     >
-      <span className="ck-knob" />
+      <span className="pv-knob" />
     </button>
   );
 }
@@ -78,6 +78,8 @@ export default function CookieConsent() {
   const [view, setView] = useState<"main" | "custom">("main");
   const [prefs, setPrefs] = useState<Choice>({ functional: false, analytics: false, marketing: false });
   const [saved, setSaved] = useState(false);
+  // true once the visitor opens the panel from "Cookie settings"
+  const [asked, setAsked] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const armed = useRef(false);
   // timers that could undo a deliberate tap on "Cookie settings": the scroll-triggered opening and the closing animation
@@ -95,6 +97,7 @@ export default function CookieConsent() {
     setPrefs(c ? { functional: c.functional, analytics: c.analytics, marketing: c.marketing } : { functional: false, analytics: false, marketing: false });
     setSaved(false);
     setLeaving(false);
+    setAsked(fromUser);
     setView(fromUser ? "custom" : "main");
     setOpen(true);
     // opened on purpose from "Cookie settings": move keyboard focus into it (the scroll-triggered one never steals focus)
@@ -195,30 +198,32 @@ export default function CookieConsent() {
       ref={rootRef}
       role="dialog"
       aria-modal="false"
-      aria-labelledby="ck-title"
-      aria-describedby="ck-desc"
+      aria-labelledby="pv-title"
+      aria-describedby="pv-desc"
       tabIndex={-1}
       onKeyDown={onKeyDown}
       data-lenis-prevent
-      className={`ck-banner ${custom ? "is-custom" : ""} ${leaving ? "is-leaving" : ""}`}
+      // Cookie-notice blockers (Brave Shields and similar) hide boxes by names like these. The unasked popup keeps
+      // them, so a visitor who blocks such popups still does not get one; a panel they ask for has none, so it opens.
+      className={`pv-banner ${asked ? "" : "cookie-banner cookie-consent"} ${custom ? "is-custom" : ""} ${leaving ? "is-leaving" : ""}`}
     >
-      <div className="ck-glow" aria-hidden />
-      <div className="ck-head">
-        <span className="ck-badge">
-          <CookieIcon className="ck-cookie" />
+      <div className="pv-glow" aria-hidden />
+      <div className="pv-head">
+        <span className="pv-badge">
+          <CookieIcon className="pv-icon" />
         </span>
         <div className="min-w-0">
-          <h2 id="ck-title" className="ck-title">
+          <h2 id="pv-title" className="pv-title">
             {custom ? "Cookie preferences" : "Your privacy, your choice"}
           </h2>
-          <p id="ck-desc" className="ck-text">
+          <p id="pv-desc" className="pv-text">
             {custom ? (
               "Choose which cookies we may use. Nothing optional is switched on until you say so, and you can change this at any time from “Cookie settings” in the footer."
             ) : (
               <>
                 We use essential cookies to run this site. With your permission we would also like to use cookies for preferences and analytics. Scrolling does not
                 count as consent. Read our{" "}
-                <Link href="/privacy-policy" className="ck-link">
+                <Link href="/privacy-policy" className="pv-link">
                   Privacy Policy
                 </Link>
                 .
@@ -229,13 +234,13 @@ export default function CookieConsent() {
       </div>
 
       {custom && (
-        <ul className="ck-cats">
+        <ul className="pv-cats">
           {CATEGORIES.map((c) => (
-            <li key={c.key} className="ck-cat">
-              <div className="ck-cat-row">
+            <li key={c.key} className="pv-cat">
+              <div className="pv-cat-row">
                 <div className="min-w-0">
-                  <p className="ck-cat-title">{c.title}</p>
-                  <p className="ck-cat-text">{c.text}</p>
+                  <p className="pv-cat-title">{c.title}</p>
+                  <p className="pv-cat-text">{c.text}</p>
                 </div>
                 {c.key === "necessary" ? (
                   <Switch on locked label={`${c.title} cookies (always on)`} />
@@ -244,7 +249,7 @@ export default function CookieConsent() {
                 )}
               </div>
               {c.cookies.length > 0 && (
-                <details className="ck-details">
+                <details className="pv-details">
                   <summary>Cookies in this category</summary>
                   <ul>
                     {c.cookies.map(([name, provider, purpose, life]) => (
@@ -260,28 +265,28 @@ export default function CookieConsent() {
         </ul>
       )}
 
-      <div className="ck-actions">
+      <div className="pv-actions">
         {custom ? (
           <>
-            <button type="button" className="ck-btn" onClick={() => finish({ functional: true, analytics: true, marketing: true })}>
+            <button type="button" className="pv-btn" onClick={() => finish({ functional: true, analytics: true, marketing: true })}>
               Accept all
             </button>
-            <button type="button" className="ck-btn" onClick={() => finish({ functional: false, analytics: false, marketing: false })}>
+            <button type="button" className="pv-btn" onClick={() => finish({ functional: false, analytics: false, marketing: false })}>
               Reject all
             </button>
-            <button type="button" className="ck-btn ck-btn-primary" onClick={() => finish(prefs)}>
+            <button type="button" className="pv-btn pv-btn-primary" onClick={() => finish(prefs)}>
               Save choices
             </button>
           </>
         ) : (
           <>
-            <button type="button" className="ck-btn" onClick={() => finish({ functional: true, analytics: true, marketing: true })}>
+            <button type="button" className="pv-btn" onClick={() => finish({ functional: true, analytics: true, marketing: true })}>
               Accept all
             </button>
-            <button type="button" className="ck-btn" onClick={() => finish({ functional: false, analytics: false, marketing: false })}>
+            <button type="button" className="pv-btn" onClick={() => finish({ functional: false, analytics: false, marketing: false })}>
               Reject all
             </button>
-            <button type="button" className="ck-btn" onClick={() => setView("custom")}>
+            <button type="button" className="pv-btn" onClick={() => setView("custom")}>
               Customise
             </button>
           </>

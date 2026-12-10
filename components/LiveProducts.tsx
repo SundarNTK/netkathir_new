@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { PRODUCTS } from "@/lib/data";
-import { ComingSoonChip } from "./ComingSoon";
 import { useScrub } from "./useScrub";
 
 /** Copies the link to one product's section on this page, so it can be shared. */
@@ -66,7 +65,6 @@ export default function LiveProducts() {
   const list = useRef<HTMLOListElement>(null);
   const panel = useRef<HTMLDivElement | null>(null);
   const live = PRODUCTS.filter((p) => TONES[p.name]);
-  const next = PRODUCTS.filter((p) => !p.live);
 
   // where the panel holds: centred on a tall screen, higher on one that can barely fit it (set before useScrub reads it)
   useEffect(() => {
@@ -208,15 +206,6 @@ export default function LiveProducts() {
       {/* the scroll distance over which the posters land, one at a time */}
       <div aria-hidden className="ps-track h-[210vh]" />
     </section>
-
-      {next.length > 0 && (
-        <p className="mt-6 flex flex-wrap items-center justify-center gap-3 px-4 text-[0.85rem] font-semibold text-[#0a2417]/55">
-          Next up
-          {next.map((n) => (
-            <ComingSoonChip key={n.name} name={n.name} href={`#${n.name.toLowerCase()}`} />
-          ))}
-        </p>
-      )}
     </>
   );
 }

@@ -39,6 +39,21 @@ export default function ChatWidget() {
   const [busy, setBusy] = useState(false);
   const [teaser, setTeaser] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  // at the foot of the page the launcher steps up, so the footer's legal links stay clickable
+  const [lifted, setLifted] = useState(false);
+  useEffect(() => {
+    const check = () => {
+      const row = document.querySelector("[data-legal]");
+      setLifted(!!row && row.getBoundingClientRect().top < window.innerHeight);
+    };
+    check();
+    window.addEventListener("scroll", check, { passive: true });
+    window.addEventListener("resize", check);
+    return () => {
+      window.removeEventListener("scroll", check);
+      window.removeEventListener("resize", check);
+    };
+  }, []);
   const list = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
   const abort = useRef<AbortController | null>(null);
@@ -153,7 +168,7 @@ export default function ChatWidget() {
   const onlyGreeting = msgs.length === 1;
 
   return (
-    <div className={`nk-chat pointer-events-none fixed right-3 z-[80] flex w-[min(24rem,calc(100vw-1.5rem))] flex-col items-end gap-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] sm:right-6 sm:bottom-6 ${open ? "top-[5.75rem] max-sm:max-h-none sm:top-auto sm:max-h-[calc(100svh-6.5rem)]" : ""} ${menuOpen ? "max-lg:hidden" : ""}`}>
+    <div className={`nk-chat pointer-events-none fixed right-3 z-[80] flex w-[min(24rem,calc(100vw-1.5rem))] flex-col items-end gap-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] sm:right-6 sm:bottom-6 transition-[translate] duration-300 ${lifted && !open ? "sm:-translate-y-12" : ""} ${open ? "top-[5.75rem] max-sm:max-h-none sm:top-auto sm:max-h-[calc(100svh-6.5rem)]" : ""} ${menuOpen ? "max-lg:hidden" : ""}`}>
       {/* panel */}
       <div
         role="dialog"

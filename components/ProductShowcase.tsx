@@ -5,7 +5,6 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SkipBars, hintSkip } from "@/components/Flight";
-import { ComingSoonChip } from "@/components/ComingSoon";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -59,7 +58,7 @@ function Lockup({ line, small }: { line: string; small?: boolean }) {
   );
 }
 
-export default function ProductShowcase({ cards, soon }: { cards: ProductCard[]; soon: { name: string; tag: string }[] }) {
+export default function ProductShowcase({ cards }: { cards: ProductCard[] }) {
   const sec = useRef<HTMLElement>(null);
   const goTo = useRef<(i: number) => void>(() => {});
   const rail = useRef<HTMLUListElement>(null);
@@ -242,9 +241,6 @@ export default function ProductShowcase({ cards, soon }: { cards: ProductCard[];
 
               <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
                 <Link href="/products" className="font-semibold text-[#15803d] underline-offset-4 hover:underline">Explore all products →</Link>
-                {soon.map((p) => (
-                  <ComingSoonChip key={p.name} name={p.name} href={`/products#${p.name.toLowerCase()}`} />
-                ))}
               </div>
             </div>
 
@@ -359,11 +355,6 @@ export default function ProductShowcase({ cards, soon }: { cards: ProductCard[];
           </div>
           <div className="mx-auto mt-5 max-w-7xl px-4 lg:px-6">
             <Link href="/products" className="text-sm font-semibold text-[#15803d]">Explore all products →</Link>
-            {soon.map((p) => (
-              <div key={p.name} className="mt-3">
-                <ComingSoonChip name={p.name} href={`/products#${p.name.toLowerCase()}`} />
-              </div>
-            ))}
           </div>
         </div>
       </section>
