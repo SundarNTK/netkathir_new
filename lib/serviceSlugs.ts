@@ -21,10 +21,8 @@ export const SERVICE_SLUGS: Record<string, string> = {
   "Technology Strategy Consulting": "technology-strategy-consulting",
   "Search Engine Optimization (SEO)": "search-engine-optimization-seo",
   "Social Media Marketing": "social-media-marketing",
-  "Performance Marketing & Paid Ads": "performance-marketing-paid-ads",
   "Content Marketing & Copywriting": "content-marketing-copywriting",
   "Email & WhatsApp Marketing": "email-whatsapp-marketing",
-  "Analytics & Conversion Optimization": "analytics-conversion-optimization",
 };
 
 /** The page for a service label, or "/services" when it has none. */

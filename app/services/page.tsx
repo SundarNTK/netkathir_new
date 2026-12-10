@@ -13,7 +13,7 @@ const AREAS = [
   { tags: [".NET", "Java", "React", "Angular", "Flutter"], image: "/images/hero/EnterpriseSoftware.webp", focus: "50% center", bg: "#d9eef9", ink: "#0a2a3d", accent: "#0284c7" },
   { tags: ["AWS", "AWS IoT", "Azure", "GCP", "Kubernetes", "OKD", "Docker", "Jenkins"], image: "/images/hero/Cloud%26DevOps.webp", focus: "50% center", bg: "#dde4fa", ink: "#12163d", accent: "#4f46e5" },
   { tags: ["Roadmaps", "Architecture", "Modernization"], image: "/images/hero/DigitalTransformation.webp", focus: "50% center", bg: "#dfe9ec", ink: "#12262e", accent: "#0f766e" },
-  { tags: ["SEO", "Social media", "Google Ads", "Meta Ads", "Analytics"], image: "/images/hero/Futuristic%20Digital%20Marketing%20Teamwork.webp", focus: "50% center", bg: "#e6e3fb", ink: "#1e1b4b", accent: "#7c3aed" },
+  { tags: ["SEO", "Social media", "Content", "Email", "WhatsApp"], image: "/images/hero/Futuristic%20Digital%20Marketing%20Teamwork.webp", focus: "50% center", bg: "#e6e3fb", ink: "#1e1b4b", accent: "#7c3aed" },
 ].map((a, i) => ({ ...a, name: SERVICE_GROUPS[i].name, blurb: SERVICE_GROUPS[i].blurb, items: SERVICE_GROUPS[i].items }));
 
 

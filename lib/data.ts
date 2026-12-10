@@ -104,10 +104,8 @@ export const SERVICE_GROUPS = [
     items: [
       "Search Engine Optimization (SEO)",
       "Social Media Marketing",
-      "Performance Marketing & Paid Ads",
       "Content Marketing & Copywriting",
       "Email & WhatsApp Marketing",
-      "Analytics & Conversion Optimization",
     ],
   },
 ];

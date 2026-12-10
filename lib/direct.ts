@@ -167,10 +167,9 @@ const SERVICES: Service[] = [
   { re: /\b(it consulting|consulting|consultancy|enterprise architecture|technology strategy|digital transformation)\b/, label: "IT consulting and digital transformation", group: DT, about: "This covers enterprise architecture and technology strategy." },
   { re: /\b(seo|search engine)\b/, label: "Search Engine Optimization (SEO)", group: DM, about: "It helps the right customers find your site in search.", meaning: "SEO is improving a website so it appears higher in search results." },
   { re: /\bsocial media\b/, label: "social media marketing", group: DM, about: "Campaigns that bring the right customers to you." },
-  { re: /\b(paid ads|google ads|meta ads|ppc|performance marketing|advertis\w+)\b/, label: "performance marketing and paid ads", group: DM, about: "Paid campaigns aimed at the right customers." },
   { re: /\b(content marketing|copywriting)\b/, label: "content marketing and copywriting", group: DM, about: "Content that explains what you do and brings people in." },
   { re: /\b(email marketing|whatsapp marketing)\b/, label: "email and WhatsApp marketing", group: DM, about: "Campaigns sent straight to your customers." },
-  { re: /\bdigital marketing\b/, label: "digital marketing", group: DM, about: "SEO, social media, paid ads, content, email and WhatsApp campaigns, and conversion analytics." },
+  { re: /\bdigital marketing\b/, label: "digital marketing", group: DM, about: "SEO, social media, content, email and WhatsApp campaigns." },
 ];
 
 function services(found: Service[], t: string): Direct {

@@ -6,6 +6,7 @@ import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { NAV, SERVICE_GROUPS, SITE } from "@/lib/data";
 import { servicePath } from "@/lib/serviceSlugs";
 import { areaSlug } from "@/lib/areaSlug";
+import { serviceIconPath } from "@/lib/serviceIcons";
 import { scrollY } from "@/lib/scroll";
 
 /** one accent and one glyph per discipline in the services menu, in SERVICE_GROUPS order */
@@ -271,7 +272,9 @@ export default function Nav() {
                             onClick={() => setMega(false)}
                             className="group/it relative flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-[0.83rem] font-medium leading-snug text-[#10231a] transition-all duration-200 hover:translate-x-0.5 hover:bg-white hover:shadow-[0_10px_24px_-14px_rgba(10,36,23,0.5)]"
                           >
-                            <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full opacity-50 transition-all duration-200 group-hover/it:scale-150 group-hover/it:opacity-100" style={{ background: c }} />
+                            <span aria-hidden className="grid h-7 w-7 shrink-0 place-items-center rounded-lg transition-transform duration-200 group-hover/it:scale-110" style={{ background: `${c}14`, color: c }}>
+                              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d={serviceIconPath(it)} /></svg>
+                            </span>
                             <span className="flex-1 transition-colors duration-200 group-hover/it:text-[var(--mc)]" style={{ ["--mc" as string]: c }}>{it.replace(/ \(.*\)/, "")}</span>
                             <svg aria-hidden viewBox="0 0 24 24" className="h-3.5 w-3.5 shrink-0 -translate-x-1 opacity-0 transition-all duration-200 group-hover/it:translate-x-0 group-hover/it:opacity-100" fill="none" stroke={c} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
                           </Link>
@@ -356,7 +359,8 @@ export default function Nav() {
                               {g.items.map((it) => (
                                 <li key={it}>
                                   <Link href={servicePath(it)} onClick={() => setOpen(false)} className="mb-1.5 flex items-center justify-between gap-3 rounded-xl border border-[#14532d]/10 bg-white px-3.5 py-2.5 text-[0.9rem] font-medium text-[#10231a] shadow-[0_1px_0_rgba(20,83,45,0.04)] transition-colors active:bg-[#f0fdf4] active:text-[#15803d]">
-                                    <span>{it.replace(/ \(.*\)/, "")}</span>
+                                    <svg aria-hidden viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-[#15803d]" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d={serviceIconPath(it)} /></svg>
+                                    <span className="flex-1">{it.replace(/ \(.*\)/, "")}</span>
                                     <svg aria-hidden viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-[#15803d]" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 6 6 6-6 6" /></svg>
                                   </Link>
                                 </li>
