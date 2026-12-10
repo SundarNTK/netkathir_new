@@ -80,8 +80,12 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
     // building these timelines is the heaviest start-up job on the page: let the title reveal at the top play through first
     // arriving on /services#<discipline> there is no header animation to wait for: set up at once and go there
     const heroDelay = window.location.hash ? 0 : window.scrollY < 50 && document.querySelector(".pg-ul") ? 1600 : 220;
-    const id = window.setTimeout(() => {
-    if (dead) return;
+    let started = false;
+    const start = () => {
+    if (dead || started) return;
+    started = true;
+    window.clearTimeout(id);
+    window.removeEventListener("scroll", start);
     mm = gsap.matchMedia();
     mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
       const q = (sel: string) => Array.from(root.querySelectorAll<HTMLElement>(sel));
@@ -268,10 +272,14 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
         ScrollTrigger.removeEventListener("refreshInit", fit);
       };
     });
-    }, heroDelay);
+    };
+    // a visitor who scrolls before the delay is over gets the section set up at once, so they never see it unready
+    const id = window.setTimeout(start, heroDelay);
+    if (heroDelay) window.addEventListener("scroll", start, { passive: true });
     return () => {
       dead = true;
       window.clearTimeout(id);
+      window.removeEventListener("scroll", start);
       mm?.revert();
     };
   }, [areas]);
@@ -281,7 +289,7 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
       {/* pinned below: React hides this wrapper when the page is kept in the background; GSAP's pin-spacer stays inside it */}
       <section ref={sec} data-nolift className="relative bg-white">
         {/* desktop: pinned expanding panel */}
-        <div className="relative hidden h-screen items-center justify-center overflow-hidden px-3 md:flex">
+        <div className="relative hidden h-screen items-center justify-center overflow-hidden px-3 md:flex motion-reduce:!hidden">
           <SkipBars target={sec} align="end" />
           {/* giant outlined words that slide past behind the small tile */}
           <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-[6vh] z-0 flex flex-col gap-3 overflow-hidden">
@@ -325,7 +333,7 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
               <p className="mt-1 font-display text-xl leading-tight">{areas[0].name}</p>
             </div>
           </div>
-          <div data-sr-panel className="relative mt-16 h-[calc(100vh-7rem)] w-full max-w-[84rem] overflow-hidden" style={{ background: meshBg(areas[0]), clipPath: "inset(36% 30% 8% 30% round 3rem)", ["--sr-ink" as string]: areas[0].ink, color: "var(--sr-ink)" }}>
+          <div data-sr-panel className="relative mt-16 h-[calc(100vh-7rem)] w-full max-w-[84rem] overflow-hidden" style={{ background: meshBg(areas[0]), clipPath: "inset(50% 0% 50% 0% round 1.75rem)", ["--sr-ink" as string]: areas[0].ink, color: "var(--sr-ink)" }}>
             {/* colour ripples (one per step after the first) and two drifting lights */}
             {areas.slice(1).map((a) => (
               <div key={a.name} data-sr-wipe aria-hidden className="absolute inset-0" style={{ background: meshBg(a) }} />
@@ -414,7 +422,7 @@ export function ServiceReveal({ areas }: { areas: Area[] }) {
         </div>
 
         {/* mobile / reduced motion: simple stacked cards */}
-        <div className="space-y-5 px-4 py-14 md:hidden">
+        <div className="space-y-5 px-4 py-14 md:hidden motion-reduce:!block">
           <h2 data-split className="font-display text-[clamp(2rem,8vw,3rem)] leading-none text-[#0a2417]">Twenty-five capabilities. Five disciplines</h2>
           {areas.map((a, i) => (
             <div key={a.name} id={areaSlug(a.name)} data-reveal className="scroll-mt-24 overflow-hidden rounded-3xl border border-[#14532d]/10 shadow-sm" style={{ background: a.bg, color: a.ink }}>

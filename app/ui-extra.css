@@ -2503,3 +2503,6 @@ html.nk-navigating::after { content: ""; position: fixed; left: 0; top: 0; z-ind
 @keyframes sr-pflow { to { background-position: -250% 0; } }
 @media (prefers-reduced-motion: reduce) { .sr-pfill { animation: none !important; } }
 .sr-rownum { width: 2.1rem; height: 2.1rem; }
+
+/* Services showcase before its script has set up: only a clean empty stage, never all five steps stacked on each other */
+[data-sr-g], [data-sr-chip], [data-sr-ring], [data-sr-hero] { opacity: 0; visibility: hidden; }
