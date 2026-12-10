@@ -234,10 +234,10 @@ export default function Nav() {
           className={`mx-auto max-w-7xl px-6 transition-[opacity,transform] duration-200 ease-out ${mega ? "pointer-events-auto translate-y-0 opacity-100" : "pointer-events-none -translate-y-2 opacity-0"}`}
           aria-hidden={!mega}
         >
-          <div data-lenis-prevent className="relative max-h-[calc(100svh-6.5rem)] overflow-y-auto overscroll-contain rounded-b-[1.8rem] border border-t-0 border-[#14532d]/10 bg-[linear-gradient(180deg,#ffffff,#f5faf6)] p-7 shadow-[0_40px_80px_-30px_rgba(10,36,23,0.45)]">
+          <div data-lenis-prevent className="nk-mega relative max-h-[calc(100svh-6.5rem)] overflow-y-auto overscroll-contain rounded-b-[1.8rem] border border-t-0 border-[#14532d]/10 bg-[linear-gradient(180deg,#ffffff,#f5faf6)] p-7 shadow-[0_40px_80px_-30px_rgba(10,36,23,0.45)]">
             <span aria-hidden className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-[radial-gradient(circle,rgba(250,204,21,0.18),transparent_70%)]" />
             <span aria-hidden className="pointer-events-none absolute -left-16 bottom-0 h-64 w-64 rounded-full bg-[radial-gradient(circle,rgba(34,165,89,0.14),transparent_70%)]" />
-            <div className="relative grid grid-cols-5 gap-x-7 gap-y-4">
+            <div className="nk-mgrid relative grid grid-cols-5 gap-x-7 gap-y-4">
               {SERVICE_GROUPS.map((g, gi) => {
                 const c = MEGA_PAL[gi % MEGA_PAL.length];
                 return (
@@ -250,7 +250,7 @@ export default function Nav() {
                       href={`/services#${areaSlug(g.name)}`}
                       tabIndex={mega ? 0 : -1}
                       onClick={() => setMega(false)}
-                      className="group/hd mb-3 flex min-h-[3.9rem] items-center gap-3 border-b pb-3"
+                      className="nk-mhd group/hd mb-3 flex min-h-[3.9rem] items-center gap-3 border-b pb-3"
                       style={{ borderColor: `${c}30` }}
                     >
                       <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-white shadow-[0_8px_18px_-8px] transition-transform duration-300 group-hover/hd:-rotate-6 group-hover/hd:scale-105" style={{ background: c, boxShadow: `0 8px 18px -8px ${c}` }}>
@@ -270,13 +270,13 @@ export default function Nav() {
                             href={servicePath(it)}
                             tabIndex={mega ? 0 : -1}
                             onClick={() => setMega(false)}
-                            className="group/it relative flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-[0.83rem] font-medium leading-snug text-[#10231a] transition-all duration-200 hover:translate-x-0.5 hover:bg-white hover:shadow-[0_10px_24px_-14px_rgba(10,36,23,0.5)]"
+                            className="nk-mit group/it relative flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-[0.83rem] font-medium leading-snug text-[#10231a] transition-all duration-200 hover:translate-x-0.5 hover:bg-white hover:shadow-[0_10px_24px_-14px_rgba(10,36,23,0.5)]"
                           >
-                            <span aria-hidden className="grid h-7 w-7 shrink-0 place-items-center rounded-lg transition-transform duration-200 group-hover/it:scale-110" style={{ background: `${c}14`, color: c }}>
+                            <span aria-hidden className="nk-mico grid h-7 w-7 shrink-0 place-items-center rounded-lg transition-transform duration-200 group-hover/it:scale-110" style={{ background: `${c}14`, color: c }}>
                               <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d={serviceIconPath(it)} /></svg>
                             </span>
                             <span className="flex-1 transition-colors duration-200 group-hover/it:text-[var(--mc)]" style={{ ["--mc" as string]: c }}>{it.replace(/ \(.*\)/, "")}</span>
-                            <svg aria-hidden viewBox="0 0 24 24" className="h-3.5 w-3.5 shrink-0 -translate-x-1 opacity-0 transition-all duration-200 group-hover/it:translate-x-0 group-hover/it:opacity-100" fill="none" stroke={c} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+                            <svg aria-hidden viewBox="0 0 24 24" className="nk-mgo h-3.5 w-3.5 shrink-0 -translate-x-1 opacity-0 transition-all duration-200 group-hover/it:translate-x-0 group-hover/it:opacity-100" fill="none" stroke={c} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
                           </Link>
                         </li>
                       ))}
@@ -285,7 +285,7 @@ export default function Nav() {
                 );
               })}
             </div>
-            <div className="relative mt-5 flex items-center justify-between gap-4 border-t border-[#14532d]/10 pt-4 text-sm">
+            <div className="nk-mft relative mt-5 flex items-center justify-between gap-4 border-t border-[#14532d]/10 pt-4 text-sm">
               <span className="text-[#3f5a4a]">Five disciplines, one team. Pick a service to see how we work.</span>
               <div className="flex items-center gap-3">
                 <Link href="/contact" onClick={() => setMega(false)} className="rounded-full px-4 py-2 font-semibold text-[#14532d] transition hover:bg-[#ecfdf3]">Talk to an expert</Link>

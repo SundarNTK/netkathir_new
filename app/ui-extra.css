@@ -2506,3 +2506,24 @@ html.nk-navigating::after { content: ""; position: fixed; left: 0; top: 0; z-ind
 
 /* Services showcase before its script has set up: only a clean empty stage, never all five steps stacked on each other */
 [data-sr-g], [data-sr-chip], [data-sr-ring], [data-sr-hero] { opacity: 0; visibility: hidden; }
+
+/* Services mega menu: no sideways scroll, and tightened to the window height so everything shows at once */
+.nk-mega { overflow-x: hidden; }
+@media (max-height: 860px) {
+  .nk-mega { padding: 1.1rem 1.25rem 0.9rem; }
+  .nk-mega .nk-mgrid { column-gap: 0.9rem; }
+  .nk-mega .nk-mhd { min-height: 2.9rem; margin-bottom: 0.4rem; padding-bottom: 0.5rem; }
+  .nk-mega .nk-mit { gap: 0.5rem; padding: 0.28rem 0.3rem; font-size: 0.78rem; line-height: 1.25; }
+  .nk-mega .nk-mico { width: 1.5rem; height: 1.5rem; }
+  .nk-mega .nk-mico svg { width: 0.85rem; height: 0.85rem; }
+  .nk-mega .nk-mgo { display: none; }
+  .nk-mega .nk-mft { margin-top: 0.6rem; padding-top: 0.6rem; }
+}
+@media (max-height: 620px) {
+  .nk-mega { padding-top: 0.7rem; padding-bottom: 0.6rem; }
+  .nk-mega .nk-mhd { min-height: 2.4rem; margin-bottom: 0.2rem; padding-bottom: 0.3rem; }
+  .nk-mega .nk-mit { padding-top: 0.14rem; padding-bottom: 0.14rem; font-size: 0.74rem; line-height: 1.2; }
+  .nk-mega .nk-mico { width: 1.25rem; height: 1.25rem; }
+  .nk-mega .nk-mft { margin-top: 0.35rem; padding-top: 0.4rem; }
+  .nk-mega .nk-mft a { padding-top: 0.3rem; padding-bottom: 0.3rem; }
+}
