@@ -106,9 +106,15 @@ export default function AiExplorer({
 
   // phones and tablets use the swipe cards below, so none of the scroll work runs there
   const [wideScreen, setWideScreen] = useState(false);
+  // Safari shakes when a pinned stage is driven by the scroll, so there the section is not pinned: the cards
+  // change by themselves while in view and on click, moved by CSS transitions only
+  const [safari, setSafari] = useState(false);
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 1024px)");
-    const apply = () => setWideScreen(mq.matches);
+    const apply = () => {
+      setSafari(document.documentElement.classList.contains("nk-webkit"));
+      setWideScreen(mq.matches);
+    };
     apply();
     mq.addEventListener("change", apply);
     return () => mq.removeEventListener("change", apply);
@@ -118,8 +124,9 @@ export default function AiExplorer({
     const el = wrap.current;
     if (!el || !wideScreen) return;
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    const unpinned = document.documentElement.classList.contains("nk-webkit");
     let target = 0;
-    let cur = 0;
+    let cur = unpinned ? curRef.current : 0;
     let raf = 0;
     let last = -1;
     let lastTime = 0;
@@ -173,7 +180,7 @@ export default function AiExplorer({
         const y = -focus * (phone ? 4 : 6);
         const rot = (th * 180) / Math.PI;
         const scale = 0.94 + focus * 0.08;
-        const blur = a < 0.22 ? 0 : Math.min(phone ? 0.5 : 0.7, (a - 0.22) * 0.6);
+        const blur = unpinned || a < 0.22 ? 0 : Math.min(phone ? 0.5 : 0.7, (a - 0.22) * 0.6);
         const fade = a > 2.3 ? Math.max(0, 1 - (a - 2.3) * 1.6) : 1;
         if (resize) {
           c.style.width = `${cw}px`;
@@ -182,6 +189,7 @@ export default function AiExplorer({
           c.style.top = "50%";
           c.style.marginLeft = `${-cw / 2}px`;
           c.style.marginTop = `${-ch / 2}px`;
+          if (unpinned) c.style.transition = "transform 0.75s cubic-bezier(0.22,1,0.36,1), opacity 0.5s ease";
         }
         c.style.transform = `${ringTilt} translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, ${z.toFixed(2)}px) rotateY(${rot.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
         c.style.setProperty("--f", focus.toFixed(3));
@@ -207,10 +215,23 @@ export default function AiExplorer({
         if (glow.current) glow.current.style.backgroundColor = HUES[k % HUES.length][0];
       }
     };
+    // unpinned (Safari) only: move to the next card while the stage is on screen and not being pointed at
+    let timer = 0;
+    let seen = false;
+    const play = () => {
+      window.clearInterval(timer);
+      if (!unpinned || !seen || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      timer = window.setInterval(() => {
+        if (stage.current?.matches(":hover")) return;
+        target = cur = (Math.round(cur) + 1) % n;
+        draw();
+      }, 3500);
+    };
     // put a card in front without turning through the ones between
     jump.current = (i: number) => {
       target = cur = i;
       draw();
+      play();
     };
     let ticking = false;
     const tick = (now: number) => {
@@ -243,6 +264,7 @@ export default function AiExplorer({
       }
     };
     const requestTick = () => {
+      if (unpinned) return draw();
       if (ticking) return;
       ticking = true;
       raf = requestAnimationFrame(tick);
@@ -251,7 +273,9 @@ export default function AiExplorer({
       ([e]) => {
         cancelAnimationFrame(raf);
         ticking = false;
-        if (e.isIntersecting) measure();
+        seen = e.isIntersecting;
+        if (seen) measure();
+        play();
       },
       { rootMargin: "120px 0px 120px 0px" },
     );
@@ -260,7 +284,7 @@ export default function AiExplorer({
     const ro = new ResizeObserver(measure);
     ro.observe(document.body);
     if (stage.current) ro.observe(stage.current);
-    window.addEventListener("scroll", requestTick, { passive: true });
+    if (!unpinned) window.addEventListener("scroll", requestTick, { passive: true });
     window.addEventListener("resize", measure);
     measure();
     return () => {
@@ -269,12 +293,14 @@ export default function AiExplorer({
       window.removeEventListener("scroll", requestTick);
       window.removeEventListener("resize", measure);
       cancelAnimationFrame(raf);
+      window.clearInterval(timer);
     };
   }, [n, wideScreen]);
 
   const turnTo = (i: number) => {
     const el = wrap.current;
     if (!el) return;
+    if (safari) return jump.current(i);
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
     const pinned = stage.current?.parentElement;
     const stagePx = pinned?.offsetHeight || 30 * rem;
@@ -304,8 +330,8 @@ export default function AiExplorer({
   return (
     <>
     <SwipeCards items={items} href={href} />
-    <div ref={wrap} className="relative hidden lg:block" style={{ height: `calc(${STAGE} + ${(n - 1) * STEP + LEAD * 2}rem)` }}>
-      <div className="sticky top-[max(7rem,calc((100svh-44rem)/2+2rem))] flex h-[clamp(30rem,calc(100svh-12rem),44rem)] flex-col">
+    <div ref={wrap} className="relative hidden lg:block" style={safari ? undefined : { height: `calc(${STAGE} + ${(n - 1) * STEP + LEAD * 2}rem)` }}>
+      <div className={`${safari ? "relative" : "sticky top-[max(7rem,calc((100svh-44rem)/2+2rem))]"} flex h-[clamp(30rem,calc(100svh-12rem),44rem)] flex-col`}>
         <div className="flex shrink-0 items-center justify-between px-1 pb-3">
           <span className="shrink-0 whitespace-nowrap font-mono text-xs tracking-[0.15em] text-ink/50 md:tracking-[0.25em]">
             <b className="text-base text-ink">0{act + 1}</b> / 0{n}
