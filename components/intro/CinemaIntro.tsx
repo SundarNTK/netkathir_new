@@ -255,7 +255,7 @@ export default function CinemaIntro({ onClose, auto = false }: { onClose: () => 
       <div className="ci-years" aria-hidden>
         <p className="ci-cap">
           <span className="ci-cap-a">Where it began</span>
-          <span className="ci-cap-b">A legacy of innovation</span>
+          <span className="ci-cap-b">Over a decade of excellence</span>
         </p>
         <div className="ci-window">
           <div className="ci-reel">
