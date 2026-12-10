@@ -30,8 +30,6 @@ export const TECH_ICONS: Record<string, TechIcon> = {
   LangGraph: brand(siLanggraph),
   Python: brand(siPython),
   "Vector DB": glyph(G.db, "#7c3aed"),
-  "Soil analysis": glyph(G.sprout, "#a16207"),
-  "Crop analysis": glyph(G.wheat, "#65a30d"),
   ".NET": brand(siDotnet),
   Java: glyph(G.cup, "#e76f00"),
   React: { ...brand(siReact), color: "#149eca" }, // React's own cyan is unreadable on white chips; this is react.dev's darker cyan

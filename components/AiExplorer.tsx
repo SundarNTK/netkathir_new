@@ -12,8 +12,6 @@ const NOTES: Record<string, string> = {
   "AI Workflow & Process Automation": "Repetitive steps handed to agents and workflows, so people do the thinking.",
   "Intelligent Business Analytics with AI": "Dashboards that explain what changed, and why it matters.",
   "AI Agent Development": "Agents that plan, call your tools and finish multi-step work.",
-  "Soil Analysis": "Soil readings turned into clear, field-level recommendations.",
-  "Crop Analysis": "Crop images and data turned into health and yield insight.",
 };
 
 // Middle of each card: a line icon for the topic, and three points taken from its note.
@@ -45,14 +43,6 @@ export const ART: Record<string, { icon: string; points: string[] }> = {
   "AI Agent Development": {
     icon: "M5 8h14v11H5zM12 8V4M12 4h.01M9 13h.01M15 13h.01M9.5 16h5M2.5 12v3M21.5 12v3",
     points: ["Planning", "Tool calls", "Multi-step work"],
-  },
-  "Soil Analysis": {
-    icon: "M12 11V6M12 8c0-3 2-4.5 5-4.5 0 3-2 4.5-5 4.5zM12 9C12 7 10.5 5.5 8 5.5c0 2.5 1.5 3.5 4 3.5zM3 13h18M5 17h.01M10 17h.01M15 17h.01M7.5 20.5h.01M12.5 20.5h.01M18 19h.01",
-    points: ["Soil readings", "Field level", "Clear advice"],
-  },
-  "Crop Analysis": {
-    icon: "M12 22V8M12 8c-2-1-3-3-2-6 2 1 3 3 2 6zM12 8c2-1 3-3 2-6M12 14c-4 0-6-2-6-5 4 0 6 2 6 5zM12 14c4 0 6-2 6-5-4 0-6 2-6 5zM12 20c-4 0-6-2-6-5 4 0 6 2 6 5zM12 20c4 0 6-2 6-5-4 0-6 2-6 5z",
-    points: ["Crop images", "Health insight", "Yield insight"],
   },
 };
 

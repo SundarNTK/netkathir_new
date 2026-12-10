@@ -12,7 +12,6 @@ const SECTORS = [
   { k: "eCommerce", c: "#7c3aed", d: "M3 4h2l2 11h10l2-8H7M9 20h.01M16 20h.01", t: "Marketplaces and delivery platforms with synced stock, orders and payments.", who: ["ExpressBazaar", "SwiftGoo", "Dressi"] },
   { k: "Manufacturing", c: "#d97706", d: "M3 21V10l6 4V10l6 4V6h6v15H3z", t: "ERP for orders, procurement, inventory and production, connected end to end.", who: ["Meena Fiberglas Industries", "Azibo", "Everest Engineering Group"] },
   { k: "HR", c: "#0d9488", d: "M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20a6 6 0 0 1 12 0M14 20a6 6 0 0 1 8 0", t: "HR and payroll systems for employees, attendance, leave and branches.", who: ["Golden Marine Harvest", "Shri Padhmam Industries"] },
-  { k: "Agriculture", c: "#16a34a", d: "M12 21v-8m0 0c0-4 3-7 8-7 0 4-3 7-8 7zm0 0C12 9 9 6 4 6c0 4 3 7 8 7z", t: "AI-assisted soil analysis and crop analysis that turns field data into decisions.", who: [] as string[] },
 ];
 
 const vars = (v: Record<string, string | number>) => v as CSSProperties;
@@ -31,9 +30,9 @@ export default function IndustryWheel() {
         </p>
       </header>
 
-      <InView each settle={1800} className="iw2 mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+      <InView each settle={1800} className="iw2 mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-6 lg:gap-6">
         {SECTORS.map((s, i) => (
-          <article key={s.k} className="iw2-card group relative" style={vars({ "--tc": s.c, "--n": i })}>
+          <article key={s.k} className="iw2-card group relative lg:col-span-2 lg:[&:nth-child(4)]:col-start-2 sm:max-lg:last:col-span-2 sm:max-lg:last:w-[calc(50%-0.625rem)] sm:max-lg:last:justify-self-center" style={vars({ "--tc": s.c, "--n": i })}>
             {/* the lift happens on this inner layer, so the hover area (the article) never moves away from the pointer */}
             <div className="relative flex h-full flex-col overflow-hidden rounded-[1.6rem] border border-[#14532d]/10 bg-white p-5 shadow-[0_24px_50px_-36px_rgba(10,36,23,0.55)] transition-[transform,box-shadow] duration-300 group-hover:-translate-y-1.5 group-hover:shadow-[0_34px_60px_-34px_var(--tc)] sm:p-6">
             <span aria-hidden className="absolute inset-x-0 top-0 h-1" style={{ background: s.c }} />
@@ -48,28 +47,20 @@ export default function IndustryWheel() {
             </div>
             <h3 className="relative mt-4 font-display text-2xl font-semibold text-[#0a2417]">{s.k}</h3>
             <p className="relative mt-2 leading-relaxed text-[#0a2417]/65">{s.t}</p>
-            {s.who.length > 0 ? (
-              <ul className="relative mt-5 grid grid-cols-3 gap-2.5">
-                {s.who.map((name) => {
-                  const c = CLIENTS.find((x) => x.name === name);
-                  return c ? (
-                    <li key={name} className="min-w-0">
-                      <span className="flex h-16 items-center justify-center rounded-xl bg-[#f6faf7] p-2 ring-1 ring-[#14532d]/[0.07]">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={c.logo} alt="" loading="lazy" decoding="async" className="max-h-full max-w-full object-contain" />
-                      </span>
-                      <span className="mt-1.5 block truncate text-center text-[0.68rem] font-semibold text-[#0a2417]/70">{name}</span>
-                    </li>
-                  ) : null;
-                })}
-              </ul>
-            ) : (
-              <ul className="relative mt-5 flex flex-wrap gap-2">
-                {["Soil analysis", "Crop analysis", "Field data"].map((x) => (
-                  <li key={x} className="rounded-full bg-[#ecfdf3] px-3.5 py-1.5 text-xs font-semibold text-[#14532d]">{x}</li>
-                ))}
-              </ul>
-            )}
+            <ul className="relative mt-5 grid grid-cols-3 gap-2.5">
+              {s.who.map((name) => {
+                const c = CLIENTS.find((x) => x.name === name);
+                return c ? (
+                  <li key={name} className="min-w-0">
+                    <span className="flex h-16 items-center justify-center rounded-xl bg-[#f6faf7] p-2 ring-1 ring-[#14532d]/[0.07]">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={c.logo} alt="" loading="lazy" decoding="async" className="max-h-full max-w-full object-contain" />
+                    </span>
+                    <span className="mt-1.5 block truncate text-center text-[0.68rem] font-semibold text-[#0a2417]/70">{name}</span>
+                  </li>
+                ) : null;
+              })}
+            </ul>
             </div>
           </article>
         ))}
